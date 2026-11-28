@@ -300,10 +300,16 @@ def test_werdykt_przyrost_pelna_tabela():
 
 
 def test_domyslna_intuicja_w_obu_rzedach():
-    """Decyzja Michała (27.11, po ROZMIAR3): heurystyka przyrostu domyślna w rzędzie 3 i 4."""
-    from matylda_rdzen.petla import domyslna_intuicja
-    assert domyslna_intuicja(3).nazwa == "heur_przyrostu[m=1]"
+    """Decyzja Michała (28.11, po PRAWDZIWOSC_MALE): rząd 3 prz_sym, rząd 4 heurystyka przyrostu; prz_sym na U4 rzuca wyjątek."""
+    import pytest
+    from matylda_rdzen.petla import domyslna_intuicja, uruchom
+    assert domyslna_intuicja(3).nazwa == "prz_sym[FE]"
     assert domyslna_intuicja(4).nazwa == "heur_przyrostu[m=1]"
+    from matylda_rdzen.prawdziwosc import HeurystykaPrzyrostuSym
+    from matylda_rdzen.heur4_dev import swiaty_dev
+    H4 = swiaty_dev(1)[0]
+    with pytest.raises(ValueError):
+        uruchom(H4, 1, "S", budzet=300, budzet_snu=50, rzad=4, slownik="literaly", cex_cap=1, intuicja=HeurystykaPrzyrostuSym())
 
 
 def test_rozmiar3_werdykt_i_przedzialy():

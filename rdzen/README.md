@@ -16,7 +16,7 @@ czuwanie ──► sen (offline) ──► przebudzenie ──► czuwanie …
 | `swiat.py` | Świat zamknięty: magmy rzędu 3 z podłożonym prawem; prawda podstawowa tylko dla ewaluatora | przeniesione z `kg/kg0b_magmy.py` |
 | `pamiec.py` | Graf wiedzy (statusy, kontrprzykłady, genealogia), konsolidacja, **tokeny zależności** (macierz porządku częściowego klas), weryfikator, który tylko obala | KG-0 / KG-0b |
 | `fazy.py` | Proponujący dnia, czuwanie, strategie snu (S, S−K, S-los), kontrola W+, przebudzenie | nowe |
-| `intuicja.py` | Port `Intuicja`; domyślnie (`petla.domyslna_intuicja`) `HeurystykaPrzyrostu(1)` w rzędzie 3 i 4; linie bazowe `HeurystykaGrafu` (poprzednia domyślna) i `HeurystykaOgolnosci`; LMM odłożony | nowe |
+| `intuicja.py` | Port `Intuicja`; domyślnie (`petla.domyslna_intuicja`) w rzędzie 3 `prawdziwosc.HeurystykaPrzyrostuSym` (prz_sym, założenie: świat zamknięty na izomorfizm), w rzędzie 4 `HeurystykaPrzyrostu(1)`; linie bazowe `HeurystykaPrzyrostu(1)`, `HeurystykaGrafu` i `HeurystykaOgolnosci`; LMM odłożony | nowe |
 | `heurystyki_przyrostu.py`, `wyrocznie.py` | Heurystyka przyrostu pokrycia na znanym porządku; wyrocznia przyrostu (bramka kalibracyjna) | nowe |
 | `petla.py` | Pętla z budżetem weryfikatora; sen ma asercję „zero wywołań weryfikatora” | nowe |
 | `praxis_most.py` | Seedy z przebudzenia → `HypothesisRecord.seed` w Praxis albo JSON | most do Praxis |

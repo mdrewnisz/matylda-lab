@@ -73,7 +73,8 @@ class HeurystykaPrzyrostuSym:
 
     def ocen(self, kandydaci, ctx):
         p = ctx.pamiec
-        assert len(next(iter(p.concepts.values()))) == len(T), "prz_sym tylko w rzędzie 3 (pełne M3, zamknięte na izomorfizm)"
+        if len(next(iter(p.concepts.values()))) != len(T):
+            raise ValueError("prz_sym tylko w rzędzie 3 (pełne M3, zamknięte na izomorfizm); w rzędzie 4 użyj HeurystykaPrzyrostu(1)")
         g = self._g.ocen(kandydaci, ctx)
         zo = orbita(ctx.znane_magmy)
         E = porzadek_empiryczny(p.names, p.concepts, zo if self.ehat else ctx.znane_magmy, 1)
