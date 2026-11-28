@@ -335,3 +335,54 @@ def test_rozmiar3_permutacja_dokladna():
     finally:
         R._d = stare
     assert w["n_podzialow"] == 252 and abs(w["p_perm"] - 1 / 252) < 1e-9 and w["I"] > 4.9
+
+
+def test_orbita_izomorfizmy_i_niezmienniczosc_pojec():
+    """Świat równościowy jest zamknięty na izomorfizm: pojęcia bazowe niezmiennicze, literały przechodzą σa·σb=σc."""
+    import numpy as np
+    from matylda_rdzen.prawdziwosc import PERMS, _obrazy, orbita, sym_krawedzie, sym_pojecie
+    from matylda_rdzen.swiat import ALL, T, zbuduj_swiat
+    J = _obrazy()
+    for v in ALL.values():
+        assert all((v[J[i]] == v).all() for i in range(len(PERMS)))
+    sw = zbuduj_swiat("L:((z*y)*y)=(y*(z*z))", 3, "literaly")          # dowolne prawo: świat zamknięty na obrazy
+    assert set(orbita(sw.world).tolist()) == set(sw.world.tolist())
+    for i, s in enumerate(PERMS):
+        for a in range(3):
+            for b in range(3):
+                n = f"{a}·{b}={T[5, a, b]}"
+                assert sw.concepts[sym_pojecie(n, s)][J[i, 5]]
+    assert sym_pojecie("łączna", (1, 0, 2)) == "łączna"
+    assert ("1·1=0", "0·1=1") in sym_krawedzie({("0·0=1", "1·0=0")})
+    assert len(orbita([0])) == 3      # magma stała 0: obrazy = magmy stałe 0, 1, 2
+    assert not (np.diff(orbita([5, 7, 5])) <= 0).any()
+
+
+def test_prz_sym_nie_widzi_swiata_i_filtruje_obalone_przez_orbite():
+    from matylda_rdzen.fazy import SenPelny
+    from matylda_rdzen.intuicja import KontekstIntuicji
+    from matylda_rdzen.petla import uruchom
+    from matylda_rdzen.prawdziwosc import HeurystykaPrzyrostuSym, orbita
+    H = "L:((z*y)*y)=(y*(z*z))"
+    pr = uruchom(H, 1, "S", budzet=300, budzet_snu=50, rzad=3, slownik="literaly", cex_cap=1, intuicja=HeurystykaPrzyrostuSym())
+    assert pr.wywolania <= pr.dziennik.koniec_dnia1 + 50
+    p = pr.pamiec
+    znane = list(dict.fromkeys(list(p.obserwacje) + list(p.kontrprzyklady)))
+    pula = [k for k in pr.dziennik.pula_snu1]
+    ctx = KontekstIntuicji(p.konsolidacja(), len(znane), p, tuple(znane))
+    sc = HeurystykaPrzyrostuSym().ocen(pula, ctx) if pula else []
+    zo = orbita(znane)
+    for k, v in zip(pula, sc):
+        if (p.concepts[k.a][zo] & ~p.concepts[k.b][zo]).any():
+            assert v < -1e6                     # obalona obrazem znanej magmy: na koniec
+    assert SenPelny  # import kontrolny
+
+
+def test_prawdziwosc_werdykt_i_status():
+    from matylda_rdzen.prawdziwosc_walidacja import status_zamrozona, werdykt
+    assert werdykt("lepsza", "lepsza").startswith("WYNIK: prz_sym lepsza")
+    assert werdykt("lepsza", "gorsza").startswith("WYNIK NEGATYWNY")
+    assert werdykt("nierozstrzygnieta", "lepsza").startswith("WYNIK CZĘŚCIOWY")
+    assert werdykt("nieinformatywny", "nieinformatywny").startswith("NIEINFORMATYWNY")
+    assert werdykt("nierozstrzygnieta", "nieinformatywny").startswith("H_P NIEPOTWIERDZONA")
+    assert not status_zamrozona("Status: **SZKIC**")
