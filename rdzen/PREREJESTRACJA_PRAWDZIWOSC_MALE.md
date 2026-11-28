@@ -83,4 +83,4 @@ Jedyna zmiana analizy względem PRAWDZIWOSC: `NA_ANALIZE = 10` (ustawiane czasow
 
 ## 9. Hash runnera
 
-RUNNER_SHA256: (wypełniane przy zamrożeniu)
+RUNNER_SHA256: `52ab302b34f1a8c455340c04eb01ae96e866e8662cfe1435972fa00bbaf1dc91`
