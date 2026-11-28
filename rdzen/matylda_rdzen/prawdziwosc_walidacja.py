@@ -35,7 +35,31 @@ KOD = ("prawdziwosc.py", "prawdziwosc_dev.py", "prawdziwosc_wybor_praw.py", "heu
        "prawa_losowe.py", "rozmiar3_wybor_praw.py", "przyrost_wybor_praw.py", "heur4_dev.py", "przyrost_dev.py",
        "przyrost_walidacja.py", "lmm_trening.py", "heurystyki4.py")
 NA_ANALIZE = 5      # pierwsze 5 WAŻNYCH praw przedziału w kolejności generatora (z 7 prerejestrowanych)
-SHA = {}            # wypełniane przy zamrożeniu (python -m matylda_rdzen.prawdziwosc_walidacja --hashe)
+SHA = {
+ "prawdziwosc.py": "73c194da09afc67a835c1677862b9ea467f34355ab52629010aff4054d49be42",
+ "prawdziwosc_dev.py": "96e8f2f792a6ed108e22b1d5a7921ec65b85fdc5b4b0f22a273cbe6b26a83a08",
+ "prawdziwosc_wybor_praw.py": "5e33e23a96e120ad66eaddee3473f3f679e73b55bd111d2881ff54ac38b32087",
+ "heurystyki.py": "bbbf3a71c2da07d94391a35c8f865ba0c99f12d53f60e7510d0075bca5ed8931",
+ "heurystyki_przyrostu.py": "fec8b2f092591414fa2f5a6eee50497974bbac992ec630cf22efa66cadfd1250",
+ "wyrocznie.py": "9618877d6cbe1f032242625e49ea5a1edc0998580adc6606db11cdda59afa951",
+ "heur4_walidacja.py": "3c3b8b1c54e2749241493ee56bf7aa968b4f1e365d417ce0a528f97f031da6b8",
+ "s1b.py": "d35676bb28bea2ec6be210dd28cde0370c48665f327ba7d70ee9401d4fb8e3df",
+ "s1.py": "9c65b6eac392b1c67f20937f225dee4291980c266b1e411bf91891d4c53b1422",
+ "s0.py": "e0120cefe32f25f887b2b85cb5e62766d9d783d10d0011bbf169a951d38dc5f2",
+ "intuicja.py": "47f4277862a8731acc5edc7bc50aa2ae837aabecd51f433b60c4253a79a25a2c",
+ "fazy.py": "b581c4157a91993a8532bd6a31277dc5b157503cd02a30528e64ea4a5831d363",
+ "petla.py": "68bd25669c857806761579e2e415d4cdda1fb7a854e84c50d05e6c47950e71a1",
+ "pamiec.py": "d945cfbeb5a5e826227361a6ea6b8e455bc8df203fc85baa262c7e1516c2576b",
+ "swiat.py": "f762475c1fbf7e3ba9293940f88f55a5404a9758b773b4b964cb9361f41ba103",
+ "prawa_losowe.py": "8bc523cf33f01ebf75713f69533ad3b48f932a99544dbb25d89825f955c31ed1",
+ "rozmiar3_wybor_praw.py": "451c355776e2134fd7c46b3a3ec65e8bfcd280c99bc7e7e54317dd2a4777a138",
+ "przyrost_wybor_praw.py": "1d0b81609247516cd6a669426c0ccde5f34794d7b59214b709a152bfeb9404f0",
+ "heur4_dev.py": "1cd4349bb6f8fc1569073bce935f9568959ce5faea689dc48f4edc7f605710c2",
+ "przyrost_dev.py": "26dcd6113bd0d567d7f7dbe0b99a6039575c67036a2d8617f2003807480e8068",
+ "przyrost_walidacja.py": "9b5ad1a80181ad022e1bc90b5ee6987eebad5318f0165dfa59317a7ef3d84506",
+ "lmm_trening.py": "f234146422ea92bd2468de112826a4301a13bb9f8900dc418af44b73e69f01bb",
+ "heurystyki4.py": "dcb0a4b225a2ceccfcbe5a331cc0d25fc25afb21e47351c918b40aa2a1ddd706"
+}
 
 
 def status_zamrozona(tekst):

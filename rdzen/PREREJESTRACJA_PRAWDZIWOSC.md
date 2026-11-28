@@ -112,4 +112,4 @@ listy praw lub dowolnego pliku z `KOD`. Zapisuje `kod_sha256` w wyniku. Niezale�
 
 ## 9. Hash runnera
 
-RUNNER_SHA256: (wypełniane przy zamrożeniu)
+RUNNER_SHA256: `368fc67e0cb1c2216b5d592f4c9009d2717fa26aebb0dce602195dd1ff3ae7fc`
