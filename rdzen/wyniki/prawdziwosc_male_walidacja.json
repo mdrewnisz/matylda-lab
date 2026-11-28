@@ -1,0 +1,2712 @@
+{
+ "commit": "89d0c150fa9a7176175b1e772d9ed8428b80dbec",
+ "prerejestracja_sha256": "466876f57d64e2b05e8722c4ecfea5aec58541d4b789420d7372fbda0a3b433c",
+ "pola_puli": [
+  "pula",
+  "prawdziwe",
+  "obalone_orbita",
+  "prawdziwe_po_filtrze",
+  "prawdziwe_wybrane",
+  "wybrane",
+  "znane",
+  "orbita"
+ ],
+ "kod_sha256": {
+  "prawdziwosc.py": "73c194da09afc67a835c1677862b9ea467f34355ab52629010aff4054d49be42",
+  "prawdziwosc_dev.py": "96e8f2f792a6ed108e22b1d5a7921ec65b85fdc5b4b0f22a273cbe6b26a83a08",
+  "prawdziwosc_wybor_praw.py": "5e33e23a96e120ad66eaddee3473f3f679e73b55bd111d2881ff54ac38b32087",
+  "heurystyki.py": "bbbf3a71c2da07d94391a35c8f865ba0c99f12d53f60e7510d0075bca5ed8931",
+  "heurystyki_przyrostu.py": "fec8b2f092591414fa2f5a6eee50497974bbac992ec630cf22efa66cadfd1250",
+  "wyrocznie.py": "9618877d6cbe1f032242625e49ea5a1edc0998580adc6606db11cdda59afa951",
+  "heur4_walidacja.py": "3c3b8b1c54e2749241493ee56bf7aa968b4f1e365d417ce0a528f97f031da6b8",
+  "s1b.py": "d35676bb28bea2ec6be210dd28cde0370c48665f327ba7d70ee9401d4fb8e3df",
+  "s1.py": "9c65b6eac392b1c67f20937f225dee4291980c266b1e411bf91891d4c53b1422",
+  "s0.py": "e0120cefe32f25f887b2b85cb5e62766d9d783d10d0011bbf169a951d38dc5f2",
+  "intuicja.py": "47f4277862a8731acc5edc7bc50aa2ae837aabecd51f433b60c4253a79a25a2c",
+  "fazy.py": "b581c4157a91993a8532bd6a31277dc5b157503cd02a30528e64ea4a5831d363",
+  "petla.py": "68bd25669c857806761579e2e415d4cdda1fb7a854e84c50d05e6c47950e71a1",
+  "pamiec.py": "d945cfbeb5a5e826227361a6ea6b8e455bc8df203fc85baa262c7e1516c2576b",
+  "swiat.py": "f762475c1fbf7e3ba9293940f88f55a5404a9758b773b4b964cb9361f41ba103",
+  "prawa_losowe.py": "8bc523cf33f01ebf75713f69533ad3b48f932a99544dbb25d89825f955c31ed1",
+  "rozmiar3_wybor_praw.py": "451c355776e2134fd7c46b3a3ec65e8bfcd280c99bc7e7e54317dd2a4777a138",
+  "przyrost_wybor_praw.py": "1d0b81609247516cd6a669426c0ccde5f34794d7b59214b709a152bfeb9404f0",
+  "heur4_dev.py": "1cd4349bb6f8fc1569073bce935f9568959ce5faea689dc48f4edc7f605710c2",
+  "przyrost_dev.py": "26dcd6113bd0d567d7f7dbe0b99a6039575c67036a2d8617f2003807480e8068",
+  "przyrost_walidacja.py": "9b5ad1a80181ad022e1bc90b5ee6987eebad5318f0165dfa59317a7ef3d84506",
+  "lmm_trening.py": "f234146422ea92bd2468de112826a4301a13bb9f8900dc418af44b73e69f01bb",
+  "heurystyki4.py": "dcb0a4b225a2ceccfcbe5a331cc0d25fc25afb21e47351c918b40aa2a1ddd706",
+  "prawdziwosc_walidacja.py": "368fc67e0cb1c2216b5d592f4c9009d2717fa26aebb0dce602195dd1ff3ae7fc",
+  "prawdziwosc_male_wybor_praw.py": "e75f828a25c995c98d8d45ba5ef11b727e3a4cad80eb0e4114411ad5b5c2e2c7",
+  "prawdziwosc_male_walidacja.py": "52ab302b34f1a8c455340c04eb01ae96e866e8662cfe1435972fa00bbaf1dc91"
+ },
+ "kontrasty": {
+  "male|prz_sym-heur_przyrostu|L:((x*y)*((z*x)*x))=x|pole": [
+   0.3076696758859942,
+   0.21660581896492684,
+   0.40300941904132065
+  ],
+  "male|prz_sym-heur_przyrostu|L:((x*y)*((z*x)*x))=x|stale_okno": [
+   0.16732026143790837,
+   0.11764705882352923,
+   0.21862745098039185
+  ],
+  "male|prz_sym-heur_przyrostu|L:((x*y)*((z*x)*x))=x|koncowe": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "male|wyrocznia_przyrostu-heur_przyrostu|L:((x*y)*((z*x)*x))=x|pole": [
+   0.3076696758859942,
+   0.21660581896492684,
+   0.40300941904132065
+  ],
+  "male|wyrocznia_przyrostu-heur_przyrostu|L:((x*y)*((z*x)*x))=x|stale_okno": [
+   0.16732026143790837,
+   0.11764705882352923,
+   0.21862745098039185
+  ],
+  "male|wyrocznia_przyrostu-heur_przyrostu|L:((x*y)*((z*x)*x))=x|koncowe": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "male|prawda_TRh-heur_przyrostu|L:((x*y)*((z*x)*x))=x|pole": [
+   0.1983406270621634,
+   0.12339914836902442,
+   0.2810561888367263
+  ],
+  "male|prawda_TRh-heur_przyrostu|L:((x*y)*((z*x)*x))=x|stale_okno": [
+   0.09542483660130732,
+   0.06176470588235314,
+   0.13137254901960801
+  ],
+  "male|prawda_TRh-heur_przyrostu|L:((x*y)*((z*x)*x))=x|koncowe": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "male|prawda_TRh_orb-heur_przyrostu|L:((x*y)*((z*x)*x))=x|pole": [
+   0.3076696758859942,
+   0.21660581896492684,
+   0.40300941904132065
+  ],
+  "male|prawda_TRh_orb-heur_przyrostu|L:((x*y)*((z*x)*x))=x|stale_okno": [
+   0.16732026143790837,
+   0.11764705882352923,
+   0.21862745098039185
+  ],
+  "male|prawda_TRh_orb-heur_przyrostu|L:((x*y)*((z*x)*x))=x|koncowe": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "male|sym_F-heur_przyrostu|L:((x*y)*((z*x)*x))=x|pole": [
+   0.1983406270621634,
+   0.12339914836902442,
+   0.2810561888367263
+  ],
+  "male|sym_F-heur_przyrostu|L:((x*y)*((z*x)*x))=x|stale_okno": [
+   0.09542483660130732,
+   0.06176470588235314,
+   0.13137254901960801
+  ],
+  "male|sym_F-heur_przyrostu|L:((x*y)*((z*x)*x))=x|koncowe": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "male|sym_E-heur_przyrostu|L:((x*y)*((z*x)*x))=x|pole": [
+   0.08203155504626085,
+   0.022766106442577025,
+   0.15749783284525914
+  ],
+  "male|sym_E-heur_przyrostu|L:((x*y)*((z*x)*x))=x|stale_okno": [
+   0.04313725490196063,
+   0.013725490196078383,
+   0.0777777777777775
+  ],
+  "male|sym_E-heur_przyrostu|L:((x*y)*((z*x)*x))=x|koncowe": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "male|prz_sym-heur_grafu|L:((x*y)*((z*x)*x))=x|pole": [
+   3.6308556652118935,
+   2.8706849043521645,
+   4.36684261484271
+  ],
+  "male|prz_sym-heur_grafu|L:((x*y)*((z*x)*x))=x|stale_okno": [
+   2.2395424836601308,
+   1.7653513071895421,
+   2.7009967320261437
+  ],
+  "male|prz_sym-heur_grafu|L:((x*y)*((z*x)*x))=x|koncowe": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "male|heur_przyrostu-heur_grafu|L:((x*y)*((z*x)*x))=x|pole": [
+   3.331432176689735,
+   2.571846840803749,
+   4.075675534146964
+  ],
+  "male|heur_przyrostu-heur_grafu|L:((x*y)*((z*x)*x))=x|stale_okno": [
+   2.0722222222222224,
+   1.6094771241830068,
+   2.5251715686274507
+  ],
+  "male|heur_przyrostu-heur_grafu|L:((x*y)*((z*x)*x))=x|koncowe": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "male|wyrocznia_przyrostu-prz_sym|L:((x*y)*((z*x)*x))=x|pole": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "male|wyrocznia_przyrostu-prz_sym|L:((x*y)*((z*x)*x))=x|stale_okno": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "male|wyrocznia_przyrostu-prz_sym|L:((x*y)*((z*x)*x))=x|koncowe": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "male|ulamek_luki|L:((x*y)*((z*x)*x))=x": 1.0,
+  "male|ulamek_prawdy_orb|L:((x*y)*((z*x)*x))=x": 1.0,
+  "male|prz_sym-heur_przyrostu|L:(((y*z)*(z*y))*x)=(y*x)|pole": [
+   0.459529434463443,
+   0.3333153705480285,
+   0.5934178712899298
+  ],
+  "male|prz_sym-heur_przyrostu|L:(((y*z)*(z*y))*x)=(y*x)|stale_okno": [
+   0.20849673202614394,
+   0.12026143790849714,
+   0.29869281045751617
+  ],
+  "male|prz_sym-heur_przyrostu|L:(((y*z)*(z*y))*x)=(y*x)|koncowe": [
+   -0.03333333333333333,
+   -0.1,
+   0.0
+  ],
+  "male|wyrocznia_przyrostu-heur_przyrostu|L:(((y*z)*(z*y))*x)=(y*x)|pole": [
+   1.449849867232679,
+   1.0478465988796415,
+   1.8928206551092923
+  ],
+  "male|wyrocznia_przyrostu-heur_przyrostu|L:(((y*z)*(z*y))*x)=(y*x)|stale_okno": [
+   0.6937908496732028,
+   0.4689542483660134,
+   0.9408741830065359
+  ],
+  "male|wyrocznia_przyrostu-heur_przyrostu|L:(((y*z)*(z*y))*x)=(y*x)|koncowe": [
+   -0.03333333333333333,
+   -0.1,
+   0.0
+  ],
+  "male|prawda_TRh-heur_przyrostu|L:(((y*z)*(z*y))*x)=(y*x)|pole": [
+   0.25491773020579117,
+   0.1047728673239597,
+   0.4092178780590468
+  ],
+  "male|prawda_TRh-heur_przyrostu|L:(((y*z)*(z*y))*x)=(y*x)|stale_okno": [
+   0.10326797385620938,
+   0.012091503267974108,
+   0.19020424836601316
+  ],
+  "male|prawda_TRh-heur_przyrostu|L:(((y*z)*(z*y))*x)=(y*x)|koncowe": [
+   -0.03333333333333333,
+   -0.1,
+   0.0
+  ],
+  "male|prawda_TRh_orb-heur_przyrostu|L:(((y*z)*(z*y))*x)=(y*x)|pole": [
+   0.4903112052117738,
+   0.33249749262174355,
+   0.656899010995148
+  ],
+  "male|prawda_TRh_orb-heur_przyrostu|L:(((y*z)*(z*y))*x)=(y*x)|stale_okno": [
+   0.22352941176470592,
+   0.12287581699346409,
+   0.32908496732026127
+  ],
+  "male|prawda_TRh_orb-heur_przyrostu|L:(((y*z)*(z*y))*x)=(y*x)|koncowe": [
+   -0.03333333333333333,
+   -0.1,
+   0.0
+  ],
+  "male|sym_F-heur_przyrostu|L:(((y*z)*(z*y))*x)=(y*x)|pole": [
+   0.1328213642244201,
+   0.007732966547462775,
+   0.26322423414163343
+  ],
+  "male|sym_F-heur_przyrostu|L:(((y*z)*(z*y))*x)=(y*x)|stale_okno": [
+   0.03660130718954259,
+   -0.06274509803921559,
+   0.12909313725490196
+  ],
+  "male|sym_F-heur_przyrostu|L:(((y*z)*(z*y))*x)=(y*x)|koncowe": [
+   -0.06666666666666667,
+   -0.16666666666666666,
+   0.0
+  ],
+  "male|sym_E-heur_przyrostu|L:(((y*z)*(z*y))*x)=(y*x)|pole": [
+   0.054771533043621576,
+   -0.04292636027040734,
+   0.15148460355259644
+  ],
+  "male|sym_E-heur_przyrostu|L:(((y*z)*(z*y))*x)=(y*x)|stale_okno": [
+   0.027450980392156824,
+   -0.022549019607843175,
+   0.07908496732026134
+  ],
+  "male|sym_E-heur_przyrostu|L:(((y*z)*(z*y))*x)=(y*x)|koncowe": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "male|prz_sym-heur_grafu|L:(((y*z)*(z*y))*x)=(y*x)|pole": [
+   2.561932593975574,
+   2.056398508087771,
+   3.0997230065057932
+  ],
+  "male|prz_sym-heur_grafu|L:(((y*z)*(z*y))*x)=(y*x)|stale_okno": [
+   1.4415032679738564,
+   1.0927941176470588,
+   1.8189624183006532
+  ],
+  "male|prz_sym-heur_grafu|L:(((y*z)*(z*y))*x)=(y*x)|koncowe": [
+   0.03333333333333333,
+   -0.06666666666666667,
+   0.16666666666666666
+  ],
+  "male|heur_przyrostu-heur_grafu|L:(((y*z)*(z*y))*x)=(y*x)|pole": [
+   2.1370778249881095,
+   1.6754064895602039,
+   2.6297425926781126
+  ],
+  "male|heur_przyrostu-heur_grafu|L:(((y*z)*(z*y))*x)=(y*x)|stale_okno": [
+   1.2330065359477125,
+   0.9284313725490198,
+   1.5627450980392157
+  ],
+  "male|heur_przyrostu-heur_grafu|L:(((y*z)*(z*y))*x)=(y*x)|koncowe": [
+   0.06666666666666667,
+   0.0,
+   0.16666666666666666
+  ],
+  "male|wyrocznia_przyrostu-prz_sym|L:(((y*z)*(z*y))*x)=(y*x)|pole": [
+   0.9838719132883825,
+   0.6093514897176011,
+   1.4162582249185636
+  ],
+  "male|wyrocznia_przyrostu-prz_sym|L:(((y*z)*(z*y))*x)=(y*x)|stale_okno": [
+   0.48529411764705893,
+   0.29542483660130714,
+   0.7065359477124186
+  ],
+  "male|wyrocznia_przyrostu-prz_sym|L:(((y*z)*(z*y))*x)=(y*x)|koncowe": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "male|ulamek_luki|L:(((y*z)*(z*y))*x)=(y*x)": 0.31694966827189114,
+  "male|ulamek_prawdy_orb|L:(((y*z)*(z*y))*x)=(y*x)": 0.9372199321142669,
+  "male|prz_sym-heur_przyrostu|L:(((y*z)*y)*z)=(y*(z*y))|pole": [
+   1.1966114713630598,
+   0.9659634715761763,
+   1.4393743593483133
+  ],
+  "male|prz_sym-heur_przyrostu|L:(((y*z)*y)*z)=(y*(z*y))|stale_okno": [
+   0.8637254901960782,
+   0.6829983660130707,
+   1.0594771241830068
+  ],
+  "male|prz_sym-heur_przyrostu|L:(((y*z)*y)*z)=(y*(z*y))|koncowe": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "male|wyrocznia_przyrostu-heur_przyrostu|L:(((y*z)*y)*z)=(y*(z*y))|pole": [
+   2.1221763062256267,
+   1.819280197962243,
+   2.430057063895263
+  ],
+  "male|wyrocznia_przyrostu-heur_przyrostu|L:(((y*z)*y)*z)=(y*(z*y))|stale_okno": [
+   1.5196078431372555,
+   1.263717320261438,
+   1.7849673202614382
+  ],
+  "male|wyrocznia_przyrostu-heur_przyrostu|L:(((y*z)*y)*z)=(y*(z*y))|koncowe": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "male|prawda_TRh-heur_przyrostu|L:(((y*z)*y)*z)=(y*(z*y))|pole": [
+   1.133153665899061,
+   0.897397111329125,
+   1.3784988324704752
+  ],
+  "male|prawda_TRh-heur_przyrostu|L:(((y*z)*y)*z)=(y*(z*y))|stale_okno": [
+   0.8568627450980394,
+   0.6542401960784311,
+   1.0768055555555558
+  ],
+  "male|prawda_TRh-heur_przyrostu|L:(((y*z)*y)*z)=(y*(z*y))|koncowe": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "male|prawda_TRh_orb-heur_przyrostu|L:(((y*z)*y)*z)=(y*(z*y))|pole": [
+   1.2145972348481209,
+   0.9750593402025262,
+   1.4661981635966335
+  ],
+  "male|prawda_TRh_orb-heur_przyrostu|L:(((y*z)*y)*z)=(y*(z*y))|stale_okno": [
+   0.9078431372549022,
+   0.7052287581699349,
+   1.1300653594771244
+  ],
+  "male|prawda_TRh_orb-heur_przyrostu|L:(((y*z)*y)*z)=(y*(z*y))|koncowe": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "male|sym_F-heur_przyrostu|L:(((y*z)*y)*z)=(y*(z*y))|pole": [
+   0.9755221646063716,
+   0.7654136365591057,
+   1.192602803470534
+  ],
+  "male|sym_F-heur_przyrostu|L:(((y*z)*y)*z)=(y*(z*y))|stale_okno": [
+   0.7101307189542488,
+   0.5454248366013074,
+   0.8823529411764713
+  ],
+  "male|sym_F-heur_przyrostu|L:(((y*z)*y)*z)=(y*(z*y))|koncowe": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "male|sym_E-heur_przyrostu|L:(((y*z)*y)*z)=(y*(z*y))|pole": [
+   0.8644408980124482,
+   0.6722037145401875,
+   1.0711157564766167
+  ],
+  "male|sym_E-heur_przyrostu|L:(((y*z)*y)*z)=(y*(z*y))|stale_okno": [
+   0.6215686274509805,
+   0.4745098039215688,
+   0.7826879084967322
+  ],
+  "male|sym_E-heur_przyrostu|L:(((y*z)*y)*z)=(y*(z*y))|koncowe": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "male|prz_sym-heur_grafu|L:(((y*z)*y)*z)=(y*(z*y))|pole": [
+   4.610382502359406,
+   4.104085889995633,
+   5.120678253125136
+  ],
+  "male|prz_sym-heur_grafu|L:(((y*z)*y)*z)=(y*(z*y))|stale_okno": [
+   3.386928104575163,
+   2.9352859477124187,
+   3.8794199346405236
+  ],
+  "male|prz_sym-heur_grafu|L:(((y*z)*y)*z)=(y*(z*y))|koncowe": [
+   0.21666666666666667,
+   0.0,
+   0.5166666666666667
+  ],
+  "male|heur_przyrostu-heur_grafu|L:(((y*z)*y)*z)=(y*(z*y))|pole": [
+   3.4272977402924973,
+   3.0016991504565005,
+   3.8541413941205094
+  ],
+  "male|heur_przyrostu-heur_grafu|L:(((y*z)*y)*z)=(y*(z*y))|stale_okno": [
+   2.523202614379085,
+   2.1640522875816997,
+   2.900008169934641
+  ],
+  "male|heur_przyrostu-heur_grafu|L:(((y*z)*y)*z)=(y*(z*y))|koncowe": [
+   0.21666666666666667,
+   0.0,
+   0.5166666666666667
+  ],
+  "male|wyrocznia_przyrostu-prz_sym|L:(((y*z)*y)*z)=(y*(z*y))|pole": [
+   0.8950053646986659,
+   0.6272927485606787,
+   1.1444292163553254
+  ],
+  "male|wyrocznia_przyrostu-prz_sym|L:(((y*z)*y)*z)=(y*(z*y))|stale_okno": [
+   0.655882352941177,
+   0.4584885620915035,
+   0.8467320261437907
+  ],
+  "male|wyrocznia_przyrostu-prz_sym|L:(((y*z)*y)*z)=(y*(z*y))|koncowe": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "male|ulamek_luki|L:(((y*z)*y)*z)=(y*(z*y))": 0.563860536870888,
+  "male|ulamek_prawdy_orb|L:(((y*z)*y)*z)=(y*(z*y))": 0.9851919937169048,
+  "male|prz_sym-heur_przyrostu|L:(((y*y)*z)*(y*z))=z|pole": [
+   0.17526339165688942,
+   0.1135864493519999,
+   0.24152714741397374
+  ],
+  "male|prz_sym-heur_przyrostu|L:(((y*y)*z)*(y*z))=z|stale_okno": [
+   0.1101307189542481,
+   0.07026143790849661,
+   0.15229575163398668
+  ],
+  "male|prz_sym-heur_przyrostu|L:(((y*y)*z)*(y*z))=z|koncowe": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "male|wyrocznia_przyrostu-heur_przyrostu|L:(((y*y)*z)*(y*z))=z|pole": [
+   0.2581243776406179,
+   0.17873768322762706,
+   0.34454928192560885
+  ],
+  "male|wyrocznia_przyrostu-heur_przyrostu|L:(((y*y)*z)*(y*z))=z|stale_okno": [
+   0.17647058823529374,
+   0.11928104575163369,
+   0.24183006535947657
+  ],
+  "male|wyrocznia_przyrostu-heur_przyrostu|L:(((y*y)*z)*(y*z))=z|koncowe": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "male|prawda_TRh-heur_przyrostu|L:(((y*y)*z)*(y*z))=z|pole": [
+   -0.1702674865110835,
+   -0.25931969180379894,
+   -0.0952493276629938
+  ],
+  "male|prawda_TRh-heur_przyrostu|L:(((y*y)*z)*(y*z))=z|stale_okno": [
+   -0.12091503267973837,
+   -0.18823529411764686,
+   -0.06503267973856192
+  ],
+  "male|prawda_TRh-heur_przyrostu|L:(((y*y)*z)*(y*z))=z|koncowe": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "male|prawda_TRh_orb-heur_przyrostu|L:(((y*y)*z)*(y*z))=z|pole": [
+   0.11951557064669421,
+   0.05229332698739065,
+   0.1921870575710189
+  ],
+  "male|prawda_TRh_orb-heur_przyrostu|L:(((y*y)*z)*(y*z))=z|stale_okno": [
+   0.06633986928104564,
+   0.02287581699346397,
+   0.11176470588235267
+  ],
+  "male|prawda_TRh_orb-heur_przyrostu|L:(((y*y)*z)*(y*z))=z|koncowe": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "male|sym_F-heur_przyrostu|L:(((y*y)*z)*(y*z))=z|pole": [
+   -0.15367872250717785,
+   -0.2307045182187016,
+   -0.08780904477847443
+  ],
+  "male|sym_F-heur_przyrostu|L:(((y*y)*z)*(y*z))=z|stale_okno": [
+   -0.10620915032679719,
+   -0.16078431372548999,
+   -0.05947712418300644
+  ],
+  "male|sym_F-heur_przyrostu|L:(((y*y)*z)*(y*z))=z|koncowe": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "male|sym_E-heur_przyrostu|L:(((y*y)*z)*(y*z))=z|pole": [
+   0.025211218547931877,
+   -0.0020222793548762942,
+   0.05459972903259457
+  ],
+  "male|sym_E-heur_przyrostu|L:(((y*y)*z)*(y*z))=z|stale_okno": [
+   0.013725490196078383,
+   -0.004575163398693031,
+   0.032352941176470654
+  ],
+  "male|sym_E-heur_przyrostu|L:(((y*y)*z)*(y*z))=z|koncowe": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "male|prz_sym-heur_grafu|L:(((y*y)*z)*(y*z))=z|pole": [
+   6.483052604659838,
+   6.188098533784509,
+   6.7847667070974005
+  ],
+  "male|prz_sym-heur_grafu|L:(((y*y)*z)*(y*z))=z|stale_okno": [
+   4.052614379084968,
+   3.8068545751633986,
+   4.309166666666666
+  ],
+  "male|prz_sym-heur_grafu|L:(((y*y)*z)*(y*z))=z|koncowe": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "male|heur_przyrostu-heur_grafu|L:(((y*y)*z)*(y*z))=z|pole": [
+   6.322827058045548,
+   6.015325375004235,
+   6.631517668689623
+  ],
+  "male|heur_przyrostu-heur_grafu|L:(((y*y)*z)*(y*z))=z|stale_okno": [
+   3.942483660130719,
+   3.698366013071896,
+   4.191511437908497
+  ],
+  "male|heur_przyrostu-heur_grafu|L:(((y*y)*z)*(y*z))=z|koncowe": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "male|wyrocznia_przyrostu-prz_sym|L:(((y*y)*z)*(y*z))=z|pole": [
+   0.08245550072586821,
+   0.03348467927239171,
+   0.14317753223157811
+  ],
+  "male|wyrocznia_przyrostu-prz_sym|L:(((y*y)*z)*(y*z))=z|stale_okno": [
+   0.06633986928104564,
+   0.02614379084967311,
+   0.11633986928104563
+  ],
+  "male|wyrocznia_przyrostu-prz_sym|L:(((y*y)*z)*(y*z))=z|koncowe": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "male|ulamek_luki|L:(((y*y)*z)*(y*z))=z": 0.6789881423013273,
+  "male|ulamek_prawdy_orb|L:(((y*y)*z)*(y*z))=z": 1.4664481850234732,
+  "male|prz_sym-heur_przyrostu|L:((z*(y*x))*x)=(z*(y*(y*x)))|pole": [
+   0.9433579983436554,
+   0.7874737167476725,
+   1.1024565895416116
+  ],
+  "male|prz_sym-heur_przyrostu|L:((z*(y*x))*x)=(z*(y*(y*x)))|stale_okno": [
+   0.4356209150326797,
+   0.31209150326797397,
+   0.5921650326797383
+  ],
+  "male|prz_sym-heur_przyrostu|L:((z*(y*x))*x)=(z*(y*(y*x)))|koncowe": [
+   0.08333333333333333,
+   0.0,
+   0.25
+  ],
+  "male|wyrocznia_przyrostu-heur_przyrostu|L:((z*(y*x))*x)=(z*(y*(y*x)))|pole": [
+   1.2076449284617194,
+   0.9878175990276348,
+   1.431183842249346
+  ],
+  "male|wyrocznia_przyrostu-heur_przyrostu|L:((z*(y*x))*x)=(z*(y*(y*x)))|stale_okno": [
+   0.5464052287581699,
+   0.39640522875817,
+   0.7238562091503267
+  ],
+  "male|wyrocznia_przyrostu-heur_przyrostu|L:((z*(y*x))*x)=(z*(y*(y*x)))|koncowe": [
+   0.08333333333333333,
+   0.0,
+   0.25
+  ],
+  "male|prawda_TRh-heur_przyrostu|L:((z*(y*x))*x)=(z*(y*(y*x)))|pole": [
+   1.1288338979261499,
+   0.9202384238173602,
+   1.3393045082364945
+  ],
+  "male|prawda_TRh-heur_przyrostu|L:((z*(y*x))*x)=(z*(y*(y*x)))|stale_okno": [
+   0.5045751633986929,
+   0.36698529411764685,
+   0.6751633986928103
+  ],
+  "male|prawda_TRh-heur_przyrostu|L:((z*(y*x))*x)=(z*(y*(y*x)))|koncowe": [
+   0.08333333333333333,
+   0.0,
+   0.25
+  ],
+  "male|prawda_TRh_orb-heur_przyrostu|L:((z*(y*x))*x)=(z*(y*(y*x)))|pole": [
+   1.1659061117229028,
+   0.9556163268386375,
+   1.3783684211930018
+  ],
+  "male|prawda_TRh_orb-heur_przyrostu|L:((z*(y*x))*x)=(z*(y*(y*x)))|stale_okno": [
+   0.519281045751634,
+   0.38039215686274497,
+   0.6892156862745095
+  ],
+  "male|prawda_TRh_orb-heur_przyrostu|L:((z*(y*x))*x)=(z*(y*(y*x)))|koncowe": [
+   0.08333333333333333,
+   0.0,
+   0.25
+  ],
+  "male|sym_F-heur_przyrostu|L:((z*(y*x))*x)=(z*(y*(y*x)))|pole": [
+   0.9034528242866545,
+   0.7511529148795142,
+   1.059185718228789
+  ],
+  "male|sym_F-heur_przyrostu|L:((z*(y*x))*x)=(z*(y*(y*x)))|stale_okno": [
+   0.4176470588235291,
+   0.2983660130718955,
+   0.5696160130718947
+  ],
+  "male|sym_F-heur_przyrostu|L:((z*(y*x))*x)=(z*(y*(y*x)))|koncowe": [
+   0.08333333333333333,
+   0.0,
+   0.25
+  ],
+  "male|sym_E-heur_przyrostu|L:((z*(y*x))*x)=(z*(y*(y*x)))|pole": [
+   0.739160333111241,
+   0.5956965464888666,
+   0.8875531862151116
+  ],
+  "male|sym_E-heur_przyrostu|L:((z*(y*x))*x)=(z*(y*(y*x)))|stale_okno": [
+   0.36241830065359454,
+   0.24901960784313684,
+   0.5094771241830063
+  ],
+  "male|sym_E-heur_przyrostu|L:((z*(y*x))*x)=(z*(y*(y*x)))|koncowe": [
+   0.08333333333333333,
+   0.0,
+   0.25
+  ],
+  "male|prz_sym-heur_grafu|L:((z*(y*x))*x)=(z*(y*(y*x)))|pole": [
+   1.6835962360817038,
+   1.3266659668441831,
+   2.074092893552708
+  ],
+  "male|prz_sym-heur_grafu|L:((z*(y*x))*x)=(z*(y*(y*x)))|stale_okno": [
+   0.8875816993464051,
+   0.5869199346405221,
+   1.237916666666666
+  ],
+  "male|prz_sym-heur_grafu|L:((z*(y*x))*x)=(z*(y*(y*x)))|koncowe": [
+   0.13333333333333333,
+   0.0,
+   0.35
+  ],
+  "male|heur_przyrostu-heur_grafu|L:((z*(y*x))*x)=(z*(y*(y*x)))|pole": [
+   0.7440646457809563,
+   0.4398064850043902,
+   1.094112308583714
+  ],
+  "male|heur_przyrostu-heur_grafu|L:((z*(y*x))*x)=(z*(y*(y*x)))|stale_okno": [
+   0.45196078431372533,
+   0.22286764705882284,
+   0.7366013071895419
+  ],
+  "male|heur_przyrostu-heur_grafu|L:((z*(y*x))*x)=(z*(y*(y*x)))|koncowe": [
+   0.05,
+   0.0,
+   0.13333333333333333
+  ],
+  "male|wyrocznia_przyrostu-prz_sym|L:((z*(y*x))*x)=(z*(y*(y*x)))|pole": [
+   0.2624439579756009,
+   0.17147875172606034,
+   0.35862357403428946
+  ],
+  "male|wyrocznia_przyrostu-prz_sym|L:((z*(y*x))*x)=(z*(y*(y*x)))|stale_okno": [
+   0.11078431372549022,
+   0.07091503267973884,
+   0.15326797385620844
+  ],
+  "male|wyrocznia_przyrostu-prz_sym|L:((z*(y*x))*x)=(z*(y*(y*x)))|koncowe": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "male|ulamek_luki|L:((z*(y*x))*x)=(z*(y*(y*x)))": 0.7811551028871467,
+  "male|ulamek_prawdy_orb|L:((z*(y*x))*x)=(z*(y*(y*x)))": 0.809120038790791,
+  "male|prz_sym-heur_przyrostu|L:((y*z)*z)=(y*(y*z))|pole": [
+   3.3172459772396947,
+   3.028267142457685,
+   3.611477903573655
+  ],
+  "male|prz_sym-heur_przyrostu|L:((y*z)*z)=(y*(y*z))|stale_okno": [
+   2.350326797385621,
+   2.0784232026143785,
+   2.623202614379084
+  ],
+  "male|prz_sym-heur_przyrostu|L:((y*z)*z)=(y*(y*z))|koncowe": [
+   0.03333333333333333,
+   -0.05,
+   0.15
+  ],
+  "male|wyrocznia_przyrostu-heur_przyrostu|L:((y*z)*z)=(y*(y*z))|pole": [
+   3.48250919243548,
+   3.1554244677945285,
+   3.8191971593329757
+  ],
+  "male|wyrocznia_przyrostu-heur_przyrostu|L:((y*z)*z)=(y*(y*z))|stale_okno": [
+   2.495098039215686,
+   2.1741584967320255,
+   2.8402042483660117
+  ],
+  "male|wyrocznia_przyrostu-heur_przyrostu|L:((y*z)*z)=(y*(y*z))|koncowe": [
+   0.06666666666666667,
+   0.0,
+   0.2
+  ],
+  "male|prawda_TRh-heur_przyrostu|L:((y*z)*z)=(y*(y*z))|pole": [
+   2.9409529950890447,
+   2.6477310690452245,
+   3.2421869694413616
+  ],
+  "male|prawda_TRh-heur_przyrostu|L:((y*z)*z)=(y*(y*z))|stale_okno": [
+   2.093464052287582,
+   1.8290767973856203,
+   2.3637336601307193
+  ],
+  "male|prawda_TRh-heur_przyrostu|L:((y*z)*z)=(y*(y*z))|koncowe": [
+   0.06666666666666667,
+   0.0,
+   0.2
+  ],
+  "male|prawda_TRh_orb-heur_przyrostu|L:((y*z)*z)=(y*(y*z))|pole": [
+   3.3542727266841865,
+   3.055322727249598,
+   3.6570819829732333
+  ],
+  "male|prawda_TRh_orb-heur_przyrostu|L:((y*z)*z)=(y*(y*z))|stale_okno": [
+   2.3849673202614374,
+   2.1012990196078425,
+   2.671895424836601
+  ],
+  "male|prawda_TRh_orb-heur_przyrostu|L:((y*z)*z)=(y*(y*z))|koncowe": [
+   0.06666666666666667,
+   0.0,
+   0.2
+  ],
+  "male|sym_F-heur_przyrostu|L:((y*z)*z)=(y*(y*z))|pole": [
+   2.9173099596550376,
+   2.629887283524937,
+   3.2074157871620237
+  ],
+  "male|sym_F-heur_przyrostu|L:((y*z)*z)=(y*(y*z))|stale_okno": [
+   2.069607843137255,
+   1.815032679738562,
+   2.325187908496732
+  ],
+  "male|sym_F-heur_przyrostu|L:((y*z)*z)=(y*(y*z))|koncowe": [
+   0.05,
+   0.0,
+   0.15
+  ],
+  "male|sym_E-heur_przyrostu|L:((y*z)*z)=(y*(y*z))|pole": [
+   1.4389919840986523,
+   1.2245720594260603,
+   1.6608743541514295
+  ],
+  "male|sym_E-heur_przyrostu|L:((y*z)*z)=(y*(y*z))|stale_okno": [
+   1.0352941176470587,
+   0.8604411764705876,
+   1.2189787581699347
+  ],
+  "male|sym_E-heur_przyrostu|L:((y*z)*z)=(y*(y*z))|koncowe": [
+   0.016666666666666666,
+   -0.05,
+   0.1
+  ],
+  "male|prz_sym-heur_grafu|L:((y*z)*z)=(y*(y*z))|pole": [
+   5.141782328393879,
+   4.792745874523908,
+   5.4846827730495
+  ],
+  "male|prz_sym-heur_grafu|L:((y*z)*z)=(y*(y*z))|stale_okno": [
+   3.6866013071895423,
+   3.3238480392156857,
+   4.064052287581699
+  ],
+  "male|prz_sym-heur_grafu|L:((y*z)*z)=(y*(y*z))|koncowe": [
+   0.21666666666666667,
+   0.0,
+   0.5
+  ],
+  "male|heur_przyrostu-heur_grafu|L:((y*z)*z)=(y*(y*z))|pole": [
+   1.8509317682318842,
+   1.6673882277158747,
+   2.040288442864899
+  ],
+  "male|heur_przyrostu-heur_grafu|L:((y*z)*z)=(y*(y*z))|stale_okno": [
+   1.3362745098039217,
+   1.1764705882352942,
+   1.517982026143792
+  ],
+  "male|heur_przyrostu-heur_grafu|L:((y*z)*z)=(y*(y*z))|koncowe": [
+   0.18333333333333332,
+   0.0,
+   0.45
+  ],
+  "male|wyrocznia_przyrostu-prz_sym|L:((y*z)*z)=(y*(y*z))|pole": [
+   0.16195742864887125,
+   0.04241447590158399,
+   0.3157441744813869
+  ],
+  "male|wyrocznia_przyrostu-prz_sym|L:((y*z)*z)=(y*(y*z))|stale_okno": [
+   0.14477124183006537,
+   0.03300653594771248,
+   0.2885702614379088
+  ],
+  "male|wyrocznia_przyrostu-prz_sym|L:((y*z)*z)=(y*(y*z))|koncowe": [
+   0.03333333333333333,
+   0.0,
+   0.08333333333333333
+  ],
+  "male|ulamek_luki|L:((y*z)*z)=(y*(y*z))": 0.9525447870877811,
+  "male|ulamek_prawdy_orb|L:((y*z)*z)=(y*(y*z))": 0.988961318157008,
+  "male|prz_sym-heur_przyrostu|L:(z*(y*y))=((z*(x*z))*y)|pole": [
+   1.1071983970960677,
+   0.8906584359682642,
+   1.3317396704766669
+  ],
+  "male|prz_sym-heur_przyrostu|L:(z*(y*y))=((z*(x*z))*y)|stale_okno": [
+   0.4604575163398696,
+   0.33921568627450976,
+   0.5908496732026151
+  ],
+  "male|prz_sym-heur_przyrostu|L:(z*(y*y))=((z*(x*z))*y)|koncowe": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "male|wyrocznia_przyrostu-heur_przyrostu|L:(z*(y*y))=((z*(x*z))*y)|pole": [
+   1.1385733322788525,
+   0.9161713246525408,
+   1.368912272493093
+  ],
+  "male|wyrocznia_przyrostu-heur_przyrostu|L:(z*(y*y))=((z*(x*z))*y)|stale_okno": [
+   0.4751633986928109,
+   0.35031862745098036,
+   0.6094771241830073
+  ],
+  "male|wyrocznia_przyrostu-heur_przyrostu|L:(z*(y*y))=((z*(x*z))*y)|koncowe": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "male|prawda_TRh-heur_przyrostu|L:(z*(y*y))=((z*(x*z))*y)|pole": [
+   0.9258935195296322,
+   0.729768809961062,
+   1.1280690319542515
+  ],
+  "male|prawda_TRh-heur_przyrostu|L:(z*(y*y))=((z*(x*z))*y)|stale_okno": [
+   0.39019607843137294,
+   0.2836601307189548,
+   0.5049019607843139
+  ],
+  "male|prawda_TRh-heur_przyrostu|L:(z*(y*y))=((z*(x*z))*y)|koncowe": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "male|prawda_TRh_orb-heur_przyrostu|L:(z*(y*y))=((z*(x*z))*y)|pole": [
+   1.1385733322788525,
+   0.9161713246525408,
+   1.368912272493093
+  ],
+  "male|prawda_TRh_orb-heur_przyrostu|L:(z*(y*y))=((z*(x*z))*y)|stale_okno": [
+   0.4751633986928109,
+   0.35031862745098036,
+   0.6094771241830073
+  ],
+  "male|prawda_TRh_orb-heur_przyrostu|L:(z*(y*y))=((z*(x*z))*y)|koncowe": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "male|sym_F-heur_przyrostu|L:(z*(y*y))=((z*(x*z))*y)|pole": [
+   0.9071982000527791,
+   0.7148238449103234,
+   1.1048135534445036
+  ],
+  "male|sym_F-heur_przyrostu|L:(z*(y*y))=((z*(x*z))*y)|stale_okno": [
+   0.38006535947712455,
+   0.27647058823529524,
+   0.49183006535947726
+  ],
+  "male|sym_F-heur_przyrostu|L:(z*(y*y))=((z*(x*z))*y)|koncowe": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "male|sym_E-heur_przyrostu|L:(z*(y*y))=((z*(x*z))*y)|pole": [
+   0.4816474773144781,
+   0.37833162245900964,
+   0.5882954513557388
+  ],
+  "male|sym_E-heur_przyrostu|L:(z*(y*y))=((z*(x*z))*y)|stale_okno": [
+   0.19509803921568672,
+   0.14444444444444487,
+   0.24836601307189657
+  ],
+  "male|sym_E-heur_przyrostu|L:(z*(y*y))=((z*(x*z))*y)|koncowe": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "male|prz_sym-heur_grafu|L:(z*(y*y))=((z*(x*z))*y)|pole": [
+   2.581607760073111,
+   2.1511095404267304,
+   3.0390147706062054
+  ],
+  "male|prz_sym-heur_grafu|L:(z*(y*y))=((z*(x*z))*y)|stale_okno": [
+   1.1732026143790852,
+   0.8829983660130716,
+   1.5003513071895427
+  ],
+  "male|prz_sym-heur_grafu|L:(z*(y*y))=((z*(x*z))*y)|koncowe": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "male|heur_przyrostu-heur_grafu|L:(z*(y*y))=((z*(x*z))*y)|pole": [
+   1.5094588535046753,
+   1.1495785740126048,
+   1.9198926924006856
+  ],
+  "male|heur_przyrostu-heur_grafu|L:(z*(y*y))=((z*(x*z))*y)|stale_okno": [
+   0.7127450980392154,
+   0.4856127450980385,
+   0.9872630718954246
+  ],
+  "male|heur_przyrostu-heur_grafu|L:(z*(y*y))=((z*(x*z))*y)|koncowe": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "male|wyrocznia_przyrostu-prz_sym|L:(z*(y*y))=((z*(x*z))*y)|pole": [
+   0.03129139299397916,
+   0.0071428571428570585,
+   0.06183052818828673
+  ],
+  "male|wyrocznia_przyrostu-prz_sym|L:(z*(y*y))=((z*(x*z))*y)|stale_okno": [
+   0.014705882352941301,
+   0.002287581699346575,
+   0.029738562091503457
+  ],
+  "male|wyrocznia_przyrostu-prz_sym|L:(z*(y*y))=((z*(x*z))*y)|koncowe": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "male|ulamek_luki|L:(z*(y*y))=((z*(x*z))*y)": 0.9724436412716712,
+  "male|ulamek_prawdy_orb|L:(z*(y*y))=((z*(x*z))*y)": 0.9724436412716712,
+  "male|prz_sym-heur_przyrostu|L:(y*((z*y)*(x*y)))=((y*x)*y)|pole": [
+   0.4545691177853693,
+   0.35142983614292295,
+   0.5627477445656034
+  ],
+  "male|prz_sym-heur_przyrostu|L:(y*((z*y)*(x*y)))=((y*x)*y)|stale_okno": [
+   0.15261437908496767,
+   0.11209150326797358,
+   0.1983660130718956
+  ],
+  "male|prz_sym-heur_przyrostu|L:(y*((z*y)*(x*y)))=((y*x)*y)|koncowe": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "male|wyrocznia_przyrostu-heur_przyrostu|L:(y*((z*y)*(x*y)))=((y*x)*y)|pole": [
+   0.9590476758491226,
+   0.7914952823431439,
+   1.1242394088239687
+  ],
+  "male|wyrocznia_przyrostu-heur_przyrostu|L:(y*((z*y)*(x*y)))=((y*x)*y)|stale_okno": [
+   0.33431372549019633,
+   0.2545751633986931,
+   0.42222222222222217
+  ],
+  "male|wyrocznia_przyrostu-heur_przyrostu|L:(y*((z*y)*(x*y)))=((y*x)*y)|koncowe": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "male|prawda_TRh-heur_przyrostu|L:(y*((z*y)*(x*y)))=((y*x)*y)|pole": [
+   0.8609941902004258,
+   0.6873204599848621,
+   1.0350665937588133
+  ],
+  "male|prawda_TRh-heur_przyrostu|L:(y*((z*y)*(x*y)))=((y*x)*y)|stale_okno": [
+   0.2954248366013072,
+   0.20980392156862723,
+   0.3866013071895424
+  ],
+  "male|prawda_TRh-heur_przyrostu|L:(y*((z*y)*(x*y)))=((y*x)*y)|koncowe": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "male|prawda_TRh_orb-heur_przyrostu|L:(y*((z*y)*(x*y)))=((y*x)*y)|pole": [
+   0.882657138731649,
+   0.7174249595656976,
+   1.0491960282486479
+  ],
+  "male|prawda_TRh_orb-heur_przyrostu|L:(y*((z*y)*(x*y)))=((y*x)*y)|stale_okno": [
+   0.3091503267973856,
+   0.23039215686274492,
+   0.39477124183006546
+  ],
+  "male|prawda_TRh_orb-heur_przyrostu|L:(y*((z*y)*(x*y)))=((y*x)*y)|koncowe": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "male|sym_F-heur_przyrostu|L:(y*((z*y)*(x*y)))=((y*x)*y)|pole": [
+   0.4161028241921093,
+   0.31514441768529317,
+   0.5227452127233675
+  ],
+  "male|sym_F-heur_przyrostu|L:(y*((z*y)*(x*y)))=((y*x)*y)|stale_okno": [
+   0.1359477124183007,
+   0.09673202614379098,
+   0.17908496732026136
+  ],
+  "male|sym_F-heur_przyrostu|L:(y*((z*y)*(x*y)))=((y*x)*y)|koncowe": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "male|sym_E-heur_przyrostu|L:(y*((z*y)*(x*y)))=((y*x)*y)|pole": [
+   0.32844943524235515,
+   0.24247524794191372,
+   0.4197959942743723
+  ],
+  "male|sym_E-heur_przyrostu|L:(y*((z*y)*(x*y)))=((y*x)*y)|stale_okno": [
+   0.10751633986928137,
+   0.07385620915032672,
+   0.14445261437908608
+  ],
+  "male|sym_E-heur_przyrostu|L:(y*((z*y)*(x*y)))=((y*x)*y)|koncowe": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "male|prz_sym-heur_grafu|L:(y*((z*y)*(x*y)))=((y*x)*y)|pole": [
+   1.2699977304697052,
+   0.9588653791140729,
+   1.6273164032293441
+  ],
+  "male|prz_sym-heur_grafu|L:(y*((z*y)*(x*y)))=((y*x)*y)|stale_okno": [
+   0.529411764705882,
+   0.3414950980392149,
+   0.7581699346405232
+  ],
+  "male|prz_sym-heur_grafu|L:(y*((z*y)*(x*y)))=((y*x)*y)|koncowe": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "male|heur_przyrostu-heur_grafu|L:(y*((z*y)*(x*y)))=((y*x)*y)|pole": [
+   0.8213073667800661,
+   0.5021067931803784,
+   1.1921339214685718
+  ],
+  "male|heur_przyrostu-heur_grafu|L:(y*((z*y)*(x*y)))=((y*x)*y)|stale_okno": [
+   0.3767973856209144,
+   0.20032679738562045,
+   0.5944526143790846
+  ],
+  "male|heur_przyrostu-heur_grafu|L:(y*((z*y)*(x*y)))=((y*x)*y)|koncowe": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "male|wyrocznia_przyrostu-prz_sym|L:(y*((z*y)*(x*y)))=((y*x)*y)|pole": [
+   0.5009043190982098,
+   0.38669200071049464,
+   0.6173194749840051
+  ],
+  "male|wyrocznia_przyrostu-prz_sym|L:(y*((z*y)*(x*y)))=((y*x)*y)|stale_okno": [
+   0.18169934640522864,
+   0.12679738562091517,
+   0.2447712418300648
+  ],
+  "male|wyrocznia_przyrostu-prz_sym|L:(y*((z*y)*(x*y)))=((y*x)*y)|koncowe": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "male|ulamek_luki|L:(y*((z*y)*(x*y)))=((y*x)*y)": 0.47397968759259274,
+  "male|ulamek_prawdy_orb|L:(y*((z*y)*(x*y)))=((y*x)*y)": 0.515000783247016,
+  "male|prz_sym-heur_przyrostu|L:(y*(((x*y)*z)*y))=((z*z)*y)|pole": [
+   0.4456291505836782,
+   0.3409890552612587,
+   0.5589884140475033
+  ],
+  "male|prz_sym-heur_przyrostu|L:(y*(((x*y)*z)*y))=((z*z)*y)|stale_okno": [
+   0.1578431372549011,
+   0.11012254901960672,
+   0.21666666666666548
+  ],
+  "male|prz_sym-heur_przyrostu|L:(y*(((x*y)*z)*y))=((z*z)*y)|koncowe": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "male|wyrocznia_przyrostu-heur_przyrostu|L:(y*(((x*y)*z)*y))=((z*z)*y)|pole": [
+   0.4619917901371072,
+   0.3535962403502071,
+   0.576884282574007
+  ],
+  "male|wyrocznia_przyrostu-heur_przyrostu|L:(y*(((x*y)*z)*y))=((z*z)*y)|stale_okno": [
+   0.16339869281045658,
+   0.11437908496731926,
+   0.22287581699346315
+  ],
+  "male|wyrocznia_przyrostu-heur_przyrostu|L:(y*(((x*y)*z)*y))=((z*z)*y)|koncowe": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "male|prawda_TRh-heur_przyrostu|L:(y*(((x*y)*z)*y))=((z*z)*y)|pole": [
+   0.41308631095177295,
+   0.3188017663200515,
+   0.5098649882391968
+  ],
+  "male|prawda_TRh-heur_przyrostu|L:(y*(((x*y)*z)*y))=((z*z)*y)|stale_okno": [
+   0.14444444444444368,
+   0.10326797385620842,
+   0.1918300653594765
+  ],
+  "male|prawda_TRh-heur_przyrostu|L:(y*(((x*y)*z)*y))=((z*z)*y)|koncowe": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "male|prawda_TRh_orb-heur_przyrostu|L:(y*(((x*y)*z)*y))=((z*z)*y)|pole": [
+   0.4499283930079206,
+   0.34482476393002703,
+   0.5629269360339164
+  ],
+  "male|prawda_TRh_orb-heur_przyrostu|L:(y*(((x*y)*z)*y))=((z*z)*y)|stale_okno": [
+   0.15915032679738475,
+   0.11111111111111024,
+   0.21798202614379056
+  ],
+  "male|prawda_TRh_orb-heur_przyrostu|L:(y*(((x*y)*z)*y))=((z*z)*y)|koncowe": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "male|sym_F-heur_przyrostu|L:(y*(((x*y)*z)*y))=((z*z)*y)|pole": [
+   0.40878706852753055,
+   0.3154202753160172,
+   0.5048719931299528
+  ],
+  "male|sym_F-heur_przyrostu|L:(y*(((x*y)*z)*y))=((z*z)*y)|stale_okno": [
+   0.14313725490196003,
+   0.10228758169934586,
+   0.19052287581699226
+  ],
+  "male|sym_F-heur_przyrostu|L:(y*(((x*y)*z)*y))=((z*z)*y)|koncowe": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "male|sym_E-heur_przyrostu|L:(y*(((x*y)*z)*y))=((z*z)*y)|pole": [
+   0.36398981876826303,
+   0.2883256723496661,
+   0.43878611321473643
+  ],
+  "male|sym_E-heur_przyrostu|L:(y*(((x*y)*z)*y))=((z*z)*y)|stale_okno": [
+   0.12385620915032594,
+   0.0928022875816981,
+   0.1568709150326793
+  ],
+  "male|sym_E-heur_przyrostu|L:(y*(((x*y)*z)*y))=((z*z)*y)|koncowe": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "male|prz_sym-heur_grafu|L:(y*(((x*y)*z)*y))=((z*z)*y)|pole": [
+   1.3712903341741343,
+   1.0712032422750575,
+   1.7022056733661866
+  ],
+  "male|prz_sym-heur_grafu|L:(y*(((x*y)*z)*y))=((z*z)*y)|stale_okno": [
+   0.5058823529411752,
+   0.3490196078431359,
+   0.7114379084967306
+  ],
+  "male|prz_sym-heur_grafu|L:(y*(((x*y)*z)*y))=((z*z)*y)|koncowe": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "male|heur_przyrostu-heur_grafu|L:(y*(((x*y)*z)*y))=((z*z)*y)|pole": [
+   0.9664314222499211,
+   0.7386755944004403,
+   1.209638895869353
+  ],
+  "male|heur_przyrostu-heur_grafu|L:(y*(((x*y)*z)*y))=((z*z)*y)|stale_okno": [
+   0.34803921568627416,
+   0.23071078431372505,
+   0.4990196078431366
+  ],
+  "male|heur_przyrostu-heur_grafu|L:(y*(((x*y)*z)*y))=((z*z)*y)|koncowe": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "male|wyrocznia_przyrostu-prz_sym|L:(y*(((x*y)*z)*y))=((z*z)*y)|pole": [
+   0.014643933064985504,
+   0.002272727272727219,
+   0.03181565023670257
+  ],
+  "male|wyrocznia_przyrostu-prz_sym|L:(y*(((x*y)*z)*y))=((z*z)*y)|stale_okno": [
+   0.005555555555555477,
+   0.0009803921568626824,
+   0.011764705882353137
+  ],
+  "male|wyrocznia_przyrostu-prz_sym|L:(y*(((x*y)*z)*y))=((z*z)*y)|koncowe": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "male|ulamek_luki|L:(y*(((x*y)*z)*y))=((z*z)*y)": 0.9645824018894945,
+  "male|ulamek_prawdy_orb|L:(y*(((x*y)*z)*y))=((z*z)*y)": 0.9904446074285276,
+  "male|prz_sym-heur_przyrostu|L:((x*z)*(y*y))=((z*(y*x))*y)|pole": [
+   0.7065985258606875,
+   0.5532821147722067,
+   0.8599929937861229
+  ],
+  "male|prz_sym-heur_przyrostu|L:((x*z)*(y*y))=((z*(y*x))*y)|stale_okno": [
+   0.37712418300653544,
+   0.28725490196078407,
+   0.4683006535947707
+  ],
+  "male|prz_sym-heur_przyrostu|L:((x*z)*(y*y))=((z*(y*x))*y)|koncowe": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "male|wyrocznia_przyrostu-heur_przyrostu|L:((x*z)*(y*y))=((z*(y*x))*y)|pole": [
+   0.7376276779927766,
+   0.5420022477041813,
+   0.9313496292059943
+  ],
+  "male|wyrocznia_przyrostu-heur_przyrostu|L:((x*z)*(y*y))=((z*(y*x))*y)|stale_okno": [
+   0.41960784313725374,
+   0.30882352941176355,
+   0.5323529411764694
+  ],
+  "male|wyrocznia_przyrostu-heur_przyrostu|L:((x*z)*(y*y))=((z*(y*x))*y)|koncowe": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "male|prawda_TRh-heur_przyrostu|L:((x*z)*(y*y))=((z*(y*x))*y)|pole": [
+   0.1658290691183564,
+   -0.007867947613830908,
+   0.340020763671169
+  ],
+  "male|prawda_TRh-heur_przyrostu|L:((x*z)*(y*y))=((z*(y*x))*y)|stale_okno": [
+   0.10620915032679636,
+   0.011111111111110598,
+   0.20228758169934458
+  ],
+  "male|prawda_TRh-heur_przyrostu|L:((x*z)*(y*y))=((z*(y*x))*y)|koncowe": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "male|prawda_TRh_orb-heur_przyrostu|L:((x*z)*(y*y))=((z*(y*x))*y)|pole": [
+   0.2223261746620325,
+   0.037038856537390905,
+   0.4060325291170036
+  ],
+  "male|prawda_TRh_orb-heur_przyrostu|L:((x*z)*(y*y))=((z*(y*x))*y)|stale_okno": [
+   0.13660130718954153,
+   0.03594771241830029,
+   0.2379084967320254
+  ],
+  "male|prawda_TRh_orb-heur_przyrostu|L:((x*z)*(y*y))=((z*(y*x))*y)|koncowe": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "male|sym_F-heur_przyrostu|L:((x*z)*(y*y))=((z*(y*x))*y)|pole": [
+   0.6053036361713718,
+   0.46705482194894954,
+   0.742861252917117
+  ],
+  "male|sym_F-heur_przyrostu|L:((x*z)*(y*y))=((z*(y*x))*y)|stale_okno": [
+   0.3232026143790841,
+   0.24051470588235116,
+   0.40686274509803705
+  ],
+  "male|sym_F-heur_przyrostu|L:((x*z)*(y*y))=((z*(y*x))*y)|koncowe": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "male|sym_E-heur_przyrostu|L:((x*z)*(y*y))=((z*(y*x))*y)|pole": [
+   0.38514602739438847,
+   0.2579962674907043,
+   0.5137915848350257
+  ],
+  "male|sym_E-heur_przyrostu|L:((x*z)*(y*y))=((z*(y*x))*y)|stale_okno": [
+   0.21470588235294105,
+   0.14019607843137236,
+   0.29215686274509794
+  ],
+  "male|sym_E-heur_przyrostu|L:((x*z)*(y*y))=((z*(y*x))*y)|koncowe": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "male|prz_sym-heur_grafu|L:((x*z)*(y*y))=((z*(y*x))*y)|pole": [
+   3.292945352994011,
+   3.033892953187304,
+   3.5666313847145656
+  ],
+  "male|prz_sym-heur_grafu|L:((x*z)*(y*y))=((z*(y*x))*y)|stale_okno": [
+   1.7816993464052284,
+   1.5597957516339869,
+   2.0268055555555553
+  ],
+  "male|prz_sym-heur_grafu|L:((x*z)*(y*y))=((z*(y*x))*y)|koncowe": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "male|heur_przyrostu-heur_grafu|L:((x*z)*(y*y))=((z*(y*x))*y)|pole": [
+   2.6040655368281924,
+   2.352123263652683,
+   2.8711076124409582
+  ],
+  "male|heur_przyrostu-heur_grafu|L:((x*z)*(y*y))=((z*(y*x))*y)|stale_okno": [
+   1.404575163398693,
+   1.216666666666667,
+   1.6137254901960785
+  ],
+  "male|heur_przyrostu-heur_grafu|L:((x*z)*(y*y))=((z*(y*x))*y)|koncowe": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "male|wyrocznia_przyrostu-prz_sym|L:((x*z)*(y*y))=((z*(y*x))*y)|pole": [
+   0.032804626260618266,
+   -0.14473820679078706,
+   0.22834412914064067
+  ],
+  "male|wyrocznia_przyrostu-prz_sym|L:((x*z)*(y*y))=((z*(y*x))*y)|stale_okno": [
+   0.04248366013071833,
+   -0.05261437908496826,
+   0.14934640522875747
+  ],
+  "male|wyrocznia_przyrostu-prz_sym|L:((x*z)*(y*y))=((z*(y*x))*y)|koncowe": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "male|ulamek_luki|L:((x*z)*(y*y))=((z*(y*x))*y)": 0.9579338559847357,
+  "male|ulamek_prawdy_orb|L:((x*z)*(y*y))=((z*(y*x))*y)": 3.1782066458653286
+ },
+ "grupy": {
+  "male": {
+   "prawa_wazne_analizowane": [
+    "L:((x*y)*((z*x)*x))=x",
+    "L:(((y*z)*(z*y))*x)=(y*x)",
+    "L:(((y*z)*y)*z)=(y*(z*y))",
+    "L:(((y*y)*z)*(y*z))=z",
+    "L:((z*(y*x))*x)=(z*(y*(y*x)))",
+    "L:((y*z)*z)=(y*(y*z))",
+    "L:(z*(y*y))=((z*(x*z))*y)",
+    "L:(y*((z*y)*(x*y)))=((y*x)*y)",
+    "L:(y*(((x*y)*z)*y))=((z*z)*y)",
+    "L:((x*z)*(y*y))=((z*(y*x))*y)"
+   ],
+   "prawa_niewazne": [],
+   "rezerwy_niewykorzystane": [
+    "L:(y*(z*(z*y)))=((x*z)*y)",
+    "L:((y*z)*(z*x))=(y*(z*x))"
+   ],
+   "bramka_prawa": [
+    "L:((x*y)*((z*x)*x))=x",
+    "L:(((y*z)*(z*y))*x)=(y*x)",
+    "L:(((y*z)*y)*z)=(y*(z*y))",
+    "L:(((y*y)*z)*(y*z))=z",
+    "L:((z*(y*x))*x)=(z*(y*(y*x)))",
+    "L:((y*z)*z)=(y*(y*z))",
+    "L:(z*(y*y))=((z*(x*z))*y)",
+    "L:(y*((z*y)*(x*y)))=((y*x)*y)",
+    "L:(y*(((x*y)*z)*y))=((z*z)*y)",
+    "L:((x*z)*(y*y))=((z*(y*x))*y)"
+   ],
+   "lepsza": [
+    "L:((x*y)*((z*x)*x))=x",
+    "L:(((y*z)*(z*y))*x)=(y*x)",
+    "L:(((y*z)*y)*z)=(y*(z*y))",
+    "L:(((y*y)*z)*(y*z))=z",
+    "L:((z*(y*x))*x)=(z*(y*(y*x)))",
+    "L:((y*z)*z)=(y*(y*z))",
+    "L:(z*(y*y))=((z*(x*z))*y)",
+    "L:(y*((z*y)*(x*y)))=((y*x)*y)",
+    "L:(y*(((x*y)*z)*y))=((z*z)*y)",
+    "L:((x*z)*(y*y))=((z*(y*x))*y)"
+   ],
+   "gorsza": [],
+   "kategoria": "lepsza"
+  }
+ },
+ "waznosc": {
+  "L:((x*y)*((z*x)*x))=x": {
+   "pula_snu1": 1.0,
+   "dzien_na_limicie": 0.0,
+   "wazne": true
+  },
+  "L:(((y*z)*(z*y))*x)=(y*x)": {
+   "pula_snu1": 1.0,
+   "dzien_na_limicie": 0.0,
+   "wazne": true
+  },
+  "L:(((y*z)*y)*z)=(y*(z*y))": {
+   "pula_snu1": 0.9833333333333333,
+   "dzien_na_limicie": 0.0,
+   "wazne": true
+  },
+  "L:(((y*y)*z)*(y*z))=z": {
+   "pula_snu1": 1.0,
+   "dzien_na_limicie": 0.0,
+   "wazne": true
+  },
+  "L:((z*(y*x))*x)=(z*(y*(y*x)))": {
+   "pula_snu1": 0.9833333333333333,
+   "dzien_na_limicie": 0.0,
+   "wazne": true
+  },
+  "L:((y*z)*z)=(y*(y*z))": {
+   "pula_snu1": 1.0,
+   "dzien_na_limicie": 0.0,
+   "wazne": true
+  },
+  "L:(z*(y*y))=((z*(x*z))*y)": {
+   "pula_snu1": 1.0,
+   "dzien_na_limicie": 0.0,
+   "wazne": true
+  },
+  "L:(y*((z*y)*(x*y)))=((y*x)*y)": {
+   "pula_snu1": 0.9833333333333333,
+   "dzien_na_limicie": 0.0,
+   "wazne": true
+  },
+  "L:(y*(((x*y)*z)*y))=((z*z)*y)": {
+   "pula_snu1": 0.9666666666666667,
+   "dzien_na_limicie": 0.0,
+   "wazne": true
+  },
+  "L:((x*z)*(y*y))=((z*(y*x))*y)": {
+   "pula_snu1": 1.0,
+   "dzien_na_limicie": 0.0,
+   "wazne": true
+  },
+  "L:(y*(z*(z*y)))=((x*z)*y)": {
+   "pula_snu1": 0.95,
+   "dzien_na_limicie": 0.0,
+   "wazne": true
+  },
+  "L:((y*z)*(z*x))=(y*(z*x))": {
+   "pula_snu1": 1.0,
+   "dzien_na_limicie": 0.0,
+   "wazne": true
+  }
+ },
+ "roznice_per_ziarno": {
+  "L:((x*y)*((z*x)*x))=x": [
+   0.4838709677419324,
+   0.45714285714285907,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.6499999999999986,
+   0.0,
+   1.3181818181818166,
+   0.4838709677419324,
+   0.9142857142857146,
+   0.0,
+   0.6499999999999986,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.6499999999999986,
+   0.0,
+   0.0,
+   0.0,
+   0.5833333333333321,
+   0.6499999999999986,
+   0.4838709677419324,
+   1.0,
+   0.0,
+   0.5294117647058805,
+   0.45714285714285907,
+   1.0,
+   0.0,
+   0.0,
+   0.0,
+   0.45714285714285907,
+   0.45714285714285907,
+   0.4838709677419324,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.4838709677419324,
+   0.0,
+   1.0,
+   0.0,
+   0.6499999999999986,
+   0.45714285714285907,
+   0.4838709677419324,
+   0.0,
+   0.0,
+   0.0,
+   0.6499999999999986,
+   0.5588235294117645,
+   1.3333333333333321,
+   0.0,
+   0.6499999999999986,
+   0.0,
+   0.0,
+   0.0,
+   0.4838709677419324,
+   0.0
+  ],
+  "L:(((y*z)*(z*y))*x)=(y*x)": [
+   0.2666666666666657,
+   -0.705882352941174,
+   0.2857142857142847,
+   0.0,
+   0.0,
+   0.9722222222222214,
+   0.3478260869565233,
+   1.0555555555555536,
+   1.1764705882352935,
+   0.9047619047619051,
+   0.90625,
+   0.3571428571428541,
+   0.33333333333333215,
+   0.08333333333333215,
+   0.41666666666666785,
+   2.0,
+   -0.40000000000000213,
+   0.7777777777777786,
+   0.0,
+   0.0,
+   2.1764705882352935,
+   0.10000000000000142,
+   0.2666666666666657,
+   0.8055555555555536,
+   0.03448275862069039,
+   0.5,
+   0.9545454545454568,
+   0.125,
+   0.0,
+   0.0,
+   0.10714285714285765,
+   0.8928571428571423,
+   -0.06666666666666643,
+   0.125,
+   0.14285714285714235,
+   0.5555555555555536,
+   0.0625,
+   1.25,
+   0.21052631578947256,
+   -0.06666666666666643,
+   0.722222222222225,
+   0.0,
+   0.0,
+   0.9032258064516121,
+   0.06666666666666643,
+   0.9499999999999993,
+   0.647058823529413,
+   0.705882352941174,
+   0.46666666666666856,
+   0.7931034482758648,
+   0.42857142857142705,
+   0.4516129032258078,
+   0.23076923076922995,
+   0.2727272727272698,
+   0.29629629629629406,
+   0.5909090909090935,
+   1.0967741935483861,
+   1.2222222222222214,
+   0.5789473684210513,
+   0.19444444444444287
+  ],
+  "L:(((y*z)*y)*z)=(y*(z*y))": [
+   1.558823529411768,
+   2.357142857142854,
+   0.8648648648648631,
+   1.6969696969697026,
+   0.8928571428571459,
+   0.240000000000002,
+   3.685714285714287,
+   0.529411764705884,
+   1.7999999999999972,
+   1.5500000000000043,
+   0.911764705882355,
+   0.5714285714285765,
+   1.3250000000000028,
+   1.941176470588232,
+   1.942857142857143,
+   0.0,
+   1.9750000000000014,
+   2.84375,
+   0.17647058823528994,
+   0.5416666666666714,
+   0.0,
+   0.36666666666666714,
+   2.4130434782608674,
+   0.23684210526315752,
+   1.0857142857142819,
+   1.7179487179487154,
+   0.0,
+   4.282051282051285,
+   1.212121212121211,
+   2.526315789473685,
+   0.852941176470587,
+   2.0,
+   2.3548387096774164,
+   1.2727272727272734,
+   0.2857142857142847,
+   0.0,
+   1.1999999999999993,
+   0.20000000000000284,
+   -0.3333333333333357,
+   1.6052631578947363,
+   0.8421052631578974,
+   0.7073170731707279,
+   0.7222222222222179,
+   1.3617021276595764,
+   -0.21951219512195053,
+   1.470588235294116,
+   1.1666666666666643,
+   0.9677419354838648,
+   0.4871794871794819,
+   1.6904761904761898,
+   0.759999999999998,
+   0.3333333333333357,
+   2.235294117647058,
+   2.3488372093023244,
+   1.1000000000000014,
+   0.8571428571428577,
+   1.3243243243243263,
+   1.735294117647058,
+   1.2222222222222214,
+   0.0
+  ],
+  "L:(((y*y)*z)*(y*z))=z": [
+   0.0,
+   0.0,
+   0.21052631578947256,
+   0.0,
+   0.24390243902439224,
+   0.1025641025641022,
+   0.41935483870967616,
+   0.0,
+   0.0,
+   0.0,
+   0.4827586206896548,
+   0.5853658536585336,
+   0.1282051282051313,
+   0.0,
+   0.0,
+   0.612903225806452,
+   -0.38095238095238315,
+   0.14999999999999858,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.39285714285714235,
+   0.6896551724137936,
+   0.0,
+   0.0,
+   0.8666666666666636,
+   0.3999999999999986,
+   0.413793103448274,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.6896551724137936,
+   0.0,
+   0.3999999999999986,
+   0.0,
+   0.0,
+   0.17948717948717885,
+   0.17499999999999716,
+   0.4827586206896548,
+   0.4285714285714306,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.4285714285714306,
+   0.3243243243243228,
+   0.0,
+   0.7073170731707314,
+   0.0,
+   0.0,
+   0.2790697674418574,
+   0.0,
+   0.413793103448274,
+   0.0,
+   0.6896551724137936,
+   0.0
+  ],
+  "L:((z*(y*x))*x)=(z*(y*(y*x)))": [
+   1.09090909090909,
+   0.78125,
+   1.6666666666666643,
+   0.7692307692307736,
+   1.0,
+   1.0625,
+   1.8400000000000034,
+   0.0,
+   1.3157894736842124,
+   2.0967741935483843,
+   0.705882352941174,
+   0.5384615384615401,
+   1.0909090909090864,
+   0.8181818181818201,
+   2.863636363636367,
+   1.3999999999999986,
+   0.7142857142857153,
+   1.8499999999999943,
+   1.5333333333333385,
+   0.818181818181813,
+   1.0,
+   0.818181818181813,
+   1.357142857142854,
+   0.2857142857142847,
+   1.4583333333333357,
+   0.25,
+   0.8125,
+   1.5833333333333357,
+   1.0,
+   0.0,
+   0.11111111111110716,
+   1.1052631578947398,
+   0.6153846153846132,
+   1.176470588235297,
+   2.4285714285714306,
+   0.0,
+   0.3999999999999986,
+   1.5000000000000036,
+   0.8125,
+   1.352941176470587,
+   0.42857142857142705,
+   0.875,
+   1.8000000000000007,
+   1.0416666666666714,
+   0.7999999999999972,
+   1.2380952380952408,
+   0.6666666666666679,
+   0.0,
+   0.3478260869565233,
+   0.18181818181817988,
+   1.142857142857146,
+   0.0,
+   0.75,
+   1.117647058823529,
+   0.0,
+   1.7045454545454604,
+   0.47368421052631504,
+   1.4444444444444464,
+   0.0,
+   0.5652173913043441
+  ],
+  "L:((y*z)*z)=(y*(y*z))": [
+   3.4594594594594597,
+   3.6388888888888857,
+   3.0606060606060623,
+   3.6600000000000037,
+   1.529411764705884,
+   1.5200000000000031,
+   5.0625,
+   1.9285714285714306,
+   3.2553191489361737,
+   2.5151515151515085,
+   1.923076923076927,
+   3.7222222222222214,
+   2.264705882352942,
+   2.6382978723404236,
+   3.450000000000003,
+   4.111111111111107,
+   3.5428571428571374,
+   2.5333333333333314,
+   5.350000000000001,
+   2.549999999999997,
+   3.0,
+   1.5405405405405403,
+   3.9285714285714306,
+   3.1666666666666643,
+   2.5714285714285694,
+   3.0333333333333385,
+   2.7368421052631575,
+   4.232558139534888,
+   4.710526315789473,
+   3.107142857142861,
+   2.89473684210526,
+   3.861111111111107,
+   3.6274509803921546,
+   2.5151515151515156,
+   3.8695652173912976,
+   3.675675675675677,
+   3.054054054054049,
+   1.9090909090909065,
+   1.5357142857142847,
+   4.272727272727273,
+   2.7368421052631575,
+   3.5454545454545396,
+   4.953488372093027,
+   1.173913043478258,
+   5.083333333333336,
+   2.78125,
+   2.46875,
+   2.911764705882348,
+   5.4285714285714235,
+   6.05263157894737,
+   3.5333333333333385,
+   4.225806451612897,
+   5.7631578947368425,
+   5.475000000000001,
+   3.6896551724137936,
+   3.7105263157894726,
+   1.4074074074074048,
+   2.393939393939398,
+   4.529411764705877,
+   2.212121212121218
+  ],
+  "L:(z*(y*y))=((z*(x*z))*y)": [
+   0.75,
+   0.0,
+   0.4166666666666643,
+   4.035714285714292,
+   1.0,
+   0.22222222222222143,
+   0.3333333333333286,
+   2.058823529411768,
+   1.4285714285714306,
+   0.36363636363636687,
+   1.3809523809523796,
+   0.9230769230769198,
+   0.0769230769230802,
+   0.5454545454545396,
+   0.55555555555555,
+   0.5384615384615401,
+   1.058823529411768,
+   1.4444444444444429,
+   3.3125,
+   0.0,
+   1.9565217391304373,
+   1.058823529411761,
+   2.0909090909090935,
+   0.5384615384615401,
+   0.0,
+   0.3478260869565233,
+   1.8333333333333357,
+   0.9565217391304301,
+   1.6500000000000057,
+   1.4074074074074119,
+   0.22222222222222143,
+   2.4285714285714306,
+   0.8666666666666671,
+   1.03846153846154,
+   2.6499999999999986,
+   1.7777777777777715,
+   2.15625,
+   2.275862068965516,
+   0.6052631578947398,
+   0.9696969696969688,
+   1.7777777777777786,
+   0.4166666666666643,
+   0.6923076923076934,
+   0.5714285714285765,
+   1.1333333333333329,
+   1.5172413793103416,
+   1.1052631578947398,
+   0.36363636363636687,
+   0.3200000000000003,
+   0.09090909090908639,
+   0.6363636363636402,
+   0.5714285714285694,
+   0.2857142857142847,
+   1.8421052631578974,
+   3.0967741935483843,
+   0.8571428571428541,
+   1.823529411764703,
+   1.0,
+   0.45454545454546036,
+   0.6000000000000014
+  ],
+  "L:(y*((z*y)*(x*y)))=((y*x)*y)": [
+   0.9333333333333371,
+   0.28571428571428825,
+   1.1666666666666643,
+   0.0,
+   0.84375,
+   0.0,
+   0.9444444444444429,
+   0.25,
+   0.0,
+   1.2666666666666657,
+   0.0,
+   0.3846153846153868,
+   0.3703703703703667,
+   0.0769230769230802,
+   1.0,
+   0.0,
+   0.5714285714285694,
+   0.14285714285714235,
+   0.6000000000000014,
+   0.6999999999999957,
+   0.10000000000000142,
+   0.1428571428571388,
+   0.5714285714285694,
+   0.5714285714285694,
+   0.0,
+   0.6538461538461604,
+   0.0,
+   0.5789473684210478,
+   0.26829268292682684,
+   0.11111111111111072,
+   0.0,
+   0.25,
+   0.8260869565217384,
+   0.5,
+   1.428571428571427,
+   0.7894736842105203,
+   0.0,
+   0.5625,
+   0.0,
+   0.6923076923076934,
+   0.0,
+   0.25,
+   0.0,
+   1.2083333333333321,
+   0.3999999999999986,
+   0.5454545454545467,
+   0.4375,
+   0.46666666666666856,
+   0.45454545454546036,
+   0.9285714285714306,
+   0.33333333333333215,
+   0.5714285714285694,
+   0.1428571428571388,
+   0.03125,
+   0.125,
+   0.0,
+   1.3200000000000003,
+   1.521739130434785,
+   0.7999999999999972,
+   0.1538461538461533
+  ],
+  "L:(y*(((x*y)*z)*y))=((z*z)*y)": [
+   0.44444444444444287,
+   0.8571428571428541,
+   0.46666666666666856,
+   0.0,
+   0.470588235294116,
+   2.21875,
+   0.125,
+   0.6000000000000014,
+   1.25,
+   1.2727272727272734,
+   0.0,
+   0.5454545454545467,
+   0.6499999999999986,
+   0.3333333333333357,
+   0.2857142857142847,
+   0.19999999999999574,
+   0.25,
+   0.0,
+   0.0,
+   0.6000000000000014,
+   0.625,
+   0.19999999999999574,
+   0.0,
+   0.0,
+   0.0,
+   1.0499999999999972,
+   0.0,
+   0.3333333333333357,
+   0.0,
+   0.1428571428571388,
+   0.8500000000000014,
+   0.526315789473685,
+   0.0,
+   0.0,
+   0.10000000000000142,
+   0.526315789473685,
+   1.2222222222222214,
+   0.7619047619047592,
+   0.3125,
+   0.5333333333333314,
+   0.6000000000000014,
+   0.0,
+   0.5454545454545467,
+   0.18181818181818699,
+   1.0,
+   0.2666666666666657,
+   0.0,
+   0.0,
+   0.5454545454545467,
+   1.0,
+   1.0,
+   0.7727272727272734,
+   0.3999999999999986,
+   0.1428571428571388,
+   0.0,
+   0.5625,
+   0.8999999999999986,
+   0.5333333333333314,
+   0.5333333333333314,
+   0.0
+  ],
+  "L:((x*z)*(y*y))=((z*(y*x))*y)": [
+   1.1935483870967758,
+   0.3333333333333357,
+   0.07407407407406907,
+   0.0,
+   1.3076923076923137,
+   0.0,
+   0.0,
+   0.8055555555555571,
+   0.8076923076923137,
+   1.1481481481481453,
+   0.0,
+   1.1935483870967687,
+   1.0,
+   0.6896551724137936,
+   0.0,
+   0.0,
+   0.5999999999999943,
+   0.8076923076923137,
+   0.0,
+   0.0,
+   1.6190476190476204,
+   0.3333333333333357,
+   0.3999999999999986,
+   0.0,
+   0.0,
+   1.8888888888888857,
+   1.2142857142857153,
+   0.9600000000000009,
+   1.4545454545454533,
+   2.0277777777777786,
+   0.7692307692307736,
+   0.0,
+   0.6666666666666714,
+   1.2972972972972983,
+   0.14814814814814525,
+   0.0,
+   1.3333333333333357,
+   1.6666666666666643,
+   0.1428571428571388,
+   1.1000000000000014,
+   0.6666666666666714,
+   1.8214285714285694,
+   0.0,
+   0.8181818181818201,
+   0.8846153846153868,
+   0.9230769230769269,
+   0.0,
+   0.8571428571428541,
+   0.0,
+   1.3157894736842124,
+   1.518518518518519,
+   1.6190476190476204,
+   0.0,
+   1.4285714285714235,
+   0.0,
+   0.36363636363636687,
+   1.058823529411768,
+   0.6296296296296262,
+   0.4642857142857153,
+   1.0434782608695699
+  ]
+ },
+ "sklad_puli": {
+  "L:((x*y)*((z*x)*x))=x": {
+   "heur_przyrostu": {
+    "pula": 42.76,
+    "prawdziwe": 41.58,
+    "obalone_orbita": 1.18,
+    "prawdziwe_po_filtrze": 41.58,
+    "prawdziwe_wybrane": 8.86,
+    "wybrane": 9.28,
+    "znane": 25.54,
+    "orbita": 31.92,
+    "sny": 184,
+    "udzial_prawdziwych": 0.972,
+    "udzial_prawdziwych_po_filtrze": 1.0,
+    "precyzja_wybranych": 0.955,
+    "precyzja_wybranych_snu1": 0.872
+   },
+   "prz_sym": {
+    "pula": 43.32,
+    "prawdziwe": 39.22,
+    "obalone_orbita": 4.1,
+    "prawdziwe_po_filtrze": 39.22,
+    "prawdziwe_wybrane": 8.62,
+    "wybrane": 9.41,
+    "znane": 25.14,
+    "orbita": 31.92,
+    "sny": 185,
+    "udzial_prawdziwych": 0.905,
+    "udzial_prawdziwych_po_filtrze": 1.0,
+    "precyzja_wybranych": 0.916,
+    "precyzja_wybranych_snu1": 1.0
+   },
+   "wyrocznia_przyrostu": {
+    "pula": 43.32,
+    "prawdziwe": 39.22,
+    "obalone_orbita": 4.1,
+    "prawdziwe_po_filtrze": 39.22,
+    "prawdziwe_wybrane": 8.62,
+    "wybrane": 9.41,
+    "znane": 25.14,
+    "orbita": 31.92,
+    "sny": 185,
+    "udzial_prawdziwych": 0.905,
+    "udzial_prawdziwych_po_filtrze": 1.0,
+    "precyzja_wybranych": 0.916,
+    "precyzja_wybranych_snu1": 1.0
+   }
+  },
+  "L:(((y*z)*(z*y))*x)=(y*x)": {
+   "heur_przyrostu": {
+    "pula": 53.88,
+    "prawdziwe": 39.97,
+    "obalone_orbita": 9.95,
+    "prawdziwe_po_filtrze": 39.97,
+    "prawdziwe_wybrane": 6.39,
+    "wybrane": 9.08,
+    "znane": 33.33,
+    "orbita": 119.19,
+    "sny": 192,
+    "udzial_prawdziwych": 0.742,
+    "udzial_prawdziwych_po_filtrze": 0.91,
+    "precyzja_wybranych": 0.703,
+    "precyzja_wybranych_snu1": 0.442
+   },
+   "prz_sym": {
+    "pula": 52.77,
+    "prawdziwe": 28.44,
+    "obalone_orbita": 21.2,
+    "prawdziwe_po_filtrze": 28.44,
+    "prawdziwe_wybrane": 6.46,
+    "wybrane": 9.27,
+    "znane": 32.31,
+    "orbita": 118.82,
+    "sny": 216,
+    "udzial_prawdziwych": 0.539,
+    "udzial_prawdziwych_po_filtrze": 0.901,
+    "precyzja_wybranych": 0.697,
+    "precyzja_wybranych_snu1": 0.803
+   },
+   "wyrocznia_przyrostu": {
+    "pula": 55.32,
+    "prawdziwe": 25.63,
+    "obalone_orbita": 22.33,
+    "prawdziwe_po_filtrze": 25.63,
+    "prawdziwe_wybrane": 6.4,
+    "wybrane": 9.38,
+    "znane": 31.79,
+    "orbita": 116.69,
+    "sny": 219,
+    "udzial_prawdziwych": 0.463,
+    "udzial_prawdziwych_po_filtrze": 0.777,
+    "precyzja_wybranych": 0.682,
+    "precyzja_wybranych_snu1": 0.978
+   }
+  },
+  "L:(((y*z)*y)*z)=(y*(z*y))": {
+   "heur_przyrostu": {
+    "pula": 81.56,
+    "prawdziwe": 62.3,
+    "obalone_orbita": 4.71,
+    "prawdziwe_po_filtrze": 62.3,
+    "prawdziwe_wybrane": 6.6,
+    "wybrane": 9.03,
+    "znane": 40.89,
+    "orbita": 137.9,
+    "sny": 275,
+    "udzial_prawdziwych": 0.764,
+    "udzial_prawdziwych_po_filtrze": 0.811,
+    "precyzja_wybranych": 0.731,
+    "precyzja_wybranych_snu1": 0.521
+   },
+   "prz_sym": {
+    "pula": 73.73,
+    "prawdziwe": 51.51,
+    "obalone_orbita": 10.55,
+    "prawdziwe_po_filtrze": 51.51,
+    "prawdziwe_wybrane": 6.66,
+    "wybrane": 9.27,
+    "znane": 38.94,
+    "orbita": 136.54,
+    "sny": 277,
+    "udzial_prawdziwych": 0.699,
+    "udzial_prawdziwych_po_filtrze": 0.815,
+    "precyzja_wybranych": 0.719,
+    "precyzja_wybranych_snu1": 0.81
+   },
+   "wyrocznia_przyrostu": {
+    "pula": 78.19,
+    "prawdziwe": 47.34,
+    "obalone_orbita": 10.42,
+    "prawdziwe_po_filtrze": 47.34,
+    "prawdziwe_wybrane": 6.51,
+    "wybrane": 9.25,
+    "znane": 38.38,
+    "orbita": 133.12,
+    "sny": 285,
+    "udzial_prawdziwych": 0.605,
+    "udzial_prawdziwych_po_filtrze": 0.699,
+    "precyzja_wybranych": 0.704,
+    "precyzja_wybranych_snu1": 0.979
+   }
+  },
+  "L:(((y*y)*z)*(y*z))=z": {
+   "heur_przyrostu": {
+    "pula": 133.88,
+    "prawdziwe": 125.34,
+    "obalone_orbita": 3.1,
+    "prawdziwe_po_filtrze": 125.34,
+    "prawdziwe_wybrane": 9.36,
+    "wybrane": 9.88,
+    "znane": 24.48,
+    "orbita": 42.5,
+    "sny": 226,
+    "udzial_prawdziwych": 0.936,
+    "udzial_prawdziwych_po_filtrze": 0.958,
+    "precyzja_wybranych": 0.948,
+    "precyzja_wybranych_snu1": 0.933
+   },
+   "prz_sym": {
+    "pula": 123.9,
+    "prawdziwe": 111.21,
+    "obalone_orbita": 6.5,
+    "prawdziwe_po_filtrze": 111.21,
+    "prawdziwe_wybrane": 8.75,
+    "wybrane": 9.68,
+    "znane": 24.09,
+    "orbita": 42.44,
+    "sny": 245,
+    "udzial_prawdziwych": 0.898,
+    "udzial_prawdziwych_po_filtrze": 0.947,
+    "precyzja_wybranych": 0.904,
+    "precyzja_wybranych_snu1": 0.99
+   },
+   "wyrocznia_przyrostu": {
+    "pula": 127.45,
+    "prawdziwe": 108.04,
+    "obalone_orbita": 5.42,
+    "prawdziwe_po_filtrze": 108.04,
+    "prawdziwe_wybrane": 8.68,
+    "wybrane": 9.65,
+    "znane": 23.91,
+    "orbita": 42.07,
+    "sny": 249,
+    "udzial_prawdziwych": 0.848,
+    "udzial_prawdziwych_po_filtrze": 0.885,
+    "precyzja_wybranych": 0.9,
+    "precyzja_wybranych_snu1": 1.0
+   }
+  },
+  "L:((z*(y*x))*x)=(z*(y*(y*x)))": {
+   "heur_przyrostu": {
+    "pula": 35.76,
+    "prawdziwe": 23.88,
+    "obalone_orbita": 10.32,
+    "prawdziwe_po_filtrze": 23.88,
+    "prawdziwe_wybrane": 5.47,
+    "wybrane": 8.7,
+    "znane": 37.24,
+    "orbita": 123.53,
+    "sny": 172,
+    "udzial_prawdziwych": 0.668,
+    "udzial_prawdziwych_po_filtrze": 0.939,
+    "precyzja_wybranych": 0.628,
+    "precyzja_wybranych_snu1": 0.488
+   },
+   "prz_sym": {
+    "pula": 35.73,
+    "prawdziwe": 17.79,
+    "obalone_orbita": 16.8,
+    "prawdziwe_po_filtrze": 17.79,
+    "prawdziwe_wybrane": 5.67,
+    "wybrane": 9.26,
+    "znane": 36.03,
+    "orbita": 123.02,
+    "sny": 188,
+    "udzial_prawdziwych": 0.498,
+    "udzial_prawdziwych_po_filtrze": 0.94,
+    "precyzja_wybranych": 0.612,
+    "precyzja_wybranych_snu1": 0.881
+   },
+   "wyrocznia_przyrostu": {
+    "pula": 35.74,
+    "prawdziwe": 16.55,
+    "obalone_orbita": 16.82,
+    "prawdziwe_po_filtrze": 16.55,
+    "prawdziwe_wybrane": 5.62,
+    "wybrane": 9.24,
+    "znane": 35.67,
+    "orbita": 121.35,
+    "sny": 190,
+    "udzial_prawdziwych": 0.463,
+    "udzial_prawdziwych_po_filtrze": 0.875,
+    "precyzja_wybranych": 0.609,
+    "precyzja_wybranych_snu1": 0.983
+   }
+  },
+  "L:((y*z)*z)=(y*(y*z))": {
+   "heur_przyrostu": {
+    "pula": 58.45,
+    "prawdziwe": 36.63,
+    "obalone_orbita": 20.71,
+    "prawdziwe_po_filtrze": 36.63,
+    "prawdziwe_wybrane": 4.93,
+    "wybrane": 8.97,
+    "znane": 41.87,
+    "orbita": 134.45,
+    "sny": 312,
+    "udzial_prawdziwych": 0.627,
+    "udzial_prawdziwych_po_filtrze": 0.97,
+    "precyzja_wybranych": 0.55,
+    "precyzja_wybranych_snu1": 0.353
+   },
+   "prz_sym": {
+    "pula": 55.31,
+    "prawdziwe": 19.62,
+    "obalone_orbita": 35.02,
+    "prawdziwe_po_filtrze": 19.62,
+    "prawdziwe_wybrane": 4.95,
+    "wybrane": 9.19,
+    "znane": 37.59,
+    "orbita": 130.34,
+    "sny": 347,
+    "udzial_prawdziwych": 0.355,
+    "udzial_prawdziwych_po_filtrze": 0.967,
+    "precyzja_wybranych": 0.539,
+    "precyzja_wybranych_snu1": 0.983
+   },
+   "wyrocznia_przyrostu": {
+    "pula": 54.67,
+    "prawdziwe": 19.02,
+    "obalone_orbita": 34.59,
+    "prawdziwe_po_filtrze": 19.02,
+    "prawdziwe_wybrane": 4.91,
+    "wybrane": 9.17,
+    "znane": 37.55,
+    "orbita": 129.95,
+    "sny": 350,
+    "udzial_prawdziwych": 0.348,
+    "udzial_prawdziwych_po_filtrze": 0.947,
+    "precyzja_wybranych": 0.536,
+    "precyzja_wybranych_snu1": 1.0
+   }
+  },
+  "L:(z*(y*y))=((z*(x*z))*y)": {
+   "heur_przyrostu": {
+    "pula": 42.23,
+    "prawdziwe": 34.89,
+    "obalone_orbita": 7.29,
+    "prawdziwe_po_filtrze": 34.89,
+    "prawdziwe_wybrane": 6.28,
+    "wybrane": 8.91,
+    "znane": 42.03,
+    "orbita": 91.26,
+    "sny": 170,
+    "udzial_prawdziwych": 0.826,
+    "udzial_prawdziwych_po_filtrze": 0.999,
+    "precyzja_wybranych": 0.705,
+    "precyzja_wybranych_snu1": 0.537
+   },
+   "prz_sym": {
+    "pula": 38.62,
+    "prawdziwe": 24.46,
+    "obalone_orbita": 14.12,
+    "prawdziwe_po_filtrze": 24.46,
+    "prawdziwe_wybrane": 5.98,
+    "wybrane": 9.29,
+    "znane": 40.08,
+    "orbita": 90.92,
+    "sny": 194,
+    "udzial_prawdziwych": 0.633,
+    "udzial_prawdziwych_po_filtrze": 0.998,
+    "precyzja_wybranych": 0.644,
+    "precyzja_wybranych_snu1": 0.987
+   },
+   "wyrocznia_przyrostu": {
+    "pula": 37.9,
+    "prawdziwe": 24.04,
+    "obalone_orbita": 13.75,
+    "prawdziwe_po_filtrze": 24.04,
+    "prawdziwe_wybrane": 5.92,
+    "wybrane": 9.2,
+    "znane": 40.07,
+    "orbita": 90.76,
+    "sny": 196,
+    "udzial_prawdziwych": 0.634,
+    "udzial_prawdziwych_po_filtrze": 0.995,
+    "precyzja_wybranych": 0.643,
+    "precyzja_wybranych_snu1": 1.0
+   }
+  },
+  "L:(y*((z*y)*(x*y)))=((y*x)*y)": {
+   "heur_przyrostu": {
+    "pula": 27.61,
+    "prawdziwe": 20.37,
+    "obalone_orbita": 5.65,
+    "prawdziwe_po_filtrze": 20.37,
+    "prawdziwe_wybrane": 5.67,
+    "wybrane": 8.51,
+    "znane": 36.05,
+    "orbita": 114.86,
+    "sny": 140,
+    "udzial_prawdziwych": 0.738,
+    "udzial_prawdziwych_po_filtrze": 0.927,
+    "precyzja_wybranych": 0.666,
+    "precyzja_wybranych_snu1": 0.547
+   },
+   "prz_sym": {
+    "pula": 25.72,
+    "prawdziwe": 16.39,
+    "obalone_orbita": 8.03,
+    "prawdziwe_po_filtrze": 16.39,
+    "prawdziwe_wybrane": 5.54,
+    "wybrane": 8.63,
+    "znane": 35.49,
+    "orbita": 114.99,
+    "sny": 149,
+    "udzial_prawdziwych": 0.637,
+    "udzial_prawdziwych_po_filtrze": 0.926,
+    "precyzja_wybranych": 0.642,
+    "precyzja_wybranych_snu1": 0.777
+   },
+   "wyrocznia_przyrostu": {
+    "pula": 26.48,
+    "prawdziwe": 14.93,
+    "obalone_orbita": 8.88,
+    "prawdziwe_po_filtrze": 14.93,
+    "prawdziwe_wybrane": 5.49,
+    "wybrane": 8.87,
+    "znane": 34.99,
+    "orbita": 112.74,
+    "sny": 152,
+    "udzial_prawdziwych": 0.564,
+    "udzial_prawdziwych_po_filtrze": 0.849,
+    "precyzja_wybranych": 0.619,
+    "precyzja_wybranych_snu1": 0.918
+   }
+  },
+  "L:(y*(((x*y)*z)*y))=((z*z)*y)": {
+   "heur_przyrostu": {
+    "pula": 31.35,
+    "prawdziwe": 24.9,
+    "obalone_orbita": 6.25,
+    "prawdziwe_po_filtrze": 24.9,
+    "prawdziwe_wybrane": 6.5,
+    "wybrane": 8.27,
+    "znane": 34.05,
+    "orbita": 90.28,
+    "sny": 137,
+    "udzial_prawdziwych": 0.794,
+    "udzial_prawdziwych_po_filtrze": 0.992,
+    "precyzja_wybranych": 0.786,
+    "precyzja_wybranych_snu1": 0.653
+   },
+   "prz_sym": {
+    "pula": 33.45,
+    "prawdziwe": 18.66,
+    "obalone_orbita": 14.53,
+    "prawdziwe_po_filtrze": 18.66,
+    "prawdziwe_wybrane": 6.12,
+    "wybrane": 9.29,
+    "znane": 32.85,
+    "orbita": 90.48,
+    "sny": 153,
+    "udzial_prawdziwych": 0.558,
+    "udzial_prawdziwych_po_filtrze": 0.986,
+    "precyzja_wybranych": 0.659,
+    "precyzja_wybranych_snu1": 1.0
+   },
+   "wyrocznia_przyrostu": {
+    "pula": 33.56,
+    "prawdziwe": 18.55,
+    "obalone_orbita": 14.62,
+    "prawdziwe_po_filtrze": 18.55,
+    "prawdziwe_wybrane": 6.18,
+    "wybrane": 9.29,
+    "znane": 32.82,
+    "orbita": 90.28,
+    "sny": 153,
+    "udzial_prawdziwych": 0.553,
+    "udzial_prawdziwych_po_filtrze": 0.979,
+    "precyzja_wybranych": 0.666,
+    "precyzja_wybranych_snu1": 1.0
+   }
+  },
+  "L:((x*z)*(y*y))=((z*(y*x))*y)": {
+   "heur_przyrostu": {
+    "pula": 43.13,
+    "prawdziwe": 37.02,
+    "obalone_orbita": 3.88,
+    "prawdziwe_po_filtrze": 37.02,
+    "prawdziwe_wybrane": 8.13,
+    "wybrane": 9.91,
+    "znane": 34.14,
+    "orbita": 126.12,
+    "sny": 225,
+    "udzial_prawdziwych": 0.858,
+    "udzial_prawdziwych_po_filtrze": 0.943,
+    "precyzja_wybranych": 0.82,
+    "precyzja_wybranych_snu1": 0.637
+   },
+   "prz_sym": {
+    "pula": 45.07,
+    "prawdziwe": 32.28,
+    "obalone_orbita": 11.14,
+    "prawdziwe_po_filtrze": 32.28,
+    "prawdziwe_wybrane": 7.32,
+    "wybrane": 9.43,
+    "znane": 33.47,
+    "orbita": 126.02,
+    "sny": 244,
+    "udzial_prawdziwych": 0.716,
+    "udzial_prawdziwych_po_filtrze": 0.951,
+    "precyzja_wybranych": 0.777,
+    "precyzja_wybranych_snu1": 0.862
+   },
+   "wyrocznia_przyrostu": {
+    "pula": 37.07,
+    "prawdziwe": 24.6,
+    "obalone_orbita": 8.99,
+    "prawdziwe_po_filtrze": 24.6,
+    "prawdziwe_wybrane": 7.48,
+    "wybrane": 9.54,
+    "znane": 33.22,
+    "orbita": 124.41,
+    "sny": 273,
+    "udzial_prawdziwych": 0.664,
+    "udzial_prawdziwych_po_filtrze": 0.876,
+    "precyzja_wybranych": 0.783,
+    "precyzja_wybranych_snu1": 0.987
+   }
+  },
+  "L:(y*(z*(z*y)))=((x*z)*y)": {
+   "heur_przyrostu": {
+    "pula": 27.01,
+    "prawdziwe": 20.08,
+    "obalone_orbita": 5.92,
+    "prawdziwe_po_filtrze": 20.08,
+    "prawdziwe_wybrane": 7.19,
+    "wybrane": 9.02,
+    "znane": 31.38,
+    "orbita": 53.86,
+    "sny": 107,
+    "udzial_prawdziwych": 0.744,
+    "udzial_prawdziwych_po_filtrze": 0.952,
+    "precyzja_wybranych": 0.797,
+    "precyzja_wybranych_snu1": 0.77
+   },
+   "prz_sym": {
+    "pula": 27.61,
+    "prawdziwe": 15.89,
+    "obalone_orbita": 10.81,
+    "prawdziwe_po_filtrze": 15.89,
+    "prawdziwe_wybrane": 6.83,
+    "wybrane": 9.51,
+    "znane": 30.08,
+    "orbita": 53.91,
+    "sny": 119,
+    "udzial_prawdziwych": 0.576,
+    "udzial_prawdziwych_po_filtrze": 0.946,
+    "precyzja_wybranych": 0.718,
+    "precyzja_wybranych_snu1": 0.993
+   },
+   "wyrocznia_przyrostu": {
+    "pula": 27.9,
+    "prawdziwe": 15.95,
+    "obalone_orbita": 10.74,
+    "prawdziwe_po_filtrze": 15.95,
+    "prawdziwe_wybrane": 6.87,
+    "wybrane": 9.51,
+    "znane": 30.08,
+    "orbita": 53.88,
+    "sny": 119,
+    "udzial_prawdziwych": 0.572,
+    "udzial_prawdziwych_po_filtrze": 0.929,
+    "precyzja_wybranych": 0.723,
+    "precyzja_wybranych_snu1": 0.993
+   }
+  },
+  "L:((y*z)*(z*x))=(y*(z*x))": {
+   "heur_przyrostu": {
+    "pula": 27.83,
+    "prawdziwe": 13.77,
+    "obalone_orbita": 10.86,
+    "prawdziwe_po_filtrze": 13.77,
+    "prawdziwe_wybrane": 3.84,
+    "wybrane": 8.4,
+    "znane": 42.19,
+    "orbita": 148.8,
+    "sny": 168,
+    "udzial_prawdziwych": 0.495,
+    "udzial_prawdziwych_po_filtrze": 0.811,
+    "precyzja_wybranych": 0.457,
+    "precyzja_wybranych_snu1": 0.523
+   },
+   "prz_sym": {
+    "pula": 27.85,
+    "prawdziwe": 10.88,
+    "obalone_orbita": 14.79,
+    "prawdziwe_po_filtrze": 10.88,
+    "prawdziwe_wybrane": 4.33,
+    "wybrane": 9.08,
+    "znane": 41.11,
+    "orbita": 147.41,
+    "sny": 180,
+    "udzial_prawdziwych": 0.391,
+    "udzial_prawdziwych_po_filtrze": 0.834,
+    "precyzja_wybranych": 0.476,
+    "precyzja_wybranych_snu1": 0.885
+   },
+   "wyrocznia_przyrostu": {
+    "pula": 28.37,
+    "prawdziwe": 10.17,
+    "obalone_orbita": 15.23,
+    "prawdziwe_po_filtrze": 10.17,
+    "prawdziwe_wybrane": 4.33,
+    "wybrane": 9.32,
+    "znane": 40.62,
+    "orbita": 145.81,
+    "sny": 187,
+    "udzial_prawdziwych": 0.358,
+    "udzial_prawdziwych_po_filtrze": 0.774,
+    "precyzja_wybranych": 0.464,
+    "precyzja_wybranych_snu1": 0.98
+   }
+  }
+ },
+ "G": "WYNIK: prz_sym lepsza od heur_przyrostu w zakwalifikowanych małych światach (kategoria: lepsza)"
+}
