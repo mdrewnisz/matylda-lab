@@ -61,11 +61,18 @@ DOMYSLNY_WZOR = "oa+ob+kara"
 
 
 def domyslna_intuicja(rzad):
-    """Domyślna intuicja rdzenia (decyzja Michała, 27.11, po ROZMIAR3): heurystyka przyrostu pokrycia, m = 1, w rzędzie 3 i 4
-    (wyniki/PRZYROST_RAPORT.md: rząd 4 5/5; wyniki/ROZMIAR3_RAPORT.md: rząd 3 lepsza w małych 3/4 i dużych 5/5, nigdzie gorsza).
-    Zakres: klasa większych termów; w ok. 30% dużych praw efekt zerowy. Nazwane linie bazowe: HeurystykaGrafu(DOMYSLNY_WZOR)
-    (poprzednia domyślna) i intuicja.HeurystykaOgolnosci. Argument rzad zostaje dla zgodności i przyszłych wyjątków."""
+    """Domyślna intuicja rdzenia (decyzja Michała, 28.11, po PRAWDZIWOSC i PRAWDZIWOSC_MALE):
+    rząd 3: prawdziwosc.HeurystykaPrzyrostuSym(filtr=True, ehat=True) — heurystyka przyrostu z odsiewem fałszu przez orbitę izomorfizmów
+    (wyniki/PRAWDZIWOSC_RAPORT.md: duże ≥ 500 magm 5/5; wyniki/PRAWDZIWOSC_MALE_RAPORT.md: zakwalifikowane małe 10/10; nigdzie gorsza).
+    Zastrzeżenia: założenie a priori, że świat (zadany równością) jest zamknięty na izomorfizm, czyli pełne M3; zysk dotyczy tempa, nie zasięgu,
+    i w małych światach jest mały; dla 300–500 magm i praw z małą pracą snu to decyzja przy braku sygnału szkody, nie wynik;
+    zakres: klasa większych termów, słownik „literaly”, protokół S-1b (w słowniku „baza” prz_sym nic nie wnosi).
+    rząd 4 (U4, próbka niezamknięta na izomorfizm): HeurystykaPrzyrostu(1), bez zmian (wyniki/PRZYROST_RAPORT.md).
+    Nazwane linie bazowe: heurystyki_przyrostu.HeurystykaPrzyrostu(1), HeurystykaGrafu(DOMYSLNY_WZOR), intuicja.HeurystykaOgolnosci."""
     from .heurystyki_przyrostu import HeurystykaPrzyrostu
+    if rzad in (3, "3T"):
+        from .prawdziwosc import HeurystykaPrzyrostuSym
+        return HeurystykaPrzyrostuSym(True, True)
     return HeurystykaPrzyrostu(1)
 
 
