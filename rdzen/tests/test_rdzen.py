@@ -345,7 +345,7 @@ def test_orbita_izomorfizmy_i_niezmienniczosc_pojec():
     J = _obrazy()
     for v in ALL.values():
         assert all((v[J[i]] == v).all() for i in range(len(PERMS)))
-    sw = zbuduj_swiat("L:((z*y)*y)=(y*(z*z))", 3, "literaly")          # dowolne prawo: świat zamknięty na obrazy
+    sw = zbuduj_swiat("L:((z*(z*z))*(z*x))=x", 3, "literaly")          # świat dev (B1 recenzji: nie prawo walidacyjne)
     assert set(orbita(sw.world).tolist()) == set(sw.world.tolist())
     for i, s in enumerate(PERMS):
         for a in range(3):
@@ -363,7 +363,7 @@ def test_prz_sym_nie_widzi_swiata_i_filtruje_obalone_przez_orbite():
     from matylda_rdzen.intuicja import KontekstIntuicji
     from matylda_rdzen.petla import uruchom
     from matylda_rdzen.prawdziwosc import HeurystykaPrzyrostuSym, orbita
-    H = "L:((z*y)*y)=(y*(z*z))"
+    H = "L:((z*(z*z))*(z*x))=x"          # świat dev (B1 recenzji)
     pr = uruchom(H, 1, "S", budzet=300, budzet_snu=50, rzad=3, slownik="literaly", cex_cap=1, intuicja=HeurystykaPrzyrostuSym())
     assert pr.wywolania <= pr.dziennik.koniec_dnia1 + 50
     p = pr.pamiec
@@ -376,6 +376,16 @@ def test_prz_sym_nie_widzi_swiata_i_filtruje_obalone_przez_orbite():
         if (p.concepts[k.a][zo] & ~p.concepts[k.b][zo]).any():
             assert v < -1e6                     # obalona obrazem znanej magmy: na koniec
     assert SenPelny  # import kontrolny
+    # Z7: ocena nie zależy od świata poza znanymi magmami — podmiana masek pojęć poza orbitą znanych nie zmienia ocen
+    import numpy as np
+    from matylda_rdzen.pamiec import Pamiec
+    maska = np.zeros(len(next(iter(p.concepts.values()))), bool); maska[zo] = True
+    zep = {k: (v & maska) | (~maska & (np.arange(len(v)) % 2 == 0)) for k, v in p.concepts.items()}
+    p2 = Pamiec(names=p.names, concepts=zep, obserwacje=list(p.obserwacje), kontrprzyklady=list(p.kontrprzyklady),
+                status=dict(p.status), genealogia=dict(p.genealogia))
+    ctx2 = KontekstIntuicji(p2.konsolidacja(), len(znane), p2, tuple(znane))
+    if pula:
+        assert np.array_equal(np.asarray(sc), np.asarray(HeurystykaPrzyrostuSym().ocen(pula, ctx2)))
 
 
 def test_prawdziwosc_werdykt_i_status():
@@ -385,4 +395,5 @@ def test_prawdziwosc_werdykt_i_status():
     assert werdykt("nierozstrzygnieta", "lepsza").startswith("WYNIK CZĘŚCIOWY")
     assert werdykt("nieinformatywny", "nieinformatywny").startswith("NIEINFORMATYWNY")
     assert werdykt("nierozstrzygnieta", "nieinformatywny").startswith("H_P NIEPOTWIERDZONA")
+    assert "nieinformatywny" in werdykt("nierozstrzygnieta", "nieinformatywny").split(";")[-1]
     assert not status_zamrozona("Status: **SZKIC**")

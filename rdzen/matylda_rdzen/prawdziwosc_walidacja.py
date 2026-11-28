@@ -26,7 +26,7 @@ from .wyrocznie import IntuicjaWyroczniaPrzyrostu
 SWIAT = "T1"
 RZAD = 3
 SEEDS = range(5010, 5070)
-RAMIONA = ("heur_grafu", "heur_przyrostu", "prz_sym", "wyrocznia_przyrostu", "prawda_TRh")
+RAMIONA = ("heur_grafu", "heur_przyrostu", "prz_sym", "wyrocznia_przyrostu", "prawda_TRh", "prawda_TRh_orb", "sym_F", "sym_E")
 TEST, BAZA = "prz_sym", "heur_przyrostu"
 PRAWA_PLIK = ROOT / "wyniki" / "prawdziwosc_prawa.json"
 PRERE = ROOT / "PREREJESTRACJA_PRAWDZIWOSC.md"
@@ -50,7 +50,8 @@ def prawa():
 def intuicja(r, sw):
     return {"heur_grafu": lambda: HeurystykaGrafu("oa+ob+kara"), "heur_przyrostu": lambda: HeurystykaPrzyrostu(1),
             "prz_sym": lambda: HeurystykaPrzyrostuSym(True, True), "wyrocznia_przyrostu": lambda: IntuicjaWyroczniaPrzyrostu(sw),
-            "prawda_TRh": lambda: WyroczniaPrawdyTRh(sw)}[r]()
+            "prawda_TRh": lambda: WyroczniaPrawdyTRh(sw), "prawda_TRh_orb": lambda: WyroczniaPrawdyTRh(sw, True),
+            "sym_F": lambda: HeurystykaPrzyrostuSym(True, False), "sym_E": lambda: HeurystykaPrzyrostuSym(False, True)}[r]()
 
 
 class _SkladPuli:
@@ -107,6 +108,8 @@ def sklad(run, H, r, seeds):
     d["udzial_prawdziwych"] = round(float(A[:, 1].sum() / max(A[:, 0].sum(), 1)), 3)
     d["udzial_prawdziwych_po_filtrze"] = round(float(A[:, 3].sum() / max((A[:, 0] - A[:, 2]).sum(), 1)), 3)
     d["precyzja_wybranych"] = round(float(A[:, 4].sum() / max(A[:, 5].sum(), 1)), 3)
+    S1 = np.array([run[(SWIAT, H, s, r)]["sklad"][0] for s in seeds if run[(SWIAT, H, s, r)]["sklad"]], float)
+    d["precyzja_wybranych_snu1"] = round(float(S1[:, 4].sum() / max(S1[:, 5].sum(), 1)), 3) if len(S1) else None   # Z2: pula 1. snu wspólna
     return d
 
 
@@ -127,7 +130,8 @@ def werdykt(km, kd):
         return f"WYNIK CZĘŚCIOWY: prz_sym lepsza w jednym przedziale (małe: {km}; duże: {kd})"
     if km == kd == "nieinformatywny":
         return "NIEINFORMATYWNY (małe: nieinformatywny; duże: nieinformatywny)"
-    return f"H_P NIEPOTWIERDZONA (małe: {km}; duże: {kd})"
+    uw = "; jeden przedział nieinformatywny" if "nieinformatywny" in (km, kd) else ""      # Z5
+    return f"H_P NIEPOTWIERDZONA (małe: {km}; duże: {kd}{uw})"
 
 
 def analiza(run, P, seeds):
@@ -144,8 +148,8 @@ def analiza(run, P, seeds):
              "rezerwy_niewykorzystane": [H for H in wazne_all if H not in wazne],
              "bramka_prawa": [], "lepsza": [], "gorsza": []}
         for H in wazne:
-            for x, y in ((TEST, BAZA), ("wyrocznia_przyrostu", BAZA), ("prawda_TRh", BAZA), (TEST, "heur_grafu"),
-                         (BAZA, "heur_grafu"), ("wyrocznia_przyrostu", TEST)):
+            for x, y in ((TEST, BAZA), ("wyrocznia_przyrostu", BAZA), ("prawda_TRh", BAZA), ("prawda_TRh_orb", BAZA),
+                         ("sym_F", BAZA), ("sym_E", BAZA), (TEST, "heur_grafu"), (BAZA, "heur_grafu"), ("wyrocznia_przyrostu", TEST)):
                 k = f"{g}|{x}-{y}|{H}"
                 out["kontrasty"][k + "|pole"] = ci95(roznice(run, SWIAT, H, x, y, seeds))
                 out["kontrasty"][k + "|stale_okno"] = _okno(run, SWIAT, H, x, y, seeds)
@@ -153,14 +157,14 @@ def analiza(run, P, seeds):
             out["roznice_per_ziarno"][H] = [float(v) for v in roznice(run, SWIAT, H, TEST, BAZA, seeds)]
             m, lo, hi = out["kontrasty"][f"{g}|{TEST}-{BAZA}|{H}|pole"]
             wm = out["kontrasty"][f"{g}|wyrocznia_przyrostu-{BAZA}|{H}|pole"]
-            pm = out["kontrasty"][f"{g}|prawda_TRh-{BAZA}|{H}|pole"][0]
+            pm = out["kontrasty"][f"{g}|prawda_TRh_orb-{BAZA}|{H}|pole"][0]
             if wm[1] > 0:
                 q["bramka_prawa"].append(H)
             (q["lepsza"] if lo > 0 else q["gorsza"] if hi < 0 else []).append(H)
             out["kontrasty"][f"{g}|ulamek_luki|{H}"] = (m / wm[0]) if wm[0] > 0 else None
-            out["kontrasty"][f"{g}|ulamek_sufitu_prawdy|{H}"] = (m / pm) if pm > 0 else None
+            out["kontrasty"][f"{g}|ulamek_prawdy_orb|{H}"] = (m / pm) if pm > 0 else None    # (TEST − BAZA) / (prawda_TRh_orb − BAZA)
         for H in lista:
-            out["sklad_puli"][H] = {r: sklad(run, H, r, seeds) for r in (BAZA, TEST)}
+            out["sklad_puli"][H] = {r: sklad(run, H, r, seeds) for r in (BAZA, TEST, "wyrocznia_przyrostu")}
         q["kategoria"] = kategoria(q["lepsza"], q["gorsza"], wazne, q["bramka_prawa"])
         out["grupy"][g] = q
     out["G"] = werdykt(out["grupy"]["male"]["kategoria"], out["grupy"]["duze"]["kategoria"])

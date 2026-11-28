@@ -73,6 +73,7 @@ class HeurystykaPrzyrostuSym:
 
     def ocen(self, kandydaci, ctx):
         p = ctx.pamiec
+        assert len(next(iter(p.concepts.values()))) == len(T), "prz_sym tylko w rzędzie 3 (pełne M3, zamknięte na izomorfizm)"
         g = self._g.ocen(kandydaci, ctx)
         zo = orbita(ctx.znane_magmy)
         E = porzadek_empiryczny(p.names, p.concepts, zo if self.ehat else ctx.znane_magmy, 1)
@@ -92,12 +93,12 @@ class HeurystykaPrzyrostuSym:
 
 class WyroczniaPrawdyTRh:
     """Ramię kalibracyjne (rozbicie bramki): zna PRAWDĘ kandydatur, ale porządek bierze z Ê na znanych magmach (jak heur_przyrostu).
-    Mierzy sufit samego rozpoznawania prawdy przy kolejności heurystyki."""
-
-    nazwa = "prawda_TRh"
+    Mierzy, ile daje sama znajomość prawdy przy kolejności heurystyki. Z ehat_orb=True Ê liczone na orbicie, jak w prz_sym
+    (porównanie dla prz_sym; recenzja przed B2). Nie jest to sufit w sensie ścisłym (zachłanność, kolejne pule)."""
 
     def __init__(self, swiat, ehat_orb=False):
         self._sw, self.ehat_orb = swiat, ehat_orb
+        self.nazwa = "prawda_TRh_orb" if ehat_orb else "prawda_TRh"
         self._g = HeurystykaGrafu("oa+ob+kara")
 
     def ocen(self, kandydaci, ctx):
