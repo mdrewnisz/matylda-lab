@@ -397,3 +397,11 @@ def test_prawdziwosc_werdykt_i_status():
     assert werdykt("nierozstrzygnieta", "nieinformatywny").startswith("H_P NIEPOTWIERDZONA")
     assert "nieinformatywny" in werdykt("nierozstrzygnieta", "nieinformatywny").split(";")[-1]
     assert not status_zamrozona("Status: **SZKIC**")
+
+
+def test_prawdziwosc_male_werdykt():
+    from matylda_rdzen.prawdziwosc_male_walidacja import KOD, werdykt
+    assert werdykt("lepsza").startswith("WYNIK: prz_sym lepsza")
+    assert werdykt("gorsza").startswith("WYNIK NEGATYWNY")
+    assert werdykt("nieinformatywny").startswith("NIEINFORMATYWNY")
+    assert "prawdziwosc_walidacja.py" in KOD and "prawdziwosc.py" in KOD
