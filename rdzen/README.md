@@ -63,3 +63,11 @@ Uruchomienie: `python -m matylda_rdzen.s1` (wymaga czystego drzewa). Ramię LMM 
 intuicja domyślna: heurystyka przyrostu w obu rzędach) → przebudzenie → każda intuicja jako rekord Praxis w stanie SEED (SQLite Praxis) z genealogią i werdyktem
 weryfikatora z następnego czuwania (OBALONA / NIEOBALONA_W_ZAKRESIE / WYNIKA_Z_WIEDZY / NIEROZSTRZYGNIĘTA). Sen i weryfikator nie zmieniają
 stanu rekordu w Praxis. To sklejenie istniejących części, nie nowy eksperyment: nie ma tu twierdzenia o skuteczności ponad wyniki S-1b i S-0 heurystyki.
+
+## Most do Praxis: weryfikator jako `BenchmarkProvider` (28.11, propozycja ADR 0005 w Matylda-praxis)
+
+`matylda_rdzen.praxis_benchmark.dostawca(prawo, rzad, slownik, wpisy)` zwraca `CallableBenchmarkProvider` Praxis, który dla tezy
+`A ⇒ B` wykonuje 1 wywołanie weryfikatora na W_H i zapisuje werdykt OBALONA (z kontrprzykładem) / NIEOBALONA_W_ZAKRESIE /
+PUSTO_SPELNIONA wraz z zakresem, hashem uniwersum, hashem W_H i hashem kodu. `artefakt_z_seeda` daje tylko propozycję artefaktu;
+przejście SEED → WORKING należy do operatora Praxis (ADR 0007). Benchmark nie wchodzi do budżetów eksperymentów i nie zużywa ziaren.
+Testy: `tests/test_praxis_benchmark.py` (wymaga zainstalowanego `matylda_praxis`).

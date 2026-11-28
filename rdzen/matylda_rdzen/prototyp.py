@@ -3,7 +3,7 @@
     python -m matylda_rdzen.prototyp --prawo łączna --rzad 3 --ziarno 0 --wyj /ścieżka/katalog
 
 Co robi (bez nowych mechanizmów):
-1. `petla.uruchom` (ramię S, protokół S-1b: dzień 1 do 300 wywołań, sen 50, domyślna intuicja = heurystyka grafu).
+1. `petla.uruchom` (ramię S, protokół S-1b: dzień 1 do 300 wywołań, sen 50, intuicja = petla.domyslna_intuicja(rzad)).
 2. Każda intuicja z przebudzenia staje się rekordem Praxis w stanie SEED (`HypothesisRecord.seed`, magazyn SQLite Praxis),
    z genealogią: skąd przyszła (powtórka / śmiałe przeczucie), w którym cyklu, z jakim wsparciem.
 3. Werdykt weryfikatora z następnego czuwania jest dopisywany obok, w słowniku statusów rdzenia:
@@ -18,7 +18,7 @@ import json
 from pathlib import Path
 
 from .pamiec import OBALONA, SKONTROWANA
-from .petla import DOMYSLNY_WZOR, uruchom
+from .petla import domyslna_intuicja, uruchom
 from .praxis_most import praxis_dostepny
 from .s1 import CEX, SLOWNIK
 from .s1b import BUDZET_DNIA, BUDZET_SNU
@@ -55,7 +55,7 @@ def prototyp(prawo: str, rzad: int = 3, ziarno: int = 0, wyj: str | Path | None 
                 w["praxis_id"], w["praxis_stan"] = rec.id, rec.state.value
             praxis = {"magazyn": str(wyj / "praxis.sqlite3"), "rekordow": len(repo.list())}
     licz = {k: sum(w["werdykt_weryfikatora"] == k for w in wpisy) for k in ("OBALONA", "NIEOBALONA_W_ZAKRESIE", "WYNIKA_Z_WIEDZY", "NIEROZSTRZYGNIĘTA")}
-    out = {"prawo": prawo, "rzad": rzad, "ziarno": ziarno, "intuicja": f"heurystyka grafu [{DOMYSLNY_WZOR}]",
+    out = {"prawo": prawo, "rzad": rzad, "ziarno": ziarno, "intuicja": getattr(domyslna_intuicja(rzad), "nazwa", type(domyslna_intuicja(rzad)).__name__),
            "wywolania": pr.wywolania, "cykle": pr.cykle, "koniec_dnia1": pr.dziennik.koniec_dnia1,
            "pokrycie_TR": pr.dziennik.krzywa[-1][1] if pr.dziennik.krzywa else 0, "seedy": len(wpisy), "werdykty": licz,
            "praxis": praxis, "wpisy": wpisy}
