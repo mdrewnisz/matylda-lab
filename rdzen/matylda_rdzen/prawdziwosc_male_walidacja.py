@@ -22,7 +22,7 @@ SHA = {}            # wypełniane przy zamrożeniu (--hashe)
 
 
 def werdykt(k):
-    return {"lepsza": "WYNIK: prz_sym lepsza od heur_przyrostu w małych światach",
+    return {"lepsza": "WYNIK: prz_sym lepsza od heur_przyrostu w zakwalifikowanych małych światach",
             "gorsza": "WYNIK NEGATYWNY: prz_sym gorsza od heur_przyrostu w małych światach",
             "nierozstrzygnieta": "H_P(MAŁE) NIEPOTWIERDZONA: brak przewagi w małych światach",
             "nieinformatywny": "NIEINFORMATYWNY (małe światy)"}[k] + f" (kategoria: {k})"
