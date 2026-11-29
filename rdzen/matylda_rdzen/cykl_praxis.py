@@ -6,8 +6,10 @@
         --powod FALSIFIED --uzasadnienie "..." --operator <kto>    # CZŁOWIEK: tylko z terminala, przepisuje decyzję
 
 Podział ról (ADR 0007 Praxis, przyjęty 29.11: jedna droga zapisu, rdzeń zapisuje tylko seedy, decyzje podejmuje człowiek):
-1. RDZEŃ (`prototyp.prototyp`) zapisuje wyłącznie seedy (stan SEED). Ten moduł nie zmienia rdzenia.
-2. PROWADZĄCY (komenda `prowadz`, uruchamiana osobno przez operatora; rdzeń jej nie wywołuje) przesuwa rekord wyłącznie funkcjami protokołu
+1. RDZEŃ (`zasiej`: `prototyp.prototyp` + `filtr_seedow`) zapisuje wyłącznie seedy (stan SEED). Filtr przed seedem
+   (decyzja Michała 29.11) pomija tezy już obalone w czuwaniu, tezy z negatywnej pamięci Praxis i duplikaty tez czekających.
+2. PROWADZĄCY (komenda `prowadz`, uruchamiana osobno przez operatora; rdzeń jej nie wywołuje; dozwolone dopiskiem do
+   ADR 0007 z 29.11: automatycznie najwyżej do recenzji, decyzja zawsze człowieka) przesuwa rekord wyłącznie funkcjami protokołu
    (`protocol.lifecycle.advance` / `run_preflight` i `PraxisService.benchmark` / `.review`), zawsze z `expected_revision`:
    SEED → INCUBATOR → EXPLORATION → WORKING (artefakt = `praxis_benchmark.artefakt_z_seeda`) → preflight (duplikaty
    i negatywna pamięć Praxis) → benchmark (weryfikator rdzenia, ADR 0005) → recenzja.
@@ -115,36 +117,50 @@ def prowadz(repo, rekord_id: str, wpis: dict, prawo: str, rzad, slownik: str, wp
     """Prowadzi jeden seed przez protokół do stanu „czeka na decyzję człowieka” albo do pierwszej odmowy protokołu."""
     from matylda_praxis.domain.types import HypothesisState as S
     from matylda_praxis.protocol.errors import ProtocolViolation
-    from matylda_praxis.protocol.lifecycle import advance, run_preflight
+    from matylda_praxis.protocol.lifecycle import EARLY_TRANSITIONS as EARLY, advance, run_preflight
     from matylda_praxis.protocol.service import PraxisService
 
     def zapisz(nowy, stary):
         repo.save(nowy, expected_revision=stary.revision)
         return nowy
 
-    slad = {"praxis_id": rekord_id, "teza": f"{wpis['a']} ⇒ {wpis['b']}", "etapy": ["SEED"]}
+    slad = {"praxis_id": rekord_id, "teza": f"{wpis['a']} ⇒ {wpis['b']}", "etapy": []}
     r = repo.get(rekord_id)
-    try:
-        r = zapisz(advance(r, S.INCUBATOR), r); slad["etapy"].append("INCUBATOR")      # noqa: E702
-        r = zapisz(advance(r, S.EXPLORATION), r); slad["etapy"].append("EXPLORATION")  # noqa: E702
-        r = zapisz(advance(r, S.WORKING, artefakt_z_seeda(wpis, prawo, rzad, slownik)), r); slad["etapy"].append("WORKING")  # noqa: E702
-        nowy, check = run_preflight(r, peers=repo.list(), negative_claims=negatywna_pamiec(repo))
-        r = zapisz(nowy, r)
-        if not check.passed:
-            slad.update(zatrzymanie="PREFLIGHT", problemy=[f"{i.code}:{i.field}" for i in check.issues])
-            return slad
+    if r.decision_memos:                                   # decyzja człowieka już zapisana: nic nie robić
+        slad.update(etapy=["DECYZJA_ZAPISANA"], decyzja=r.decision_memos[-1].decision.value,
+                    stan_praxis=r.effective_state.value)
+        return slad
+    wersja = lambda x: [i for i in x if i.artifact_version == r.current.number]  # noqa: E731
+    try:                                                   # wznowienie od bieżącego etapu (ponowne `prowadz` jest bezpieczne)
+        for cel, art in ((S.INCUBATOR, None), (S.EXPLORATION, None), (S.WORKING, True)):
+            if r.state is not S.WORKING and EARLY.get(r.state) is cel:
+                r = zapisz(advance(r, cel, artefakt_z_seeda(wpis, prawo, rzad, slownik) if art else None), r)
+                slad["etapy"].append(cel.name)
+        if not any(c.passed for c in wersja(r.preflight_checks)):
+            nowy, check = run_preflight(r, peers=repo.list(), negative_claims=negatywna_pamiec(repo))
+            r = zapisz(nowy, r)
+            if not check.passed:
+                slad.update(zatrzymanie="PREFLIGHT", problemy=[f"{i.code}:{i.field}" for i in check.issues])
+                return slad
         slad["etapy"].append("PREFLIGHT")
         svc = PraxisService(repo, dostawca(prawo, rzad, slownik, wpisy), RecenzentRdzenia(), _BezZgody())
-        bench = svc.benchmark(rekord_id); slad["etapy"].append("BENCHMARK")            # noqa: E702
-        rec = svc.review(rekord_id); slad["etapy"].append("RECENZJA")                   # noqa: E702
+        if not wersja(r.benchmark_results):
+            svc.benchmark(rekord_id)
+        slad["etapy"].append("BENCHMARK")
+        r = repo.get(rekord_id)
+        if not wersja(r.hostile_reviews):
+            svc.review(rekord_id)
+        slad["etapy"].append("RECENZJA")
     except ProtocolViolation as e:
         slad.update(zatrzymanie="ODMOWA_PROTOKOLU", blad=str(e))
         return slad
+    r = repo.get(rekord_id)
+    bench, rec = wersja(r.benchmark_results)[-1], wersja(r.hostile_reviews)[-1]
     w = odczytaj_werdykt(bench.result)
     slad["etapy"].append("CZEKA_NA_DECYZJE")
     slad.update(werdykt_benchmarku=w["werdykt"], zakres=w["zakres"], kontrprzyklad=w["kontrprzyklad"],
                 rekomendacja_recenzji=rec.recommendation.value, propozycja=propozycja_decyzji(w["werdykt"], wpis.get("werdykt_weryfikatora")),
-                stan_praxis=repo.get(rekord_id).effective_state.value)
+                stan_praxis=r.effective_state.value)
     return slad
 
 
@@ -155,9 +171,53 @@ class _BezZgody:
         return None
 
 
-def zasiej(prawo: str, rzad=3, ziarno: int = 0, wyj: str | Path = "wyniki/cykl_praxis") -> dict:
-    """RDZEŃ: czuwanie → sen → przebudzenie; seedy (stan SEED) do KATALOG/praxis.sqlite3 i KATALOG/przebudzenie.json."""
-    return prototyp(prawo, rzad, ziarno, wyj)
+def _teza_rekordu(r) -> str:
+    """Twierdzenie rekordu Praxis: z artefaktu, a dla seeda (pusty artefakt) z tytułu „A ⇒ B (świat: …)”."""
+    return r.artifact.claim or r.title.split(" (świat", 1)[0]
+
+
+def filtr_seedow(wpisy: list[dict], repo=None) -> tuple[list[dict], list[dict]]:
+    """Filtr przed zapisem seeda (decyzja Michała 29.11, dopisek do ADR 0007). Odrzuca, z podaniem powodu:
+    ZNANA_OBALONA – rdzeń już obalił tezę w czuwaniu (kontrprzykład w pamięci); człowiek nie musi o niej decydować;
+    NEGATYWNA_PAMIEC – teza jest w negatywnej pamięci Praxis (REJECT/FALSIFIED lub CONTRADICTED);
+    DUPLIKAT – ta sama teza czeka już w magazynie (rekord nie na cmentarzu) albo powtarza się w tej partii.
+    Nie odrzuca tez redundantnych (WYNIKA_Z_WIEDZY): o nich decyduje człowiek po recenzji. Filtr niczego nie zapisuje."""
+    from matylda_praxis.domain.types import HypothesisState
+    from matylda_praxis.protocol.preflight import normalize_claim
+    aktywne, negatywne = set(), set()
+    if repo is not None:
+        aktywne = {normalize_claim(_teza_rekordu(r)) for r in repo.list() if r.effective_state is not HypothesisState.CEMETERY}
+        negatywne = {normalize_claim(c) for c in negatywna_pamiec(repo)}
+    zostaja, odrzucone, widziane = [], [], set()
+    for w in wpisy:
+        t = normalize_claim(f"{w['a']} ⇒ {w['b']}")
+        powod = ("ZNANA_OBALONA" if w.get("werdykt_weryfikatora") == OBALONA else
+                 "NEGATYWNA_PAMIEC" if t in negatywne else
+                 "DUPLIKAT" if t in aktywne or t in widziane else None)
+        widziane.add(t)
+        (odrzucone if powod else zostaja).append({**w, "odfiltrowany": powod} if powod else w)
+    return zostaja, odrzucone
+
+
+def zasiej(prawo: str, rzad=3, ziarno: int = 0, wyj: str | Path = "wyniki/cykl_praxis", filtr: bool = True) -> dict:
+    """RDZEŃ: czuwanie → sen → przebudzenie; po filtrze seedy (stan SEED) do KATALOG/praxis.sqlite3,
+    a wszystko (także odfiltrowane, z powodem) do KATALOG/przebudzenie.json."""
+    from matylda_praxis.adapters.sqlite import SQLiteArtifactRepository
+    from matylda_praxis.domain.models import HypothesisRecord
+    wyj = Path(wyj)
+    wyj.mkdir(parents=True, exist_ok=True)
+    o = prototyp(prawo, rzad, ziarno)                      # bez wyj: prototyp niczego nie zapisuje
+    repo = SQLiteArtifactRepository(wyj / "praxis.sqlite3")
+    zostaja, odrzucone = filtr_seedow(o["wpisy"], repo) if filtr else (o["wpisy"], [])
+    for w in zostaja:
+        rec = HypothesisRecord.seed(w["tytul"])
+        repo.save(rec, expected_revision=None)
+        w["praxis_id"], w["praxis_stan"] = rec.id, rec.state.value
+    o.update(wpisy=zostaja, odfiltrowane=odrzucone, seedy=len(zostaja),
+             filtr={k: sum(x["odfiltrowany"] == k for x in odrzucone) for k in ("ZNANA_OBALONA", "NEGATYWNA_PAMIEC", "DUPLIKAT")},
+             praxis={"magazyn": str(wyj / "praxis.sqlite3"), "rekordow": len(repo.list())})
+    (wyj / "przebudzenie.json").write_text(json.dumps(o, ensure_ascii=False, indent=1), encoding="utf-8")
+    return o
 
 
 def prowadz_magazyn(wyj: str | Path, prawo: str, rzad=3, slownik: str = SLOWNIK) -> dict:
@@ -172,7 +232,7 @@ def prowadz_magazyn(wyj: str | Path, prawo: str, rzad=3, slownik: str = SLOWNIK)
     licz = lambda f: {k: sum(1 for s in sl if s.get(f) == k) for k in sorted({s.get(f) for s in sl if s.get(f)})}  # noqa: E731
     pam = {w["praxis_id"]: w["werdykt_weryfikatora"] for w in o["wpisy"]}
     out = {"prawo": prawo, "rzad": rzad, "ziarno": o["ziarno"], "intuicja": o["intuicja"], "wywolania_rdzenia": o["wywolania"],
-           "seedy": len(sl), "doszlo_do_decyzji": sum(s["etapy"][-1] == "CZEKA_NA_DECYZJE" for s in sl),
+           "seedy": len(sl), "odfiltrowane_przed_seedem": o.get("filtr", {}), "doszlo_do_decyzji": sum(s["etapy"][-1] == "CZEKA_NA_DECYZJE" for s in sl),
            "zatrzymania": licz("zatrzymanie"), "werdykty": licz("werdykt_benchmarku"),
            "pamiec_czuwania": {k: sum(v == k for v in pam.values()) for k in sorted(set(pam.values()))},
            "rekomendacje": licz("rekomendacja_recenzji"), "decyzje_zapisane": sum(bool(r.decision_memos) for r in repo.list()),

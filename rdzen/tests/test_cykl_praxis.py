@@ -107,6 +107,53 @@ def test_galezie_recenzenta(werdykt, cex, pamiec, rek):
         assert p["powod"] == "FALSIFIED"                 # obalenie ma pierwszeństwo przed redundancją
 
 
+def test_ponowne_prowadz_jest_idempotentne_i_wznawia_preflight(tmp_path):
+    """Ponowne `prowadz` nie dubluje benchmarków ani recenzji; po decyzji duplikatu niezaliczony preflight można powtórzyć."""
+    from matylda_praxis.adapters.sqlite import SQLiteArtifactRepository
+    from matylda_praxis.domain.models import HypothesisRecord
+    from matylda_rdzen.cykl_praxis import decyduj, prowadz, prowadz_magazyn
+    out = _cykl(tmp_path)
+    repo = SQLiteArtifactRepository(tmp_path / "praxis.sqlite3")
+    przed = {r.id: (len(r.benchmark_results), len(r.hostile_reviews)) for r in repo.list()}
+    drugi = prowadz_magazyn(tmp_path, "łączna", 3)
+    assert drugi["doszlo_do_decyzji"] == out["doszlo_do_decyzji"] and drugi["zatrzymania"] == {}
+    assert {r.id: (len(r.benchmark_results), len(r.hostile_reviews)) for r in repo.list()} == przed
+    s = next(x for x in out["slady"] if x["werdykt_benchmarku"] == "OBALONA")
+    wpis = next(w for w in out_wpisy(tmp_path) if f"{w['a']} ⇒ {w['b']}" == s["teza"])
+    kopia = HypothesisRecord.seed("duplikat")
+    repo.save(kopia, expected_revision=None)
+    assert prowadz(repo, kopia.id, wpis, "łączna", 3, "literaly", [wpis])["problemy"] == ["active_duplicate:claim"]
+    decyduj(str(tmp_path / "praxis.sqlite3"), s["praxis_id"], "REJECT", "t", "operator-testowy", "FALSIFIED", potwierdz=lambda r: True)
+    ponow = prowadz(repo, kopia.id, wpis, "łączna", 3, "literaly", [wpis])      # oryginał na cmentarzu → teraz negatywna pamięć
+    assert ponow["zatrzymanie"] == "PREFLIGHT" and any(p.startswith("negative_memory_match") for p in ponow["problemy"])
+    assert prowadz(repo, s["praxis_id"], wpis, "łączna", 3, "literaly", [wpis])["etapy"] == ["DECYZJA_ZAPISANA"]
+
+
+def test_filtr_przed_seedem(tmp_path):
+    """Decyzja Michała 29.11: rdzeń nie wysyła tez już obalonych w czuwaniu, tez z negatywnej pamięci ani duplikatów."""
+    import json
+    from matylda_praxis.adapters.sqlite import SQLiteArtifactRepository
+    from matylda_rdzen.cykl_praxis import decyduj, filtr_seedow, prowadz_magazyn, zasiej
+    from matylda_rdzen.prototyp import prototyp
+    pelne = prototyp("łączna", 3, 0)["wpisy"]
+    o = zasiej("łączna", 3, 0, tmp_path)
+    znane = sum(w["werdykt_weryfikatora"] == "OBALONA" for w in pelne)
+    assert znane > 0 and o["filtr"]["ZNANA_OBALONA"] == znane and o["seedy"] == len(pelne) - znane
+    assert all(w["werdykt_weryfikatora"] != "OBALONA" for w in o["wpisy"])
+    zapis = json.loads((tmp_path / "przebudzenie.json").read_text(encoding="utf-8"))
+    assert len(zapis["odfiltrowane"]) == znane                       # odfiltrowane są zapisane z powodem, nie zgubione
+    out = prowadz_magazyn(tmp_path, "łączna", 3)
+    s = next(x for x in out["slady"] if x["werdykt_benchmarku"] == "OBALONA")
+    decyduj(str(tmp_path / "praxis.sqlite3"), s["praxis_id"], "REJECT", "t", "operator-testowy", "FALSIFIED", potwierdz=lambda r: True)
+    repo = SQLiteArtifactRepository(tmp_path / "praxis.sqlite3")
+    zost, odrz = filtr_seedow(pelne, repo)                          # drugi cykl na tym samym magazynie
+    powody = {f"{w['a']} ⇒ {w['b']}": w["odfiltrowany"] for w in odrz}
+    assert powody[s["teza"]] == "NEGATYWNA_PAMIEC"
+    assert zost == [] and set(powody.values()) == {"ZNANA_OBALONA", "NEGATYWNA_PAMIEC", "DUPLIKAT"}
+    zost2, odrz2 = filtr_seedow(pelne + pelne[:1])                   # bez magazynu: duplikat w partii
+    assert odrz2[-1]["odfiltrowany"] in ("DUPLIKAT", "ZNANA_OBALONA")
+
+
 def out_wpisy(wyj):
     import json
     return json.loads((wyj / "przebudzenie.json").read_text(encoding="utf-8"))["wpisy"]

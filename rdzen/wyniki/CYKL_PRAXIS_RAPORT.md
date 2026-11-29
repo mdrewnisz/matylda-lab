@@ -36,8 +36,23 @@ Recenzja: `wyniki/CYKL_PRAXIS_RECENZJA.md` (werdykt „gotowe po poprawkach”; 
 3. **TEST nie ma dalszej drogi.** Decyzja TEST zostawia rekord w WORKING, ale żaden mechanizm nie wykonuje „testu poza zakresem” (inny rząd, dowód).
    HIPOTEZA: naturalnym następnym testem dla tez nieobalonych w rzędzie 3 jest weryfikacja na U4S, a dla tez z rzędu 4 dowodnik z benchmarku GSI (twee).
 
+## Filtr przed seedem (decyzja Michała 29.11, dopisek do ADR 0007)
+
+`zasiej` pomija przed zapisem seedy z trzech grup: tezy już obalone w czuwaniu (ZNANA_OBALONA), tezy z negatywnej pamięci Praxis (NEGATYWNA_PAMIEC)
+i duplikaty tez, które czekają w magazynie (DUPLIKAT). Odfiltrowane zostają zapisane z powodem w `przebudzenie.json`. Tez redundantnych filtr nie pomija, bo o nich decyduje człowiek.
+
+| przebieg | seedy przed filtrem | po filtrze | odfiltrowane | doszło do decyzji |
+|---|---|---|---|---|
+| łączna, rząd 3, ziarno 0 | 43 | 39 | 4 znane obalone | 39 |
+| łączna, 4S, ziarno 0 | 58 | 43 | 15 znanych obalonych | 43 |
+| drugi cykl na magazynie rzędu 3, ziarno 1 (diagnostyka, niezapisana) | 42 | 4 | 3 znane obalone, 35 duplikatów | 4 (wcześniej 5 z 42, a 37 utykało w WORKING) |
+
+- **WYNIK:** filtr usuwa zbędne pozycje z kolejki (4–15 na cykl) i zatrzymuje duplikaty u źródła. Dzięki temu w magazynie nie zostają rekordy z niezaliczonym preflightem.
+- **WYNIK:** wąskie gardło zostaje: 25–33 decyzji TEST na cykl. Filtr nie rozwiązuje problemu trywialnych tez nieobalonych w zakresie. To osobny krok, np. decyzje zbiorcze albo filtr ważności.
+- `prowadz` jest idempotentne (uwaga Codex): wznawia od bieżącego etapu i nie dubluje benchmarków ani recenzji.
+
 ## Ograniczenia
 
 - Recenzent jest regułowy, więc etap „hostile review” to spełnienie kontraktu portu, a nie niezależny osąd.
 - Jedno prawo, jedno ziarno. To przebieg pokazowy, a liczby nie są wynikiem o intuicji.
-- Prowadzący wykonuje przejścia SEED → WORKING → recenzja bez człowieka, w roli operatora. ADR 0007 tego wprost nie przewiduje: recenzja (B1) uznała to za zgodność „tylko z nazwy”. Rozdzieliłem to na osobne komendy, a to, czy takie automatyczne prowadzenie jest dozwolone, zostaje decyzją Michała (dopisek do ADR 0007).
+- Prowadzący wykonuje przejścia SEED → WORKING → recenzja bez człowieka, w roli operatora. ADR 0007 tego wprost nie przewiduje: recenzja (B1) uznała to za zgodność „tylko z nazwy”. Rozdzieliłem to na osobne komendy. Michał zdecydował 29.11, że automatyczne prowadzenie jest dozwolone najwyżej do recenzji, a decyzja zawsze należy do człowieka. Do tego doszedł filtr przed seedem. Dopisek do ADR 0007 jest w Matylda-praxis.
