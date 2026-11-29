@@ -1,0 +1,50 @@
+{
+ "grupa": {
+  "prawa_wazne_analizowane": [
+   "L:((x*((z*y)*z))*x)=y",
+   "L:(((y*x)*(y*x))*y)=y",
+   "L:((z*(z*x))*(y*y))=(z*y)",
+   "L:(z*(z*((z*z)*y)))=y",
+   "L:((x*z)*(z*y))=(x*y)",
+   "L:((x*(x*y))*x)=((z*z)*(y*x))",
+   "L:(x*(y*(y*y)))=(y*x)",
+   "L:(x*((z*x)*x))=((z*x)*x)",
+   "L:((x*z)*(x*z))=(((z*x)*z)*x)",
+   "L:((z*x)*z)=((z*(z*y))*x)"
+  ],
+  "prawa_niewazne": [
+   "L:((x*y)*((x*x)*x))=y"
+  ],
+  "rezerwy_niewykorzystane": [
+   "L:((y*y)*(y*x))=(y*((y*z)*z))"
+  ],
+  "bramka_prawa": [
+   "L:((x*((z*y)*z))*x)=y",
+   "L:(((y*x)*(y*x))*y)=y",
+   "L:((z*(z*x))*(y*y))=(z*y)",
+   "L:(z*(z*((z*z)*y)))=y",
+   "L:((x*z)*(z*y))=(x*y)",
+   "L:((x*(x*y))*x)=((z*z)*(y*x))",
+   "L:(x*(y*(y*y)))=(y*x)",
+   "L:(x*((z*x)*x))=((z*x)*x)",
+   "L:((x*z)*(x*z))=(((z*x)*z)*x)",
+   "L:((z*x)*z)=((z*(z*y))*x)"
+  ],
+  "lepsza": [
+   "L:((x*((z*y)*z))*x)=y",
+   "L:(((y*x)*(y*x))*y)=y",
+   "L:((z*(z*x))*(y*y))=(z*y)",
+   "L:(z*(z*((z*z)*y)))=y",
+   "L:((x*z)*(z*y))=(x*y)",
+   "L:((x*(x*y))*x)=((z*z)*(y*x))",
+   "L:(x*(y*(y*y)))=(y*x)",
+   "L:(x*((z*x)*x))=((z*x)*x)",
+   "L:((x*z)*(x*z))=(((z*x)*z)*x)",
+   "L:((z*x)*z)=((z*(z*y))*x)"
+  ],
+  "gorsza": [],
+  "kategoria": "lepsza",
+  "prawa_M1_zero": []
+ },
+ "G": "WYNIK: prz_sym lepsza od heur_przyrostu w rzędzie 4 na U4S"
+}

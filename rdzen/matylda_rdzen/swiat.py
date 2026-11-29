@@ -137,7 +137,7 @@ def _ground_truth(world, concepts, names):
 
 @lru_cache(maxsize=None)
 def zbuduj_swiat(H: str, rzad: int = 3, slownik: str = "baza") -> Swiat:
-    """rzad 3: wszystkie 3^9 magm (jak KG-0b). rzad 4: zamrożone uniwersum próbkowane (dane/u4.npy).
+    """rzad 3: wszystkie 3^9 magm (jak KG-0b). rzad 4: zamrożone uniwersum próbkowane (dane/u4.npy). rzad "4S": U4 domknięte na izomorfizm (uniwersum4s.py).
     slownik: "baza" (24 pojęcia + ⊤) albo "negacje" (do tego zaprzeczenie każdego pojęcia, ¬X)."""
     if rzad in (3, "3T"):
         allc, nm = ALL, NM
@@ -145,6 +145,8 @@ def zbuduj_swiat(H: str, rzad: int = 3, slownik: str = "baza") -> Swiat:
         allc, nm = _pojecia_u4()
     elif rzad == "4T":
         allc, nm = _pojecia_u4t()
+    elif rzad == "4S":
+        allc, nm = _pojecia_u4s()
     else:
         raise ValueError(rzad)
     czesci = H.split(" ∧ ")                     # koniunkcja praw/własności (światy treningowe LMM)
@@ -189,6 +191,9 @@ def _tablice(rzad) -> np.ndarray:
     if rzad == "4T":
         from .uniwersum4t import wczytaj as w4t
         return w4t()
+    if rzad == "4S":
+        from .uniwersum4s import wczytaj as w4s
+        return w4s()
     from .uniwersum4 import wczytaj
     return wczytaj()
 
@@ -196,6 +201,14 @@ def _tablice(rzad) -> np.ndarray:
 @lru_cache(maxsize=None)
 def _pojecia_u4():
     from .uniwersum4 import wczytaj
+    U = wczytaj()
+    return pojecia(U), len(U)
+
+
+@lru_cache(maxsize=None)
+def _pojecia_u4s():
+    """U4S: U4 domknięte na izomorfizm (uniwersum4s.py)."""
+    from .uniwersum4s import wczytaj
     U = wczytaj()
     return pojecia(U), len(U)
 
