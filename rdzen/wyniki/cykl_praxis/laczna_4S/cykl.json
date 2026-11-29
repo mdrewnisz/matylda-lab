@@ -43,7 +43,7 @@
  "magazyn": "wyniki/cykl_praxis/laczna_4S/praxis.sqlite3",
  "slady": [
   {
-   "praxis_id": "hyp_cb50cd9436a1",
+   "praxis_id": "hyp_afc92c7bab61",
    "teza": "ma neutralny ⇒ ma lewy neutralny",
    "etapy": [
     "INCUBATOR",
@@ -69,7 +69,7 @@
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_f2b7444a5222",
+   "praxis_id": "hyp_4c6bc9ee7384",
    "teza": "unipotentna xx=yy ⇒ medialna",
    "etapy": [
     "INCUBATOR",
@@ -95,7 +95,7 @@
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_af359466f40f",
+   "praxis_id": "hyp_db608c594f34",
    "teza": "x(xy)=y ⇒ medialna",
    "etapy": [
     "INCUBATOR",
@@ -121,7 +121,7 @@
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_bb58458afb57",
+   "praxis_id": "hyp_f83b11d68a33",
    "teza": "x(xy)=y ⇒ ma lewy neutralny",
    "etapy": [
     "INCUBATOR",
@@ -147,7 +147,7 @@
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_7c8f6e1953bd",
+   "praxis_id": "hyp_f179d14d9826",
    "teza": "(yx)x=y ⇒ medialna",
    "etapy": [
     "INCUBATOR",
@@ -173,7 +173,7 @@
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_8508f0b8939a",
+   "praxis_id": "hyp_33042470c005",
    "teza": "3·2=0 ⇒ elastyczna x(yx)=(xy)x",
    "etapy": [
     "INCUBATOR",
@@ -199,7 +199,7 @@
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_6e4a4406b2cb",
+   "praxis_id": "hyp_aaad95724297",
    "teza": "2·3=0 ⇒ lewa alternat. x(xy)=(xx)y",
    "etapy": [
     "INCUBATOR",
@@ -225,7 +225,7 @@
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_2316305f51cf",
+   "praxis_id": "hyp_abbe605a84ac",
    "teza": "2·1=0 ⇒ prawa alternat. (yx)x=y(xx)",
    "etapy": [
     "INCUBATOR",
@@ -251,7 +251,7 @@
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_d0e6fcb2ec76",
+   "praxis_id": "hyp_ab86d5c6ca61",
    "teza": "3·3=0 ⇒ lewa alternat. x(xy)=(xx)y",
    "etapy": [
     "INCUBATOR",
@@ -277,7 +277,7 @@
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_6b10f0f0a646",
+   "praxis_id": "hyp_70946384e154",
    "teza": "2·2=0 ⇒ lewa alternat. x(xy)=(xx)y",
    "etapy": [
     "INCUBATOR",
@@ -303,7 +303,7 @@
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_f50db3e2688a",
+   "praxis_id": "hyp_729c21fb340d",
    "teza": "0·0=1 ⇒ lewa alternat. x(xy)=(xx)y",
    "etapy": [
     "INCUBATOR",
@@ -329,7 +329,7 @@
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_2e8664993579",
+   "praxis_id": "hyp_64ad7c369e2d",
    "teza": "3·2=1 ⇒ elastyczna x(yx)=(xy)x",
    "etapy": [
     "INCUBATOR",
@@ -355,7 +355,7 @@
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_7d70ea978fd1",
+   "praxis_id": "hyp_59e83e4c459f",
    "teza": "3·3=1 ⇒ lewa alternat. x(xy)=(xx)y",
    "etapy": [
     "INCUBATOR",
@@ -381,7 +381,7 @@
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_0c6f2f842580",
+   "praxis_id": "hyp_ab8031bac208",
    "teza": "1·1=2 ⇒ elastyczna x(yx)=(xy)x",
    "etapy": [
     "INCUBATOR",
@@ -407,7 +407,7 @@
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_a51240832ac1",
+   "praxis_id": "hyp_273e496a8adb",
    "teza": "0·3=1 ⇒ prawa alternat. (yx)x=y(xx)",
    "etapy": [
     "INCUBATOR",
@@ -433,7 +433,7 @@
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_8302d566db4b",
+   "praxis_id": "hyp_1af506ebfe78",
    "teza": "3·0=1 ⇒ lewa alternat. x(xy)=(xx)y",
    "etapy": [
     "INCUBATOR",
@@ -459,7 +459,7 @@
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_4d264ced1970",
+   "praxis_id": "hyp_92a28f88ca3f",
    "teza": "x(xy)=y ⇒ lewo-skracalna",
    "etapy": [
     "INCUBATOR",
@@ -485,7 +485,7 @@
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_bcf458fa9aa0",
+   "praxis_id": "hyp_fc4da0ff5df2",
    "teza": "prawo-skracalna ⇒ (yx)x=y",
    "etapy": [
     "INCUBATOR",
@@ -511,7 +511,7 @@
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_6202dd4406fe",
+   "praxis_id": "hyp_b1232c5606c8",
    "teza": "(yx)x=y ⇒ prawo-skracalna",
    "etapy": [
     "INCUBATOR",
@@ -537,7 +537,7 @@
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_0e986bded46f",
+   "praxis_id": "hyp_9c51b6aa4cb3",
    "teza": "lewo-skracalna ⇒ medialna",
    "etapy": [
     "INCUBATOR",
@@ -563,7 +563,7 @@
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_16ec72ac4c18",
+   "praxis_id": "hyp_60ad32a59709",
    "teza": "lewo-skracalna ⇒ ma lewy neutralny",
    "etapy": [
     "INCUBATOR",
@@ -589,7 +589,7 @@
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_9a04e257aa94",
+   "praxis_id": "hyp_82b85ec2d08a",
    "teza": "prawo-skracalna ⇒ medialna",
    "etapy": [
     "INCUBATOR",
@@ -615,7 +615,7 @@
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_b2645d43bc55",
+   "praxis_id": "hyp_7c19a75cc828",
    "teza": "quasigrupa ⇒ ma neutralny",
    "etapy": [
     "INCUBATOR",
@@ -641,7 +641,7 @@
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_009e3d6e5bf0",
+   "praxis_id": "hyp_2adb1bcf6ef7",
    "teza": "quasigrupa ⇒ komutatywna",
    "etapy": [
     "INCUBATOR",
@@ -667,7 +667,7 @@
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_1aa88a5d5b15",
+   "praxis_id": "hyp_7ef6294d063a",
    "teza": "quasigrupa ⇒ lewo-skracalna",
    "etapy": [
     "INCUBATOR",
@@ -693,7 +693,7 @@
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_65351a19c360",
+   "praxis_id": "hyp_928ea8ccbbd5",
    "teza": "quasigrupa ⇒ prawo-skracalna",
    "etapy": [
     "INCUBATOR",
@@ -719,7 +719,7 @@
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_f3060511b3b3",
+   "praxis_id": "hyp_d768e265c4cb",
    "teza": "lewo-skracalna ⇒ ma idempotent",
    "etapy": [
     "INCUBATOR",
@@ -745,7 +745,7 @@
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_6fab5a6b7c5f",
+   "praxis_id": "hyp_43a6fcd42414",
    "teza": "prawo-skracalna ⇒ lewa alternat. x(xy)=(xx)y",
    "etapy": [
     "INCUBATOR",
@@ -771,7 +771,7 @@
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_0d8906ed2956",
+   "praxis_id": "hyp_f3cc188b7d25",
    "teza": "quasigrupa ⇒ ma lewy neutralny",
    "etapy": [
     "INCUBATOR",
@@ -797,7 +797,7 @@
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_7e9316318800",
+   "praxis_id": "hyp_c5659453ba55",
    "teza": "quasigrupa ⇒ 1·1=0",
    "etapy": [
     "INCUBATOR",
@@ -823,7 +823,7 @@
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_def21c90c92b",
+   "praxis_id": "hyp_624c59191f01",
    "teza": "quasigrupa ⇒ 0·2=2",
    "etapy": [
     "INCUBATOR",
@@ -849,7 +849,7 @@
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_005c7688758c",
+   "praxis_id": "hyp_0c97e2724c7a",
    "teza": "quasigrupa ⇒ 0·1=1",
    "etapy": [
     "INCUBATOR",
@@ -875,7 +875,7 @@
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_7f84802e0178",
+   "praxis_id": "hyp_78107cdec328",
    "teza": "quasigrupa ⇒ 3·1=2",
    "etapy": [
     "INCUBATOR",
@@ -901,7 +901,7 @@
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_d5c5c7ab067d",
+   "praxis_id": "hyp_0842274864d1",
    "teza": "quasigrupa ⇒ 2·1=3",
    "etapy": [
     "INCUBATOR",
@@ -927,7 +927,7 @@
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_a5d251369766",
+   "praxis_id": "hyp_d99503b5ec14",
    "teza": "quasigrupa ⇒ 1·2=3",
    "etapy": [
     "INCUBATOR",
@@ -953,7 +953,7 @@
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_e3889f97e6a6",
+   "praxis_id": "hyp_5ee5dbc09698",
    "teza": "quasigrupa ⇒ 3·2=0",
    "etapy": [
     "INCUBATOR",
@@ -979,7 +979,7 @@
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_473f1c88a7b6",
+   "praxis_id": "hyp_4f7cc3984e91",
    "teza": "quasigrupa ⇒ 1·3=2",
    "etapy": [
     "INCUBATOR",
@@ -1005,7 +1005,7 @@
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_28708e09a237",
+   "praxis_id": "hyp_fce04bdbbd6a",
    "teza": "quasigrupa ⇒ 0·0=0",
    "etapy": [
     "INCUBATOR",
@@ -1031,7 +1031,7 @@
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_603e0ca01e25",
+   "praxis_id": "hyp_266304eaaadb",
    "teza": "unipotentna xx=yy ⇒ 0·1=0",
    "etapy": [
     "INCUBATOR",
@@ -1057,7 +1057,7 @@
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_4d7c6ab68e31",
+   "praxis_id": "hyp_a539058b1334",
    "teza": "unipotentna xx=yy ⇒ 3·0=0",
    "etapy": [
     "INCUBATOR",
@@ -1083,7 +1083,7 @@
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_80cd3a058046",
+   "praxis_id": "hyp_8432cfaea53f",
    "teza": "0·3=1 ⇒ 1·1=1",
    "etapy": [
     "INCUBATOR",
@@ -1109,7 +1109,7 @@
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_251b540f36f9",
+   "praxis_id": "hyp_dbe9a3e8cb9d",
    "teza": "3·0=1 ⇒ 1·1=1",
    "etapy": [
     "INCUBATOR",
@@ -1135,7 +1135,7 @@
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_fc4287d70495",
+   "praxis_id": "hyp_5fe70c388e39",
    "teza": "3·0=1 ⇒ 0·1=0",
    "etapy": [
     "INCUBATOR",

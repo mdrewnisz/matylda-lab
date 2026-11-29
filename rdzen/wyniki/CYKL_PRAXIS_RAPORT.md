@@ -91,5 +91,10 @@ Dla H zawierającego łączność drugim zakresem tezy z rzędu 3 jest teraz pe�
 | rząd 3 + pełny rząd 4 | 9 | 30 | 0 | 15 |
 
 - **WYNIK:** pełny rząd 4 nie obala żadnej nowej tezy. Obalonych jest tych samych 6 co na U4S, a wszystkie 30 tez TEST przeżywa wyczerpujące sprawdzenie w rzędach 3 i 4.
-- **WYNIK:** test nie jest już pusty dla żadnej tezy. Dla xy=x i xy=y rząd 4 ma jednak dokładnie po jednym modelu (pasmo zer lewo- lub prawostronnych). Te 22 tezy to podstawienia w prawo, np. xy=y ⇒ 2·1=1. WNIOSKOWANIE: są prawdziwe w każdym rzędzie i dowód ma jeden krok. To kandydaci do automatycznego dowodu, a nie do decyzji TEST.
-- **WNIOSKOWANIE (ograniczenie):** wyczerpujące sprawdzenie rzędów 3 i 4 nie jest dowodem. „quasigrupa ⇒ komutatywna” w świecie łącznym znaczy „grupa jest abelowa”. To prawda dla grup rzędu ≤ 5, a pierwszy kontrprzykład (S3) ma rząd 6. Podobnie może być z tezami o skracalności.
+- **WYNIK:** test nie jest już pusty dla żadnej tezy. Dla xy=x i xy=y rząd 4 ma jednak dokładnie po jednym modelu (pasmo zer lewo- lub prawostronnych). Te 22 tezy wynikają bezpośrednio z przesłanki, np. xy=y ⇒ 2·1=1 (podstawienie) albo xy=y ⇒ lewo-skracalna. WNIOSKOWANIE (recenzent sprawdził każdą ręcznie): są prawdziwe dla każdego rzędu n ≥ 3. To kandydaci do automatycznego dowodu, a nie do decyzji TEST.
+- **WNIOSKOWANIE (ograniczenie, wiedza spoza systemu):** wyczerpujące sprawdzenie rzędów 3 i 4 nie jest dowodem. Pozostałe 8 tez TEST wygląda tak:
+  - **fałszywe w rzędzie 6, kontrprzykład S3 (3 tezy):** „quasigrupa ⇒ komutatywna” (grupa łączna jest abelowa tylko dla rzędu ≤ 5) oraz „lewo-skracalna ⇒ medialna” i „prawo-skracalna ⇒ medialna” (grupa jest skracalna, a grupa medialna jest abelowa).
+    Te trzy człowiek powinien wyłączyć z decyzji zbiorczej (`--pomin`) i odrzucić pojedynczo. System tego nie wykryje, dopóki nie sprawdza rzędu 6.
+  - **prawdziwe ogólnie (4 tezy):** „quasigrupa ⇒ lewo-/prawo-skracalna” (z definicji), „quasigrupa ⇒ ma neutralny” (grupy skończone) i „lewo-skracalna ⇒ ma lewy neutralny” (półgrupy skończone).
+  - **status nieznany (1 teza):** „unipotentna xx=yy ⇒ medialna”. Recenzent nie znalazł kontrprzykładu w rzędach 4–6.
+  - WNIOSKOWANIE: dla tez o grupach i skracalności rząd 4 jest za mały, więc „przeżyła rzędy 3 i 4” jest tu słabym świadectwem.

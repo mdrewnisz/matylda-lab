@@ -237,8 +237,22 @@ def test_bez_testu_poza_zakresem_rekord_nie_wchodzi_do_grupy(tmp_path, monkeypat
     monkeypatch.setitem(pb.POZA_ZAKRESEM, 3, None)          # artefakty bez deklaracji drugiego zakresu
     monkeypatch.setitem(pb.POZA_ZAKRESEM_LACZNA, 3, None)
     out = _cykl(tmp_path)
-    monkeypatch.setitem(pb.POZA_ZAKRESEM, 3, "4S")          # reguła wymaga U4S dla rzędu 3
+    monkeypatch.setitem(pb.POZA_ZAKRESEM, 3, "4S")          # reguła wymaga drugiego zakresu dla rzędu 3
+    monkeypatch.setitem(pb.POZA_ZAKRESEM_LACZNA, 3, "4L")
     repo = SQLiteArtifactRepository(tmp_path / "praxis.sqlite3")
+    assert grupy_test(out["slady"]) and all(not grupa_do_decyzji(repo, a) for a in grupy_test(out["slady"]))
+
+
+def test_lacznej_nie_wystarcza_u4s(tmp_path, monkeypatch):
+    """Recenzja 1c2daf0 pkt 2: dla H z łącznością rekord sprawdzony tylko na U4S nie wchodzi do decyzji zbiorczej."""
+    from matylda_praxis.adapters.sqlite import SQLiteArtifactRepository
+    import matylda_rdzen.praxis_benchmark as pb
+    from matylda_rdzen.cykl_praxis import grupa_do_decyzji, grupy_test
+    monkeypatch.setitem(pb.POZA_ZAKRESEM_LACZNA, 3, "4S")   # artefakty zadeklarują U4S
+    out = _cykl(tmp_path)
+    monkeypatch.setitem(pb.POZA_ZAKRESEM_LACZNA, 3, "4L")   # reguła: pełny rząd 4
+    repo = SQLiteArtifactRepository(tmp_path / "praxis.sqlite3")
+    assert all(s["werdykt_poza"] is not None for s in out["slady"])
     assert grupy_test(out["slady"]) and all(not grupa_do_decyzji(repo, a) for a in grupy_test(out["slady"]))
 
 

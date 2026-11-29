@@ -25,3 +25,19 @@ DROBNE: zgoda związana tylko z id (nie z wersją); tylko pierwszy znacznik `poz
 5. Przyjęte: każdy wyjątek rekordu trafia do `bledy`, pętla idzie dalej.
 Drobne: więcej niż jeden znacznik `poza` → odmowa benchmarku; test starego formatu linii dodany; `kontrprzyklad_rzad` = None bez kontrprzykładu.
 Nieprzyjęte (świadomie): wiązanie zgody z wersją artefaktu. `decide` zapisuje i tak notatkę dla bieżącej wersji, a `sprawdz_zgodnosc` jest wołane ponownie przy każdym zapisie. Pozostaje ryzyko wyścigu z REVISE między listą a zapisem.
+
+# Recenzja niezależna: pełny rząd 4 dla łącznej (commit 1c2daf0)
+
+Recenzent wyliczył uniwersum własnym algorytmem: 3492 tablice, zbiór identyczny, hash zgodny. U4S ∩ łączne ⊂ 4L. Maski pojęć i literałów niezależnie przeliczone są zgodne,
+werdykty w rzędzie 4 zgodne dla 39/39 tez, 4 kontrprzykłady sprawdzone. BLOKUJĄCE: brak.
+
+WAŻNE:
+1. Raport zaniżał wniosek o S3: „quasigrupa ⇒ komutatywna”, „lewo-skracalna ⇒ medialna” i „prawo-skracalna ⇒ medialna” są fałszywe w rzędzie 6, a nie tylko „mogą być”. Pozostałe tezy spoza 22 to 4 prawdziwe ogólnie i 1 o nieznanym statusie (unipotentna ⇒ medialna, brak kontrprzykładu w rzędach 4–6).
+2. `grupa_do_decyzji` przyjmowała dowolny drugi zakres, więc dla łącznej wystarczał rekord sprawdzony tylko na U4S.
+
+DROBNE: „dowód ma jeden krok” za mocne (skracalność nie jest równaniem); `_Swiat4L` nie nadaje się na główny rząd; 4L bez słownika `negacje`; `poza_domyslne` widzi tylko jawne „łączna” w H.
+
+## Odpowiedź autora
+1. Przyjęte: raport wymienia trzy tezy fałszywe w rzędzie 6 i zaleca wyłączenie ich z decyzji zbiorczej (`--pomin`); opisuje status pozostałych 5.
+2. Przyjęte: grupa wymaga drugiego zakresu DOKŁADNIE z `poza_domyslne(H, rząd)` (H z znacznika świata w artefakcie); test.
+Drobne: sformułowanie poprawione; `artefakt_z_seeda` odmawia rzędu 4L jako świata seedów; `negacje` i łączność wynikająca z innych składników H świadomie poza zakresem (bezpieczny wybór U4S).

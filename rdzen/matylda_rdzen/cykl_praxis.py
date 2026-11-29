@@ -36,7 +36,8 @@ from pathlib import Path
 
 import hashlib
 
-from .praxis_benchmark import NIEOBALONA, OBALONA, POZA_ZAKRESEM, PUSTO, artefakt_z_seeda, dostawca, odczytaj_werdykt
+from .praxis_benchmark import (NIEOBALONA, OBALONA, POZA_ZAKRESEM, PUSTO, artefakt_z_seeda, dostawca, odczytaj_werdykt,
+                               poza_domyslne, swiat_z_zakresu)
 from .prototyp import prototyp
 from .s1 import SLOWNIK
 
@@ -379,7 +380,8 @@ def _werdykt_tekst(w: dict) -> str:
 def grupa_do_decyzji(repo, przeslanka_a: str, pomin=()) -> list:
     """Rekordy bez decyzji, z benchmarkiem i recenzją bieżącej wersji, z przesłanką A, łącznym werdyktem
     NIEOBALONA_W_ZAKRESIE, rekomendacją recenzji TEST, bez redundancji (gdy nie ma testu poza zakresem) i, jeśli
-    POZA_ZAKRESEM ma wpis dla rzędu, z wykonanym testem w tym drugim zakresie (inaczej rekord idzie do `decyduj`)."""
+    poza_domyslne(H, rząd) wskazuje drugi zakres, z wykonanym testem DOKŁADNIE w nim (dla łącznej: pełny rząd 4, nie U4S);
+    inaczej rekord idzie do `decyduj`."""
     g = []
     for r in repo.list():
         if r.decision_memos or r.id in pomin or not r.artifact.claim or przeslanka(r.artifact.claim) != przeslanka_a:
@@ -389,8 +391,9 @@ def grupa_do_decyzji(repo, przeslanka_a: str, pomin=()) -> list:
         if not bench or not rec:
             continue
         w = odczytaj_werdykt(bench[-1].result)
-        wymagany_poza = POZA_ZAKRESEM.get(w["rzad"])
-        if wymagany_poza is not None and not w["poza"]:
+        sw = swiat_z_zakresu(r.artifact.scope)
+        wymagany_poza = poza_domyslne(sw[0], w["rzad"]) if sw else POZA_ZAKRESEM.get(w["rzad"])
+        if wymagany_poza is not None and (not w["poza"] or w["poza"]["rzad"] != wymagany_poza):
             continue                                       # rekord bez wymaganego testu poza zakresem: nie zbiorczo
         if (w["werdykt"] == NIEOBALONA and rec[-1].recommendation.value == "TEST"
                 and (w["poza"] or stan_pamieci(bench[-1].existing_solution_search) != "WYNIKA_Z_WIEDZY")):

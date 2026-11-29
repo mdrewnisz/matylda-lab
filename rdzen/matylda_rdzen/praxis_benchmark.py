@@ -37,7 +37,7 @@ NIEOBALONA = "NIEOBALONA_W_ZAKRESIE"
 PUSTO = "PUSTO_SPELNIONA"
 WERDYKTY = (OBALONA, NIEOBALONA, PUSTO)
 _KOD = ("praxis_benchmark.py", "pamiec.py", "swiat.py", "uniwersum4.py", "uniwersum4t.py", "uniwersum4s.py", "uniwersum4l.py", "prawa_losowe.py")
-POZA_ZAKRESEM = {3: "4S"}        # domyślny test poza zakresem dla rzędu (decyzja Michała 29.11)
+POZA_ZAKRESEM = {3: "4S"}        # test poza zakresem dla H BEZ łączności (decyzja Michała 29.11); z łącznością: niżej
 POZA_ZAKRESEM_LACZNA = {3: "4L"}  # H z łącznością: pełny rząd 4 zamiast próbki U4S (prośba Michała 29.11)
 
 
@@ -84,6 +84,15 @@ def hash_kodu() -> str:
     return h.hexdigest()
 
 
+_ZNACZNIK_SWIATA = re.compile(r"\[świat rdzenia: H=(?P<prawo>[^;]+); rząd=(?P<rzad>[^;]+); słownik=(?P<slownik>[^\]]+)\]")
+
+
+def swiat_z_zakresu(scope: str):
+    """(prawo, rząd) z znacznika świata w `scope` artefaktu albo None."""
+    m = _ZNACZNIK_SWIATA.search(scope)
+    return None if m is None else (m["prawo"], int(m["rzad"]) if m["rzad"].isdigit() else m["rzad"])
+
+
 def znacznik_swiata(prawo: str, rzad, slownik: str) -> str:
     return f"[świat rdzenia: H={prawo}; rząd={rzad}; słownik={slownik}]"
 
@@ -127,6 +136,8 @@ def artefakt_z_seeda(wpis: dict, prawo: str, rzad=3, slownik: str = "literaly", 
     from matylda_praxis.domain.models import HypothesisArtifact
     sw = zbuduj_swiat(prawo, rzad, slownik)
     g = wpis.get("genealogia", {})
+    if rzad == "4L":
+        raise ValueError("Rząd 4L służy tylko jako zakres poza zakresem (test tez z rzędu 3), nie jako świat seedów")
     poza = _poza_dla(prawo, rzad, poza)
     scope = f"{znacznik_swiata(prawo, rzad, slownik)} {_zakres_opis(rzad, len(sw.world))}"
     zal = ("Weryfikacja jest wyczerpująca tylko w zakresie W_H; brak kontrprzykładu nie jest dowodem ogólnym.",)
