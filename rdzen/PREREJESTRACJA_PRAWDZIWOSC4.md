@@ -1,6 +1,6 @@
 # Prerejestracja: odsiew fałszu przez orbitę izomorfizmów w rzędzie 4 (U4S)
 
-Status: **SZKIC** (29.11), przed recenzją przed zamrożeniem. Decyzja Michała (29.11, karta po zamknięciu P1): „Rdzeń: odsiew fałszu w rzędzie 4”.
+Status: **ZAMROŻONA** (29.11) po recenzji przed zamrożeniem (`wyniki/PRAWDZIWOSC4_RECENZJA_PRZED.md`, werdykt „zamrażać po poprawkach”); wprowadzone B1, B2 i Z1–Z4, Z6 (Z5 opisane w §6). Decyzja Michała (29.11, karta po zamknięciu P1): „Rdzeń: odsiew fałszu w rzędzie 4”.
 Zamrożenie = commit tego pliku ze statusem „ZAMROŻONA”, z wypełnionym `prawdziwosc4_walidacja.SHA` (pliki z `KOD`) i z linią RUNNER_SHA256 (§9)
 przed pierwszym `python -m matylda_rdzen.prawdziwosc4_walidacja`. Runner sprawdza przed startem własny hash, hashe `KOD`, hash listy praw, hash U4S i linię statusu.
 
@@ -15,11 +15,11 @@ U4S_SHA256: aa5ccbed41b9640574f975907f04321f0c743f2b9e5a261cbf0cc56fd289af17
 Prawo równościowe jest niezmiennicze, więc W_H(U4S) = orbita(W_H(U4)). Zastrzeżenie: U4S to nadal próbka magm rzędu 4 (domknięta), nie M4.
 
 **H_P4:** w rzędzie 4 na U4S, na zakwalifikowanych prawach z klasy większych termów (§2), `prz_sym` jest w M1 lepsza od `HeurystykaPrzyrostu(1)` (obecna domyślna w rzędzie 4).
-Status: HIPOTEZA. Dev (`wyniki/prawdziwosc4_dev.json`, 12 światów z generatora 4444 na U4S, ziarna 5180–5189): lepsza 10/12, gorsza 0/12, ułamek luki 0,61–1,0;
+Status: HIPOTEZA. Dev (`wyniki/prawdziwosc4_dev.json`, 12 światów z generatora 4444 na U4S, ziarna 5180–5189): lepsza 10/12, gorsza 0/12; na 8 światach ważnych wg reguły §2 (pula 1. snu ≥ 90%) lepsza 8/8 (Z2); ułamek luki 0,61–1,0;
 orbita obala 20–73% puli snu; żadna kandydatura prawdziwa nie została obalona (zgodnie z logiką: obraz magmy świata leży w świecie).
 
 Założenie strukturalne (jak w rzędzie 3): wiedza a priori, że świat jest zamknięty na izomorfizm. W U4S jest ono prawdziwe z konstrukcji.
-Sygnał odsiewa wyłącznie fałsz i działa tylko przez literały. Kod heurystyki poza rozpoznaniem uniwersum bez zmian; rząd 3 daje identyczne przebiegi (sprawdzone na prototypie).
+Filtr odsiewa wyłącznie fałsz i działa tylko przez literały; drugi składnik, Ê liczone na orbicie (do 24 razy więcej „znanych” magm), zmienia też ranking. Rozdziela je tylko opisowa ablacja sym_F / sym_E (Z3). Kod heurystyki poza rozpoznaniem uniwersum bez zmian; rząd 3 daje identyczne przebiegi (sprawdzone na prototypie).
 
 ## 2. Prawa (nowe) i kwalifikacja
 
@@ -48,12 +48,16 @@ Lista z tabelą wszystkich 40 kandydatów: `wyniki/prawdziwosc4_prawa.json`, PRA
 
 W walidacji ważność liczona jest ponownie (pula 1. snu w ≥ 90% z 40 ziaren); prawo nieważne zastępuje rezerwa w kolejności.
 Izomorfizm między światami różnych praw nie jest sprawdzany, a Jaccard < 0,5 nie wyklucza podobieństwa.
+Rozłączność MAGM jest słabsza niż rozłączność praw (Z1): reguła „bez zawierania” dotyczy tylko praw testowanych, nie światów dev. Prawa 4, 6, 7 i 9 zawierają
+cały świat któregoś prawa dev; magmy prawa 4 leżą w 100% w sumie światów dev (prawa 6 w 92%, pozostałych 32–67%). Heurystyka nie ma parametrów uczonych na dev
+(dev służył wyborowi wariantu FE już w rzędzie 3), więc to ograniczenie niezależności światów, nie przeciek treningowy.
 
 ## 3. Przebieg
 
 Uniwersum U4S (rząd „4S”), protokół S-1b (dzień 1 do 300, sen 50, słownik „literaly”, cex_cap 1), **ziarna 5210–5249** (40, nowe).
-Ramiona: heur_przyrostu (BAZA), prz_sym (TEST), wyrocznia_przyrostu (bramka), prawda_TRh_orb (opisowe: zna prawdę puli, porządek Ê na orbicie).
-12 praw × 40 ziaren × 4 ramiona = 1 920 przebiegów, jedno uruchomienie. Skład puli w każdym śnie (pula, prawdziwe, obalone przez orbitę,
+Ramiona: heur_przyrostu (BAZA), prz_sym (TEST), wyrocznia_przyrostu (bramka), prawda_TRh_orb (opisowe: zna prawdę puli, porządek Ê na orbicie),
+sym_F i sym_E (opisowa ablacja: sam odsiew / samo Ê na orbicie; Z3).
+12 praw × 40 ziaren × 6 ramion = 2 880 przebiegów, jedno uruchomienie. Skład puli w każdym śnie (pula, prawdziwe, obalone przez orbitę,
 prawdziwe obalone = błąd, znane magmy, orbita).
 
 ## 4. Kryteria (rozstrzygające)
@@ -64,14 +68,16 @@ Kategoria: `heur4_walidacja.kategoria` (n = liczba analizowanych ważnych praw, 
 
 | Kategoria | Werdykt | Skutek (propozycja do decyzji Michała) |
 |---|---|---|
-| lepsza | WYNIK: prz_sym lepsza w rzędzie 4 na U4S | propozycja: prz_sym domyślna dla światów rzędu 4 na U4S; U4 (S-0b, stare testy) bez zmian, bo nie jest zamknięte |
+| lepsza | WYNIK: prz_sym lepsza w rzędzie 4 na U4S (przewaga tempa, czyli pola przy równym budżecie, nie pokrycia końcowego) | propozycja do decyzji: prz_sym domyślna dla światów na U4S. Wynik pokrywa tylko zakwalifikowane prawa z klasy większych termów (generator 10202, \|W\| ≥ 20, \|TR\| ≥ 15, pula ≥ 90%, mediana snu BAZY ≥ 10); dla innych praw na U4S to **decyzja przy braku sygnału szkody, nie wynik** (B1). U4 (S-0b, stare testy) bez zmian, bo nie jest zamknięte |
 | gorsza | WYNIK NEGATYWNY | bez zmian; diagnoza rozjazdu z rzędem 3 |
 | nierozstrzygnięta | H_P4 NIEPOTWIERDZONA | bez zmian |
 | nieinformatywny | NIEINFORMATYWNY | bez zmian |
 
 Opisowo: stałe okno, pokrycie końcowe, ułamek luki ((TEST − BAZA)/(wyrocznia − BAZA); wyrocznia jest zachłanna, nie jest sufitem, ułamek może być < 0 lub > 1),
-prawda_TRh_orb, skład puli, liczba ziaren z różnicą zerową i ujemną. Uwaga z dev: w małych światach obie heurystyki często dochodzą do pełnego TR, więc zysk
-dotyczy tempa, nie zasięgu.
+prawda_TRh_orb, sym_F/sym_E, skład puli, liczba ziaren z różnicą zerową i ujemną oraz liczba praw z M1 ≡ 0 (Z4). Uwaga z dev: w małych światach obie heurystyki często dochodzą do pełnego TR, więc zysk
+dotyczy tempa, nie zasięgu. Prawa z M1 ≡ 0 obniżają udział „lepsza” i bramki; bramka może nie przejść przy dużym M1, a ułamek luki bywa ≈ 1
+(prz_sym ≈ wyrocznia). Prawo 2 ma w kwalifikacji pulę dokładnie 0,9 i może zostać zastąpione rezerwą (Z4).
+Moc (recenzja przed, 10 zakwalifikowanych kandydatów spoza listy, ziarna 5200–5209): P(„lepsza”) ≈ 1 w bootstrapie; margines bramki wąski (7/10 przy progu 6).
 
 ## 5. Ziarna i generatory
 
@@ -82,8 +88,11 @@ Generator 10202 zużyty (40 kandydatów). Bloki 2000–3999 należą do benchmar
 
 `pytest` (w tym `tests/test_u4s.py`: zamknięcie U4S, hash, świat = orbita, odmowa prz_sym na U4). Runner odmawia przy brudnym drzewie `rdzen/`, istniejącym wyniku,
 linii statusu innej niż „Status: **ZAMROŻONA**”, niezgodnym hashu runnera (§9), listy praw, U4S lub dowolnego pliku z `KOD`.
+Kruchość (Z5): `prawdziwosc._uniwersum` rozpoznaje uniwersum po liczbie magm (3^9 albo |U4S|); nowe uniwersum o tej samej liczności byłoby rozpoznane błędnie.
+W tym teście uniwersum jest przypięte hashem U4S w runnerze. Wagi `waga_*` (nieużywane tu) obsługują tylko rząd 3.
+Kolejność zamrożenia (Z6): `SHA` w runnerze (`--hashe`), potem RUNNER_SHA256 tutaj, potem commit tego pliku razem z raportem recenzji przed; dopiero wtedy runner.
 Niezależny recenzent przed zamrożeniem i po wyniku.
 
 ## 9. Hash runnera
 
-RUNNER_SHA256: (uzupełniane przy zamrożeniu)
+RUNNER_SHA256: `0cba47a34ca1333acf010c741790c953c49d261c8c06d50bf38f3df59116800e`
