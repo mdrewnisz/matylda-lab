@@ -13,8 +13,8 @@
  "doszlo_do_decyzji": 39,
  "zatrzymania": {},
  "werdykty": {
-  "NIEOBALONA_W_ZAKRESIE": 36,
-  "OBALONA": 3
+  "NIEOBALONA_W_ZAKRESIE": 30,
+  "OBALONA": 9
  },
  "pamiec_czuwania": {
   "NIEOBALONA_W_ZAKRESIE": 33,
@@ -22,8 +22,23 @@
   "WYNIKA_Z_WIEDZY": 3
  },
  "rekomendacje": {
-  "REJECT": 6,
-  "TEST": 33
+  "REJECT": 9,
+  "TEST": 30
+ },
+ "test_poza_zakresem": {
+  "NIEOBALONA_W_ZAKRESIE": 8,
+  "OBALONA": 9,
+  "PUSTO_SPELNIONA": 22
+ },
+ "obalone_dopiero_poza_zakresem": 6,
+ "decyzje_do_podjecia": {
+  "rekordow": 39,
+  "TEST_rekordow": 30,
+  "TEST_z_pustym_testem_poza": 22,
+  "TEST_grup": 6,
+  "pojedyncze_REJECT": 9,
+  "decyzji_czlowieka_bez_grupowania": 39,
+  "decyzji_czlowieka_z_grupowaniem": 15
  },
  "decyzje_zapisane": 0,
  "integralnosc_sqlite": [
@@ -32,7 +47,7 @@
  "magazyn": "wyniki/cykl_praxis/laczna_3/praxis.sqlite3",
  "slady": [
   {
-   "praxis_id": "hyp_0a0ccb7fb8ea",
+   "praxis_id": "hyp_fb0ca42bb41a",
    "teza": "unipotentna xx=yy ⇒ komutatywna",
    "etapy": [
     "INCUBATOR",
@@ -43,19 +58,22 @@
     "RECENZJA",
     "CZEKA_NA_DECYZJE"
    ],
-   "werdykt_benchmarku": "NIEOBALONA_W_ZAKRESIE",
+   "werdykt_benchmarku": "OBALONA",
+   "werdykt_w_zakresie": "NIEOBALONA_W_ZAKRESIE",
+   "werdykt_poza": "OBALONA",
+   "kontrprzyklad_rzad": "4S",
    "zakres": 113,
-   "kontrprzyklad": -1,
-   "rekomendacja_recenzji": "TEST",
+   "kontrprzyklad": 2,
+   "rekomendacja_recenzji": "REJECT",
    "propozycja": {
-    "decyzja": "TEST",
-    "powod": null,
-    "uzasadnienie": "Teza przeżyła wyczerpujące sprawdzenie W_H; kolejny test poza zakresem (inny rząd lub dowód)."
+    "decyzja": "REJECT",
+    "powod": "FALSIFIED",
+    "uzasadnienie": "Weryfikator rdzenia podał kontrprzykład w zadeklarowanym zakresie."
    },
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_665448058ef3",
+   "praxis_id": "hyp_276201c827fb",
    "teza": "quasigrupa ⇒ ma neutralny",
    "etapy": [
     "INCUBATOR",
@@ -67,6 +85,9 @@
     "CZEKA_NA_DECYZJE"
    ],
    "werdykt_benchmarku": "NIEOBALONA_W_ZAKRESIE",
+   "werdykt_w_zakresie": "NIEOBALONA_W_ZAKRESIE",
+   "werdykt_poza": "NIEOBALONA_W_ZAKRESIE",
+   "kontrprzyklad_rzad": null,
    "zakres": 113,
    "kontrprzyklad": -1,
    "rekomendacja_recenzji": "TEST",
@@ -78,7 +99,7 @@
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_022fdbd65499",
+   "praxis_id": "hyp_cce0aaf6bbff",
    "teza": "quasigrupa ⇒ komutatywna",
    "etapy": [
     "INCUBATOR",
@@ -90,6 +111,9 @@
     "CZEKA_NA_DECYZJE"
    ],
    "werdykt_benchmarku": "NIEOBALONA_W_ZAKRESIE",
+   "werdykt_w_zakresie": "NIEOBALONA_W_ZAKRESIE",
+   "werdykt_poza": "NIEOBALONA_W_ZAKRESIE",
+   "kontrprzyklad_rzad": null,
    "zakres": 113,
    "kontrprzyklad": -1,
    "rekomendacja_recenzji": "TEST",
@@ -101,7 +125,7 @@
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_b9000b88ddc2",
+   "praxis_id": "hyp_a81c3e45efb0",
    "teza": "1·1=0 ⇒ medialna",
    "etapy": [
     "INCUBATOR",
@@ -112,19 +136,22 @@
     "RECENZJA",
     "CZEKA_NA_DECYZJE"
    ],
-   "werdykt_benchmarku": "NIEOBALONA_W_ZAKRESIE",
+   "werdykt_benchmarku": "OBALONA",
+   "werdykt_w_zakresie": "NIEOBALONA_W_ZAKRESIE",
+   "werdykt_poza": "OBALONA",
+   "kontrprzyklad_rzad": "4S",
    "zakres": 113,
-   "kontrprzyklad": -1,
-   "rekomendacja_recenzji": "TEST",
+   "kontrprzyklad": 92,
+   "rekomendacja_recenzji": "REJECT",
    "propozycja": {
-    "decyzja": "TEST",
-    "powod": null,
-    "uzasadnienie": "Teza przeżyła wyczerpujące sprawdzenie W_H; kolejny test poza zakresem (inny rząd lub dowód)."
+    "decyzja": "REJECT",
+    "powod": "FALSIFIED",
+    "uzasadnienie": "Weryfikator rdzenia podał kontrprzykład w zadeklarowanym zakresie."
    },
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_0e3c14d447ed",
+   "praxis_id": "hyp_6557b16ee5f5",
    "teza": "lewo-skracalna ⇒ ma neutralny",
    "etapy": [
     "INCUBATOR",
@@ -136,18 +163,21 @@
     "CZEKA_NA_DECYZJE"
    ],
    "werdykt_benchmarku": "OBALONA",
+   "werdykt_w_zakresie": "OBALONA",
+   "werdykt_poza": "OBALONA",
+   "kontrprzyklad_rzad": 3,
    "zakres": 113,
    "kontrprzyklad": 15897,
    "rekomendacja_recenzji": "REJECT",
    "propozycja": {
     "decyzja": "REJECT",
     "powod": "FALSIFIED",
-    "uzasadnienie": "Weryfikator rdzenia podał kontrprzykład w W_H."
+    "uzasadnienie": "Weryfikator rdzenia podał kontrprzykład w zadeklarowanym zakresie."
    },
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_fb89c50c71ff",
+   "praxis_id": "hyp_57c9337393e2",
    "teza": "prawo-skracalna ⇒ ma neutralny",
    "etapy": [
     "INCUBATOR",
@@ -159,18 +189,21 @@
     "CZEKA_NA_DECYZJE"
    ],
    "werdykt_benchmarku": "OBALONA",
+   "werdykt_w_zakresie": "OBALONA",
+   "werdykt_poza": "OBALONA",
+   "kontrprzyklad_rzad": 3,
    "zakres": 113,
    "kontrprzyklad": 19305,
    "rekomendacja_recenzji": "REJECT",
    "propozycja": {
     "decyzja": "REJECT",
     "powod": "FALSIFIED",
-    "uzasadnienie": "Weryfikator rdzenia podał kontrprzykład w W_H."
+    "uzasadnienie": "Weryfikator rdzenia podał kontrprzykład w zadeklarowanym zakresie."
    },
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_e1147f580f6a",
+   "praxis_id": "hyp_533572d5c431",
    "teza": "unipotentna xx=yy ⇒ medialna",
    "etapy": [
     "INCUBATOR",
@@ -182,18 +215,21 @@
     "CZEKA_NA_DECYZJE"
    ],
    "werdykt_benchmarku": "NIEOBALONA_W_ZAKRESIE",
+   "werdykt_w_zakresie": "NIEOBALONA_W_ZAKRESIE",
+   "werdykt_poza": "NIEOBALONA_W_ZAKRESIE",
+   "kontrprzyklad_rzad": null,
    "zakres": 113,
    "kontrprzyklad": -1,
-   "rekomendacja_recenzji": "REJECT",
+   "rekomendacja_recenzji": "TEST",
    "propozycja": {
-    "decyzja": "REJECT",
-    "powod": "REDUNDANT",
-    "uzasadnienie": "Wynika przechodnio z wiedzy już zapisanej w pamięci czuwania."
+    "decyzja": "TEST",
+    "powod": null,
+    "uzasadnienie": "Teza przeżyła wyczerpujące sprawdzenie W_H; kolejny test poza zakresem (inny rząd lub dowód)."
    },
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_bfbe3f975e76",
+   "praxis_id": "hyp_06fdb43eaa46",
    "teza": "lewo-skracalna ⇒ medialna",
    "etapy": [
     "INCUBATOR",
@@ -205,6 +241,9 @@
     "CZEKA_NA_DECYZJE"
    ],
    "werdykt_benchmarku": "NIEOBALONA_W_ZAKRESIE",
+   "werdykt_w_zakresie": "NIEOBALONA_W_ZAKRESIE",
+   "werdykt_poza": "NIEOBALONA_W_ZAKRESIE",
+   "kontrprzyklad_rzad": null,
    "zakres": 113,
    "kontrprzyklad": -1,
    "rekomendacja_recenzji": "TEST",
@@ -216,7 +255,7 @@
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_b28585a11893",
+   "praxis_id": "hyp_edcd24371c43",
    "teza": "quasigrupa ⇒ lewo-skracalna",
    "etapy": [
     "INCUBATOR",
@@ -228,6 +267,9 @@
     "CZEKA_NA_DECYZJE"
    ],
    "werdykt_benchmarku": "NIEOBALONA_W_ZAKRESIE",
+   "werdykt_w_zakresie": "NIEOBALONA_W_ZAKRESIE",
+   "werdykt_poza": "NIEOBALONA_W_ZAKRESIE",
+   "kontrprzyklad_rzad": null,
    "zakres": 113,
    "kontrprzyklad": -1,
    "rekomendacja_recenzji": "TEST",
@@ -239,7 +281,7 @@
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_6a5d969e421d",
+   "praxis_id": "hyp_86dfebc56a08",
    "teza": "quasigrupa ⇒ prawo-skracalna",
    "etapy": [
     "INCUBATOR",
@@ -251,6 +293,9 @@
     "CZEKA_NA_DECYZJE"
    ],
    "werdykt_benchmarku": "NIEOBALONA_W_ZAKRESIE",
+   "werdykt_w_zakresie": "NIEOBALONA_W_ZAKRESIE",
+   "werdykt_poza": "NIEOBALONA_W_ZAKRESIE",
+   "kontrprzyklad_rzad": null,
    "zakres": 113,
    "kontrprzyklad": -1,
    "rekomendacja_recenzji": "TEST",
@@ -262,7 +307,7 @@
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_eb828b95d026",
+   "praxis_id": "hyp_53f8af3d199d",
    "teza": "lewo-skracalna ⇒ ma lewy neutralny",
    "etapy": [
     "INCUBATOR",
@@ -274,6 +319,9 @@
     "CZEKA_NA_DECYZJE"
    ],
    "werdykt_benchmarku": "NIEOBALONA_W_ZAKRESIE",
+   "werdykt_w_zakresie": "NIEOBALONA_W_ZAKRESIE",
+   "werdykt_poza": "NIEOBALONA_W_ZAKRESIE",
+   "kontrprzyklad_rzad": null,
    "zakres": 113,
    "kontrprzyklad": -1,
    "rekomendacja_recenzji": "TEST",
@@ -285,7 +333,7 @@
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_2ed81e1a1abb",
+   "praxis_id": "hyp_40f4c3047cac",
    "teza": "xy=y ⇒ idempotentna",
    "etapy": [
     "INCUBATOR",
@@ -297,6 +345,9 @@
     "CZEKA_NA_DECYZJE"
    ],
    "werdykt_benchmarku": "NIEOBALONA_W_ZAKRESIE",
+   "werdykt_w_zakresie": "NIEOBALONA_W_ZAKRESIE",
+   "werdykt_poza": "PUSTO_SPELNIONA",
+   "kontrprzyklad_rzad": null,
    "zakres": 113,
    "kontrprzyklad": -1,
    "rekomendacja_recenzji": "TEST",
@@ -308,7 +359,7 @@
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_4ae8464adc24",
+   "praxis_id": "hyp_861de2ec78ce",
    "teza": "xy=x ⇒ idempotentna",
    "etapy": [
     "INCUBATOR",
@@ -320,6 +371,9 @@
     "CZEKA_NA_DECYZJE"
    ],
    "werdykt_benchmarku": "NIEOBALONA_W_ZAKRESIE",
+   "werdykt_w_zakresie": "NIEOBALONA_W_ZAKRESIE",
+   "werdykt_poza": "PUSTO_SPELNIONA",
+   "kontrprzyklad_rzad": null,
    "zakres": 113,
    "kontrprzyklad": -1,
    "rekomendacja_recenzji": "TEST",
@@ -331,7 +385,7 @@
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_d86384cf6ac0",
+   "praxis_id": "hyp_a559583c775f",
    "teza": "prawo-skracalna ⇒ medialna",
    "etapy": [
     "INCUBATOR",
@@ -343,6 +397,9 @@
     "CZEKA_NA_DECYZJE"
    ],
    "werdykt_benchmarku": "NIEOBALONA_W_ZAKRESIE",
+   "werdykt_w_zakresie": "NIEOBALONA_W_ZAKRESIE",
+   "werdykt_poza": "NIEOBALONA_W_ZAKRESIE",
+   "kontrprzyklad_rzad": null,
    "zakres": 113,
    "kontrprzyklad": -1,
    "rekomendacja_recenzji": "TEST",
@@ -354,7 +411,7 @@
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_96c913ef80b2",
+   "praxis_id": "hyp_1d3d9960563b",
    "teza": "xy=y ⇒ lewo-skracalna",
    "etapy": [
     "INCUBATOR",
@@ -366,6 +423,9 @@
     "CZEKA_NA_DECYZJE"
    ],
    "werdykt_benchmarku": "NIEOBALONA_W_ZAKRESIE",
+   "werdykt_w_zakresie": "NIEOBALONA_W_ZAKRESIE",
+   "werdykt_poza": "PUSTO_SPELNIONA",
+   "kontrprzyklad_rzad": null,
    "zakres": 113,
    "kontrprzyklad": -1,
    "rekomendacja_recenzji": "TEST",
@@ -377,7 +437,7 @@
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_a570f0514f58",
+   "praxis_id": "hyp_016b22265d88",
    "teza": "xy=y ⇒ 2·0=0",
    "etapy": [
     "INCUBATOR",
@@ -389,6 +449,9 @@
     "CZEKA_NA_DECYZJE"
    ],
    "werdykt_benchmarku": "NIEOBALONA_W_ZAKRESIE",
+   "werdykt_w_zakresie": "NIEOBALONA_W_ZAKRESIE",
+   "werdykt_poza": "PUSTO_SPELNIONA",
+   "kontrprzyklad_rzad": null,
    "zakres": 113,
    "kontrprzyklad": -1,
    "rekomendacja_recenzji": "TEST",
@@ -400,7 +463,7 @@
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_b74d230212a4",
+   "praxis_id": "hyp_b46d29eb04e1",
    "teza": "xy=x ⇒ lewa samodystr.",
    "etapy": [
     "INCUBATOR",
@@ -412,6 +475,9 @@
     "CZEKA_NA_DECYZJE"
    ],
    "werdykt_benchmarku": "NIEOBALONA_W_ZAKRESIE",
+   "werdykt_w_zakresie": "NIEOBALONA_W_ZAKRESIE",
+   "werdykt_poza": "PUSTO_SPELNIONA",
+   "kontrprzyklad_rzad": null,
    "zakres": 113,
    "kontrprzyklad": -1,
    "rekomendacja_recenzji": "TEST",
@@ -423,7 +489,7 @@
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_37f1e072d1e9",
+   "praxis_id": "hyp_b4024914f1fb",
    "teza": "xy=x ⇒ 1·2=1",
    "etapy": [
     "INCUBATOR",
@@ -435,6 +501,9 @@
     "CZEKA_NA_DECYZJE"
    ],
    "werdykt_benchmarku": "NIEOBALONA_W_ZAKRESIE",
+   "werdykt_w_zakresie": "NIEOBALONA_W_ZAKRESIE",
+   "werdykt_poza": "PUSTO_SPELNIONA",
+   "kontrprzyklad_rzad": null,
    "zakres": 113,
    "kontrprzyklad": -1,
    "rekomendacja_recenzji": "TEST",
@@ -446,7 +515,7 @@
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_03270295920b",
+   "praxis_id": "hyp_24b4716a8b21",
    "teza": "xy=y ⇒ 0·1=1",
    "etapy": [
     "INCUBATOR",
@@ -458,6 +527,9 @@
     "CZEKA_NA_DECYZJE"
    ],
    "werdykt_benchmarku": "NIEOBALONA_W_ZAKRESIE",
+   "werdykt_w_zakresie": "NIEOBALONA_W_ZAKRESIE",
+   "werdykt_poza": "PUSTO_SPELNIONA",
+   "kontrprzyklad_rzad": null,
    "zakres": 113,
    "kontrprzyklad": -1,
    "rekomendacja_recenzji": "TEST",
@@ -469,7 +541,7 @@
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_4da551a0238f",
+   "praxis_id": "hyp_391fe34c1c5c",
    "teza": "xy=y ⇒ 2·1=1",
    "etapy": [
     "INCUBATOR",
@@ -481,6 +553,9 @@
     "CZEKA_NA_DECYZJE"
    ],
    "werdykt_benchmarku": "NIEOBALONA_W_ZAKRESIE",
+   "werdykt_w_zakresie": "NIEOBALONA_W_ZAKRESIE",
+   "werdykt_poza": "PUSTO_SPELNIONA",
+   "kontrprzyklad_rzad": null,
    "zakres": 113,
    "kontrprzyklad": -1,
    "rekomendacja_recenzji": "TEST",
@@ -492,7 +567,7 @@
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_bc2ba9bb7354",
+   "praxis_id": "hyp_45ce7986569f",
    "teza": "xy=y ⇒ 0·2=2",
    "etapy": [
     "INCUBATOR",
@@ -504,6 +579,9 @@
     "CZEKA_NA_DECYZJE"
    ],
    "werdykt_benchmarku": "NIEOBALONA_W_ZAKRESIE",
+   "werdykt_w_zakresie": "NIEOBALONA_W_ZAKRESIE",
+   "werdykt_poza": "PUSTO_SPELNIONA",
+   "kontrprzyklad_rzad": null,
    "zakres": 113,
    "kontrprzyklad": -1,
    "rekomendacja_recenzji": "TEST",
@@ -515,7 +593,7 @@
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_777a33b20d96",
+   "praxis_id": "hyp_46f15d020a31",
    "teza": "xy=y ⇒ 1·2=2",
    "etapy": [
     "INCUBATOR",
@@ -527,6 +605,9 @@
     "CZEKA_NA_DECYZJE"
    ],
    "werdykt_benchmarku": "NIEOBALONA_W_ZAKRESIE",
+   "werdykt_w_zakresie": "NIEOBALONA_W_ZAKRESIE",
+   "werdykt_poza": "PUSTO_SPELNIONA",
+   "kontrprzyklad_rzad": null,
    "zakres": 113,
    "kontrprzyklad": -1,
    "rekomendacja_recenzji": "TEST",
@@ -538,7 +619,7 @@
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_67ae399c86ff",
+   "praxis_id": "hyp_35b5dba96c31",
    "teza": "xy=y ⇒ lewa samodystr.",
    "etapy": [
     "INCUBATOR",
@@ -550,6 +631,9 @@
     "CZEKA_NA_DECYZJE"
    ],
    "werdykt_benchmarku": "NIEOBALONA_W_ZAKRESIE",
+   "werdykt_w_zakresie": "NIEOBALONA_W_ZAKRESIE",
+   "werdykt_poza": "PUSTO_SPELNIONA",
+   "kontrprzyklad_rzad": null,
    "zakres": 113,
    "kontrprzyklad": -1,
    "rekomendacja_recenzji": "TEST",
@@ -561,7 +645,7 @@
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_3063f2176b0d",
+   "praxis_id": "hyp_1b2c45f0a938",
    "teza": "xy=y ⇒ prawa samodystr.",
    "etapy": [
     "INCUBATOR",
@@ -573,6 +657,9 @@
     "CZEKA_NA_DECYZJE"
    ],
    "werdykt_benchmarku": "NIEOBALONA_W_ZAKRESIE",
+   "werdykt_w_zakresie": "NIEOBALONA_W_ZAKRESIE",
+   "werdykt_poza": "PUSTO_SPELNIONA",
+   "kontrprzyklad_rzad": null,
    "zakres": 113,
    "kontrprzyklad": -1,
    "rekomendacja_recenzji": "TEST",
@@ -584,7 +671,7 @@
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_40534ce50d20",
+   "praxis_id": "hyp_a60118048984",
    "teza": "xy=y ⇒ 1·0=0",
    "etapy": [
     "INCUBATOR",
@@ -596,6 +683,9 @@
     "CZEKA_NA_DECYZJE"
    ],
    "werdykt_benchmarku": "NIEOBALONA_W_ZAKRESIE",
+   "werdykt_w_zakresie": "NIEOBALONA_W_ZAKRESIE",
+   "werdykt_poza": "PUSTO_SPELNIONA",
+   "kontrprzyklad_rzad": null,
    "zakres": 113,
    "kontrprzyklad": -1,
    "rekomendacja_recenzji": "TEST",
@@ -607,7 +697,7 @@
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_1ab7aae8ae4c",
+   "praxis_id": "hyp_206160e71ad8",
    "teza": "xy=x ⇒ prawo-skracalna",
    "etapy": [
     "INCUBATOR",
@@ -619,6 +709,9 @@
     "CZEKA_NA_DECYZJE"
    ],
    "werdykt_benchmarku": "NIEOBALONA_W_ZAKRESIE",
+   "werdykt_w_zakresie": "NIEOBALONA_W_ZAKRESIE",
+   "werdykt_poza": "PUSTO_SPELNIONA",
+   "kontrprzyklad_rzad": null,
    "zakres": 113,
    "kontrprzyklad": -1,
    "rekomendacja_recenzji": "TEST",
@@ -630,7 +723,7 @@
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_7659ac9b6b75",
+   "praxis_id": "hyp_9ed11da11af7",
    "teza": "xy=x ⇒ prawa samodystr.",
    "etapy": [
     "INCUBATOR",
@@ -642,6 +735,9 @@
     "CZEKA_NA_DECYZJE"
    ],
    "werdykt_benchmarku": "NIEOBALONA_W_ZAKRESIE",
+   "werdykt_w_zakresie": "NIEOBALONA_W_ZAKRESIE",
+   "werdykt_poza": "PUSTO_SPELNIONA",
+   "kontrprzyklad_rzad": null,
    "zakres": 113,
    "kontrprzyklad": -1,
    "rekomendacja_recenzji": "TEST",
@@ -653,7 +749,7 @@
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_c14b180586a4",
+   "praxis_id": "hyp_62bc9b6297ec",
    "teza": "xy=x ⇒ 0·1=0",
    "etapy": [
     "INCUBATOR",
@@ -665,6 +761,9 @@
     "CZEKA_NA_DECYZJE"
    ],
    "werdykt_benchmarku": "NIEOBALONA_W_ZAKRESIE",
+   "werdykt_w_zakresie": "NIEOBALONA_W_ZAKRESIE",
+   "werdykt_poza": "PUSTO_SPELNIONA",
+   "kontrprzyklad_rzad": null,
    "zakres": 113,
    "kontrprzyklad": -1,
    "rekomendacja_recenzji": "TEST",
@@ -676,7 +775,7 @@
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_3aa55850f252",
+   "praxis_id": "hyp_a0ef0cbb08b0",
    "teza": "xy=x ⇒ 1·0=1",
    "etapy": [
     "INCUBATOR",
@@ -688,6 +787,9 @@
     "CZEKA_NA_DECYZJE"
    ],
    "werdykt_benchmarku": "NIEOBALONA_W_ZAKRESIE",
+   "werdykt_w_zakresie": "NIEOBALONA_W_ZAKRESIE",
+   "werdykt_poza": "PUSTO_SPELNIONA",
+   "kontrprzyklad_rzad": null,
    "zakres": 113,
    "kontrprzyklad": -1,
    "rekomendacja_recenzji": "TEST",
@@ -699,7 +801,7 @@
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_07cb5a9241fa",
+   "praxis_id": "hyp_06ccb57cbdc6",
    "teza": "xy=x ⇒ 0·2=0",
    "etapy": [
     "INCUBATOR",
@@ -711,6 +813,9 @@
     "CZEKA_NA_DECYZJE"
    ],
    "werdykt_benchmarku": "NIEOBALONA_W_ZAKRESIE",
+   "werdykt_w_zakresie": "NIEOBALONA_W_ZAKRESIE",
+   "werdykt_poza": "PUSTO_SPELNIONA",
+   "kontrprzyklad_rzad": null,
    "zakres": 113,
    "kontrprzyklad": -1,
    "rekomendacja_recenzji": "TEST",
@@ -722,7 +827,7 @@
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_02badd0ffd0e",
+   "praxis_id": "hyp_1ee13afb2d36",
    "teza": "xy=x ⇒ 2·1=2",
    "etapy": [
     "INCUBATOR",
@@ -734,6 +839,9 @@
     "CZEKA_NA_DECYZJE"
    ],
    "werdykt_benchmarku": "NIEOBALONA_W_ZAKRESIE",
+   "werdykt_w_zakresie": "NIEOBALONA_W_ZAKRESIE",
+   "werdykt_poza": "PUSTO_SPELNIONA",
+   "kontrprzyklad_rzad": null,
    "zakres": 113,
    "kontrprzyklad": -1,
    "rekomendacja_recenzji": "TEST",
@@ -745,7 +853,7 @@
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_90e5a9e1aae0",
+   "praxis_id": "hyp_cd9d476a524d",
    "teza": "xy=x ⇒ 2·0=2",
    "etapy": [
     "INCUBATOR",
@@ -757,6 +865,9 @@
     "CZEKA_NA_DECYZJE"
    ],
    "werdykt_benchmarku": "NIEOBALONA_W_ZAKRESIE",
+   "werdykt_w_zakresie": "NIEOBALONA_W_ZAKRESIE",
+   "werdykt_poza": "PUSTO_SPELNIONA",
+   "kontrprzyklad_rzad": null,
    "zakres": 113,
    "kontrprzyklad": -1,
    "rekomendacja_recenzji": "TEST",
@@ -768,7 +879,7 @@
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_6afdbb72dbe9",
+   "praxis_id": "hyp_c10d45d275f7",
    "teza": "x(xy)=y ⇒ xy=y",
    "etapy": [
     "INCUBATOR",
@@ -779,19 +890,22 @@
     "RECENZJA",
     "CZEKA_NA_DECYZJE"
    ],
-   "werdykt_benchmarku": "NIEOBALONA_W_ZAKRESIE",
+   "werdykt_benchmarku": "OBALONA",
+   "werdykt_w_zakresie": "NIEOBALONA_W_ZAKRESIE",
+   "werdykt_poza": "OBALONA",
+   "kontrprzyklad_rzad": "4S",
    "zakres": 113,
-   "kontrprzyklad": -1,
-   "rekomendacja_recenzji": "TEST",
+   "kontrprzyklad": 21801,
+   "rekomendacja_recenzji": "REJECT",
    "propozycja": {
-    "decyzja": "TEST",
-    "powod": null,
-    "uzasadnienie": "Teza przeżyła wyczerpujące sprawdzenie W_H; kolejny test poza zakresem (inny rząd lub dowód)."
+    "decyzja": "REJECT",
+    "powod": "FALSIFIED",
+    "uzasadnienie": "Weryfikator rdzenia podał kontrprzykład w zadeklarowanym zakresie."
    },
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_ef8717f8975e",
+   "praxis_id": "hyp_3148cf9bfadc",
    "teza": "xy=y ⇒ x(xy)=y",
    "etapy": [
     "INCUBATOR",
@@ -803,6 +917,9 @@
     "CZEKA_NA_DECYZJE"
    ],
    "werdykt_benchmarku": "NIEOBALONA_W_ZAKRESIE",
+   "werdykt_w_zakresie": "NIEOBALONA_W_ZAKRESIE",
+   "werdykt_poza": "PUSTO_SPELNIONA",
+   "kontrprzyklad_rzad": null,
    "zakres": 113,
    "kontrprzyklad": -1,
    "rekomendacja_recenzji": "TEST",
@@ -814,7 +931,7 @@
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_faab27de5c91",
+   "praxis_id": "hyp_bea413a95080",
    "teza": "(yx)x=y ⇒ xy=x",
    "etapy": [
     "INCUBATOR",
@@ -825,19 +942,22 @@
     "RECENZJA",
     "CZEKA_NA_DECYZJE"
    ],
-   "werdykt_benchmarku": "NIEOBALONA_W_ZAKRESIE",
+   "werdykt_benchmarku": "OBALONA",
+   "werdykt_w_zakresie": "NIEOBALONA_W_ZAKRESIE",
+   "werdykt_poza": "OBALONA",
+   "kontrprzyklad_rzad": "4S",
    "zakres": 113,
-   "kontrprzyklad": -1,
-   "rekomendacja_recenzji": "TEST",
+   "kontrprzyklad": 9713,
+   "rekomendacja_recenzji": "REJECT",
    "propozycja": {
-    "decyzja": "TEST",
-    "powod": null,
-    "uzasadnienie": "Teza przeżyła wyczerpujące sprawdzenie W_H; kolejny test poza zakresem (inny rząd lub dowód)."
+    "decyzja": "REJECT",
+    "powod": "FALSIFIED",
+    "uzasadnienie": "Weryfikator rdzenia podał kontrprzykład w zadeklarowanym zakresie."
    },
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_7fb5aec78ef5",
+   "praxis_id": "hyp_0a7c68ada57a",
    "teza": "xy=x ⇒ (yx)x=y",
    "etapy": [
     "INCUBATOR",
@@ -849,6 +969,9 @@
     "CZEKA_NA_DECYZJE"
    ],
    "werdykt_benchmarku": "NIEOBALONA_W_ZAKRESIE",
+   "werdykt_w_zakresie": "NIEOBALONA_W_ZAKRESIE",
+   "werdykt_poza": "PUSTO_SPELNIONA",
+   "kontrprzyklad_rzad": null,
    "zakres": 113,
    "kontrprzyklad": -1,
    "rekomendacja_recenzji": "TEST",
@@ -860,7 +983,7 @@
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_813ba4cbb20a",
+   "praxis_id": "hyp_015fa13991d8",
    "teza": "x(xy)=y ⇒ idempotentna",
    "etapy": [
     "INCUBATOR",
@@ -871,19 +994,22 @@
     "RECENZJA",
     "CZEKA_NA_DECYZJE"
    ],
-   "werdykt_benchmarku": "NIEOBALONA_W_ZAKRESIE",
+   "werdykt_benchmarku": "OBALONA",
+   "werdykt_w_zakresie": "NIEOBALONA_W_ZAKRESIE",
+   "werdykt_poza": "OBALONA",
+   "kontrprzyklad_rzad": "4S",
    "zakres": 113,
-   "kontrprzyklad": -1,
+   "kontrprzyklad": 21801,
    "rekomendacja_recenzji": "REJECT",
    "propozycja": {
     "decyzja": "REJECT",
-    "powod": "REDUNDANT",
-    "uzasadnienie": "Wynika przechodnio z wiedzy już zapisanej w pamięci czuwania."
+    "powod": "FALSIFIED",
+    "uzasadnienie": "Weryfikator rdzenia podał kontrprzykład w zadeklarowanym zakresie."
    },
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_08e2534ab569",
+   "praxis_id": "hyp_768883d2a2fa",
    "teza": "(yx)x=y ⇒ idempotentna",
    "etapy": [
     "INCUBATOR",
@@ -894,19 +1020,22 @@
     "RECENZJA",
     "CZEKA_NA_DECYZJE"
    ],
-   "werdykt_benchmarku": "NIEOBALONA_W_ZAKRESIE",
+   "werdykt_benchmarku": "OBALONA",
+   "werdykt_w_zakresie": "NIEOBALONA_W_ZAKRESIE",
+   "werdykt_poza": "OBALONA",
+   "kontrprzyklad_rzad": "4S",
    "zakres": 113,
-   "kontrprzyklad": -1,
+   "kontrprzyklad": 9713,
    "rekomendacja_recenzji": "REJECT",
    "propozycja": {
     "decyzja": "REJECT",
-    "powod": "REDUNDANT",
-    "uzasadnienie": "Wynika przechodnio z wiedzy już zapisanej w pamięci czuwania."
+    "powod": "FALSIFIED",
+    "uzasadnienie": "Weryfikator rdzenia podał kontrprzykład w zadeklarowanym zakresie."
    },
    "stan_praxis": "working"
   },
   {
-   "praxis_id": "hyp_2542bc1c212b",
+   "praxis_id": "hyp_98125c5fbafb",
    "teza": "unipotentna xx=yy ⇒ 2·1=0",
    "etapy": [
     "INCUBATOR",
@@ -918,13 +1047,16 @@
     "CZEKA_NA_DECYZJE"
    ],
    "werdykt_benchmarku": "OBALONA",
+   "werdykt_w_zakresie": "OBALONA",
+   "werdykt_poza": "OBALONA",
+   "kontrprzyklad_rzad": 3,
    "zakres": 113,
    "kontrprzyklad": 2460,
    "rekomendacja_recenzji": "REJECT",
    "propozycja": {
     "decyzja": "REJECT",
     "powod": "FALSIFIED",
-    "uzasadnienie": "Weryfikator rdzenia podał kontrprzykład w W_H."
+    "uzasadnienie": "Weryfikator rdzenia podał kontrprzykład w zadeklarowanym zakresie."
    },
    "stan_praxis": "working"
   }
