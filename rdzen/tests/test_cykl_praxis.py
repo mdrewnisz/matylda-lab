@@ -160,7 +160,7 @@ def out_wpisy(wyj):
 
 
 def test_test_poza_zakresem_w_rzedzie_3(przebieg):
-    """Wariant 2 (29.11): artefakt z rzędu 3 deklaruje U4S; benchmark sprawdza oba zakresy, werdykt łączny jest spójny."""
+    """Wariant 2 (29.11): artefakt z rzędu 3 deklaruje drugi zakres (dla łącznej pełny rząd 4); benchmark sprawdza oba zakresy, werdykt łączny jest spójny."""
     from matylda_praxis.adapters.sqlite import SQLiteArtifactRepository
     from matylda_rdzen.praxis_benchmark import OBALONA, PUSTO, odczytaj_werdykt, werdykt_laczny
     out, wyj = przebieg
@@ -169,7 +169,7 @@ def test_test_poza_zakresem_w_rzedzie_3(przebieg):
         assert s["werdykt_benchmarku"] == werdykt_laczny([s["werdykt_w_zakresie"], s["werdykt_poza"]])
         if s["werdykt_benchmarku"] == OBALONA:
             assert s["propozycja"]["powod"] == "FALSIFIED" and s["kontrprzyklad"] >= 0
-            assert s["kontrprzyklad_rzad"] == (3 if s["werdykt_w_zakresie"] == OBALONA else "4S")
+            assert s["kontrprzyklad_rzad"] == (3 if s["werdykt_w_zakresie"] == OBALONA else "4L")
         else:
             assert s["kontrprzyklad_rzad"] is None
         if s["werdykt_poza"] is not None:                  # redundancja z pamięci rzędu 3 nie obowiązuje przy teście U4S
@@ -180,8 +180,11 @@ def test_test_poza_zakresem_w_rzedzie_3(przebieg):
         s["werdykt_w_zakresie"] != OBALONA and s["werdykt_poza"] == OBALONA for s in out["slady"])
     repo = SQLiteArtifactRepository(wyj / "praxis.sqlite3")
     r = repo.get(out["slady"][0]["praxis_id"])
-    assert "[test poza zakresem: rząd=4S]" in r.artifact.scope
-    assert odczytaj_werdykt(r.benchmark_results[-1].result)["poza"]["rzad"] == "4S"
+    assert "[test poza zakresem: rząd=4L]" in r.artifact.scope       # H z łącznością: pełny rząd 4
+    assert any("WSZYSTKIE magmy rzędu 4" in z for z in r.artifact.assumptions)     # nie „próbka” (uwaga Codex PR#22)
+    assert not any("próbką" in z for z in r.artifact.assumptions)
+    assert "próbka" not in r.hostile_reviews[-1].strongest_objection
+    assert odczytaj_werdykt(r.benchmark_results[-1].result)["poza"]["rzad"] == "4L"
 
 
 def test_bez_deklaracji_w_artefakcie_brak_testu_poza_zakresem():
@@ -234,10 +237,25 @@ def test_bez_testu_poza_zakresem_rekord_nie_wchodzi_do_grupy(tmp_path, monkeypat
     from matylda_praxis.adapters.sqlite import SQLiteArtifactRepository
     import matylda_rdzen.praxis_benchmark as pb
     from matylda_rdzen.cykl_praxis import grupa_do_decyzji, grupy_test
-    monkeypatch.setitem(pb.POZA_ZAKRESEM, 3, None)          # artefakty bez deklaracji U4S
+    monkeypatch.setitem(pb.POZA_ZAKRESEM, 3, None)          # artefakty bez deklaracji drugiego zakresu
+    monkeypatch.setitem(pb.POZA_ZAKRESEM_LACZNA, 3, None)
     out = _cykl(tmp_path)
-    monkeypatch.setitem(pb.POZA_ZAKRESEM, 3, "4S")          # reguła wymaga U4S dla rzędu 3
+    monkeypatch.setitem(pb.POZA_ZAKRESEM, 3, "4S")          # reguła wymaga drugiego zakresu dla rzędu 3
+    monkeypatch.setitem(pb.POZA_ZAKRESEM_LACZNA, 3, "4L")
     repo = SQLiteArtifactRepository(tmp_path / "praxis.sqlite3")
+    assert grupy_test(out["slady"]) and all(not grupa_do_decyzji(repo, a) for a in grupy_test(out["slady"]))
+
+
+def test_lacznej_nie_wystarcza_u4s(tmp_path, monkeypatch):
+    """Recenzja 1c2daf0 pkt 2: dla H z łącznością rekord sprawdzony tylko na U4S nie wchodzi do decyzji zbiorczej."""
+    from matylda_praxis.adapters.sqlite import SQLiteArtifactRepository
+    import matylda_rdzen.praxis_benchmark as pb
+    from matylda_rdzen.cykl_praxis import grupa_do_decyzji, grupy_test
+    monkeypatch.setitem(pb.POZA_ZAKRESEM_LACZNA, 3, "4S")   # artefakty zadeklarują U4S
+    out = _cykl(tmp_path)
+    monkeypatch.setitem(pb.POZA_ZAKRESEM_LACZNA, 3, "4L")   # reguła: pełny rząd 4
+    repo = SQLiteArtifactRepository(tmp_path / "praxis.sqlite3")
+    assert all(s["werdykt_poza"] is not None for s in out["slady"])
     assert grupy_test(out["slady"]) and all(not grupa_do_decyzji(repo, a) for a in grupy_test(out["slady"]))
 
 
@@ -246,3 +264,31 @@ def test_stara_linia_werdyktu_bez_poza():
     h = "0" * 64
     w = odczytaj_werdykt(f"x\nrdzen:werdykt=OBALONA;zakres=10;rzad=3;uniwersum=sha256:{h};swiat=sha256:{h};kontrprzyklad=4")
     assert w["poza"] is None and w["werdykt"] == "OBALONA" and w["kontrprzyklad_rzad"] == 3
+
+
+def test_uniwersum_4l_jest_pelne_i_wyczerpujace():
+    """Rząd 4L: wszystkie 3492 półgrupy rzędu 4 (OEIS A023814); W_H dla H=łączna to całe uniwersum; bez łączności odmowa."""
+    import numpy as np
+    from matylda_rdzen import uniwersum4l as u
+    from matylda_rdzen.praxis_benchmark import werdykt_rdzenia
+    U = u.wczytaj()
+    assert len(U) == 3492 and len(np.unique(U.reshape(len(U), -1), axis=0)) == 3492
+    w, c = u.swiat("łączna")
+    assert len(w) == 3492 and c["xy=x"][w].sum() == 1 and c["xy=y"][w].sum() == 1   # pasma zer: po jednym
+    assert werdykt_rdzenia("łączna", "4L", "literaly", "xy=y", "2·1=1")["werdykt"] == "NIEOBALONA_W_ZAKRESIE"
+    with pytest.raises(ValueError):
+        u.swiat("komutatywna")
+    # niezależna kontrola: 188 klas izomorfizmu półgrup rzędu 4 (OEIS A027851) i domknięcie na przenumerowania
+    from itertools import permutations
+    tab = {tuple(m.ravel()) for m in U}
+    klasy = set()
+    for m in U:
+        obrazy = []
+        for p in permutations(range(4)):
+            p = np.array(p)
+            v = np.empty_like(m)
+            v[p[:, None], p[None, :]] = p[m]
+            assert tuple(v.ravel()) in tab
+            obrazy.append(tuple(v.ravel()))
+        klasy.add(min(obrazy))
+    assert len(klasy) == 188

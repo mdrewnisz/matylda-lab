@@ -36,7 +36,8 @@ from pathlib import Path
 
 import hashlib
 
-from .praxis_benchmark import NIEOBALONA, OBALONA, POZA_ZAKRESEM, PUSTO, artefakt_z_seeda, dostawca, odczytaj_werdykt
+from .praxis_benchmark import (NIEOBALONA, OBALONA, POZA_ZAKRESEM, PUSTO, artefakt_z_seeda, dostawca, odczytaj_werdykt,
+                               poza_domyslne, swiat_z_zakresu)
 from .prototyp import prototyp
 from .s1 import SLOWNIK
 
@@ -59,6 +60,7 @@ class RecenzentRdzenia:
         if w["poza"]:
             p = w["poza"]
             zakres += f" oraz |W_H| = {p['zakres']} magm poza zakresem (rząd {p['rzad']}, świat sha256:{p['swiat'][:12]}…)"
+        pelny = bool(w["poza"]) and w["poza"]["rzad"] == "4L"      # pełny rząd 4 (H z łącznością), nie próbka
         gdzie = f"magma #{w['kontrprzyklad']} uniwersum rzędu {w['kontrprzyklad_rzad']}"
         if w["werdykt"] == OBALONA:
             return HostileReviewDraft(
@@ -90,15 +92,18 @@ class RecenzentRdzenia:
         return HostileReviewDraft(
             strongest_objection=(f"Brak kontrprzykładu dotyczy tylko zakresu {zakres}; nie jest dowodem A ⇒ B "
                                  f"dla innych rzędów ani poza uniwersum"
-                                 f"{' (drugi zakres to próbka rzędu 4, nie wszystkie magmy)' if w['poza'] else ''}."),
+                                 f"{' (drugi zakres: wszystkie magmy rzędu 4 z H; rzędy ≥ 5 niesprawdzone)' if pelny else ' (drugi zakres to próbka rzędu 4, nie wszystkie magmy)' if w['poza'] else ''}."),
             counterexample=("brak w W_H rzędu " + str(w["rzad"]) + " (sprawdzenie wyczerpujące)" +
                             (f"; w zakresie rzędu {w['poza']['rzad']} A jest PUSTE, więc test poza zakresem nic nie mówi"
                              if w["poza"] and w["poza"]["werdykt"] == PUSTO else
+                             f"; brak także w pełnym rzędzie 4 (sprawdzenie wyczerpujące)" if pelny else
                              f"; brak także w próbce rzędu {w['poza']['rzad']}" if w["poza"] else "")),
             hidden_assumptions=("Zakres W_H jest reprezentatywny dla interesującej klasy magm.",
                                 "Teza nie wynika trywialnie z wiedzy już zapisanej (WYNIKA_Z_WIEDZY sprawdzane w pamięci czuwania)."),
             existing_solution_search=request.benchmark.existing_solution_search,
-            falsification_test=("Szukać magmy spełniającej H i A, a nie B, poza próbką rzędu 4 (pełny rząd 4 lub wyższe; "
+            falsification_test=("Szukać magmy spełniającej H i A, a nie B, w rzędach ≥ 5 (rząd 4 sprawdzony w całości) "
+                                "albo dowód równościowy." if pelny else
+                                "Szukać magmy spełniającej H i A, a nie B, poza próbką rzędu 4 (pełny rząd 4 lub wyższe; "
                                 "próbka może nie zawierać modeli przesłanki) albo dowód równościowy." if w["poza"] else
                                 "Szukać magmy spełniającej H i A, a nie B, w innym rzędzie lub w pełnym uniwersum (np. rząd 4)."),
             minimum_evidence_required="Dowód równościowy A ⇒ B z H albo wyczerpujący test w szerszym zakresie.",
@@ -379,7 +384,8 @@ def _werdykt_tekst(w: dict) -> str:
 def grupa_do_decyzji(repo, przeslanka_a: str, pomin=()) -> list:
     """Rekordy bez decyzji, z benchmarkiem i recenzją bieżącej wersji, z przesłanką A, łącznym werdyktem
     NIEOBALONA_W_ZAKRESIE, rekomendacją recenzji TEST, bez redundancji (gdy nie ma testu poza zakresem) i, jeśli
-    POZA_ZAKRESEM ma wpis dla rzędu, z wykonanym testem w tym drugim zakresie (inaczej rekord idzie do `decyduj`)."""
+    poza_domyslne(H, rząd) wskazuje drugi zakres, z wykonanym testem DOKŁADNIE w nim (dla łącznej: pełny rząd 4, nie U4S);
+    inaczej rekord idzie do `decyduj`."""
     g = []
     for r in repo.list():
         if r.decision_memos or r.id in pomin or not r.artifact.claim or przeslanka(r.artifact.claim) != przeslanka_a:
@@ -389,7 +395,8 @@ def grupa_do_decyzji(repo, przeslanka_a: str, pomin=()) -> list:
         if not bench or not rec:
             continue
         w = odczytaj_werdykt(bench[-1].result)
-        wymagany_poza = POZA_ZAKRESEM.get(w["rzad"])
+        sw = swiat_z_zakresu(r.artifact.scope)
+        wymagany_poza = poza_domyslne(sw[0], w["rzad"]) if sw else POZA_ZAKRESEM.get(w["rzad"])
         if wymagany_poza is not None and (not w["poza"] or w["poza"]["rzad"] != wymagany_poza):
             continue                                       # rekord bez wymaganego testu poza zakresem: nie zbiorczo
         if (w["werdykt"] == NIEOBALONA and rec[-1].recommendation.value == "TEST"
