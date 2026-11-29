@@ -7,7 +7,7 @@
  "cykle": 7,
  "koniec_dnia1": 124,
  "pokrycie_TR": 87,
- "seedy": 58,
+ "seedy": 43,
  "werdykty": {
   "OBALONA": 15,
   "NIEOBALONA_W_ZAKRESIE": 25,
@@ -16,7 +16,7 @@
  },
  "praxis": {
   "magazyn": "wyniki/cykl_praxis/laczna_4S/praxis.sqlite3",
-  "rekordow": 58
+  "rekordow": 43
  },
  "wpisy": [
   {
@@ -29,7 +29,7 @@
     "wsparcie": 14
    },
    "werdykt_weryfikatora": "NIEOBALONA_W_ZAKRESIE",
-   "praxis_id": "hyp_5e438437839f",
+   "praxis_id": "hyp_3cb6ff8c92bb",
    "praxis_stan": "seed"
   },
   {
@@ -42,7 +42,7 @@
     "wsparcie": 7
    },
    "werdykt_weryfikatora": "NIEOBALONA_W_ZAKRESIE",
-   "praxis_id": "hyp_564ff108e182",
+   "praxis_id": "hyp_18eb1b90184b",
    "praxis_stan": "seed"
   },
   {
@@ -55,7 +55,7 @@
     "wsparcie": 3
    },
    "werdykt_weryfikatora": "NIEOBALONA_W_ZAKRESIE",
-   "praxis_id": "hyp_771e65087ded",
+   "praxis_id": "hyp_e16d9f011101",
    "praxis_stan": "seed"
   },
   {
@@ -68,7 +68,7 @@
     "wsparcie": 3
    },
    "werdykt_weryfikatora": "NIEOBALONA_W_ZAKRESIE",
-   "praxis_id": "hyp_63ca924d2e51",
+   "praxis_id": "hyp_21d58f4b8ee0",
    "praxis_stan": "seed"
   },
   {
@@ -81,7 +81,7 @@
     "wsparcie": 2
    },
    "werdykt_weryfikatora": "NIEOBALONA_W_ZAKRESIE",
-   "praxis_id": "hyp_4e36299843ed",
+   "praxis_id": "hyp_3bb998855f2b",
    "praxis_stan": "seed"
   },
   {
@@ -94,7 +94,7 @@
     "wsparcie": 22
    },
    "werdykt_weryfikatora": "NIEOBALONA_W_ZAKRESIE",
-   "praxis_id": "hyp_dc689a661148",
+   "praxis_id": "hyp_619f23e7da46",
    "praxis_stan": "seed"
   },
   {
@@ -107,7 +107,7 @@
     "wsparcie": 19
    },
    "werdykt_weryfikatora": "NIEOBALONA_W_ZAKRESIE",
-   "praxis_id": "hyp_d10a5633f0e5",
+   "praxis_id": "hyp_b6d4247743cd",
    "praxis_stan": "seed"
   },
   {
@@ -120,7 +120,7 @@
     "wsparcie": 18
    },
    "werdykt_weryfikatora": "NIEOBALONA_W_ZAKRESIE",
-   "praxis_id": "hyp_862ba933ba97",
+   "praxis_id": "hyp_2258dd7f6018",
    "praxis_stan": "seed"
   },
   {
@@ -133,7 +133,7 @@
     "wsparcie": 18
    },
    "werdykt_weryfikatora": "NIEOBALONA_W_ZAKRESIE",
-   "praxis_id": "hyp_724117487881",
+   "praxis_id": "hyp_04c5eec8babb",
    "praxis_stan": "seed"
   },
   {
@@ -146,7 +146,7 @@
     "wsparcie": 13
    },
    "werdykt_weryfikatora": "NIEOBALONA_W_ZAKRESIE",
-   "praxis_id": "hyp_d6cc0f2adc60",
+   "praxis_id": "hyp_2aed86f04eab",
    "praxis_stan": "seed"
   },
   {
@@ -159,7 +159,7 @@
     "wsparcie": 8
    },
    "werdykt_weryfikatora": "NIEOBALONA_W_ZAKRESIE",
-   "praxis_id": "hyp_04a291e60487",
+   "praxis_id": "hyp_afe9e1ab92ef",
    "praxis_stan": "seed"
   },
   {
@@ -172,7 +172,7 @@
     "wsparcie": 7
    },
    "werdykt_weryfikatora": "NIEOBALONA_W_ZAKRESIE",
-   "praxis_id": "hyp_999eb2ce9b3a",
+   "praxis_id": "hyp_c2f2bbf63697",
    "praxis_stan": "seed"
   },
   {
@@ -185,7 +185,7 @@
     "wsparcie": 6
    },
    "werdykt_weryfikatora": "NIEOBALONA_W_ZAKRESIE",
-   "praxis_id": "hyp_86ea5f827220",
+   "praxis_id": "hyp_75d44e8cab62",
    "praxis_stan": "seed"
   },
   {
@@ -198,7 +198,7 @@
     "wsparcie": 3
    },
    "werdykt_weryfikatora": "NIEOBALONA_W_ZAKRESIE",
-   "praxis_id": "hyp_88b178f4d5cd",
+   "praxis_id": "hyp_d788cc77e6f5",
    "praxis_stan": "seed"
   },
   {
@@ -211,7 +211,7 @@
     "wsparcie": 2
    },
    "werdykt_weryfikatora": "NIEOBALONA_W_ZAKRESIE",
-   "praxis_id": "hyp_73a4d9f4c492",
+   "praxis_id": "hyp_ee09883ad598",
    "praxis_stan": "seed"
   },
   {
@@ -224,7 +224,7 @@
     "wsparcie": 2
    },
    "werdykt_weryfikatora": "NIEOBALONA_W_ZAKRESIE",
-   "praxis_id": "hyp_1798a61f3895",
+   "praxis_id": "hyp_bb2b4a4a757f",
    "praxis_stan": "seed"
   },
   {
@@ -237,20 +237,7 @@
     "wsparcie": 3
    },
    "werdykt_weryfikatora": "NIEOBALONA_W_ZAKRESIE",
-   "praxis_id": "hyp_0431ba4ba80a",
-   "praxis_stan": "seed"
-  },
-  {
-   "tytul": "lewo-skracalna ⇒ x(xy)=y (świat: magmy rzędu 4S z prawem łączna)",
-   "a": "lewo-skracalna",
-   "b": "x(xy)=y",
-   "genealogia": {
-    "zrodlo": "sen:powtorka",
-    "cykl": 2,
-    "wsparcie": 3
-   },
-   "werdykt_weryfikatora": "OBALONA",
-   "praxis_id": "hyp_0e6b447bf045",
+   "praxis_id": "hyp_0f9fb8c97ed1",
    "praxis_stan": "seed"
   },
   {
@@ -263,7 +250,7 @@
     "wsparcie": 2
    },
    "werdykt_weryfikatora": "NIEROZSTRZYGNIĘTA",
-   "praxis_id": "hyp_dcbc1430e9ec",
+   "praxis_id": "hyp_866c24b657b2",
    "praxis_stan": "seed"
   },
   {
@@ -276,7 +263,7 @@
     "wsparcie": 2
    },
    "werdykt_weryfikatora": "NIEOBALONA_W_ZAKRESIE",
-   "praxis_id": "hyp_aa0e9ec89d00",
+   "praxis_id": "hyp_c2152e0d4ffa",
    "praxis_stan": "seed"
   },
   {
@@ -289,7 +276,7 @@
     "wsparcie": 4
    },
    "werdykt_weryfikatora": "NIEOBALONA_W_ZAKRESIE",
-   "praxis_id": "hyp_33f41fc441f1",
+   "praxis_id": "hyp_9f43b890c125",
    "praxis_stan": "seed"
   },
   {
@@ -302,7 +289,7 @@
     "wsparcie": 4
    },
    "werdykt_weryfikatora": "NIEOBALONA_W_ZAKRESIE",
-   "praxis_id": "hyp_2207bae8d303",
+   "praxis_id": "hyp_153f2aea1708",
    "praxis_stan": "seed"
   },
   {
@@ -315,7 +302,7 @@
     "wsparcie": 3
    },
    "werdykt_weryfikatora": "NIEOBALONA_W_ZAKRESIE",
-   "praxis_id": "hyp_bc979ec2490e",
+   "praxis_id": "hyp_8f2b18dd1d69",
    "praxis_stan": "seed"
   },
   {
@@ -328,7 +315,7 @@
     "wsparcie": 1
    },
    "werdykt_weryfikatora": "NIEOBALONA_W_ZAKRESIE",
-   "praxis_id": "hyp_60e1559fd5e3",
+   "praxis_id": "hyp_2a0f12ea36ab",
    "praxis_stan": "seed"
   },
   {
@@ -341,7 +328,7 @@
     "wsparcie": 1
    },
    "werdykt_weryfikatora": "NIEOBALONA_W_ZAKRESIE",
-   "praxis_id": "hyp_41562bdf4c62",
+   "praxis_id": "hyp_99a2e78f3c6f",
    "praxis_stan": "seed"
   },
   {
@@ -354,7 +341,7 @@
     "wsparcie": 1
    },
    "werdykt_weryfikatora": "NIEOBALONA_W_ZAKRESIE",
-   "praxis_id": "hyp_3b0825f55485",
+   "praxis_id": "hyp_0f27d262203c",
    "praxis_stan": "seed"
   },
   {
@@ -367,7 +354,7 @@
     "wsparcie": 1
    },
    "werdykt_weryfikatora": "NIEOBALONA_W_ZAKRESIE",
-   "praxis_id": "hyp_cba135c24f24",
+   "praxis_id": "hyp_c10857b35d09",
    "praxis_stan": "seed"
   },
   {
@@ -380,7 +367,7 @@
     "wsparcie": 4
    },
    "werdykt_weryfikatora": "WYNIKA_Z_WIEDZY",
-   "praxis_id": "hyp_75a4291bb78c",
+   "praxis_id": "hyp_3a077863105e",
    "praxis_stan": "seed"
   },
   {
@@ -393,7 +380,7 @@
     "wsparcie": 3
    },
    "werdykt_weryfikatora": "WYNIKA_Z_WIEDZY",
-   "praxis_id": "hyp_e3e74e8ef9fb",
+   "praxis_id": "hyp_6d0dd0adcab1",
    "praxis_stan": "seed"
   },
   {
@@ -406,20 +393,7 @@
     "wsparcie": 1
    },
    "werdykt_weryfikatora": "WYNIKA_Z_WIEDZY",
-   "praxis_id": "hyp_5bbceeba0d9a",
-   "praxis_stan": "seed"
-  },
-  {
-   "tytul": "quasigrupa ⇒ 3·0=3 (świat: magmy rzędu 4S z prawem łączna)",
-   "a": "quasigrupa",
-   "b": "3·0=3",
-   "genealogia": {
-    "zrodlo": "sen:smiale",
-    "cykl": 4,
-    "wsparcie": 1
-   },
-   "werdykt_weryfikatora": "OBALONA",
-   "praxis_id": "hyp_ad167f4d6e67",
+   "praxis_id": "hyp_b4514d688c73",
    "praxis_stan": "seed"
   },
   {
@@ -432,7 +406,7 @@
     "wsparcie": 1
    },
    "werdykt_weryfikatora": "NIEROZSTRZYGNIĘTA",
-   "praxis_id": "hyp_1bb984082897",
+   "praxis_id": "hyp_1fba80003243",
    "praxis_stan": "seed"
   },
   {
@@ -445,7 +419,7 @@
     "wsparcie": 1
    },
    "werdykt_weryfikatora": "NIEROZSTRZYGNIĘTA",
-   "praxis_id": "hyp_f3f7bba181af",
+   "praxis_id": "hyp_cc1099caef39",
    "praxis_stan": "seed"
   },
   {
@@ -458,7 +432,7 @@
     "wsparcie": 1
    },
    "werdykt_weryfikatora": "NIEROZSTRZYGNIĘTA",
-   "praxis_id": "hyp_cc1ed9210d2e",
+   "praxis_id": "hyp_5c756ec09d1f",
    "praxis_stan": "seed"
   },
   {
@@ -471,7 +445,7 @@
     "wsparcie": 1
    },
    "werdykt_weryfikatora": "NIEROZSTRZYGNIĘTA",
-   "praxis_id": "hyp_76fe6c778e0a",
+   "praxis_id": "hyp_7f583b3ee2de",
    "praxis_stan": "seed"
   },
   {
@@ -484,7 +458,7 @@
     "wsparcie": 1
    },
    "werdykt_weryfikatora": "NIEROZSTRZYGNIĘTA",
-   "praxis_id": "hyp_86b216b6bef4",
+   "praxis_id": "hyp_de8eb92e1e64",
    "praxis_stan": "seed"
   },
   {
@@ -497,7 +471,7 @@
     "wsparcie": 1
    },
    "werdykt_weryfikatora": "NIEROZSTRZYGNIĘTA",
-   "praxis_id": "hyp_cc10f205b323",
+   "praxis_id": "hyp_7bf741b4e32c",
    "praxis_stan": "seed"
   },
   {
@@ -510,7 +484,7 @@
     "wsparcie": 1
    },
    "werdykt_weryfikatora": "NIEROZSTRZYGNIĘTA",
-   "praxis_id": "hyp_7e5b9eef2e88",
+   "praxis_id": "hyp_ee3e3a611ed6",
    "praxis_stan": "seed"
   },
   {
@@ -523,7 +497,7 @@
     "wsparcie": 1
    },
    "werdykt_weryfikatora": "NIEROZSTRZYGNIĘTA",
-   "praxis_id": "hyp_f4e14f5ddf0d",
+   "praxis_id": "hyp_7598ed9e3daa",
    "praxis_stan": "seed"
   },
   {
@@ -536,33 +510,7 @@
     "wsparcie": 1
    },
    "werdykt_weryfikatora": "NIEROZSTRZYGNIĘTA",
-   "praxis_id": "hyp_35525f51b5d4",
-   "praxis_stan": "seed"
-  },
-  {
-   "tytul": "unipotentna xx=yy ⇒ 0·3=0 (świat: magmy rzędu 4S z prawem łączna)",
-   "a": "unipotentna xx=yy",
-   "b": "0·3=0",
-   "genealogia": {
-    "zrodlo": "sen:powtorka",
-    "cykl": 5,
-    "wsparcie": 7
-   },
-   "werdykt_weryfikatora": "OBALONA",
-   "praxis_id": "hyp_3255c81d7985",
-   "praxis_stan": "seed"
-  },
-  {
-   "tytul": "unipotentna xx=yy ⇒ 1·0=0 (świat: magmy rzędu 4S z prawem łączna)",
-   "a": "unipotentna xx=yy",
-   "b": "1·0=0",
-   "genealogia": {
-    "zrodlo": "sen:powtorka",
-    "cykl": 5,
-    "wsparcie": 7
-   },
-   "werdykt_weryfikatora": "OBALONA",
-   "praxis_id": "hyp_1d4796a03000",
+   "praxis_id": "hyp_40e8a1905155",
    "praxis_stan": "seed"
   },
   {
@@ -575,7 +523,7 @@
     "wsparcie": 7
    },
    "werdykt_weryfikatora": "NIEROZSTRZYGNIĘTA",
-   "praxis_id": "hyp_83d0f3d74a29",
+   "praxis_id": "hyp_54cad8907f99",
    "praxis_stan": "seed"
   },
   {
@@ -588,111 +536,7 @@
     "wsparcie": 7
    },
    "werdykt_weryfikatora": "NIEROZSTRZYGNIĘTA",
-   "praxis_id": "hyp_363295389c28",
-   "praxis_stan": "seed"
-  },
-  {
-   "tytul": "0·0=1 ⇒ medialna (świat: magmy rzędu 4S z prawem łączna)",
-   "a": "0·0=1",
-   "b": "medialna",
-   "genealogia": {
-    "zrodlo": "sen:powtorka",
-    "cykl": 5,
-    "wsparcie": 9
-   },
-   "werdykt_weryfikatora": "OBALONA",
-   "praxis_id": "hyp_cb1e2fea0343",
-   "praxis_stan": "seed"
-  },
-  {
-   "tytul": "3·2=1 ⇒ medialna (świat: magmy rzędu 4S z prawem łączna)",
-   "a": "3·2=1",
-   "b": "medialna",
-   "genealogia": {
-    "zrodlo": "sen:powtorka",
-    "cykl": 5,
-    "wsparcie": 8
-   },
-   "werdykt_weryfikatora": "OBALONA",
-   "praxis_id": "hyp_8aeea259fa15",
-   "praxis_stan": "seed"
-  },
-  {
-   "tytul": "1·1=2 ⇒ medialna (świat: magmy rzędu 4S z prawem łączna)",
-   "a": "1·1=2",
-   "b": "medialna",
-   "genealogia": {
-    "zrodlo": "sen:powtorka",
-    "cykl": 5,
-    "wsparcie": 3
-   },
-   "werdykt_weryfikatora": "OBALONA",
-   "praxis_id": "hyp_4366f9bc6901",
-   "praxis_stan": "seed"
-  },
-  {
-   "tytul": "1·1=2 ⇒ 2·2=2 (świat: magmy rzędu 4S z prawem łączna)",
-   "a": "1·1=2",
-   "b": "2·2=2",
-   "genealogia": {
-    "zrodlo": "sen:powtorka",
-    "cykl": 5,
-    "wsparcie": 3
-   },
-   "werdykt_weryfikatora": "OBALONA",
-   "praxis_id": "hyp_19eea623c1b4",
-   "praxis_stan": "seed"
-  },
-  {
-   "tytul": "0·3=1 ⇒ 1·2=1 (świat: magmy rzędu 4S z prawem łączna)",
-   "a": "0·3=1",
-   "b": "1·2=1",
-   "genealogia": {
-    "zrodlo": "sen:powtorka",
-    "cykl": 5,
-    "wsparcie": 2
-   },
-   "werdykt_weryfikatora": "OBALONA",
-   "praxis_id": "hyp_6cb625317644",
-   "praxis_stan": "seed"
-  },
-  {
-   "tytul": "3·0=1 ⇒ 1·0=0 (świat: magmy rzędu 4S z prawem łączna)",
-   "a": "3·0=1",
-   "b": "1·0=0",
-   "genealogia": {
-    "zrodlo": "sen:powtorka",
-    "cykl": 5,
-    "wsparcie": 2
-   },
-   "werdykt_weryfikatora": "OBALONA",
-   "praxis_id": "hyp_48387cd8ba51",
-   "praxis_stan": "seed"
-  },
-  {
-   "tytul": "0·3=1 ⇒ 1·0=0 (świat: magmy rzędu 4S z prawem łączna)",
-   "a": "0·3=1",
-   "b": "1·0=0",
-   "genealogia": {
-    "zrodlo": "sen:powtorka",
-    "cykl": 6,
-    "wsparcie": 3
-   },
-   "werdykt_weryfikatora": "OBALONA",
-   "praxis_id": "hyp_0f7b909c52be",
-   "praxis_stan": "seed"
-  },
-  {
-   "tytul": "0·3=1 ⇒ medialna (świat: magmy rzędu 4S z prawem łączna)",
-   "a": "0·3=1",
-   "b": "medialna",
-   "genealogia": {
-    "zrodlo": "sen:powtorka",
-    "cykl": 6,
-    "wsparcie": 3
-   },
-   "werdykt_weryfikatora": "OBALONA",
-   "praxis_id": "hyp_880ce756c116",
+   "praxis_id": "hyp_435648bf03dc",
    "praxis_stan": "seed"
   },
   {
@@ -705,46 +549,7 @@
     "wsparcie": 3
    },
    "werdykt_weryfikatora": "NIEROZSTRZYGNIĘTA",
-   "praxis_id": "hyp_dffb301a7ef6",
-   "praxis_stan": "seed"
-  },
-  {
-   "tytul": "0·3=1 ⇒ 0·2=0 (świat: magmy rzędu 4S z prawem łączna)",
-   "a": "0·3=1",
-   "b": "0·2=0",
-   "genealogia": {
-    "zrodlo": "sen:powtorka",
-    "cykl": 6,
-    "wsparcie": 3
-   },
-   "werdykt_weryfikatora": "OBALONA",
-   "praxis_id": "hyp_ac9a7880662d",
-   "praxis_stan": "seed"
-  },
-  {
-   "tytul": "3·0=1 ⇒ medialna (świat: magmy rzędu 4S z prawem łączna)",
-   "a": "3·0=1",
-   "b": "medialna",
-   "genealogia": {
-    "zrodlo": "sen:powtorka",
-    "cykl": 6,
-    "wsparcie": 3
-   },
-   "werdykt_weryfikatora": "OBALONA",
-   "praxis_id": "hyp_1fe7bc3e2509",
-   "praxis_stan": "seed"
-  },
-  {
-   "tytul": "3·0=1 ⇒ 2·0=0 (świat: magmy rzędu 4S z prawem łączna)",
-   "a": "3·0=1",
-   "b": "2·0=0",
-   "genealogia": {
-    "zrodlo": "sen:powtorka",
-    "cykl": 6,
-    "wsparcie": 3
-   },
-   "werdykt_weryfikatora": "OBALONA",
-   "praxis_id": "hyp_9f11c56036aa",
+   "praxis_id": "hyp_f0c6d5adafb0",
    "praxis_stan": "seed"
   },
   {
@@ -757,7 +562,7 @@
     "wsparcie": 3
    },
    "werdykt_weryfikatora": "NIEROZSTRZYGNIĘTA",
-   "praxis_id": "hyp_4d8728a50465",
+   "praxis_id": "hyp_63066812b479",
    "praxis_stan": "seed"
   },
   {
@@ -770,8 +575,195 @@
     "wsparcie": 3
    },
    "werdykt_weryfikatora": "NIEROZSTRZYGNIĘTA",
-   "praxis_id": "hyp_411f1d1adafd",
+   "praxis_id": "hyp_d9e66a9812cc",
    "praxis_stan": "seed"
   }
- ]
+ ],
+ "odfiltrowane": [
+  {
+   "tytul": "lewo-skracalna ⇒ x(xy)=y (świat: magmy rzędu 4S z prawem łączna)",
+   "a": "lewo-skracalna",
+   "b": "x(xy)=y",
+   "genealogia": {
+    "zrodlo": "sen:powtorka",
+    "cykl": 2,
+    "wsparcie": 3
+   },
+   "werdykt_weryfikatora": "OBALONA",
+   "odfiltrowany": "ZNANA_OBALONA"
+  },
+  {
+   "tytul": "quasigrupa ⇒ 3·0=3 (świat: magmy rzędu 4S z prawem łączna)",
+   "a": "quasigrupa",
+   "b": "3·0=3",
+   "genealogia": {
+    "zrodlo": "sen:smiale",
+    "cykl": 4,
+    "wsparcie": 1
+   },
+   "werdykt_weryfikatora": "OBALONA",
+   "odfiltrowany": "ZNANA_OBALONA"
+  },
+  {
+   "tytul": "unipotentna xx=yy ⇒ 0·3=0 (świat: magmy rzędu 4S z prawem łączna)",
+   "a": "unipotentna xx=yy",
+   "b": "0·3=0",
+   "genealogia": {
+    "zrodlo": "sen:powtorka",
+    "cykl": 5,
+    "wsparcie": 7
+   },
+   "werdykt_weryfikatora": "OBALONA",
+   "odfiltrowany": "ZNANA_OBALONA"
+  },
+  {
+   "tytul": "unipotentna xx=yy ⇒ 1·0=0 (świat: magmy rzędu 4S z prawem łączna)",
+   "a": "unipotentna xx=yy",
+   "b": "1·0=0",
+   "genealogia": {
+    "zrodlo": "sen:powtorka",
+    "cykl": 5,
+    "wsparcie": 7
+   },
+   "werdykt_weryfikatora": "OBALONA",
+   "odfiltrowany": "ZNANA_OBALONA"
+  },
+  {
+   "tytul": "0·0=1 ⇒ medialna (świat: magmy rzędu 4S z prawem łączna)",
+   "a": "0·0=1",
+   "b": "medialna",
+   "genealogia": {
+    "zrodlo": "sen:powtorka",
+    "cykl": 5,
+    "wsparcie": 9
+   },
+   "werdykt_weryfikatora": "OBALONA",
+   "odfiltrowany": "ZNANA_OBALONA"
+  },
+  {
+   "tytul": "3·2=1 ⇒ medialna (świat: magmy rzędu 4S z prawem łączna)",
+   "a": "3·2=1",
+   "b": "medialna",
+   "genealogia": {
+    "zrodlo": "sen:powtorka",
+    "cykl": 5,
+    "wsparcie": 8
+   },
+   "werdykt_weryfikatora": "OBALONA",
+   "odfiltrowany": "ZNANA_OBALONA"
+  },
+  {
+   "tytul": "1·1=2 ⇒ medialna (świat: magmy rzędu 4S z prawem łączna)",
+   "a": "1·1=2",
+   "b": "medialna",
+   "genealogia": {
+    "zrodlo": "sen:powtorka",
+    "cykl": 5,
+    "wsparcie": 3
+   },
+   "werdykt_weryfikatora": "OBALONA",
+   "odfiltrowany": "ZNANA_OBALONA"
+  },
+  {
+   "tytul": "1·1=2 ⇒ 2·2=2 (świat: magmy rzędu 4S z prawem łączna)",
+   "a": "1·1=2",
+   "b": "2·2=2",
+   "genealogia": {
+    "zrodlo": "sen:powtorka",
+    "cykl": 5,
+    "wsparcie": 3
+   },
+   "werdykt_weryfikatora": "OBALONA",
+   "odfiltrowany": "ZNANA_OBALONA"
+  },
+  {
+   "tytul": "0·3=1 ⇒ 1·2=1 (świat: magmy rzędu 4S z prawem łączna)",
+   "a": "0·3=1",
+   "b": "1·2=1",
+   "genealogia": {
+    "zrodlo": "sen:powtorka",
+    "cykl": 5,
+    "wsparcie": 2
+   },
+   "werdykt_weryfikatora": "OBALONA",
+   "odfiltrowany": "ZNANA_OBALONA"
+  },
+  {
+   "tytul": "3·0=1 ⇒ 1·0=0 (świat: magmy rzędu 4S z prawem łączna)",
+   "a": "3·0=1",
+   "b": "1·0=0",
+   "genealogia": {
+    "zrodlo": "sen:powtorka",
+    "cykl": 5,
+    "wsparcie": 2
+   },
+   "werdykt_weryfikatora": "OBALONA",
+   "odfiltrowany": "ZNANA_OBALONA"
+  },
+  {
+   "tytul": "0·3=1 ⇒ 1·0=0 (świat: magmy rzędu 4S z prawem łączna)",
+   "a": "0·3=1",
+   "b": "1·0=0",
+   "genealogia": {
+    "zrodlo": "sen:powtorka",
+    "cykl": 6,
+    "wsparcie": 3
+   },
+   "werdykt_weryfikatora": "OBALONA",
+   "odfiltrowany": "ZNANA_OBALONA"
+  },
+  {
+   "tytul": "0·3=1 ⇒ medialna (świat: magmy rzędu 4S z prawem łączna)",
+   "a": "0·3=1",
+   "b": "medialna",
+   "genealogia": {
+    "zrodlo": "sen:powtorka",
+    "cykl": 6,
+    "wsparcie": 3
+   },
+   "werdykt_weryfikatora": "OBALONA",
+   "odfiltrowany": "ZNANA_OBALONA"
+  },
+  {
+   "tytul": "0·3=1 ⇒ 0·2=0 (świat: magmy rzędu 4S z prawem łączna)",
+   "a": "0·3=1",
+   "b": "0·2=0",
+   "genealogia": {
+    "zrodlo": "sen:powtorka",
+    "cykl": 6,
+    "wsparcie": 3
+   },
+   "werdykt_weryfikatora": "OBALONA",
+   "odfiltrowany": "ZNANA_OBALONA"
+  },
+  {
+   "tytul": "3·0=1 ⇒ medialna (świat: magmy rzędu 4S z prawem łączna)",
+   "a": "3·0=1",
+   "b": "medialna",
+   "genealogia": {
+    "zrodlo": "sen:powtorka",
+    "cykl": 6,
+    "wsparcie": 3
+   },
+   "werdykt_weryfikatora": "OBALONA",
+   "odfiltrowany": "ZNANA_OBALONA"
+  },
+  {
+   "tytul": "3·0=1 ⇒ 2·0=0 (świat: magmy rzędu 4S z prawem łączna)",
+   "a": "3·0=1",
+   "b": "2·0=0",
+   "genealogia": {
+    "zrodlo": "sen:powtorka",
+    "cykl": 6,
+    "wsparcie": 3
+   },
+   "werdykt_weryfikatora": "OBALONA",
+   "odfiltrowany": "ZNANA_OBALONA"
+  }
+ ],
+ "filtr": {
+  "ZNANA_OBALONA": 15,
+  "NEGATYWNA_PAMIEC": 0,
+  "DUPLIKAT": 0
+ }
 }

@@ -5,61 +5,46 @@ Magazyn SQLite nie jest w repozytorium: odtwarza go `zasiej` + `prowadz` z tymi 
 
 | teza | werdykt weryfikatora | recenzja | propozycja | id |
 |---|---|---|---|---|
-| ma neutralny ⇒ ma lewy neutralny | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_5e438437839f` |
-| unipotentna xx=yy ⇒ medialna | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_564ff108e182` |
-| x(xy)=y ⇒ medialna | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_771e65087ded` |
-| x(xy)=y ⇒ ma lewy neutralny | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_63ca924d2e51` |
-| (yx)x=y ⇒ medialna | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_4e36299843ed` |
-| 3·2=0 ⇒ elastyczna x(yx)=(xy)x | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_dc689a661148` |
-| 2·3=0 ⇒ lewa alternat. x(xy)=(xx)y | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_d10a5633f0e5` |
-| 2·1=0 ⇒ prawa alternat. (yx)x=y(xx) | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_862ba933ba97` |
-| 3·3=0 ⇒ lewa alternat. x(xy)=(xx)y | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_724117487881` |
-| 2·2=0 ⇒ lewa alternat. x(xy)=(xx)y | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_d6cc0f2adc60` |
-| 0·0=1 ⇒ lewa alternat. x(xy)=(xx)y | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_04a291e60487` |
-| 3·2=1 ⇒ elastyczna x(yx)=(xy)x | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_999eb2ce9b3a` |
-| 3·3=1 ⇒ lewa alternat. x(xy)=(xx)y | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_86ea5f827220` |
-| 1·1=2 ⇒ elastyczna x(yx)=(xy)x | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_88b178f4d5cd` |
-| 0·3=1 ⇒ prawa alternat. (yx)x=y(xx) | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_73a4d9f4c492` |
-| 3·0=1 ⇒ lewa alternat. x(xy)=(xx)y | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_1798a61f3895` |
-| x(xy)=y ⇒ lewo-skracalna | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_0431ba4ba80a` |
-| lewo-skracalna ⇒ x(xy)=y | OBALONA | REJECT | REJECT/FALSIFIED | `hyp_0e6b447bf045` |
-| prawo-skracalna ⇒ (yx)x=y | OBALONA | REJECT | REJECT/FALSIFIED | `hyp_dcbc1430e9ec` |
-| (yx)x=y ⇒ prawo-skracalna | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_aa0e9ec89d00` |
-| lewo-skracalna ⇒ medialna | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_33f41fc441f1` |
-| lewo-skracalna ⇒ ma lewy neutralny | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_2207bae8d303` |
-| prawo-skracalna ⇒ medialna | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_bc979ec2490e` |
-| quasigrupa ⇒ ma neutralny | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_60e1559fd5e3` |
-| quasigrupa ⇒ komutatywna | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_41562bdf4c62` |
-| quasigrupa ⇒ lewo-skracalna | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_3b0825f55485` |
-| quasigrupa ⇒ prawo-skracalna | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_cba135c24f24` |
-| lewo-skracalna ⇒ ma idempotent | NIEOBALONA_W_ZAKRESIE | REJECT | REJECT/REDUNDANT | `hyp_75a4291bb78c` |
-| prawo-skracalna ⇒ lewa alternat. x(xy)=(xx)y | NIEOBALONA_W_ZAKRESIE | REJECT | REJECT/REDUNDANT | `hyp_e3e74e8ef9fb` |
-| quasigrupa ⇒ ma lewy neutralny | NIEOBALONA_W_ZAKRESIE | REJECT | REJECT/REDUNDANT | `hyp_5bbceeba0d9a` |
-| quasigrupa ⇒ 3·0=3 | OBALONA | REJECT | REJECT/FALSIFIED | `hyp_ad167f4d6e67` |
-| quasigrupa ⇒ 1·1=0 | OBALONA | REJECT | REJECT/FALSIFIED | `hyp_1bb984082897` |
-| quasigrupa ⇒ 0·2=2 | OBALONA | REJECT | REJECT/FALSIFIED | `hyp_f3f7bba181af` |
-| quasigrupa ⇒ 0·1=1 | OBALONA | REJECT | REJECT/FALSIFIED | `hyp_cc1ed9210d2e` |
-| quasigrupa ⇒ 3·1=2 | OBALONA | REJECT | REJECT/FALSIFIED | `hyp_76fe6c778e0a` |
-| quasigrupa ⇒ 2·1=3 | OBALONA | REJECT | REJECT/FALSIFIED | `hyp_86b216b6bef4` |
-| quasigrupa ⇒ 1·2=3 | OBALONA | REJECT | REJECT/FALSIFIED | `hyp_cc10f205b323` |
-| quasigrupa ⇒ 3·2=0 | OBALONA | REJECT | REJECT/FALSIFIED | `hyp_7e5b9eef2e88` |
-| quasigrupa ⇒ 1·3=2 | OBALONA | REJECT | REJECT/FALSIFIED | `hyp_f4e14f5ddf0d` |
-| quasigrupa ⇒ 0·0=0 | OBALONA | REJECT | REJECT/FALSIFIED | `hyp_35525f51b5d4` |
-| unipotentna xx=yy ⇒ 0·3=0 | OBALONA | REJECT | REJECT/FALSIFIED | `hyp_3255c81d7985` |
-| unipotentna xx=yy ⇒ 1·0=0 | OBALONA | REJECT | REJECT/FALSIFIED | `hyp_1d4796a03000` |
-| unipotentna xx=yy ⇒ 0·1=0 | OBALONA | REJECT | REJECT/FALSIFIED | `hyp_83d0f3d74a29` |
-| unipotentna xx=yy ⇒ 3·0=0 | OBALONA | REJECT | REJECT/FALSIFIED | `hyp_363295389c28` |
-| 0·0=1 ⇒ medialna | OBALONA | REJECT | REJECT/FALSIFIED | `hyp_cb1e2fea0343` |
-| 3·2=1 ⇒ medialna | OBALONA | REJECT | REJECT/FALSIFIED | `hyp_8aeea259fa15` |
-| 1·1=2 ⇒ medialna | OBALONA | REJECT | REJECT/FALSIFIED | `hyp_4366f9bc6901` |
-| 1·1=2 ⇒ 2·2=2 | OBALONA | REJECT | REJECT/FALSIFIED | `hyp_19eea623c1b4` |
-| 0·3=1 ⇒ 1·2=1 | OBALONA | REJECT | REJECT/FALSIFIED | `hyp_6cb625317644` |
-| 3·0=1 ⇒ 1·0=0 | OBALONA | REJECT | REJECT/FALSIFIED | `hyp_48387cd8ba51` |
-| 0·3=1 ⇒ 1·0=0 | OBALONA | REJECT | REJECT/FALSIFIED | `hyp_0f7b909c52be` |
-| 0·3=1 ⇒ medialna | OBALONA | REJECT | REJECT/FALSIFIED | `hyp_880ce756c116` |
-| 0·3=1 ⇒ 1·1=1 | OBALONA | REJECT | REJECT/FALSIFIED | `hyp_dffb301a7ef6` |
-| 0·3=1 ⇒ 0·2=0 | OBALONA | REJECT | REJECT/FALSIFIED | `hyp_ac9a7880662d` |
-| 3·0=1 ⇒ medialna | OBALONA | REJECT | REJECT/FALSIFIED | `hyp_1fe7bc3e2509` |
-| 3·0=1 ⇒ 2·0=0 | OBALONA | REJECT | REJECT/FALSIFIED | `hyp_9f11c56036aa` |
-| 3·0=1 ⇒ 1·1=1 | OBALONA | REJECT | REJECT/FALSIFIED | `hyp_4d8728a50465` |
-| 3·0=1 ⇒ 0·1=0 | OBALONA | REJECT | REJECT/FALSIFIED | `hyp_411f1d1adafd` |
+| ma neutralny ⇒ ma lewy neutralny | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_3cb6ff8c92bb` |
+| unipotentna xx=yy ⇒ medialna | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_18eb1b90184b` |
+| x(xy)=y ⇒ medialna | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_e16d9f011101` |
+| x(xy)=y ⇒ ma lewy neutralny | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_21d58f4b8ee0` |
+| (yx)x=y ⇒ medialna | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_3bb998855f2b` |
+| 3·2=0 ⇒ elastyczna x(yx)=(xy)x | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_619f23e7da46` |
+| 2·3=0 ⇒ lewa alternat. x(xy)=(xx)y | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_b6d4247743cd` |
+| 2·1=0 ⇒ prawa alternat. (yx)x=y(xx) | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_2258dd7f6018` |
+| 3·3=0 ⇒ lewa alternat. x(xy)=(xx)y | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_04c5eec8babb` |
+| 2·2=0 ⇒ lewa alternat. x(xy)=(xx)y | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_2aed86f04eab` |
+| 0·0=1 ⇒ lewa alternat. x(xy)=(xx)y | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_afe9e1ab92ef` |
+| 3·2=1 ⇒ elastyczna x(yx)=(xy)x | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_c2f2bbf63697` |
+| 3·3=1 ⇒ lewa alternat. x(xy)=(xx)y | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_75d44e8cab62` |
+| 1·1=2 ⇒ elastyczna x(yx)=(xy)x | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_d788cc77e6f5` |
+| 0·3=1 ⇒ prawa alternat. (yx)x=y(xx) | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_ee09883ad598` |
+| 3·0=1 ⇒ lewa alternat. x(xy)=(xx)y | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_bb2b4a4a757f` |
+| x(xy)=y ⇒ lewo-skracalna | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_0f9fb8c97ed1` |
+| prawo-skracalna ⇒ (yx)x=y | OBALONA | REJECT | REJECT/FALSIFIED | `hyp_866c24b657b2` |
+| (yx)x=y ⇒ prawo-skracalna | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_c2152e0d4ffa` |
+| lewo-skracalna ⇒ medialna | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_9f43b890c125` |
+| lewo-skracalna ⇒ ma lewy neutralny | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_153f2aea1708` |
+| prawo-skracalna ⇒ medialna | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_8f2b18dd1d69` |
+| quasigrupa ⇒ ma neutralny | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_2a0f12ea36ab` |
+| quasigrupa ⇒ komutatywna | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_99a2e78f3c6f` |
+| quasigrupa ⇒ lewo-skracalna | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_0f27d262203c` |
+| quasigrupa ⇒ prawo-skracalna | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_c10857b35d09` |
+| lewo-skracalna ⇒ ma idempotent | NIEOBALONA_W_ZAKRESIE | REJECT | REJECT/REDUNDANT | `hyp_3a077863105e` |
+| prawo-skracalna ⇒ lewa alternat. x(xy)=(xx)y | NIEOBALONA_W_ZAKRESIE | REJECT | REJECT/REDUNDANT | `hyp_6d0dd0adcab1` |
+| quasigrupa ⇒ ma lewy neutralny | NIEOBALONA_W_ZAKRESIE | REJECT | REJECT/REDUNDANT | `hyp_b4514d688c73` |
+| quasigrupa ⇒ 1·1=0 | OBALONA | REJECT | REJECT/FALSIFIED | `hyp_1fba80003243` |
+| quasigrupa ⇒ 0·2=2 | OBALONA | REJECT | REJECT/FALSIFIED | `hyp_cc1099caef39` |
+| quasigrupa ⇒ 0·1=1 | OBALONA | REJECT | REJECT/FALSIFIED | `hyp_5c756ec09d1f` |
+| quasigrupa ⇒ 3·1=2 | OBALONA | REJECT | REJECT/FALSIFIED | `hyp_7f583b3ee2de` |
+| quasigrupa ⇒ 2·1=3 | OBALONA | REJECT | REJECT/FALSIFIED | `hyp_de8eb92e1e64` |
+| quasigrupa ⇒ 1·2=3 | OBALONA | REJECT | REJECT/FALSIFIED | `hyp_7bf741b4e32c` |
+| quasigrupa ⇒ 3·2=0 | OBALONA | REJECT | REJECT/FALSIFIED | `hyp_ee3e3a611ed6` |
+| quasigrupa ⇒ 1·3=2 | OBALONA | REJECT | REJECT/FALSIFIED | `hyp_7598ed9e3daa` |
+| quasigrupa ⇒ 0·0=0 | OBALONA | REJECT | REJECT/FALSIFIED | `hyp_40e8a1905155` |
+| unipotentna xx=yy ⇒ 0·1=0 | OBALONA | REJECT | REJECT/FALSIFIED | `hyp_54cad8907f99` |
+| unipotentna xx=yy ⇒ 3·0=0 | OBALONA | REJECT | REJECT/FALSIFIED | `hyp_435648bf03dc` |
+| 0·3=1 ⇒ 1·1=1 | OBALONA | REJECT | REJECT/FALSIFIED | `hyp_f0c6d5adafb0` |
+| 3·0=1 ⇒ 1·1=1 | OBALONA | REJECT | REJECT/FALSIFIED | `hyp_63066812b479` |
+| 3·0=1 ⇒ 0·1=0 | OBALONA | REJECT | REJECT/FALSIFIED | `hyp_d9e66a9812cc` |

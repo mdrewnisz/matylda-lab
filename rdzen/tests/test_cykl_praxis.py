@@ -129,6 +129,31 @@ def test_ponowne_prowadz_jest_idempotentne_i_wznawia_preflight(tmp_path):
     assert prowadz(repo, s["praxis_id"], wpis, "łączna", 3, "literaly", [wpis])["etapy"] == ["DECYZJA_ZAPISANA"]
 
 
+def test_filtr_przed_seedem(tmp_path):
+    """Decyzja Michała 29.11: rdzeń nie wysyła tez już obalonych w czuwaniu, tez z negatywnej pamięci ani duplikatów."""
+    import json
+    from matylda_praxis.adapters.sqlite import SQLiteArtifactRepository
+    from matylda_rdzen.cykl_praxis import decyduj, filtr_seedow, prowadz_magazyn, zasiej
+    from matylda_rdzen.prototyp import prototyp
+    pelne = prototyp("łączna", 3, 0)["wpisy"]
+    o = zasiej("łączna", 3, 0, tmp_path)
+    znane = sum(w["werdykt_weryfikatora"] == "OBALONA" for w in pelne)
+    assert znane > 0 and o["filtr"]["ZNANA_OBALONA"] == znane and o["seedy"] == len(pelne) - znane
+    assert all(w["werdykt_weryfikatora"] != "OBALONA" for w in o["wpisy"])
+    zapis = json.loads((tmp_path / "przebudzenie.json").read_text(encoding="utf-8"))
+    assert len(zapis["odfiltrowane"]) == znane                       # odfiltrowane są zapisane z powodem, nie zgubione
+    out = prowadz_magazyn(tmp_path, "łączna", 3)
+    s = next(x for x in out["slady"] if x["werdykt_benchmarku"] == "OBALONA")
+    decyduj(str(tmp_path / "praxis.sqlite3"), s["praxis_id"], "REJECT", "t", "operator-testowy", "FALSIFIED", potwierdz=lambda r: True)
+    repo = SQLiteArtifactRepository(tmp_path / "praxis.sqlite3")
+    zost, odrz = filtr_seedow(pelne, repo)                          # drugi cykl na tym samym magazynie
+    powody = {f"{w['a']} ⇒ {w['b']}": w["odfiltrowany"] for w in odrz}
+    assert powody[s["teza"]] == "NEGATYWNA_PAMIEC"
+    assert zost == [] and set(powody.values()) == {"ZNANA_OBALONA", "NEGATYWNA_PAMIEC", "DUPLIKAT"}
+    zost2, odrz2 = filtr_seedow(pelne + pelne[:1])                   # bez magazynu: duplikat w partii
+    assert odrz2[-1]["odfiltrowany"] in ("DUPLIKAT", "ZNANA_OBALONA")
+
+
 def out_wpisy(wyj):
     import json
     return json.loads((wyj / "przebudzenie.json").read_text(encoding="utf-8"))["wpisy"]
