@@ -36,39 +36,57 @@ OBALONA = "OBALONA"
 NIEOBALONA = "NIEOBALONA_W_ZAKRESIE"
 PUSTO = "PUSTO_SPELNIONA"
 WERDYKTY = (OBALONA, NIEOBALONA, PUSTO)
-_KOD = ("praxis_benchmark.py", "pamiec.py", "swiat.py", "uniwersum4.py", "uniwersum4t.py", "uniwersum4s.py", "uniwersum4l.py", "prawa_losowe.py")
+_KOD = ("praxis_benchmark.py", "pamiec.py", "swiat.py", "uniwersum4.py", "uniwersum4t.py", "uniwersum4s.py", "uniwersum4l.py", "uniwersum_grupy.py", "prawa_losowe.py")
 POZA_ZAKRESEM = {3: "4S"}        # test poza zakresem dla H BEZ łączności (decyzja Michała 29.11); z łącznością: niżej
-POZA_ZAKRESEM_LACZNA = {3: "4L"}  # H z łącznością: pełny rząd 4 zamiast próbki U4S (prośba Michała 29.11)
+POZA_ZAKRESEM_LACZNA = {3: ("4L", "G5", "G6")}  # H z łącznością: pełny rząd 4 (29.11) + wszystkie grupy rzędu 5 i 6 (29.11)
+_GRUPY = ("G5", "G6")
 
 
 def _tablice(rzad):
     if rzad == "4L":
         from .uniwersum4l import wczytaj
         return wczytaj()
+    if rzad in _GRUPY:
+        from .uniwersum_grupy import rzad_z_nazwy, wczytaj as wg
+        return wg(rzad_z_nazwy(rzad))
     return _tablice_swiata(rzad)
 
 
-class _Swiat4L:
-    def __init__(self, prawo, slownik):
-        from .uniwersum4l import swiat
-        self.world, self.concepts = swiat(prawo, slownik)
+class _SwiatDodatkowy:
+    """Świat w uniwersum użytym tylko jako zakres poza zakresem (4L, G5, G6): same `world` i `concepts`."""
+    def __init__(self, prawo, rzad, slownik):
+        if rzad == "4L":
+            from .uniwersum4l import swiat
+            self.world, self.concepts = swiat(prawo, slownik)
+        else:
+            from .uniwersum_grupy import rzad_z_nazwy, swiat
+            self.world, self.concepts = swiat(prawo, rzad_z_nazwy(rzad), slownik)
+
+
+TYLKO_POZA = ("4L",) + _GRUPY
 
 
 def zbuduj_swiat(prawo, rzad, slownik):
-    return _Swiat4L(prawo, slownik) if rzad == "4L" else _zbuduj_swiat(prawo, rzad, slownik)
+    return _SwiatDodatkowy(prawo, rzad, slownik) if rzad in TYLKO_POZA else _zbuduj_swiat(prawo, rzad, slownik)
 
 
-def poza_domyslne(prawo: str, rzad):
-    """Drugi zakres dla tezy: dla H z łącznością pełny rząd 4 (4L), w pozostałych przypadkach POZA_ZAKRESEM."""
+def _krotka(x):
+    return () if x is None else tuple(x) if isinstance(x, (tuple, list)) else (x,)
+
+
+def poza_domyslne(prawo: str, rzad) -> tuple:
+    """Zakresy poza zakresem dla tezy (krotka, może być pusta): dla H z łącznością pełny rząd 4 i wszystkie grupy
+    rzędu 5 i 6, w pozostałych przypadkach POZA_ZAKRESEM."""
     if "łączna" in prawo.split(" ∧ ") and rzad in POZA_ZAKRESEM_LACZNA:
-        return POZA_ZAKRESEM_LACZNA[rzad]
-    return POZA_ZAKRESEM.get(rzad)
+        return _krotka(POZA_ZAKRESEM_LACZNA[rzad])
+    return _krotka(POZA_ZAKRESEM.get(rzad))
 _ZNACZNIK_POZA = re.compile(r"\[test poza zakresem: rząd=(?P<rzad>\w+)\]")
+_POZA = (r";poza=(?P<p_rzad>\w+):(?P<p_werdykt>[A-ZĘ_]+):(?P<p_zakres>\d+):(?P<p_cex>-?\d+):"
+         r"uniwersum=sha256:(?P<p_uniwersum>[0-9a-f]{64}):swiat=sha256:(?P<p_swiat>[0-9a-f]{64})")
 _MASZYNOWA = re.compile(r"^rdzen:werdykt=(?P<werdykt>[A-ZĘ_]+);zakres=(?P<zakres>\d+);rzad=(?P<rzad>\w+);"
                         r"uniwersum=sha256:(?P<uniwersum>[0-9a-f]{64});swiat=sha256:(?P<swiat>[0-9a-f]{64});"
-                        r"kontrprzyklad=(?P<cex>-?\d+)"
-                        r"(?:;poza=(?P<p_rzad>\w+):(?P<p_werdykt>[A-ZĘ_]+):(?P<p_zakres>\d+):(?P<p_cex>-?\d+):"
-                        r"uniwersum=sha256:(?P<p_uniwersum>[0-9a-f]{64}):swiat=sha256:(?P<p_swiat>[0-9a-f]{64}))?$")
+                        r"kontrprzyklad=(?P<cex>-?\d+)(?P<pozy>(?:" + re.sub(r"\(\?P<\w+>", "(?:", _POZA) + r")*)$")
+_POZA_RE = re.compile(_POZA)
 
 
 @lru_cache(maxsize=None)
@@ -98,6 +116,9 @@ def znacznik_swiata(prawo: str, rzad, slownik: str) -> str:
 
 
 def _zakres_opis(rzad, n: int) -> str:
+    if rzad in _GRUPY:
+        return (f"WSZYSTKIE etykietowane GRUPY rzędu {rzad[1:]} spełniające H (|W_H| = {n}); tylko grupy, "
+                f"NIE wszystkie magmy ani półgrupy rzędu {rzad[1:]}")
     if rzad == 3:
         return f"wszystkie magmy rzędu 3 spełniające H (|W_H| = {n})"
     if rzad == "3T":
@@ -125,8 +146,18 @@ def hash_swiata(prawo: str, rzad, slownik: str) -> str:
 _DOMYSLNIE = object()
 
 
-def _poza_dla(prawo, rzad, poza):
-    return poza_domyslne(prawo, rzad) if poza is _DOMYSLNIE else poza
+def _poza_dla(prawo, rzad, poza) -> tuple:
+    return poza_domyslne(prawo, rzad) if poza is _DOMYSLNIE else _krotka(poza)
+
+
+def _opis_dodatkowego(poza) -> str:
+    if poza == "4L":
+        return ("Zakres 4L to WSZYSTKIE magmy rzędu 4 spełniające H (sprawdzenie wyczerpujące w rzędzie 4); "
+                "brak kontrprzykładu nie jest dowodem dla rzędów ≥ 5.")
+    if poza in _GRUPY:
+        return (f"Zakres {poza} to tylko grupy rzędu {poza[1:]} (wszystkie etykietowane); obalenie jest ostateczne, "
+                f"brak kontrprzykładu nic nie mówi o niegrupach.")
+    return f"Zakres {poza} jest próbką; brak kontrprzykładu w nim nie jest dowodem dla tego rzędu."
 
 
 def artefakt_z_seeda(wpis: dict, prawo: str, rzad=3, slownik: str = "literaly", poza=_DOMYSLNIE):
@@ -136,21 +167,20 @@ def artefakt_z_seeda(wpis: dict, prawo: str, rzad=3, slownik: str = "literaly", 
     from matylda_praxis.domain.models import HypothesisArtifact
     sw = zbuduj_swiat(prawo, rzad, slownik)
     g = wpis.get("genealogia", {})
-    if rzad == "4L":
-        raise ValueError("Rząd 4L służy tylko jako zakres poza zakresem (test tez z rzędu 3), nie jako świat seedów")
+    if rzad in TYLKO_POZA:
+        raise ValueError(f"Rząd {rzad} służy tylko jako zakres poza zakresem (test tez z rzędu 3), nie jako świat seedów")
     poza = _poza_dla(prawo, rzad, poza)
     scope = f"{znacznik_swiata(prawo, rzad, slownik)} {_zakres_opis(rzad, len(sw.world))}"
     zal = ("Weryfikacja jest wyczerpująca tylko w zakresie W_H; brak kontrprzykładu nie jest dowodem ogólnym.",)
     falsyf = "Istnieje magma w W_H, która spełnia A i nie spełnia B."
-    if poza is not None:
-        sp = zbuduj_swiat(prawo, poza, slownik)
-        scope += f" [test poza zakresem: rząd={poza}] oraz {_zakres_opis(poza, len(sp.world))}"
-        zal += ("Literały a·b=c czytane na nośniku {0,…,n−1}: w drugim zakresie to to samo zdanie o etykietach, "
-                "nie obraz izomorficzny tezy.",
-                ("Drugi zakres to WSZYSTKIE magmy rzędu 4 spełniające H (sprawdzenie wyczerpujące w rzędzie 4); "
-                 "brak kontrprzykładu nie jest dowodem dla rzędów ≥ 5." if poza == "4L" else
-                 "Drugi zakres jest próbką; brak kontrprzykładu w nim nie jest dowodem dla rzędu 4."))
-        falsyf = f"Istnieje magma w W_H (rząd {rzad}) albo w W_H uniwersum {poza}, która spełnia A i nie spełnia B."
+    if poza:
+        for pz in poza:
+            sp = zbuduj_swiat(prawo, pz, slownik)
+            scope += f" [test poza zakresem: rząd={pz}] oraz {_zakres_opis(pz, len(sp.world))}"
+        zal += ("Literały a·b=c czytane na nośniku {0,…,n−1}: w dodatkowych zakresach to to samo zdanie o etykietach, "
+                "nie obraz izomorficzny tezy.",) + tuple(_opis_dodatkowego(pz) for pz in poza)
+        falsyf = (f"Istnieje magma w W_H (rząd {rzad}) albo w W_H któregoś z zakresów {', '.join(map(str, poza))}, "
+                  f"która spełnia A i nie spełnia B.")
     return HypothesisArtifact(
         claim=f"{wpis['a']}{STRZALKA}{wpis['b']}",
         scope=scope,
@@ -173,16 +203,15 @@ def _rozbierz(artifact, prawo, rzad, slownik):
     a, b = (x.strip() for x in artifact.claim.split(STRZALKA))
     if a == b:
         raise ValueError("Teza A ⇒ A jest trywialna; benchmark odmawia")
-    zn_poza = _ZNACZNIK_POZA.findall(artifact.scope)
-    if len(zn_poza) > 1:
-        raise ValueError("Artefakt deklaruje więcej niż jeden test poza zakresem; benchmark obsługuje jeden")
-    poza = None if not zn_poza else (int(zn_poza[0]) if zn_poza[0].isdigit() else zn_poza[0])
-    return a, b, poza
+    zn_poza = [int(z) if z.isdigit() else z for z in _ZNACZNIK_POZA.findall(artifact.scope)]
+    if len(set(zn_poza)) != len(zn_poza):
+        raise ValueError("Artefakt deklaruje ten sam zakres poza zakresem więcej niż raz")
+    return a, b, tuple(zn_poza)
 
 
 def werdykt_rdzenia(prawo: str, rzad, slownik: str, a: str, b: str) -> dict:
     sw = zbuduj_swiat(prawo, rzad, slownik)
-    if rzad == "4L":                                   # pełne uniwersum: bezpośrednie sprawdzenie A ∧ ¬B w W_H
+    if rzad in TYLKO_POZA:                             # uniwersa dodatkowe: bezpośrednie sprawdzenie A ∧ ¬B w W_H
         if a not in sw.concepts or b not in sw.concepts:
             raise ValueError(f"Nieznane pojęcie w świecie: {a!r} lub {b!r}")
         n = len(sw.world)
@@ -223,7 +252,7 @@ def werdykt_laczny(czesci: list[str]) -> str:
 
 def kontrakt(prawo: str, rzad, slownik: str, a: str, b: str, wpis: dict | None = None, poza=None) -> dict:
     """Słownik zgodny z `CallableBenchmarkProvider` (baseline, sources, existing_solution_search, result).
-    `poza`: drugi zakres zadeklarowany w artefakcie (test poza zakresem), np. "4S"; None = tylko W_H."""
+    `poza`: zakresy poza zakresem zadeklarowane w artefakcie (krotka, np. ("4L", "G5", "G6")); pusta/None = tylko W_H."""
     sw = zbuduj_swiat(prawo, rzad, slownik)
     w = werdykt_rdzenia(prawo, rzad, slownik, a, b)
     k = len(sw.names)
@@ -236,15 +265,19 @@ def kontrakt(prawo: str, rzad, slownik: str, a: str, b: str, wpis: dict | None =
     zrodla = [f"weryfikator: matylda_rdzen.pamiec.Weryfikator (kod sha256:{hash_kodu()})",
               f"świat: H={prawo}; rząd={rzad}; słownik={slownik}; |W_H|={w['zakres']}; W_H sha256:{hash_swiata(prawo, rzad, slownik)}",
               f"uniwersum: sha256:{uh}"]
-    if poza is not None:
-        wp = werdykt_rdzenia(prawo, poza, slownik, a, b)
-        hp, sp = hash_uniwersum(poza), hash_swiata(prawo, poza, slownik)
-        maszynowa += (f";poza={poza}:{wp['werdykt']}:{wp['zakres']}:{wp['kontrprzyklad']}:"
-                      f"uniwersum=sha256:{hp}:swiat=sha256:{sp}")
-        opis = (f"WERDYKT ŁĄCZNY: {werdykt_laczny([w['werdykt'], wp['werdykt']])}.\n{opis}\n"
-                f"Test poza zakresem, W_H (rząd {poza}): {_opis(wp, poza)}")
-        zrodla += [f"świat poza zakresem: H={prawo}; rząd={poza}; |W_H|={wp['zakres']}; W_H sha256:{sp}",
-                   f"uniwersum poza zakresem: sha256:{hp}"]
+    poza = _krotka(poza)
+    if poza:
+        czesci, opisy = [w["werdykt"]], []
+        for pz in poza:
+            wp = werdykt_rdzenia(prawo, pz, slownik, a, b)
+            hp, sp = hash_uniwersum(pz), hash_swiata(prawo, pz, slownik)
+            maszynowa += (f";poza={pz}:{wp['werdykt']}:{wp['zakres']}:{wp['kontrprzyklad']}:"
+                          f"uniwersum=sha256:{hp}:swiat=sha256:{sp}")
+            czesci.append(wp["werdykt"])
+            opisy.append(f"Test poza zakresem, W_H (rząd {pz}): {_opis(wp, pz)}")
+            zrodla += [f"świat poza zakresem: H={prawo}; rząd={pz}; |W_H|={wp['zakres']}; W_H sha256:{sp}",
+                       f"uniwersum poza zakresem ({pz}): sha256:{hp}"]
+        opis = "\n".join([f"WERDYKT ŁĄCZNY: {werdykt_laczny(czesci)}.", opis] + opisy)
     wpis = wpis or {}
     stan = wpis.get("werdykt_weryfikatora")
     return {
@@ -266,25 +299,46 @@ def _rz(x: str):
 def odczytaj_werdykt(result: str) -> dict:
     """Odwrotność ostatniej linii `result`. Rzuca ValueError, jeśli linii brak (np. ktoś dopisał/obciął wynik).
     `werdykt` to werdykt ŁĄCZNY po wszystkich zadeklarowanych zakresach; `werdykt_w_zakresie` dotyczy tylko W_H rzędu
-    `rzad`; `poza` (albo None) to część testu poza zakresem. `kontrprzyklad` wskazuje magmę w uniwersum `kontrprzyklad_rzad`."""
+    `rzad`; `poza` to lista części testu poza zakresem (pusta, gdy artefakt ich nie deklaruje). `kontrprzyklad` wskazuje magmę w uniwersum `kontrprzyklad_rzad`."""
     linia = result.strip().splitlines()[-1]
     m = _MASZYNOWA.match(linia)
-    if not m or m["werdykt"] not in WERDYKTY or (m["p_werdykt"] is not None and m["p_werdykt"] not in WERDYKTY):
+    if not m or m["werdykt"] not in WERDYKTY:
         raise ValueError("Brak maszynowej linii werdyktu rdzenia")
-    for wer, cex in ((m["werdykt"], m["cex"]), (m["p_werdykt"], m["p_cex"])):
-        if wer is not None and (wer == OBALONA) != (int(cex) >= 0):
+    pozy = [{"werdykt": p["p_werdykt"], "zakres": int(p["p_zakres"]), "rzad": _rz(p["p_rzad"]),
+             "uniwersum": p["p_uniwersum"], "swiat": p["p_swiat"], "kontrprzyklad": int(p["p_cex"])}
+            for p in _POZA_RE.finditer(m["pozy"])]
+    if len({str(p["rzad"]) for p in pozy}) != len(pozy):
+        raise ValueError("Niespójna linia werdyktu: ten sam zakres poza zakresem więcej niż raz")
+    for wer, cex in [(m["werdykt"], int(m["cex"]))] + [(p["werdykt"], p["kontrprzyklad"]) for p in pozy]:
+        if wer not in WERDYKTY:
+            raise ValueError("Brak maszynowej linii werdyktu rdzenia")
+        if (wer == OBALONA) != (cex >= 0):
             raise ValueError("Niespójna linia werdyktu: OBALONA wymaga kontrprzykładu i tylko ona go ma")
-    out = {"werdykt": m["werdykt"], "werdykt_w_zakresie": m["werdykt"], "zakres": int(m["zakres"]), "rzad": _rz(m["rzad"]),
+    out = {"werdykt": werdykt_laczny([m["werdykt"]] + [p["werdykt"] for p in pozy]) if pozy else m["werdykt"],
+           "werdykt_w_zakresie": m["werdykt"], "zakres": int(m["zakres"]), "rzad": _rz(m["rzad"]),
            "uniwersum": m["uniwersum"], "swiat": m["swiat"], "kontrprzyklad": int(m["cex"]),
            "kontrprzyklad_w_zakresie": int(m["cex"]), "kontrprzyklad_rzad": _rz(m["rzad"]) if int(m["cex"]) >= 0 else None,
-           "poza": None}
-    if m["p_werdykt"] is not None:
-        out["poza"] = {"werdykt": m["p_werdykt"], "zakres": int(m["p_zakres"]), "rzad": _rz(m["p_rzad"]),
-                       "uniwersum": m["p_uniwersum"], "swiat": m["p_swiat"], "kontrprzyklad": int(m["p_cex"])}
-        out["werdykt"] = werdykt_laczny([m["werdykt"], m["p_werdykt"]])
-        if m["werdykt"] != OBALONA and m["p_werdykt"] == OBALONA:
-            out["kontrprzyklad"], out["kontrprzyklad_rzad"] = int(m["p_cex"]), _rz(m["p_rzad"])
+           "poza": pozy}
+    if m["werdykt"] != OBALONA:
+        pierwsza = next((p for p in pozy if p["werdykt"] == OBALONA), None)
+        if pierwsza:
+            out["kontrprzyklad"], out["kontrprzyklad_rzad"] = pierwsza["kontrprzyklad"], pierwsza["rzad"]
     return out
+
+
+def poza_zadeklarowane(scope: str) -> tuple:
+    """Zakresy poza zakresem zadeklarowane znacznikami `[test poza zakresem: rząd=…]` w scope artefaktu."""
+    return tuple(_rz(z) for z in _ZNACZNIK_POZA.findall(scope))
+
+
+def odczytaj_werdykt_artefaktu(result: str, scope: str) -> dict:
+    """`odczytaj_werdykt` + sprawdzenie, że linia maszynowa niesie DOKŁADNIE zakresy zadeklarowane w artefakcie.
+    Linia obcięta na granicy segmentu `;poza=…` jest składniowo poprawna, ale gubi zakres (i może zmienić werdykt
+    łączny); tu jest odrzucana (recenzja 29.11)."""
+    w = odczytaj_werdykt(result)
+    if sorted(map(str, poza_zadeklarowane(scope))) != sorted(str(p["rzad"]) for p in w["poza"]):
+        raise ValueError("Linia werdyktu nie zgadza się z zakresami poza zakresem zadeklarowanymi w artefakcie")
+    return w
 
 
 def dostawca(prawo: str, rzad=3, slownik: str = "literaly", wpisy: list[dict] | None = None):

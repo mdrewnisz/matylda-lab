@@ -98,3 +98,23 @@ Dla H zawierającego łączność drugim zakresem tezy z rzędu 3 jest teraz pe�
   - **prawdziwe ogólnie (4 tezy):** „quasigrupa ⇒ lewo-/prawo-skracalna” (z definicji), „quasigrupa ⇒ ma neutralny” (grupy skończone) i „lewo-skracalna ⇒ ma lewy neutralny” (półgrupy skończone).
   - **status nieznany (1 teza):** „unipotentna xx=yy ⇒ medialna”. Recenzent nie znalazł kontrprzykładu w rzędach 4–6.
   - WNIOSKOWANIE: dla tez o grupach i skracalności rząd 4 jest za mały, więc „przeżyła rzędy 3 i 4” jest tu słabym świadectwem.
+
+## Grupy rzędu 5 i 6 jako dodatkowy zakres (decyzja Michała 29.11, „Ruszaj”)
+
+`uniwersum_grupy.py` zawiera wszystkie etykietowane grupy rzędu 5 (Z5: 30 tablic) i rzędu 6 (Z6 i S3: 480 tablic), zgodnie z OEIS A034383.
+Że innych grup tych rzędów nie ma, to klasyfikacja, czyli wiedza spoza systemu. Każda tablica jest sprawdzana jako grupa, a hashe są zamrożone.
+Tezy z rzędu 3 dla H z łącznością mają teraz trzy zakresy dodatkowe: 4L, G5 i G6. Benchmark obsługuje dowolną liczbę zakresów, a linia maszynowa ma powtarzalną część `;poza=…` i dalej czyta stare formaty.
+ZAKRES: G5 i G6 to tylko grupy. Obalenie w nich jest ostateczne, ale brak kontrprzykładu nic nie mówi o niegrupach rzędu 5–6.
+
+| przebieg (łączna, rząd 3, ziarno 0) | REJECT | TEST | grup TEST | decyzji człowieka |
+|---|---|---|---|---|
+| + 4L | 9 | 30 | 6 | 15 |
+| + 4L, G5, G6 | 12 | 27 | 5 | 17 |
+
+- **WYNIK:** rdzeń sam obala trzy tezy fałszywe w rzędzie 6. Są to „quasigrupa ⇒ komutatywna”, „lewo-skracalna ⇒ medialna” i „prawo-skracalna ⇒ medialna”, z kontrprzykładem S3 w G6. Idą teraz do REJECT/FALSIFIED z kontrprzykładem, a nie do zbiorczego TEST.
+- **WYNIK:** liczba decyzji człowieka rośnie z 15 do 17, bo REJECT pozostaje pojedynczy (3 nowe REJECT, o 1 grupę TEST mniej). Zysk jest epistemiczny, a nie w liczbie decyzji.
+- **WYNIK:** z 27 tez TEST 22 (xy=x, xy=y) i 1 (unipotentna xx=yy ⇒ medialna) mają w grupach A puste. Dla nich G5/G6 nic nie mówią; kolejka pokazuje to teraz osobno dla każdego zakresu (licznik 23). Pozostałe 4 przeżywają też grupy rzędu 5–6.
+- **WNIOSKOWANIE (wiedza spoza systemu, nie wynik rdzenia):** te 4 są prawdziwe ogólnie, ale nie wszystkie są ciekawe. „quasigrupa ⇒ skracalna” jest tautologiczna, „quasigrupa ⇒ ma neutralny” wynika z tego, że niepusta łączna quasigrupa jest grupą, a „lewo-skracalna ⇒ ma lewy neutralny” jest prawdziwa dla skończonych półgrup. Grupy rzędu 5–6 nie mogą ich obalić z konstrukcji, więc ich przeżycie w G5/G6 nie jest dodatkowym świadectwem.
+- **WNIOSKOWANIE:** zakresy G5/G6 dodawane są do wszystkich tez łącznej, a nie wybierane regułą „teza o grupach”. Dzięki temu nie ma heurystyki, która decydowałaby, co sprawdzać. Koszt to około 4000 tablic na tezę (3492 w 4L i 510 w G5/G6), w pokazowym przebiegu pomijalny czasowo.
+- Kompletność G5/G6 sprawdza teraz także test w systemie: niezależne wyliczenie wszystkich łącznych kwadratów łacińskich rzędu 5 i 6 daje 30 i 480 tablic, identycznych z uniwersum.
+- Odporność: linia maszynowa obcięta na granicy segmentu `;poza=…` jest odrzucana, bo zbiór zakresów w linii musi się równać zbiorowi znaczników w artefakcie (recenzja, test).
