@@ -79,3 +79,17 @@ REJECT zostaje pojedynczy, bo trafia do negatywnej pamięci. Przebiegi: łączna
   odróżnialny od terminala (`cli-zbiorczo`); notatka decyzji zawiera skrót sha256 listy id; częściowa porażka nie gubi raportu. Recenzja: `CYKL_PRAXIS_RECENZJA_WARIANT2.md`.
 - **WNIOSKOWANIE:** literały a·b=c są w rzędzie 4 czytane jako to samo zdanie o etykietach {0,…,n−1}. Zapisuje to założenie artefaktu.
 - **HIPOTEZA:** test poza zakresem dla przesłanek zdegenerowanych (xy=x, xy=y) wymaga pełnego rzędu 4 dla H = łączna (3492 półgrupy, do przejrzenia w całości) albo uniwersum z dosianymi modelami praw, a nie samej próbki U4S. Dla tez z U4S dalszą drogą byłby dowodnik (twee).
+
+## Pełny rząd 4 dla łącznej (prośba Michała 29.11)
+
+`uniwersum4l.py` wylicza z nawrotami WSZYSTKIE łączne magmy rzędu 4. Jest ich 3492, czyli tyle, ile podaje OEIS A023814. Test sprawdza też 188 klas izomorfizmu (A027851) i domknięcie na przenumerowania. Hash uniwersum: sha256:765a8d18….
+Dla H zawierającego łączność drugim zakresem tezy z rzędu 3 jest teraz pełny rząd 4 (`poza_domyslne`, rząd „4L”) zamiast próbki U4S. Dla innych H zostaje U4S. `swiat.py` się nie zmienia, więc hashe zamrożonych runnerów zostają nietknięte.
+
+| przebieg | REJECT | TEST | TEST z pustym testem poza zakresem | decyzji człowieka |
+|---|---|---|---|---|
+| rząd 3 + U4S (poprzednio) | 9 | 30 | 22 | 15 |
+| rząd 3 + pełny rząd 4 | 9 | 30 | 0 | 15 |
+
+- **WYNIK:** pełny rząd 4 nie obala żadnej nowej tezy. Obalonych jest tych samych 6 co na U4S, a wszystkie 30 tez TEST przeżywa wyczerpujące sprawdzenie w rzędach 3 i 4.
+- **WYNIK:** test nie jest już pusty dla żadnej tezy. Dla xy=x i xy=y rząd 4 ma jednak dokładnie po jednym modelu (pasmo zer lewo- lub prawostronnych). Te 22 tezy to podstawienia w prawo, np. xy=y ⇒ 2·1=1. WNIOSKOWANIE: są prawdziwe w każdym rzędzie i dowód ma jeden krok. To kandydaci do automatycznego dowodu, a nie do decyzji TEST.
+- **WNIOSKOWANIE (ograniczenie):** wyczerpujące sprawdzenie rzędów 3 i 4 nie jest dowodem. „quasigrupa ⇒ komutatywna” w świecie łącznym znaczy „grupa jest abelowa”. To prawda dla grup rzędu ≤ 5, a pierwszy kontrprzykład (S3) ma rząd 6. Podobnie może być z tezami o skracalności.

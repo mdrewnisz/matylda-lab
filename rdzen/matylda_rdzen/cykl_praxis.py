@@ -390,7 +390,7 @@ def grupa_do_decyzji(repo, przeslanka_a: str, pomin=()) -> list:
             continue
         w = odczytaj_werdykt(bench[-1].result)
         wymagany_poza = POZA_ZAKRESEM.get(w["rzad"])
-        if wymagany_poza is not None and (not w["poza"] or w["poza"]["rzad"] != wymagany_poza):
+        if wymagany_poza is not None and not w["poza"]:
             continue                                       # rekord bez wymaganego testu poza zakresem: nie zbiorczo
         if (w["werdykt"] == NIEOBALONA and rec[-1].recommendation.value == "TEST"
                 and (w["poza"] or stan_pamieci(bench[-1].existing_solution_search) != "WYNIKA_Z_WIEDZY")):

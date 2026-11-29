@@ -29,15 +29,40 @@ from pathlib import Path
 import numpy as np
 
 from .pamiec import Weryfikator
-from .swiat import _tablice, zbuduj_swiat
+from .swiat import _tablice as _tablice_swiata, zbuduj_swiat as _zbuduj_swiat
 
 STRZALKA = " ⇒ "
 OBALONA = "OBALONA"
 NIEOBALONA = "NIEOBALONA_W_ZAKRESIE"
 PUSTO = "PUSTO_SPELNIONA"
 WERDYKTY = (OBALONA, NIEOBALONA, PUSTO)
-_KOD = ("praxis_benchmark.py", "pamiec.py", "swiat.py", "uniwersum4.py", "uniwersum4t.py", "uniwersum4s.py", "prawa_losowe.py")
+_KOD = ("praxis_benchmark.py", "pamiec.py", "swiat.py", "uniwersum4.py", "uniwersum4t.py", "uniwersum4s.py", "uniwersum4l.py", "prawa_losowe.py")
 POZA_ZAKRESEM = {3: "4S"}        # domyślny test poza zakresem dla rzędu (decyzja Michała 29.11)
+POZA_ZAKRESEM_LACZNA = {3: "4L"}  # H z łącznością: pełny rząd 4 zamiast próbki U4S (prośba Michała 29.11)
+
+
+def _tablice(rzad):
+    if rzad == "4L":
+        from .uniwersum4l import wczytaj
+        return wczytaj()
+    return _tablice_swiata(rzad)
+
+
+class _Swiat4L:
+    def __init__(self, prawo, slownik):
+        from .uniwersum4l import swiat
+        self.world, self.concepts = swiat(prawo, slownik)
+
+
+def zbuduj_swiat(prawo, rzad, slownik):
+    return _Swiat4L(prawo, slownik) if rzad == "4L" else _zbuduj_swiat(prawo, rzad, slownik)
+
+
+def poza_domyslne(prawo: str, rzad):
+    """Drugi zakres dla tezy: dla H z łącznością pełny rząd 4 (4L), w pozostałych przypadkach POZA_ZAKRESEM."""
+    if "łączna" in prawo.split(" ∧ ") and rzad in POZA_ZAKRESEM_LACZNA:
+        return POZA_ZAKRESEM_LACZNA[rzad]
+    return POZA_ZAKRESEM.get(rzad)
 _ZNACZNIK_POZA = re.compile(r"\[test poza zakresem: rząd=(?P<rzad>\w+)\]")
 _MASZYNOWA = re.compile(r"^rdzen:werdykt=(?P<werdykt>[A-ZĘ_]+);zakres=(?P<zakres>\d+);rzad=(?P<rzad>\w+);"
                         r"uniwersum=sha256:(?P<uniwersum>[0-9a-f]{64});swiat=sha256:(?P<swiat>[0-9a-f]{64});"
@@ -72,6 +97,9 @@ def _zakres_opis(rzad, n: int) -> str:
     if rzad == "4T":
         return (f"próbka uniwersum treningowego rzędu 4 spełniająca H, bez magm praw wykluczonych (|W_H| = {n}); "
                 f"NIE wszystkie magmy rzędu 4")
+    if rzad == "4L":
+        return (f"WSZYSTKIE łączne magmy rzędu 4 spełniające H (|W_H| = {n}; uniwersum 3492 półgrup, OEIS A023814); "
+                f"sprawdzenie wyczerpujące w rzędzie 4")
     if rzad == "4S":
         return (f"próbka U4S (U4 domknięte na 24 przeetykietowania) spełniająca H (|W_H| = {n}); "
                 f"NIE wszystkie magmy rzędu 4: może nie zawierać żadnego modelu danej przesłanki (wtedy test jest pusty)")
@@ -88,18 +116,18 @@ def hash_swiata(prawo: str, rzad, slownik: str) -> str:
 _DOMYSLNIE = object()
 
 
-def _poza(rzad, poza):
-    return POZA_ZAKRESEM.get(rzad) if poza is _DOMYSLNIE else poza
+def _poza_dla(prawo, rzad, poza):
+    return poza_domyslne(prawo, rzad) if poza is _DOMYSLNIE else poza
 
 
 def artefakt_z_seeda(wpis: dict, prawo: str, rzad=3, slownik: str = "literaly", poza=_DOMYSLNIE):
     """Propozycja `HypothesisArtifact` dla seeda z `prototyp` (wpis z polami a, b, genealogia, werdykt_weryfikatora).
-    `poza` (domyślnie POZA_ZAKRESEM[rzad], None = bez testu poza zakresem) dopisuje do zakresu drugie uniwersum.
+    `poza` (domyślnie poza_domyslne(prawo, rzad), None = bez testu poza zakresem) dopisuje do zakresu drugie uniwersum.
     Nie zapisuje niczego; przejście SEED → WORKING należy do protokołu Praxis i człowieka."""
     from matylda_praxis.domain.models import HypothesisArtifact
     sw = zbuduj_swiat(prawo, rzad, slownik)
     g = wpis.get("genealogia", {})
-    poza = _poza(rzad, poza)
+    poza = _poza_dla(prawo, rzad, poza)
     scope = f"{znacznik_swiata(prawo, rzad, slownik)} {_zakres_opis(rzad, len(sw.world))}"
     zal = ("Weryfikacja jest wyczerpująca tylko w zakresie W_H; brak kontrprzykładu nie jest dowodem ogólnym.",)
     falsyf = "Istnieje magma w W_H, która spełnia A i nie spełnia B."
@@ -141,6 +169,16 @@ def _rozbierz(artifact, prawo, rzad, slownik):
 
 def werdykt_rdzenia(prawo: str, rzad, slownik: str, a: str, b: str) -> dict:
     sw = zbuduj_swiat(prawo, rzad, slownik)
+    if rzad == "4L":                                   # pełne uniwersum: bezpośrednie sprawdzenie A ∧ ¬B w W_H
+        if a not in sw.concepts or b not in sw.concepts:
+            raise ValueError(f"Nieznane pojęcie w świecie: {a!r} lub {b!r}")
+        n = len(sw.world)
+        A, B = sw.concepts[a][sw.world], sw.concepts[b][sw.world]
+        if not A.any():
+            return {"werdykt": PUSTO, "zakres": n, "kontrprzyklad": -1}
+        zle = np.nonzero(A & ~B)[0]
+        return {"werdykt": OBALONA if len(zle) else NIEOBALONA, "zakres": n,
+                "kontrprzyklad": int(sw.world[zle[0]]) if len(zle) else -1}
     if a not in sw.concepts or b not in sw.concepts:
         raise ValueError(f"Nieznane pojęcie w świecie: {a!r} lub {b!r}")
     n = len(sw.world)
