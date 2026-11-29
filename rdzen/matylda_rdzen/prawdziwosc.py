@@ -32,16 +32,25 @@ def _obrazy():
     return np.stack(out)
 
 
-def _uniwersum(nm: int):
-    """Rozpoznaje uniwersum zamknięte na izomorfizm po liczbie magm: (tablica obrazów J, permutacje).
-    Rząd 3: pełne M3. Rząd 4: tylko U4S (uniwersum4s, U4 domknięte na izomorfizm); U4 i 4T nie są zamknięte → ValueError."""
-    if nm == len(T):
+UNIWERSA = ("3", "4S")
+
+
+def _uniwersum(nm: int, oczekiwane=None):
+    """Uniwersum zamknięte na izomorfizm: (tablica obrazów J, permutacje).
+    Rząd 3: pełne M3. Rząd 4: tylko U4S (uniwersum4s, U4 domknięte na izomorfizm); U4 i 4T nie są zamknięte → ValueError.
+    oczekiwane ("3" albo "4S"): uniwersum zadeklarowane z góry; liczba magm musi mu odpowiadać (utwardzenie Z5 z PRAWDZIWOSC4).
+    Bez deklaracji rozpoznanie idzie po liczbie magm i odmawia, gdy liczba pasuje do uniwersum niezamkniętego (U4)."""
+    if oczekiwane is not None and oczekiwane not in UNIWERSA:
+        raise ValueError(f"nieznane uniwersum {oczekiwane!r}; dozwolone: {UNIWERSA}")
+    if nm == len(T) and oczekiwane in (None, "3"):
         return _obrazy(), PERMS
+    from . import uniwersum4 as u4
     from . import uniwersum4s as u4s
-    if nm == len(u4s.wczytaj()):
+    n4s = len(u4s.wczytaj())
+    if nm == n4s and oczekiwane in (None, "4S") and nm != len(u4.wczytaj()):
         return u4s.obrazy(), u4s.PERMS
-    raise ValueError("prz_sym wymaga uniwersum zamkniętego na izomorfizm: rząd 3 (pełne M3) albo \"4S\" (U4S); "
-                     "w rzędzie 4 (U4) użyj HeurystykaPrzyrostu(1)")
+    raise ValueError(f"prz_sym wymaga uniwersum zamkniętego na izomorfizm: rząd 3 (pełne M3) albo \"4S\" (U4S); "
+                     f"dostała {nm} magm (oczekiwane: {oczekiwane}); w rzędzie 4 (U4) użyj HeurystykaPrzyrostu(1)")
 
 
 def orbita(magmy, nm: int = len(T)):
@@ -77,17 +86,19 @@ class HeurystykaPrzyrostuSym:
     """Heurystyka przyrostu (m = 1) z sygnałem symetrii.
     filtr: kandydatury obalone przez obraz znanej magmy idą na koniec (prawdopodobieństwo prawdy 0).
     ehat: porządek empiryczny Ê liczony na orbicie znanych magm zamiast na samych znanych.
-    waga: opcjonalna funkcja (kandydaci, ctx, dozw) -> mnożnik przyrostu (P̂ prawdy)."""
+    waga: opcjonalna funkcja (kandydaci, ctx, dozw) -> mnożnik przyrostu (P̂ prawdy).
+    uniwersum: "3" albo "4S" — zadeklarowane uniwersum (sprawdzane z liczbą magm); None = rozpoznanie po liczbie magm."""
 
-    def __init__(self, filtr=True, ehat=True, waga=None, nazwa=None, sym_potw=False):
+    def __init__(self, filtr=True, ehat=True, waga=None, nazwa=None, sym_potw=False, uniwersum=None):
         self.filtr, self.ehat, self.waga, self.sym_potw = filtr, ehat, waga, sym_potw
+        self.uniwersum = uniwersum
         self.nazwa = nazwa or f"prz_sym[{'F' if filtr else ''}{'E' if ehat else ''}]"
         self._g = HeurystykaGrafu("oa+ob+kara")
 
     def ocen(self, kandydaci, ctx):
         p = ctx.pamiec
         nm = len(next(iter(p.concepts.values())))
-        _, perms = _uniwersum(nm)               # ValueError poza uniwersami zamkniętymi na izomorfizm
+        _, perms = _uniwersum(nm, self.uniwersum)   # ValueError poza uniwersami zamkniętymi na izomorfizm
         g = self._g.ocen(kandydaci, ctx)
         zo = orbita(ctx.znane_magmy, nm)
         E = porzadek_empiryczny(p.names, p.concepts, zo if self.ehat else ctx.znane_magmy, 1)

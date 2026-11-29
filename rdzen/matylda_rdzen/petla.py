@@ -67,12 +67,18 @@ def domyslna_intuicja(rzad):
     Zastrzeżenia: założenie a priori, że świat (zadany równością) jest zamknięty na izomorfizm, czyli pełne M3; zysk dotyczy tempa, nie zasięgu,
     i w małych światach jest mały; dla 300–500 magm i praw z małą pracą snu to decyzja przy braku sygnału szkody, nie wynik;
     zakres: klasa większych termów, słownik „literaly”, protokół S-1b (w słowniku „baza” prz_sym nic nie wnosi).
+    rząd "4S" (U4S = U4 domknięte na izomorfizm; decyzja Michała 29.11, po PRAWDZIWOSC4): prz_sym[FE] z zadeklarowanym uniwersum „4S”
+    (wyniki/PRAWDZIWOSC4_RAPORT.md: zakwalifikowane prawa 10/10 lepsza, nigdzie gorsza; tylko tempo, zysk mały; w małych światach ≈ wyrocznia,
+    co jest własnością U4S jako małej domkniętej próbki; dla praw spoza zakresu kwalifikacji to decyzja przy braku sygnału szkody, nie wynik).
     rząd 4 (U4, próbka niezamknięta na izomorfizm): HeurystykaPrzyrostu(1), bez zmian (wyniki/PRZYROST_RAPORT.md).
     Nazwane linie bazowe: heurystyki_przyrostu.HeurystykaPrzyrostu(1), HeurystykaGrafu(DOMYSLNY_WZOR), intuicja.HeurystykaOgolnosci."""
     from .heurystyki_przyrostu import HeurystykaPrzyrostu
     if rzad in (3, "3T"):
         from .prawdziwosc import HeurystykaPrzyrostuSym
-        return HeurystykaPrzyrostuSym(True, True)
+        return HeurystykaPrzyrostuSym(True, True, uniwersum="3")
+    if rzad == "4S":
+        from .prawdziwosc import HeurystykaPrzyrostuSym
+        return HeurystykaPrzyrostuSym(True, True, uniwersum="4S")
     return HeurystykaPrzyrostu(1)
 
 
