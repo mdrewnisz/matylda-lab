@@ -41,3 +41,18 @@ DROBNE: „dowód ma jeden krok” za mocne (skracalność nie jest równaniem);
 1. Przyjęte: raport wymienia trzy tezy fałszywe w rzędzie 6 i zaleca wyłączenie ich z decyzji zbiorczej (`--pomin`); opisuje status pozostałych 5.
 2. Przyjęte: grupa wymaga drugiego zakresu DOKŁADNIE z `poza_domyslne(H, rząd)` (H z znacznika świata w artefakcie); test.
 Drobne: sformułowanie poprawione; `artefakt_z_seeda` odmawia rzędu 4L jako świata seedów; `negacje` i łączność wynikająca z innych składników H świadomie poza zakresem (bezpieczny wybór U4S).
+
+# Recenzja niezależna: grupy rzędu 5 i 6 (commit 1e0d32d)
+
+Recenzent sprawdził uniwersum G5/G6 (30 i 480 tablic, hashe zgodne), werdykty dla 39 tez i trzy kontrprzykłady w S3. BLOKUJĄCE: brak.
+
+WAŻNE:
+1. Kolejka i `werdykt_poza` pokazywały tylko werdykt łączny zakresów dodatkowych, co ukrywało puste G5/G6 dla 23 tez TEST. Nagłówek mówił „0 rekordów z pustym testem”, sprzecznie z raportem (23). Brak informacji „tylko grupy”.
+2. Linia obcięta na granicy segmentu `;poza=…` parsowała się jako poprawna z mniejszą liczbą zakresów, więc werdykt mógł się zmienić z OBALONA na NIEOBALONA.
+
+DROBNE: parser przyjmował zdublowany zakres; tekst recenzenta „(rząd 4: tylko próbka)” także bez zakresu 4S; `_werdykt_tekst` bez „tylko grupy”; brak testu kompletności grup w systemie; raport nie mówił, że 4 przeżywające tezy są nieobalalne w grupach z konstrukcji; koszt na tezę podany bez 4L.
+
+## Odpowiedź autora
+1. Przyjęte: kolejka i tabela pokazują werdykt osobno dla każdego zakresu; licznik liczy rekord, gdy PUSTE jest w którymkolwiek zakresie (teraz 23); opis grupy mówi „G5/G6 = tylko grupy”.
+2. Przyjęte: `odczytaj_werdykt_artefaktu` porównuje zbiór zakresów w linii ze znacznikami w artefakcie i rzuca ValueError przy niezgodności; używają go recenzent, `prowadz`, `decyduj` i `grupa_do_decyzji` (test).
+Drobne: wszystkie przyjęte (zdublowany zakres odrzucany, „tylko próbka” tylko przy 4S, „tylko grupy” w `_werdykt_tekst`, test łącznych kwadratów łacińskich 30/480, raport uzupełniony o status 4 tez i koszt ~4000 tablic).

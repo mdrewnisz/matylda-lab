@@ -36,7 +36,7 @@ from pathlib import Path
 
 import hashlib
 
-from .praxis_benchmark import (NIEOBALONA, OBALONA, POZA_ZAKRESEM, PUSTO, artefakt_z_seeda, dostawca, odczytaj_werdykt,
+from .praxis_benchmark import (NIEOBALONA, OBALONA, POZA_ZAKRESEM, PUSTO, artefakt_z_seeda, dostawca, odczytaj_werdykt, odczytaj_werdykt_artefaktu,
                                poza_domyslne, swiat_z_zakresu, werdykt_laczny)
 from .prototyp import prototyp
 from .s1 import SLOWNIK
@@ -55,12 +55,13 @@ class RecenzentRdzenia:
     def review(self, request):
         from matylda_praxis.domain.models import HostileReviewDraft
         from matylda_praxis.domain.types import ReviewRecommendation as R
-        w = odczytaj_werdykt(request.benchmark.result)
+        w = odczytaj_werdykt_artefaktu(request.benchmark.result, request.artifact.scope)
         zakres = f"|W_H| = {w['zakres']} magm (rząd {w['rzad']}, świat sha256:{w['swiat'][:12]}…)"
         for p in w["poza"]:
             zakres += f" oraz |W_H| = {p['zakres']} magm poza zakresem (rząd {p['rzad']}, świat sha256:{p['swiat'][:12]}…)"
         pelny = any(p["rzad"] == "4L" for p in w["poza"])          # pełny rząd 4 (H z łącznością), nie próbka
         grupy = [str(p["rzad"])[1:] for p in w["poza"] if str(p["rzad"]).startswith("G")]
+        probka4 = any(str(p["rzad"]) in ("4S", "4") for p in w["poza"])
         puste = [p for p in w["poza"] if p["werdykt"] == PUSTO]
         gdzie = f"magma #{w['kontrprzyklad']} uniwersum rzędu {w['kontrprzyklad_rzad']}"
         if w["werdykt"] == OBALONA:
@@ -93,7 +94,7 @@ class RecenzentRdzenia:
         return HostileReviewDraft(
             strongest_objection=(f"Brak kontrprzykładu dotyczy tylko zakresu {zakres}; nie jest dowodem A ⇒ B "
                                  f"dla innych rzędów ani poza uniwersum"
-                                 f"{' (rząd 4: wszystkie magmy z H)' if pelny else ' (rząd 4: tylko próbka)' if w['poza'] else ''}"
+                                 f"{' (rząd 4: wszystkie magmy z H)' if pelny else ' (rząd 4: tylko próbka)' if probka4 else ''}"
                                  f"{' (rzędy ' + ', '.join(grupy) + ': tylko grupy, niegrupy niesprawdzone)' if grupy else ''}."),
             counterexample=("brak w W_H rzędu " + str(w["rzad"]) + " (sprawdzenie wyczerpujące)" +
                             "".join(f"; w zakresie {p['rzad']} A jest PUSTE, więc ten zakres nic nie mówi" if p["werdykt"] == PUSTO
@@ -184,7 +185,7 @@ def prowadz(repo, rekord_id: str, wpis: dict, prawo: str, rzad, slownik: str, wp
         return slad
     r = repo.get(rekord_id)
     bench, rec = wersja(r.benchmark_results)[-1], wersja(r.hostile_reviews)[-1]
-    w = odczytaj_werdykt(bench.result)
+    w = odczytaj_werdykt_artefaktu(bench.result, r.artifact.scope)
     slad["etapy"].append("CZEKA_NA_DECYZJE")
     slad.update(werdykt_benchmarku=w["werdykt"], werdykt_w_zakresie=w["werdykt_w_zakresie"],
                 werdykt_poza=werdykt_laczny([p["werdykt"] for p in w["poza"]]) if w["poza"] else None,
@@ -294,8 +295,17 @@ def liczba_decyzji(slady: list[dict]) -> dict:
     pojedyncze = len(czeka) - test
     grupy = len(grupy_test(slady))
     return {"rekordow": len(czeka), "TEST_rekordow": test,
-            "TEST_z_pustym_testem_poza": sum(s["propozycja"]["decyzja"] == "TEST" and s.get("werdykt_poza") == PUSTO for s in czeka), "TEST_grup": grupy, "pojedyncze_REJECT": pojedyncze,
+            "TEST_z_pustym_testem_poza": sum(s["propozycja"]["decyzja"] == "TEST" and PUSTO in (s.get("werdykty_poza") or {}).values() for s in czeka), "TEST_grup": grupy, "pojedyncze_REJECT": pojedyncze,
             "decyzji_czlowieka_bez_grupowania": len(czeka), "decyzji_czlowieka_z_grupowaniem": pojedyncze + grupy}
+
+
+def _poza_krotko(s: dict, tabela: bool = False) -> str:
+    """Werdykty poza zakresem osobno dla każdego zakresu (łączny ukrywałby puste zakresy grup)."""
+    wp = s.get("werdykty_poza") or {}
+    if not wp:
+        return ""
+    t = ", ".join(f"{k}: {v}" for k, v in wp.items())
+    return t if tabela else f" (poza zakresem: {t})"
 
 
 def kolejka(out: dict) -> str:
@@ -305,23 +315,24 @@ def kolejka(out: dict) -> str:
          "Magazyn SQLite nie jest w repozytorium: odtwarza go `zasiej` + `prowadz` z tymi samymi parametrami.", "",
          f"Rekordów czekających: {d['rekordow']}. Decyzji człowieka: {d['decyzji_czlowieka_z_grupowaniem']} "
          f"({d['TEST_grup']} zbiorczych TEST obejmujących {d['TEST_rekordow']} rekordów + {d['pojedyncze_REJECT']} pojedynczych REJECT). "
-         f"Dla {d['TEST_z_pustym_testem_poza']} rekordów TEST test poza zakresem był pusty (A puste w próbce).", "",
+         f"Dla {d['TEST_z_pustym_testem_poza']} rekordów TEST co najmniej jeden zakres poza zakresem był pusty (A bez modeli w tym "
+         f"zakresie, więc ten zakres nic o tezie nie mówi).", "",
          "## Decyzje zbiorcze TEST (po przesłance A)", "",
          "Jedna zgoda na grupę; każdy rekord dostaje własną notatkę decyzji. Rekord można wyłączyć z grupy (`--pomin`).", ""]
     for a, czl in grupy_test(out["slady"]).items():
         w.append(f"### {a} ({len(czl)})")
-        pusto = sum(s.get("werdykt_poza") == PUSTO for s in czl)
+        pusto = sum(PUSTO in (s.get("werdykty_poza") or {}).values() for s in czl)
         if pusto:
-            w.append(f"Uwaga: dla {pusto} z {len(czl)} tez A jest puste w drugim zakresie; test poza zakresem nic o nich nie mówi.")
-        w += [f"- {s['teza']} — {s['werdykt_benchmarku']}"
-              f"{' (poza zakresem: ' + s['werdykt_poza'] + ')' if s.get('werdykt_poza') else ''} `{s['praxis_id']}`" for s in czl]
+            w.append(f"Uwaga: dla {pusto} z {len(czl)} tez A jest puste w co najmniej jednym zakresie poza zakresem; "
+                     f"ten zakres nic o nich nie mówi (G5/G6 = tylko grupy).")
+        w += [f"- {s['teza']} — {s['werdykt_benchmarku']}{_poza_krotko(s)} `{s['praxis_id']}`" for s in czl]
         w.append("")
     w += ["## Decyzje pojedyncze", "", "| teza | werdykt łączny | w zakresie | poza zakresem | recenzja | propozycja | id |",
           "|---|---|---|---|---|---|---|"]
     for s in out["slady"]:
         if s["etapy"][-1] == "CZEKA_NA_DECYZJE" and s["propozycja"]["decyzja"] != "TEST":
             p = s["propozycja"]
-            w.append(f"| {s['teza']} | {s['werdykt_benchmarku']} | {s.get('werdykt_w_zakresie')} | {s.get('werdykt_poza') or '—'} | "
+            w.append(f"| {s['teza']} | {s['werdykt_benchmarku']} | {s.get('werdykt_w_zakresie')} | {_poza_krotko(s, tabela=True) or '—'} | "
                      f"{s['rekomendacja_recenzji']} | {p['decyzja']}{'/' + p['powod'] if p['powod'] else ''} | `{s['praxis_id']}` |")
     zatrz = [s for s in out["slady"] if s.get("zatrzymanie")]
     if zatrz:
@@ -356,7 +367,7 @@ def decyduj(magazyn: str, rekord_id: str, decyzja: str, uzasadnienie: str, opera
     bench = next((b for b in reversed(r.benchmark_results) if b.artifact_version == r.current.number), None)
     if bench is None or not r.hostile_reviews:
         raise ValueError("Rekord nie przeszedł benchmarku i recenzji; nie ma czego decydować")
-    w = odczytaj_werdykt(bench.result)
+    w = odczytaj_werdykt_artefaktu(bench.result, r.artifact.scope)
     sprawdz_zgodnosc(w["werdykt"], decyzja, powod)
 
     def pytaj(req):
@@ -379,6 +390,8 @@ def _werdykt_tekst(w: dict) -> str:
     t = f"{w['werdykt']} (rząd {w['rzad']}: {w['werdykt_w_zakresie']}, |W_H| = {w['zakres']}"
     for p in w["poza"]:
         t += f"; poza zakresem, rząd {p['rzad']}: {p['werdykt']}, |W_H| = {p['zakres']}"
+        if str(p["rzad"]).startswith("G"):
+            t += " (tylko grupy)"
         if p["werdykt"] == PUSTO:
             t += " — A puste, ten zakres NIC nie mówi"
     return t + (f"; kontrprzykład #{w['kontrprzyklad']} w rzędzie {w['kontrprzyklad_rzad']})" if w["kontrprzyklad"] >= 0 else ")")
@@ -397,7 +410,7 @@ def grupa_do_decyzji(repo, przeslanka_a: str, pomin=()) -> list:
         rec = [x for x in r.hostile_reviews if x.artifact_version == r.current.number]
         if not bench or not rec:
             continue
-        w = odczytaj_werdykt(bench[-1].result)
+        w = odczytaj_werdykt_artefaktu(bench[-1].result, r.artifact.scope)
         sw = swiat_z_zakresu(r.artifact.scope)
         wymagany_poza = poza_domyslne(sw[0], w["rzad"]) if sw else tuple(filter(None, [POZA_ZAKRESEM.get(w["rzad"])]))
         if wymagany_poza and sorted(map(str, wymagany_poza)) != sorted(str(p["rzad"]) for p in w["poza"]):

@@ -99,7 +99,7 @@ def test_galezie_recenzenta(werdykt, cex, pamiec, rek):
     h = "0" * 64
     wynik = f"opis\nrdzen:werdykt={werdykt};zakres=10;rzad=3;uniwersum=sha256:{h};swiat=sha256:{h};kontrprzyklad={cex}"
     b = SimpleNamespace(result=wynik, existing_solution_search=f"Pamięć czuwania rdzenia przed benchmarkiem: {pamiec} (x)")
-    d = RecenzentRdzenia().review(SimpleNamespace(benchmark=b, artifact=SimpleNamespace(claim="a ⇒ b")))
+    d = RecenzentRdzenia().review(SimpleNamespace(benchmark=b, artifact=SimpleNamespace(claim="a ⇒ b", scope="")))
     assert d.recommendation.value == rek
     p = propozycja_decyzji(werdykt, pamiec)
     assert p["decyzja"] == ("TEST" if rek == "TEST" else "REJECT")
@@ -309,3 +309,77 @@ def test_grupy_rzedu_5_i_6_obalaja_tezy_falszywe_w_s3():
         assert werdykt_rdzenia("łączna", "G5", "literaly", a, b)["werdykt"] != OBALONA   # Z5 abelowa
     with pytest.raises(ValueError):
         ug.swiat("komutatywna", 6)
+
+
+def test_linia_obcieta_na_granicy_poza_jest_odrzucana():
+    """Linia obcięta po segmencie `;poza=…` parsuje się, ale gubi zakres; zgodność ze scope artefaktu ją odrzuca."""
+    from matylda_rdzen.praxis_benchmark import odczytaj_werdykt, odczytaj_werdykt_artefaktu
+    h = "0" * 64
+    baza = f"x\nrdzen:werdykt=NIEOBALONA_W_ZAKRESIE;zakres=10;rzad=3;uniwersum=sha256:{h};swiat=sha256:{h};kontrprzyklad=-1"
+    seg = lambda r, wer, cex: f";poza={r}:{wer}:5:{cex}:uniwersum=sha256:{h}:swiat=sha256:{h}"  # noqa: E731
+    pelna = baza + seg("4L", "NIEOBALONA_W_ZAKRESIE", -1) + seg("G6", "OBALONA", 7)
+    scope = "W_H [test poza zakresem: rząd=4L] [test poza zakresem: rząd=G6]"
+    assert odczytaj_werdykt_artefaktu(pelna, scope)["werdykt"] == "OBALONA"
+    obcieta = baza + seg("4L", "NIEOBALONA_W_ZAKRESIE", -1)
+    assert odczytaj_werdykt(obcieta)["werdykt"] == "NIEOBALONA_W_ZAKRESIE"   # sama składnia tego nie wykryje
+    with pytest.raises(ValueError):
+        odczytaj_werdykt_artefaktu(obcieta, scope)
+    with pytest.raises(ValueError):                                          # zdublowany zakres
+        odczytaj_werdykt(baza + seg("G6", "OBALONA", 7) + seg("G6", "OBALONA", 7))
+
+
+def test_grupy_5_i_6_kompletne_niezaleznie():
+    """Niezależne wyliczenie: wszystkie łączne kwadraty łacińskie rzędu n (= etykietowane grupy) to 30 dla n=5 i 480
+    dla n=6 (OEIS A034383) i zbiór jest identyczny z uniwersum_grupy (budowanym z Z_n, S3 i przenumerowań)."""
+    import numpy as np
+    from matylda_rdzen import uniwersum_grupy as ug
+
+    def lacinskie_laczne(n):
+        T = -np.ones((n, n), dtype=np.int8)
+        out = []
+
+        def ok_laczna(T):
+            for x in range(n):
+                for y in range(n):
+                    xy = T[x, y]
+                    for z in range(n):
+                        if T[xy, z] != T[x, T[y, z]]:
+                            return False
+            return True
+
+        def rek(k):
+            if k == n * n:
+                if ok_laczna(T):
+                    out.append(T.copy())
+                return
+            i, j = divmod(k, n)
+            for v in range(n):
+                if v in T[i, :j] or v in T[:i, j]:
+                    continue
+                T[i, j] = v
+                if True:                                     # przycinanie łącznością tylko na wypełnionych komórkach
+                    dobre = True
+                    for x in range(i + 1):
+                        for y in range(n if x < i else j + 1):
+                            xy = T[x, y]
+                            if xy <= i and T[xy, :].min() >= 0:
+                                for z in range(n if xy < i else j + 1):
+                                    yz = T[y, z] if (y < i or (y == i and z <= j)) else -1
+                                    if yz >= 0 and (x < i or yz <= j) and T[x, yz] >= 0 and T[xy, z] != T[x, yz]:
+                                        dobre = False
+                                        break
+                            if not dobre:
+                                break
+                        if not dobre:
+                            break
+                    if dobre:
+                        rek(k + 1)
+                T[i, j] = -1
+
+        rek(0)
+        return out
+
+    for n in (5, 6):
+        ref = {t.tobytes() for t in lacinskie_laczne(n)}
+        U = ug.wczytaj(n)
+        assert len(ref) == ug.LICZBY[n] and {t.astype(np.int8).tobytes() for t in U} == ref

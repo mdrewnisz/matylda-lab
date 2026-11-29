@@ -307,6 +307,8 @@ def odczytaj_werdykt(result: str) -> dict:
     pozy = [{"werdykt": p["p_werdykt"], "zakres": int(p["p_zakres"]), "rzad": _rz(p["p_rzad"]),
              "uniwersum": p["p_uniwersum"], "swiat": p["p_swiat"], "kontrprzyklad": int(p["p_cex"])}
             for p in _POZA_RE.finditer(m["pozy"])]
+    if len({str(p["rzad"]) for p in pozy}) != len(pozy):
+        raise ValueError("Niespójna linia werdyktu: ten sam zakres poza zakresem więcej niż raz")
     for wer, cex in [(m["werdykt"], int(m["cex"]))] + [(p["werdykt"], p["kontrprzyklad"]) for p in pozy]:
         if wer not in WERDYKTY:
             raise ValueError("Brak maszynowej linii werdyktu rdzenia")
@@ -322,6 +324,21 @@ def odczytaj_werdykt(result: str) -> dict:
         if pierwsza:
             out["kontrprzyklad"], out["kontrprzyklad_rzad"] = pierwsza["kontrprzyklad"], pierwsza["rzad"]
     return out
+
+
+def poza_zadeklarowane(scope: str) -> tuple:
+    """Zakresy poza zakresem zadeklarowane znacznikami `[test poza zakresem: rząd=…]` w scope artefaktu."""
+    return tuple(_rz(z) for z in _ZNACZNIK_POZA.findall(scope))
+
+
+def odczytaj_werdykt_artefaktu(result: str, scope: str) -> dict:
+    """`odczytaj_werdykt` + sprawdzenie, że linia maszynowa niesie DOKŁADNIE zakresy zadeklarowane w artefakcie.
+    Linia obcięta na granicy segmentu `;poza=…` jest składniowo poprawna, ale gubi zakres (i może zmienić werdykt
+    łączny); tu jest odrzucana (recenzja 29.11)."""
+    w = odczytaj_werdykt(result)
+    if sorted(map(str, poza_zadeklarowane(scope))) != sorted(str(p["rzad"]) for p in w["poza"]):
+        raise ValueError("Linia werdyktu nie zgadza się z zakresami poza zakresem zadeklarowanymi w artefakcie")
+    return w
 
 
 def dostawca(prawo: str, rzad=3, slownik: str = "literaly", wpisy: list[dict] | None = None):
