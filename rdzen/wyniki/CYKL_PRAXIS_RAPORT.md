@@ -56,3 +56,26 @@ i duplikaty tez, które czekają w magazynie (DUPLIKAT). Odfiltrowane zostają z
 - Recenzent jest regułowy, więc etap „hostile review” to spełnienie kontraktu portu, a nie niezależny osąd.
 - Jedno prawo, jedno ziarno. To przebieg pokazowy, a liczby nie są wynikiem o intuicji.
 - Prowadzący wykonuje przejścia SEED → WORKING → recenzja bez człowieka, w roli operatora. ADR 0007 tego wprost nie przewiduje: recenzja (B1) uznała to za zgodność „tylko z nazwy”. Rozdzieliłem to na osobne komendy. Michał zdecydował 29.11, że automatyczne prowadzenie jest dozwolone najwyżej do recenzji, a decyzja zawsze należy do człowieka. Do tego doszedł filtr przed seedem. Dopisek do ADR 0007 jest w Matylda-praxis.
+
+## Test poza zakresem i decyzje zbiorcze (wybór Michała 29.11, wariant 2)
+
+Artefakt tezy z rzędu 3 deklaruje w `scope` drugi zakres, U4S (`praxis_benchmark.POZA_ZAKRESEM`). Benchmark sprawdza oba zakresy.
+Werdykt łączny to OBALONA, gdy kontrprzykład jest w którymkolwiek, a PUSTO_SPELNIONA tylko wtedy, gdy A jest puste w obu. Tezy z propozycją TEST człowiek zatwierdza
+jedną zgodą na grupę z tą samą przesłanką A (`decyduj-zbiorczo`). Widzi pełną listę i przepisuje „TEST <liczba>”. Każdy rekord dostaje własną notatkę decyzji (kanał `cli-zbiorczo`).
+REJECT zostaje pojedynczy, bo trafia do negatywnej pamięci. Przebiegi: łączna, ziarno 0, te same seedy co wyżej.
+
+| przebieg | rekordów | REJECT | TEST | grup TEST | decyzji człowieka (było → jest) |
+|---|---|---|---|---|---|
+| rząd 3 + test na U4S | 39 | 9 (3 obalone w rzędzie 3, 6 dopiero w U4S) | 30 | 6 | 39 → 15 |
+| 4S (bez testu poza zakresem) | 43 | 18 | 25 | 18 | 43 → 36 |
+
+- **WYNIK:** test na U4S obalił 6 tez nieobalonych w rzędzie 3. 4 z nich miały wcześniej propozycję TEST, a 2 REJECT/REDUNDANT. Wszystkie idą teraz do REJECT/FALSIFIED z kontrprzykładem rzędu 4.
+- Redundancja liczona z pamięci rzędu 3 nie obowiązuje, gdy artefakt deklaruje U4S (recenzja, pkt 1): jedyny łańcuch dla „unipotentna xx=yy ⇒ medialna”
+  szedł przez krawędź obaloną w U4S. Ta teza idzie teraz do TEST, stąd 30 zamiast 29.
+- **WYNIK NEGATYWNY (ograniczenie testu):** z 30 tez TEST tylko 8 przeżyło test na U4S nietrywialnie (przesłanki: quasigrupa, lewo- i prawo-skracalna). Dla pozostałych 22 (przesłanki xy=x i xy=y)
+  A jest w U4S puste. Próbka ma 3294 z 3492 etykietowanych półgrup rzędu 4 i nie zawiera żadnej z xy=x ani z xy=y (sprawdził recenzent), więc dla nich test poza zakresem nic nie mówi. To nie jest wzmocnienie tezy, a kolejka pokazuje to przy każdej z nich.
+- **WYNIK:** grupowanie zmniejsza liczbę decyzji w rzędzie 3 z 39 do 15. Na U4S zmniejsza ją z 43 do 36, bo przesłanki są tam rozproszone (18 różnych na 25 tez TEST).
+- Zabezpieczenia po recenzji: rekord rzędu 3 bez wykonanego testu U4S nie wchodzi do decyzji zbiorczej; zgoda podana z kodu ma kanał `programowy-zbiorczo`,
+  odróżnialny od terminala (`cli-zbiorczo`); notatka decyzji zawiera skrót sha256 listy id; częściowa porażka nie gubi raportu. Recenzja: `CYKL_PRAXIS_RECENZJA_WARIANT2.md`.
+- **WNIOSKOWANIE:** literały a·b=c są w rzędzie 4 czytane jako to samo zdanie o etykietach {0,…,n−1}. Zapisuje to założenie artefaktu.
+- **HIPOTEZA:** test poza zakresem dla przesłanek zdegenerowanych (xy=x, xy=y) wymaga pełnego rzędu 4 dla H = łączna (3492 półgrupy, do przejrzenia w całości) albo uniwersum z dosianymi modelami praw, a nie samej próbki U4S. Dla tez z U4S dalszą drogą byłby dowodnik (twee).

@@ -170,6 +170,10 @@ def test_test_poza_zakresem_w_rzedzie_3(przebieg):
         if s["werdykt_benchmarku"] == OBALONA:
             assert s["propozycja"]["powod"] == "FALSIFIED" and s["kontrprzyklad"] >= 0
             assert s["kontrprzyklad_rzad"] == (3 if s["werdykt_w_zakresie"] == OBALONA else "4S")
+        else:
+            assert s["kontrprzyklad_rzad"] is None
+        if s["werdykt_poza"] is not None:                  # redundancja z pamięci rzędu 3 nie obowiązuje przy teście U4S
+            assert s["propozycja"]["powod"] != "REDUNDANT"
         if s["werdykt_benchmarku"] == PUSTO:
             assert s["werdykt_w_zakresie"] == s["werdykt_poza"] == PUSTO
     assert out["obalone_dopiero_poza_zakresem"] == sum(
@@ -215,10 +219,30 @@ def test_decyzja_zbiorcza_test(tmp_path):
     repo = SQLiteArtifactRepository(m)
     for rid in wynik["zapisane"]:
         memo = repo.get(rid).decision_memos[-1]
-        assert memo.decision.value == "TEST" and memo.approval.channel == "cli-zbiorczo"
+        assert memo.decision.value == "TEST" and memo.approval.channel == "programowy-zbiorczo"
+        assert f"sha256:{wynik['lista_sha256']}" in memo.rationale
     if pomin:
         assert not repo.get(pomin).decision_memos
     rejected = [s["praxis_id"] for s in out["slady"] if s["propozycja"]["decyzja"] == "REJECT"]
     assert all(not repo.get(x).decision_memos for x in rejected)
     with pytest.raises(ValueError):                            # druga zgoda na tę samą grupę: nic już nie czeka
         decyduj_zbiorczo(m, a, "t", "operator-testowy", pomin=[pomin] if pomin else (), potwierdz=lambda lst: True)
+
+
+def test_bez_testu_poza_zakresem_rekord_nie_wchodzi_do_grupy(tmp_path, monkeypatch):
+    """Recenzja 29.11 pkt 3: rekord rzędu 3 bez testu U4S (np. stary artefakt) nie trafia do zbiorczego TEST."""
+    from matylda_praxis.adapters.sqlite import SQLiteArtifactRepository
+    import matylda_rdzen.praxis_benchmark as pb
+    from matylda_rdzen.cykl_praxis import grupa_do_decyzji, grupy_test
+    monkeypatch.setitem(pb.POZA_ZAKRESEM, 3, None)          # artefakty bez deklaracji U4S
+    out = _cykl(tmp_path)
+    monkeypatch.setitem(pb.POZA_ZAKRESEM, 3, "4S")          # reguła wymaga U4S dla rzędu 3
+    repo = SQLiteArtifactRepository(tmp_path / "praxis.sqlite3")
+    assert grupy_test(out["slady"]) and all(not grupa_do_decyzji(repo, a) for a in grupy_test(out["slady"]))
+
+
+def test_stara_linia_werdyktu_bez_poza():
+    from matylda_rdzen.praxis_benchmark import odczytaj_werdykt
+    h = "0" * 64
+    w = odczytaj_werdykt(f"x\nrdzen:werdykt=OBALONA;zakres=10;rzad=3;uniwersum=sha256:{h};swiat=sha256:{h};kontrprzyklad=4")
+    assert w["poza"] is None and w["werdykt"] == "OBALONA" and w["kontrprzyklad_rzad"] == 3

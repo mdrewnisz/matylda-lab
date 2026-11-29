@@ -74,7 +74,7 @@ def _zakres_opis(rzad, n: int) -> str:
                 f"NIE wszystkie magmy rzędu 4")
     if rzad == "4S":
         return (f"próbka U4S (U4 domknięte na 24 przeetykietowania) spełniająca H (|W_H| = {n}); "
-                f"NIE wszystkie magmy rzędu 4")
+                f"NIE wszystkie magmy rzędu 4: może nie zawierać żadnego modelu danej przesłanki (wtedy test jest pusty)")
     return f"próbka zamrożonego uniwersum rzędu 4 spełniająca H (|W_H| = {n}); NIE wszystkie magmy rzędu 4"
 
 
@@ -132,8 +132,10 @@ def _rozbierz(artifact, prawo, rzad, slownik):
     a, b = (x.strip() for x in artifact.claim.split(STRZALKA))
     if a == b:
         raise ValueError("Teza A ⇒ A jest trywialna; benchmark odmawia")
-    m = _ZNACZNIK_POZA.search(artifact.scope)
-    poza = None if m is None else (int(m["rzad"]) if m["rzad"].isdigit() else m["rzad"])
+    zn_poza = _ZNACZNIK_POZA.findall(artifact.scope)
+    if len(zn_poza) > 1:
+        raise ValueError("Artefakt deklaruje więcej niż jeden test poza zakresem; benchmark obsługuje jeden")
+    poza = None if not zn_poza else (int(zn_poza[0]) if zn_poza[0].isdigit() else zn_poza[0])
     return a, b, poza
 
 
@@ -223,7 +225,8 @@ def odczytaj_werdykt(result: str) -> dict:
             raise ValueError("Niespójna linia werdyktu: OBALONA wymaga kontrprzykładu i tylko ona go ma")
     out = {"werdykt": m["werdykt"], "werdykt_w_zakresie": m["werdykt"], "zakres": int(m["zakres"]), "rzad": _rz(m["rzad"]),
            "uniwersum": m["uniwersum"], "swiat": m["swiat"], "kontrprzyklad": int(m["cex"]),
-           "kontrprzyklad_w_zakresie": int(m["cex"]), "kontrprzyklad_rzad": _rz(m["rzad"]), "poza": None}
+           "kontrprzyklad_w_zakresie": int(m["cex"]), "kontrprzyklad_rzad": _rz(m["rzad"]) if int(m["cex"]) >= 0 else None,
+           "poza": None}
     if m["p_werdykt"] is not None:
         out["poza"] = {"werdykt": m["p_werdykt"], "zakres": int(m["p_zakres"]), "rzad": _rz(m["p_rzad"]),
                        "uniwersum": m["p_uniwersum"], "swiat": m["p_swiat"], "kontrprzyklad": int(m["p_cex"])}

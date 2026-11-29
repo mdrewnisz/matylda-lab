@@ -34,7 +34,9 @@ import argparse
 import json
 from pathlib import Path
 
-from .praxis_benchmark import NIEOBALONA, OBALONA, PUSTO, artefakt_z_seeda, dostawca, odczytaj_werdykt
+import hashlib
+
+from .praxis_benchmark import NIEOBALONA, OBALONA, POZA_ZAKRESEM, PUSTO, artefakt_z_seeda, dostawca, odczytaj_werdykt
 from .prototyp import prototyp
 from .s1 import SLOWNIK
 
@@ -45,7 +47,9 @@ class RecenzentRdzenia:
     """Deterministyczny recenzent zgodny z portem `HostileReviewer`: czyta maszynową linię werdyktu z benchmarku.
     OBALONA → REJECT (kontrprzykład jest ostateczny); PUSTO_SPELNIONA → REJECT (implikacja pusta, nic nie mówi);
     NIEOBALONA_W_ZAKRESIE → TEST (teza przeżywa tylko w zakresie W_H; potrzebny test poza zakresem),
-    chyba że pamięć czuwania mówi WYNIKA_Z_WIEDZY (przechodnio z już skontrowanych krawędzi) → REJECT jako redundantna."""
+    chyba że pamięć czuwania mówi WYNIKA_Z_WIEDZY (przechodnio z już skontrowanych krawędzi) → REJECT jako redundantna.
+    Redundancja jest liczona w pamięci rzędu W_H, więc NIE obowiązuje, gdy artefakt deklaruje test poza zakresem
+    (krawędzie łańcucha mogą być obalone w drugim zakresie; recenzja 29.11)."""
 
     def review(self, request):
         from matylda_praxis.domain.models import HostileReviewDraft
@@ -74,7 +78,7 @@ class RecenzentRdzenia:
                 falsification_test="Nie istnieje w tym świecie: brak magm spełniających A.",
                 minimum_evidence_required="Świat, w którym A jest spełnialne.",
                 recommendation=R.REJECT, confidence=0.9)
-        if stan_pamieci(request.benchmark.existing_solution_search) == "WYNIKA_Z_WIEDZY":
+        if not w["poza"] and stan_pamieci(request.benchmark.existing_solution_search) == "WYNIKA_Z_WIEDZY":
             return HostileReviewDraft(
                 strongest_objection="Teza jest redundantna: wynika przechodnio z krawędzi już skontrowanych w pamięci czuwania.",
                 counterexample=f"brak w zakresie W_H ({zakres})",
@@ -87,12 +91,15 @@ class RecenzentRdzenia:
             strongest_objection=(f"Brak kontrprzykładu dotyczy tylko zakresu {zakres}; nie jest dowodem A ⇒ B "
                                  f"dla innych rzędów ani poza uniwersum"
                                  f"{' (drugi zakres to próbka rzędu 4, nie wszystkie magmy)' if w['poza'] else ''}."),
-            counterexample="brak w zadeklarowanym zakresie (sprawdzenie wyczerpujące w każdym)",
+            counterexample=("brak w W_H rzędu " + str(w["rzad"]) + " (sprawdzenie wyczerpujące)" +
+                            (f"; w zakresie rzędu {w['poza']['rzad']} A jest PUSTE, więc test poza zakresem nic nie mówi"
+                             if w["poza"] and w["poza"]["werdykt"] == PUSTO else
+                             f"; brak także w próbce rzędu {w['poza']['rzad']}" if w["poza"] else "")),
             hidden_assumptions=("Zakres W_H jest reprezentatywny dla interesującej klasy magm.",
                                 "Teza nie wynika trywialnie z wiedzy już zapisanej (WYNIKA_Z_WIEDZY sprawdzane w pamięci czuwania)."),
             existing_solution_search=request.benchmark.existing_solution_search,
-            falsification_test=("Szukać magmy spełniającej H i A, a nie B, w pełnym rzędzie 4 lub wyższych; albo dowód "
-                                "równościowy." if w["poza"] else
+            falsification_test=("Szukać magmy spełniającej H i A, a nie B, poza próbką rzędu 4 (pełny rząd 4 lub wyższe; "
+                                "próbka może nie zawierać modeli przesłanki) albo dowód równościowy." if w["poza"] else
                                 "Szukać magmy spełniającej H i A, a nie B, w innym rzędzie lub w pełnym uniwersum (np. rząd 4)."),
             minimum_evidence_required="Dowód równościowy A ⇒ B z H albo wyczerpujący test w szerszym zakresie.",
             recommendation=R.TEST, confidence=0.6)
@@ -113,9 +120,10 @@ def negatywna_pamiec(repo) -> tuple[str, ...]:
     return tuple(m.claim for r in repo.list() for m in r.memory_updates if m.memory_class is MemoryClass.EPISTEMIC_NEGATIVE)
 
 
-def propozycja_decyzji(werdykt: str, pamiec: str | None = None) -> dict:
-    """Tylko propozycja dla człowieka; nie zapisuje niczego."""
-    if werdykt == NIEOBALONA and pamiec == "WYNIKA_Z_WIEDZY":
+def propozycja_decyzji(werdykt: str, pamiec: str | None = None, poza: bool = False) -> dict:
+    """Tylko propozycja dla człowieka; nie zapisuje niczego. `poza`: artefakt deklaruje test poza zakresem
+    (wtedy redundancja z pamięci rzędu W_H nie obowiązuje)."""
+    if werdykt == NIEOBALONA and pamiec == "WYNIKA_Z_WIEDZY" and not poza:
         return {"decyzja": "REJECT", "powod": "REDUNDANT", "uzasadnienie": "Wynika przechodnio z wiedzy już zapisanej w pamięci czuwania."}
     if werdykt == OBALONA:
         return {"decyzja": "REJECT", "powod": "FALSIFIED", "uzasadnienie": "Weryfikator rdzenia podał kontrprzykład w zadeklarowanym zakresie."}
@@ -173,7 +181,7 @@ def prowadz(repo, rekord_id: str, wpis: dict, prawo: str, rzad, slownik: str, wp
     slad.update(werdykt_benchmarku=w["werdykt"], werdykt_w_zakresie=w["werdykt_w_zakresie"],
                 werdykt_poza=w["poza"]["werdykt"] if w["poza"] else None, kontrprzyklad_rzad=w["kontrprzyklad_rzad"],
                 zakres=w["zakres"], kontrprzyklad=w["kontrprzyklad"],
-                rekomendacja_recenzji=rec.recommendation.value, propozycja=propozycja_decyzji(w["werdykt"], wpis.get("werdykt_weryfikatora")),
+                rekomendacja_recenzji=rec.recommendation.value, propozycja=propozycja_decyzji(w["werdykt"], wpis.get("werdykt_weryfikatora"), bool(w["poza"])),
                 stan_praxis=r.effective_state.value)
     return slad
 
@@ -276,7 +284,8 @@ def liczba_decyzji(slady: list[dict]) -> dict:
     test = sum(s["propozycja"]["decyzja"] == "TEST" for s in czeka)
     pojedyncze = len(czeka) - test
     grupy = len(grupy_test(slady))
-    return {"rekordow": len(czeka), "TEST_rekordow": test, "TEST_grup": grupy, "pojedyncze_REJECT": pojedyncze,
+    return {"rekordow": len(czeka), "TEST_rekordow": test,
+            "TEST_z_pustym_testem_poza": sum(s["propozycja"]["decyzja"] == "TEST" and s.get("werdykt_poza") == PUSTO for s in czeka), "TEST_grup": grupy, "pojedyncze_REJECT": pojedyncze,
             "decyzji_czlowieka_bez_grupowania": len(czeka), "decyzji_czlowieka_z_grupowaniem": pojedyncze + grupy}
 
 
@@ -286,11 +295,15 @@ def kolejka(out: dict) -> str:
          "Żadna decyzja nie jest zapisana. Każdą zapisuje człowiek w terminalu (`decyduj` albo `decyduj-zbiorczo`).",
          "Magazyn SQLite nie jest w repozytorium: odtwarza go `zasiej` + `prowadz` z tymi samymi parametrami.", "",
          f"Rekordów czekających: {d['rekordow']}. Decyzji człowieka: {d['decyzji_czlowieka_z_grupowaniem']} "
-         f"({d['TEST_grup']} zbiorczych TEST obejmujących {d['TEST_rekordow']} rekordów + {d['pojedyncze_REJECT']} pojedynczych REJECT).", "",
+         f"({d['TEST_grup']} zbiorczych TEST obejmujących {d['TEST_rekordow']} rekordów + {d['pojedyncze_REJECT']} pojedynczych REJECT). "
+         f"Dla {d['TEST_z_pustym_testem_poza']} rekordów TEST test poza zakresem był pusty (A puste w próbce).", "",
          "## Decyzje zbiorcze TEST (po przesłance A)", "",
          "Jedna zgoda na grupę; każdy rekord dostaje własną notatkę decyzji. Rekord można wyłączyć z grupy (`--pomin`).", ""]
     for a, czl in grupy_test(out["slady"]).items():
         w.append(f"### {a} ({len(czl)})")
+        pusto = sum(s.get("werdykt_poza") == PUSTO for s in czl)
+        if pusto:
+            w.append(f"Uwaga: dla {pusto} z {len(czl)} tez A jest puste w drugim zakresie; test poza zakresem nic o nich nie mówi.")
         w += [f"- {s['teza']} — {s['werdykt_benchmarku']}"
               f"{' (poza zakresem: ' + s['werdykt_poza'] + ')' if s.get('werdykt_poza') else ''} `{s['praxis_id']}`" for s in czl]
         w.append("")
@@ -346,6 +359,8 @@ def decyduj(magazyn: str, rekord_id: str, decyzja: str, uzasadnienie: str, opera
               f"{'/' + powod if powod else ''} — {req.rationale}")
         return input(f"Aby zatwierdzić, przepisz słowo decyzji ({req.decision.value}): ").strip() == req.decision.value
 
+    if potwierdz is not None and kanal == "cli":
+        kanal = "programowy"                               # zgoda podana z kodu nie udaje terminala
     svc = PraxisService(repo, _Brak(), _Brak(), CallbackHumanApproval(operator, potwierdz or pytaj, channel=kanal))
     return svc.decide(rekord_id, DecisionType(decyzja), uzasadnienie,
                       reason_code=RejectionReason(powod) if powod else None, **kw)
@@ -356,12 +371,15 @@ def _werdykt_tekst(w: dict) -> str:
     if w["poza"]:
         p = w["poza"]
         t += f"; poza zakresem, rząd {p['rzad']}: {p['werdykt']}, |W_H| = {p['zakres']}"
+        if p["werdykt"] == PUSTO:
+            t += " — A puste w próbce, test poza zakresem NIC nie mówi"
     return t + (f"; kontrprzykład #{w['kontrprzyklad']} w rzędzie {w['kontrprzyklad_rzad']})" if w["kontrprzyklad"] >= 0 else ")")
 
 
 def grupa_do_decyzji(repo, przeslanka_a: str, pomin=()) -> list:
     """Rekordy bez decyzji, z benchmarkiem i recenzją bieżącej wersji, z przesłanką A, łącznym werdyktem
-    NIEOBALONA_W_ZAKRESIE, rekomendacją recenzji TEST i bez redundancji (pamięć czuwania ≠ WYNIKA_Z_WIEDZY)."""
+    NIEOBALONA_W_ZAKRESIE, rekomendacją recenzji TEST, bez redundancji (gdy nie ma testu poza zakresem) i, jeśli
+    POZA_ZAKRESEM ma wpis dla rzędu, z wykonanym testem w tym drugim zakresie (inaczej rekord idzie do `decyduj`)."""
     g = []
     for r in repo.list():
         if r.decision_memos or r.id in pomin or not r.artifact.claim or przeslanka(r.artifact.claim) != przeslanka_a:
@@ -371,8 +389,11 @@ def grupa_do_decyzji(repo, przeslanka_a: str, pomin=()) -> list:
         if not bench or not rec:
             continue
         w = odczytaj_werdykt(bench[-1].result)
+        wymagany_poza = POZA_ZAKRESEM.get(w["rzad"])
+        if wymagany_poza is not None and (not w["poza"] or w["poza"]["rzad"] != wymagany_poza):
+            continue                                       # rekord bez wymaganego testu poza zakresem: nie zbiorczo
         if (w["werdykt"] == NIEOBALONA and rec[-1].recommendation.value == "TEST"
-                and stan_pamieci(bench[-1].existing_solution_search) != "WYNIKA_Z_WIEDZY"):
+                and (w["poza"] or stan_pamieci(bench[-1].existing_solution_search) != "WYNIKA_Z_WIEDZY")):
             g.append((r, w))
     return sorted(g, key=lambda x: x[0].artifact.claim)
 
@@ -405,15 +426,18 @@ def decyduj_zbiorczo(magazyn: str, przeslanka_a: str, uzasadnienie: str, operato
     if (potwierdz or pytaj)(lista) is not True:
         raise ApprovalDenied("Człowiek nie zatwierdził decyzji zbiorczej")
     ids = {rid for rid, _, _ in lista}
+    skrot = hashlib.sha256("\n".join(sorted(ids)).encode()).hexdigest()[:16]
+    kanal = "cli-zbiorczo" if potwierdz is None else "programowy-zbiorczo"     # zgoda z kodu jest odróżnialna od terminala
     zapisane, bledy = [], {}
     for rid, _, _ in lista:
         try:
-            decyduj(magazyn, rid, "TEST", f"{uzasadnienie} [decyzja zbiorcza: A = {przeslanka_a}, {len(lista)} rekordów]",
-                    operator, None, potwierdz=lambda req: req.artifact_id in ids, kanal="cli-zbiorczo")
+            decyduj(magazyn, rid, "TEST", f"{uzasadnienie} [decyzja zbiorcza: A = {przeslanka_a}, {len(lista)} rekordów, "
+                    f"lista id sha256:{skrot}]", operator, None, potwierdz=lambda req: req.artifact_id in ids, kanal=kanal)
             zapisane.append(rid)
-        except (ProtocolViolation, ValueError) as e:
-            bledy[rid] = str(e)
-    return {"przeslanka": przeslanka_a, "zatwierdzone": len(lista), "zapisane": zapisane, "bledy": bledy}
+        except Exception as e:                             # m.in. ConcurrencyConflict: raport częściowy nie może przepaść
+            bledy[rid] = f"{type(e).__name__}: {e}"
+    return {"przeslanka": przeslanka_a, "zatwierdzone": len(lista), "lista_sha256": skrot, "kanal": kanal,
+            "zapisane": zapisane, "bledy": bledy}
 
 
 class _Brak:
