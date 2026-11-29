@@ -1,50 +1,94 @@
 # Kolejka decyzji człowieka: H = łączna, rząd 4S, ziarno 0
 
-Żadna decyzja nie jest zapisana. Każdą zapisuje człowiek komendą `decyduj` w terminalu (pyta o potwierdzenie).
+Żadna decyzja nie jest zapisana. Każdą zapisuje człowiek w terminalu (`decyduj` albo `decyduj-zbiorczo`).
 Magazyn SQLite nie jest w repozytorium: odtwarza go `zasiej` + `prowadz` z tymi samymi parametrami.
 
-| teza | werdykt weryfikatora | recenzja | propozycja | id |
-|---|---|---|---|---|
-| ma neutralny ⇒ ma lewy neutralny | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_3cb6ff8c92bb` |
-| unipotentna xx=yy ⇒ medialna | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_18eb1b90184b` |
-| x(xy)=y ⇒ medialna | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_e16d9f011101` |
-| x(xy)=y ⇒ ma lewy neutralny | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_21d58f4b8ee0` |
-| (yx)x=y ⇒ medialna | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_3bb998855f2b` |
-| 3·2=0 ⇒ elastyczna x(yx)=(xy)x | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_619f23e7da46` |
-| 2·3=0 ⇒ lewa alternat. x(xy)=(xx)y | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_b6d4247743cd` |
-| 2·1=0 ⇒ prawa alternat. (yx)x=y(xx) | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_2258dd7f6018` |
-| 3·3=0 ⇒ lewa alternat. x(xy)=(xx)y | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_04c5eec8babb` |
-| 2·2=0 ⇒ lewa alternat. x(xy)=(xx)y | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_2aed86f04eab` |
-| 0·0=1 ⇒ lewa alternat. x(xy)=(xx)y | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_afe9e1ab92ef` |
-| 3·2=1 ⇒ elastyczna x(yx)=(xy)x | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_c2f2bbf63697` |
-| 3·3=1 ⇒ lewa alternat. x(xy)=(xx)y | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_75d44e8cab62` |
-| 1·1=2 ⇒ elastyczna x(yx)=(xy)x | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_d788cc77e6f5` |
-| 0·3=1 ⇒ prawa alternat. (yx)x=y(xx) | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_ee09883ad598` |
-| 3·0=1 ⇒ lewa alternat. x(xy)=(xx)y | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_bb2b4a4a757f` |
-| x(xy)=y ⇒ lewo-skracalna | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_0f9fb8c97ed1` |
-| prawo-skracalna ⇒ (yx)x=y | OBALONA | REJECT | REJECT/FALSIFIED | `hyp_866c24b657b2` |
-| (yx)x=y ⇒ prawo-skracalna | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_c2152e0d4ffa` |
-| lewo-skracalna ⇒ medialna | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_9f43b890c125` |
-| lewo-skracalna ⇒ ma lewy neutralny | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_153f2aea1708` |
-| prawo-skracalna ⇒ medialna | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_8f2b18dd1d69` |
-| quasigrupa ⇒ ma neutralny | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_2a0f12ea36ab` |
-| quasigrupa ⇒ komutatywna | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_99a2e78f3c6f` |
-| quasigrupa ⇒ lewo-skracalna | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_0f27d262203c` |
-| quasigrupa ⇒ prawo-skracalna | NIEOBALONA_W_ZAKRESIE | TEST | TEST | `hyp_c10857b35d09` |
-| lewo-skracalna ⇒ ma idempotent | NIEOBALONA_W_ZAKRESIE | REJECT | REJECT/REDUNDANT | `hyp_3a077863105e` |
-| prawo-skracalna ⇒ lewa alternat. x(xy)=(xx)y | NIEOBALONA_W_ZAKRESIE | REJECT | REJECT/REDUNDANT | `hyp_6d0dd0adcab1` |
-| quasigrupa ⇒ ma lewy neutralny | NIEOBALONA_W_ZAKRESIE | REJECT | REJECT/REDUNDANT | `hyp_b4514d688c73` |
-| quasigrupa ⇒ 1·1=0 | OBALONA | REJECT | REJECT/FALSIFIED | `hyp_1fba80003243` |
-| quasigrupa ⇒ 0·2=2 | OBALONA | REJECT | REJECT/FALSIFIED | `hyp_cc1099caef39` |
-| quasigrupa ⇒ 0·1=1 | OBALONA | REJECT | REJECT/FALSIFIED | `hyp_5c756ec09d1f` |
-| quasigrupa ⇒ 3·1=2 | OBALONA | REJECT | REJECT/FALSIFIED | `hyp_7f583b3ee2de` |
-| quasigrupa ⇒ 2·1=3 | OBALONA | REJECT | REJECT/FALSIFIED | `hyp_de8eb92e1e64` |
-| quasigrupa ⇒ 1·2=3 | OBALONA | REJECT | REJECT/FALSIFIED | `hyp_7bf741b4e32c` |
-| quasigrupa ⇒ 3·2=0 | OBALONA | REJECT | REJECT/FALSIFIED | `hyp_ee3e3a611ed6` |
-| quasigrupa ⇒ 1·3=2 | OBALONA | REJECT | REJECT/FALSIFIED | `hyp_7598ed9e3daa` |
-| quasigrupa ⇒ 0·0=0 | OBALONA | REJECT | REJECT/FALSIFIED | `hyp_40e8a1905155` |
-| unipotentna xx=yy ⇒ 0·1=0 | OBALONA | REJECT | REJECT/FALSIFIED | `hyp_54cad8907f99` |
-| unipotentna xx=yy ⇒ 3·0=0 | OBALONA | REJECT | REJECT/FALSIFIED | `hyp_435648bf03dc` |
-| 0·3=1 ⇒ 1·1=1 | OBALONA | REJECT | REJECT/FALSIFIED | `hyp_f0c6d5adafb0` |
-| 3·0=1 ⇒ 1·1=1 | OBALONA | REJECT | REJECT/FALSIFIED | `hyp_63066812b479` |
-| 3·0=1 ⇒ 0·1=0 | OBALONA | REJECT | REJECT/FALSIFIED | `hyp_d9e66a9812cc` |
+Rekordów czekających: 43. Decyzji człowieka: 36 (18 zbiorczych TEST obejmujących 25 rekordów + 18 pojedynczych REJECT).
+
+## Decyzje zbiorcze TEST (po przesłance A)
+
+Jedna zgoda na grupę; każdy rekord dostaje własną notatkę decyzji. Rekord można wyłączyć z grupy (`--pomin`).
+
+### quasigrupa (4)
+- quasigrupa ⇒ ma neutralny — NIEOBALONA_W_ZAKRESIE `hyp_18c113b73ab7`
+- quasigrupa ⇒ komutatywna — NIEOBALONA_W_ZAKRESIE `hyp_49a71b229252`
+- quasigrupa ⇒ lewo-skracalna — NIEOBALONA_W_ZAKRESIE `hyp_a19454803feb`
+- quasigrupa ⇒ prawo-skracalna — NIEOBALONA_W_ZAKRESIE `hyp_50e1f2b615fa`
+
+### x(xy)=y (3)
+- x(xy)=y ⇒ medialna — NIEOBALONA_W_ZAKRESIE `hyp_47d4a0340017`
+- x(xy)=y ⇒ ma lewy neutralny — NIEOBALONA_W_ZAKRESIE `hyp_5cc057dd80a6`
+- x(xy)=y ⇒ lewo-skracalna — NIEOBALONA_W_ZAKRESIE `hyp_50b9fef33fc6`
+
+### (yx)x=y (2)
+- (yx)x=y ⇒ medialna — NIEOBALONA_W_ZAKRESIE `hyp_e8123c0197ee`
+- (yx)x=y ⇒ prawo-skracalna — NIEOBALONA_W_ZAKRESIE `hyp_bbc084da4126`
+
+### lewo-skracalna (2)
+- lewo-skracalna ⇒ medialna — NIEOBALONA_W_ZAKRESIE `hyp_faddc28701da`
+- lewo-skracalna ⇒ ma lewy neutralny — NIEOBALONA_W_ZAKRESIE `hyp_7ccebe4cd036`
+
+### 0·0=1 (1)
+- 0·0=1 ⇒ lewa alternat. x(xy)=(xx)y — NIEOBALONA_W_ZAKRESIE `hyp_876dbbe55f46`
+
+### 0·3=1 (1)
+- 0·3=1 ⇒ prawa alternat. (yx)x=y(xx) — NIEOBALONA_W_ZAKRESIE `hyp_3cff8fd5f057`
+
+### 1·1=2 (1)
+- 1·1=2 ⇒ elastyczna x(yx)=(xy)x — NIEOBALONA_W_ZAKRESIE `hyp_4b0719376eee`
+
+### 2·1=0 (1)
+- 2·1=0 ⇒ prawa alternat. (yx)x=y(xx) — NIEOBALONA_W_ZAKRESIE `hyp_ef3519d7af4b`
+
+### 2·2=0 (1)
+- 2·2=0 ⇒ lewa alternat. x(xy)=(xx)y — NIEOBALONA_W_ZAKRESIE `hyp_769c99fd4899`
+
+### 2·3=0 (1)
+- 2·3=0 ⇒ lewa alternat. x(xy)=(xx)y — NIEOBALONA_W_ZAKRESIE `hyp_eee7e5919d2b`
+
+### 3·0=1 (1)
+- 3·0=1 ⇒ lewa alternat. x(xy)=(xx)y — NIEOBALONA_W_ZAKRESIE `hyp_8d17bb36b75a`
+
+### 3·2=0 (1)
+- 3·2=0 ⇒ elastyczna x(yx)=(xy)x — NIEOBALONA_W_ZAKRESIE `hyp_f67c13ba887c`
+
+### 3·2=1 (1)
+- 3·2=1 ⇒ elastyczna x(yx)=(xy)x — NIEOBALONA_W_ZAKRESIE `hyp_5bdae4aa4c92`
+
+### 3·3=0 (1)
+- 3·3=0 ⇒ lewa alternat. x(xy)=(xx)y — NIEOBALONA_W_ZAKRESIE `hyp_6de0457ddb34`
+
+### 3·3=1 (1)
+- 3·3=1 ⇒ lewa alternat. x(xy)=(xx)y — NIEOBALONA_W_ZAKRESIE `hyp_f3b6e977b705`
+
+### ma neutralny (1)
+- ma neutralny ⇒ ma lewy neutralny — NIEOBALONA_W_ZAKRESIE `hyp_4ea822933b77`
+
+### prawo-skracalna (1)
+- prawo-skracalna ⇒ medialna — NIEOBALONA_W_ZAKRESIE `hyp_cc01e485bb14`
+
+### unipotentna xx=yy (1)
+- unipotentna xx=yy ⇒ medialna — NIEOBALONA_W_ZAKRESIE `hyp_eab4620a882d`
+
+## Decyzje pojedyncze
+
+| teza | werdykt łączny | w zakresie | poza zakresem | recenzja | propozycja | id |
+|---|---|---|---|---|---|---|
+| prawo-skracalna ⇒ (yx)x=y | OBALONA | OBALONA | — | REJECT | REJECT/FALSIFIED | `hyp_c67c31779f57` |
+| lewo-skracalna ⇒ ma idempotent | NIEOBALONA_W_ZAKRESIE | NIEOBALONA_W_ZAKRESIE | — | REJECT | REJECT/REDUNDANT | `hyp_4053b615ed12` |
+| prawo-skracalna ⇒ lewa alternat. x(xy)=(xx)y | NIEOBALONA_W_ZAKRESIE | NIEOBALONA_W_ZAKRESIE | — | REJECT | REJECT/REDUNDANT | `hyp_f491b6a60a8a` |
+| quasigrupa ⇒ ma lewy neutralny | NIEOBALONA_W_ZAKRESIE | NIEOBALONA_W_ZAKRESIE | — | REJECT | REJECT/REDUNDANT | `hyp_231b6a7e164b` |
+| quasigrupa ⇒ 1·1=0 | OBALONA | OBALONA | — | REJECT | REJECT/FALSIFIED | `hyp_adb8ebdcfad7` |
+| quasigrupa ⇒ 0·2=2 | OBALONA | OBALONA | — | REJECT | REJECT/FALSIFIED | `hyp_c66b55526b2b` |
+| quasigrupa ⇒ 0·1=1 | OBALONA | OBALONA | — | REJECT | REJECT/FALSIFIED | `hyp_3e3b472ea89b` |
+| quasigrupa ⇒ 3·1=2 | OBALONA | OBALONA | — | REJECT | REJECT/FALSIFIED | `hyp_0db6f925b167` |
+| quasigrupa ⇒ 2·1=3 | OBALONA | OBALONA | — | REJECT | REJECT/FALSIFIED | `hyp_809f117c4682` |
+| quasigrupa ⇒ 1·2=3 | OBALONA | OBALONA | — | REJECT | REJECT/FALSIFIED | `hyp_816ada47d9c6` |
+| quasigrupa ⇒ 3·2=0 | OBALONA | OBALONA | — | REJECT | REJECT/FALSIFIED | `hyp_e1438d702393` |
+| quasigrupa ⇒ 1·3=2 | OBALONA | OBALONA | — | REJECT | REJECT/FALSIFIED | `hyp_02d6ddc0ab69` |
+| quasigrupa ⇒ 0·0=0 | OBALONA | OBALONA | — | REJECT | REJECT/FALSIFIED | `hyp_080c1a773de3` |
+| unipotentna xx=yy ⇒ 0·1=0 | OBALONA | OBALONA | — | REJECT | REJECT/FALSIFIED | `hyp_0491664e1983` |
+| unipotentna xx=yy ⇒ 3·0=0 | OBALONA | OBALONA | — | REJECT | REJECT/FALSIFIED | `hyp_085c4f6fdba6` |
+| 0·3=1 ⇒ 1·1=1 | OBALONA | OBALONA | — | REJECT | REJECT/FALSIFIED | `hyp_2ace26442787` |
+| 3·0=1 ⇒ 1·1=1 | OBALONA | OBALONA | — | REJECT | REJECT/FALSIFIED | `hyp_75dad1fe83f2` |
+| 3·0=1 ⇒ 0·1=0 | OBALONA | OBALONA | — | REJECT | REJECT/FALSIFIED | `hyp_7af79a34e56a` |

@@ -65,14 +65,15 @@ def test_werdykt_przechodzi_przez_kontrakt_bez_straty(wpisy):
         w = odczytaj_werdykt(bench.result)
         # bez straty: to, co zapisał Praxis, odtwarza bezpośredni werdykt weryfikatora
         bez = werdykt_rdzenia(PRAWO, RZAD, SLOWNIK, wpis["a"], wpis["b"])
-        assert (w["werdykt"], w["zakres"], w["kontrprzyklad"]) == (bez["werdykt"], bez["zakres"], bez["kontrprzyklad"])
+        assert ((w["werdykt_w_zakresie"], w["zakres"], w["kontrprzyklad_w_zakresie"])
+                == (bez["werdykt"], bez["zakres"], bez["kontrprzyklad"]))
         assert w["uniwersum"] == hash_uniwersum(RZAD) and w["rzad"] == RZAD
         # zgodność z pamięcią czuwania (statusy rdzenia nie mogą się rozjechać z benchmarkiem)
         stan = wpis["werdykt_weryfikatora"]
         if stan == "OBALONA":
-            assert w["werdykt"] == OBALONA
+            assert w["werdykt"] == w["werdykt_w_zakresie"] == OBALONA
         if stan in ("NIEOBALONA_W_ZAKRESIE", "WYNIKA_Z_WIEDZY"):
-            assert w["werdykt"] in (NIEOBALONA, PUSTO)
+            assert w["werdykt_w_zakresie"] in (NIEOBALONA, PUSTO)
         # zakres nie jest gubiony: w wyniku i w artefakcie, który widzi recenzent
         if w["werdykt"] == NIEOBALONA:
             assert "nie jest dowód" in bench.result

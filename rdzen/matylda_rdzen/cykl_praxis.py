@@ -4,6 +4,8 @@
     python -m matylda_rdzen.cykl_praxis prowadz --wyj KATALOG --prawo łączna --rzad 3              # OPERATOR: osobna komenda
     python -m matylda_rdzen.cykl_praxis decyduj --magazyn KATALOG/praxis.sqlite3 --id hyp_... --decyzja REJECT \
         --powod FALSIFIED --uzasadnienie "..." --operator <kto>    # CZŁOWIEK: tylko z terminala, przepisuje decyzję
+    python -m matylda_rdzen.cykl_praxis decyduj-zbiorczo --magazyn KATALOG/praxis.sqlite3 --przeslanka "xy=y" \
+        --uzasadnienie "..." --operator <kto> [--pomin hyp_...]   # CZŁOWIEK: jedna zgoda na grupę TEST
 
 Podział ról (ADR 0007 Praxis, przyjęty 29.11: jedna droga zapisu, rdzeń zapisuje tylko seedy, decyzje podejmuje człowiek):
 1. RDZEŃ (`zasiej`: `prototyp.prototyp` + `filtr_seedow`) zapisuje wyłącznie seedy (stan SEED). Filtr przed seedem
@@ -20,6 +22,9 @@ Podział ról (ADR 0007 Praxis, przyjęty 29.11: jedna droga zapisu, rdzeń zapi
    `decyduj` z `CallbackHumanApproval`: pokazuje tezę, werdykt benchmarku i rekomendację recenzji, wymaga terminala
    (nie przyjmuje potoku) i przepisania słowa decyzji; decyzja sprzeczna z werdyktem (np. REJECT bez FALSIFIED dla tezy
    obalonej) jest odrzucana przed pytaniem. Bez potwierdzenia Praxis odmawia (ApprovalDenied).
+5. TEST POZA ZAKRESEM i DECYZJE ZBIORCZE (wybór Michała 29.11, wariant 2): artefakt tezy z rzędu 3 deklaruje drugi
+   zakres U4S (praxis_benchmark.POZA_ZAKRESEM), benchmark sprawdza oba; obalona w U4S idzie do REJECT/FALSIFIED.
+   Tezy z propozycją TEST człowiek zatwierdza zbiorczo po przesłance A (`decyduj-zbiorczo`), REJECT pojedynczo.
 Negatywna pamięć: twierdzenia z `MemoryUpdate` klasy EPISTEMIC_NEGATIVE (np. REJECT/FALSIFIED) blokują preflight
 w kolejnych cyklach na tym samym magazynie, więc obalone przeczucia nie wracają do pracy.
 """
@@ -47,18 +52,22 @@ class RecenzentRdzenia:
         from matylda_praxis.domain.types import ReviewRecommendation as R
         w = odczytaj_werdykt(request.benchmark.result)
         zakres = f"|W_H| = {w['zakres']} magm (rząd {w['rzad']}, świat sha256:{w['swiat'][:12]}…)"
+        if w["poza"]:
+            p = w["poza"]
+            zakres += f" oraz |W_H| = {p['zakres']} magm poza zakresem (rząd {p['rzad']}, świat sha256:{p['swiat'][:12]}…)"
+        gdzie = f"magma #{w['kontrprzyklad']} uniwersum rzędu {w['kontrprzyklad_rzad']}"
         if w["werdykt"] == OBALONA:
             return HostileReviewDraft(
-                strongest_objection=f"Teza jest obalona: magma #{w['kontrprzyklad']} z W_H spełnia A i nie spełnia B.",
-                counterexample=f"magma #{w['kontrprzyklad']} (tablica w wyniku benchmarku)",
+                strongest_objection=f"Teza jest obalona: {gdzie} spełnia H i A, nie spełnia B.",
+                counterexample=f"{gdzie} (tablica w wyniku benchmarku)",
                 hidden_assumptions=("Weryfikator i tablice uniwersum są poprawne (hash kodu i uniwersum w źródłach benchmarku).",),
                 existing_solution_search=request.benchmark.existing_solution_search,
-                falsification_test="Już wykonany: wyczerpujące sprawdzenie W_H dało kontrprzykład.",
+                falsification_test="Już wykonany: wyczerpujące sprawdzenie zadeklarowanego zakresu dało kontrprzykład.",
                 minimum_evidence_required="Wykazanie błędu weryfikatora albo błędnej tablicy kontrprzykładu.",
                 recommendation=R.REJECT, confidence=0.99)
         if w["werdykt"] == PUSTO:
             return HostileReviewDraft(
-                strongest_objection=f"Implikacja jest pusta: żadna magma w W_H nie spełnia A ({zakres}).",
+                strongest_objection=f"Implikacja jest pusta: żadna magma w zadeklarowanym zakresie nie spełnia A ({zakres}).",
                 counterexample="brak (pusta implikacja nie ma kontrprzykładu, bo nie ma przypadków)",
                 hidden_assumptions=("Pojęcie A jest w tym świecie niespełnialne; teza nie niesie wiedzy o B.",),
                 existing_solution_search=request.benchmark.existing_solution_search,
@@ -76,12 +85,15 @@ class RecenzentRdzenia:
                 recommendation=R.REJECT, confidence=0.8)
         return HostileReviewDraft(
             strongest_objection=(f"Brak kontrprzykładu dotyczy tylko zakresu {zakres}; nie jest dowodem A ⇒ B "
-                                 f"dla innych rzędów ani poza uniwersum."),
-            counterexample="brak w zakresie W_H (sprawdzenie wyczerpujące)",
+                                 f"dla innych rzędów ani poza uniwersum"
+                                 f"{' (drugi zakres to próbka rzędu 4, nie wszystkie magmy)' if w['poza'] else ''}."),
+            counterexample="brak w zadeklarowanym zakresie (sprawdzenie wyczerpujące w każdym)",
             hidden_assumptions=("Zakres W_H jest reprezentatywny dla interesującej klasy magm.",
                                 "Teza nie wynika trywialnie z wiedzy już zapisanej (WYNIKA_Z_WIEDZY sprawdzane w pamięci czuwania)."),
             existing_solution_search=request.benchmark.existing_solution_search,
-            falsification_test="Szukać magmy spełniającej H i A, a nie B, w innym rzędzie lub w pełnym uniwersum (np. rząd 4).",
+            falsification_test=("Szukać magmy spełniającej H i A, a nie B, w pełnym rzędzie 4 lub wyższych; albo dowód "
+                                "równościowy." if w["poza"] else
+                                "Szukać magmy spełniającej H i A, a nie B, w innym rzędzie lub w pełnym uniwersum (np. rząd 4)."),
             minimum_evidence_required="Dowód równościowy A ⇒ B z H albo wyczerpujący test w szerszym zakresie.",
             recommendation=R.TEST, confidence=0.6)
 
@@ -106,7 +118,7 @@ def propozycja_decyzji(werdykt: str, pamiec: str | None = None) -> dict:
     if werdykt == NIEOBALONA and pamiec == "WYNIKA_Z_WIEDZY":
         return {"decyzja": "REJECT", "powod": "REDUNDANT", "uzasadnienie": "Wynika przechodnio z wiedzy już zapisanej w pamięci czuwania."}
     if werdykt == OBALONA:
-        return {"decyzja": "REJECT", "powod": "FALSIFIED", "uzasadnienie": "Weryfikator rdzenia podał kontrprzykład w W_H."}
+        return {"decyzja": "REJECT", "powod": "FALSIFIED", "uzasadnienie": "Weryfikator rdzenia podał kontrprzykład w zadeklarowanym zakresie."}
     if werdykt == PUSTO:
         return {"decyzja": "REJECT", "powod": "UNTESTABLE", "uzasadnienie": "Implikacja pusta w W_H: A niespełnialne."}
     return {"decyzja": "TEST", "powod": None,
@@ -158,7 +170,9 @@ def prowadz(repo, rekord_id: str, wpis: dict, prawo: str, rzad, slownik: str, wp
     bench, rec = wersja(r.benchmark_results)[-1], wersja(r.hostile_reviews)[-1]
     w = odczytaj_werdykt(bench.result)
     slad["etapy"].append("CZEKA_NA_DECYZJE")
-    slad.update(werdykt_benchmarku=w["werdykt"], zakres=w["zakres"], kontrprzyklad=w["kontrprzyklad"],
+    slad.update(werdykt_benchmarku=w["werdykt"], werdykt_w_zakresie=w["werdykt_w_zakresie"],
+                werdykt_poza=w["poza"]["werdykt"] if w["poza"] else None, kontrprzyklad_rzad=w["kontrprzyklad_rzad"],
+                zakres=w["zakres"], kontrprzyklad=w["kontrprzyklad"],
                 rekomendacja_recenzji=rec.recommendation.value, propozycja=propozycja_decyzji(w["werdykt"], wpis.get("werdykt_weryfikatora")),
                 stan_praxis=r.effective_state.value)
     return slad
@@ -235,23 +249,58 @@ def prowadz_magazyn(wyj: str | Path, prawo: str, rzad=3, slownik: str = SLOWNIK)
            "seedy": len(sl), "odfiltrowane_przed_seedem": o.get("filtr", {}), "doszlo_do_decyzji": sum(s["etapy"][-1] == "CZEKA_NA_DECYZJE" for s in sl),
            "zatrzymania": licz("zatrzymanie"), "werdykty": licz("werdykt_benchmarku"),
            "pamiec_czuwania": {k: sum(v == k for v in pam.values()) for k in sorted(set(pam.values()))},
-           "rekomendacje": licz("rekomendacja_recenzji"), "decyzje_zapisane": sum(bool(r.decision_memos) for r in repo.list()),
+           "rekomendacje": licz("rekomendacja_recenzji"), "test_poza_zakresem": licz("werdykt_poza"),
+           "obalone_dopiero_poza_zakresem": sum(s.get("werdykt_w_zakresie") != OBALONA and s.get("werdykt_poza") == OBALONA for s in sl),
+           "decyzje_do_podjecia": liczba_decyzji(sl), "decyzje_zapisane": sum(bool(r.decision_memos) for r in repo.list()),
            "integralnosc_sqlite": list(repo.integrity_check()), "magazyn": str(wyj / "praxis.sqlite3"), "slady": sl}
     (wyj / "cykl.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
     (wyj / "KOLEJKA_DECYZJI.md").write_text(kolejka(out), encoding="utf-8")
     return out
 
 
+def przeslanka(teza: str) -> str:
+    return teza.split(" ⇒ ", 1)[0].strip()
+
+
+def grupy_test(slady: list[dict]) -> dict[str, list[dict]]:
+    """Tezy z propozycją TEST zgrupowane po przesłance A (do decyzji zbiorczej). REJECT nie jest grupowany."""
+    g: dict[str, list[dict]] = {}
+    for s in slady:
+        if s["etapy"][-1] == "CZEKA_NA_DECYZJE" and s["propozycja"]["decyzja"] == "TEST":
+            g.setdefault(przeslanka(s["teza"]), []).append(s)
+    return dict(sorted(g.items(), key=lambda kv: (-len(kv[1]), kv[0])))
+
+
+def liczba_decyzji(slady: list[dict]) -> dict:
+    czeka = [s for s in slady if s["etapy"][-1] == "CZEKA_NA_DECYZJE"]
+    test = sum(s["propozycja"]["decyzja"] == "TEST" for s in czeka)
+    pojedyncze = len(czeka) - test
+    grupy = len(grupy_test(slady))
+    return {"rekordow": len(czeka), "TEST_rekordow": test, "TEST_grup": grupy, "pojedyncze_REJECT": pojedyncze,
+            "decyzji_czlowieka_bez_grupowania": len(czeka), "decyzji_czlowieka_z_grupowaniem": pojedyncze + grupy}
+
+
 def kolejka(out: dict) -> str:
+    d = out["decyzje_do_podjecia"]
     w = [f"# Kolejka decyzji człowieka: H = {out['prawo']}, rząd {out['rzad']}, ziarno {out['ziarno']}", "",
-         "Żadna decyzja nie jest zapisana. Każdą zapisuje człowiek komendą `decyduj` w terminalu (pyta o potwierdzenie).",
+         "Żadna decyzja nie jest zapisana. Każdą zapisuje człowiek w terminalu (`decyduj` albo `decyduj-zbiorczo`).",
          "Magazyn SQLite nie jest w repozytorium: odtwarza go `zasiej` + `prowadz` z tymi samymi parametrami.", "",
-         "| teza | werdykt weryfikatora | recenzja | propozycja | id |", "|---|---|---|---|---|"]
+         f"Rekordów czekających: {d['rekordow']}. Decyzji człowieka: {d['decyzji_czlowieka_z_grupowaniem']} "
+         f"({d['TEST_grup']} zbiorczych TEST obejmujących {d['TEST_rekordow']} rekordów + {d['pojedyncze_REJECT']} pojedynczych REJECT).", "",
+         "## Decyzje zbiorcze TEST (po przesłance A)", "",
+         "Jedna zgoda na grupę; każdy rekord dostaje własną notatkę decyzji. Rekord można wyłączyć z grupy (`--pomin`).", ""]
+    for a, czl in grupy_test(out["slady"]).items():
+        w.append(f"### {a} ({len(czl)})")
+        w += [f"- {s['teza']} — {s['werdykt_benchmarku']}"
+              f"{' (poza zakresem: ' + s['werdykt_poza'] + ')' if s.get('werdykt_poza') else ''} `{s['praxis_id']}`" for s in czl]
+        w.append("")
+    w += ["## Decyzje pojedyncze", "", "| teza | werdykt łączny | w zakresie | poza zakresem | recenzja | propozycja | id |",
+          "|---|---|---|---|---|---|---|"]
     for s in out["slady"]:
-        if s["etapy"][-1] == "CZEKA_NA_DECYZJE":
+        if s["etapy"][-1] == "CZEKA_NA_DECYZJE" and s["propozycja"]["decyzja"] != "TEST":
             p = s["propozycja"]
-            w.append(f"| {s['teza']} | {s['werdykt_benchmarku']} | {s['rekomendacja_recenzji']} | "
-                     f"{p['decyzja']}{'/' + p['powod'] if p['powod'] else ''} | `{s['praxis_id']}` |")
+            w.append(f"| {s['teza']} | {s['werdykt_benchmarku']} | {s.get('werdykt_w_zakresie')} | {s.get('werdykt_poza') or '—'} | "
+                     f"{s['rekomendacja_recenzji']} | {p['decyzja']}{'/' + p['powod'] if p['powod'] else ''} | `{s['praxis_id']}` |")
     zatrz = [s for s in out["slady"] if s.get("zatrzymanie")]
     if zatrz:
         w += ["", "## Zatrzymane przez protokół", ""] + [f"- {s['teza']}: {s['zatrzymanie']} {s.get('problemy') or s.get('blad', '')}" for s in zatrz]
@@ -271,7 +320,7 @@ def sprawdz_zgodnosc(werdykt: str, decyzja: str, powod: str | None) -> None:
 
 
 def decyduj(magazyn: str, rekord_id: str, decyzja: str, uzasadnienie: str, operator: str, powod: str | None = None,
-            potwierdz=None, **kw):
+            potwierdz=None, kanal: str = "cli", **kw):
     """Zapis decyzji wyłącznie przez `PraxisService.decide` i `CallbackHumanApproval`.
     `potwierdz` domyślnie: terminal (nie potok), pokazanie tezy i werdyktu, przepisanie słowa decyzji."""
     import sys
@@ -292,15 +341,79 @@ def decyduj(magazyn: str, rekord_id: str, decyzja: str, uzasadnienie: str, opera
         if not sys.stdin.isatty():
             print("Odmowa: decyzja wymaga terminala człowieka (stdin nie jest terminalem).")
             return False
-        print(f"Teza: {r.artifact.claim}\nZakres: {r.artifact.scope}\nWerdykt benchmarku: {w['werdykt']} "
-              f"(|W_H| = {w['zakres']}, kontrprzykład {w['kontrprzyklad']})\nRekomendacja recenzji: "
+        print(f"Teza: {r.artifact.claim}\nZakres: {r.artifact.scope}\nWerdykt benchmarku: {_werdykt_tekst(w)}\nRekomendacja recenzji: "
               f"{r.hostile_reviews[-1].recommendation.value}\nDecyzja: {req.decision.value}"
               f"{'/' + powod if powod else ''} — {req.rationale}")
         return input(f"Aby zatwierdzić, przepisz słowo decyzji ({req.decision.value}): ").strip() == req.decision.value
 
-    svc = PraxisService(repo, _Brak(), _Brak(), CallbackHumanApproval(operator, potwierdz or pytaj, channel="cli"))
+    svc = PraxisService(repo, _Brak(), _Brak(), CallbackHumanApproval(operator, potwierdz or pytaj, channel=kanal))
     return svc.decide(rekord_id, DecisionType(decyzja), uzasadnienie,
                       reason_code=RejectionReason(powod) if powod else None, **kw)
+
+
+def _werdykt_tekst(w: dict) -> str:
+    t = f"{w['werdykt']} (rząd {w['rzad']}: {w['werdykt_w_zakresie']}, |W_H| = {w['zakres']}"
+    if w["poza"]:
+        p = w["poza"]
+        t += f"; poza zakresem, rząd {p['rzad']}: {p['werdykt']}, |W_H| = {p['zakres']}"
+    return t + (f"; kontrprzykład #{w['kontrprzyklad']} w rzędzie {w['kontrprzyklad_rzad']})" if w["kontrprzyklad"] >= 0 else ")")
+
+
+def grupa_do_decyzji(repo, przeslanka_a: str, pomin=()) -> list:
+    """Rekordy bez decyzji, z benchmarkiem i recenzją bieżącej wersji, z przesłanką A, łącznym werdyktem
+    NIEOBALONA_W_ZAKRESIE, rekomendacją recenzji TEST i bez redundancji (pamięć czuwania ≠ WYNIKA_Z_WIEDZY)."""
+    g = []
+    for r in repo.list():
+        if r.decision_memos or r.id in pomin or not r.artifact.claim or przeslanka(r.artifact.claim) != przeslanka_a:
+            continue
+        bench = [b for b in r.benchmark_results if b.artifact_version == r.current.number]
+        rec = [x for x in r.hostile_reviews if x.artifact_version == r.current.number]
+        if not bench or not rec:
+            continue
+        w = odczytaj_werdykt(bench[-1].result)
+        if (w["werdykt"] == NIEOBALONA and rec[-1].recommendation.value == "TEST"
+                and stan_pamieci(bench[-1].existing_solution_search) != "WYNIKA_Z_WIEDZY"):
+            g.append((r, w))
+    return sorted(g, key=lambda x: x[0].artifact.claim)
+
+
+def decyduj_zbiorczo(magazyn: str, przeslanka_a: str, uzasadnienie: str, operator: str, pomin=(), potwierdz=None) -> dict:
+    """Decyzja zbiorcza TEST (wybór Michała 29.11, wariant 2): jedna zgoda człowieka na grupę tez z tą samą przesłanką A.
+    Tylko TEST; REJECT zawsze pojedynczo (`decyduj`), bo trafia do negatywnej pamięci. Człowiek widzi pełną listę
+    (teza, werdykt w zakresie i poza nim, id) i zatwierdza, przepisując „TEST <liczba rekordów>”. Każdy rekord dostaje
+    własną notatkę decyzji przez `PraxisService.decide`; zgoda obejmuje dokładnie pokazane id (kanał „cli-zbiorczo”).
+    `potwierdz(lista)` → bool zastępuje terminal tylko w testach."""
+    import sys
+    from matylda_praxis.adapters.sqlite import SQLiteArtifactRepository
+    from matylda_praxis.protocol.errors import ApprovalDenied, ProtocolViolation
+    repo = SQLiteArtifactRepository(magazyn)
+    grupa = grupa_do_decyzji(repo, przeslanka_a, set(pomin))
+    if not grupa:
+        raise ValueError(f"Brak rekordów czekających na TEST z przesłanką {przeslanka_a!r}")
+    lista = [(r.id, r.artifact.claim, _werdykt_tekst(w)) for r, w in grupa]
+
+    def pytaj(lst):
+        if not sys.stdin.isatty():
+            print("Odmowa: decyzja wymaga terminala człowieka (stdin nie jest terminalem).")
+            return False
+        print(f"Decyzja zbiorcza TEST, przesłanka A = {przeslanka_a}, {len(lst)} rekordów — {uzasadnienie}")
+        for i, (rid, teza, wt) in enumerate(lst, 1):
+            print(f"  {i:>2}. {teza}  [{wt}]  {rid}")
+        slowo = f"TEST {len(lst)}"
+        return input(f"Aby zatwierdzić całą listę, przepisz „{slowo}”: ").strip() == slowo
+
+    if (potwierdz or pytaj)(lista) is not True:
+        raise ApprovalDenied("Człowiek nie zatwierdził decyzji zbiorczej")
+    ids = {rid for rid, _, _ in lista}
+    zapisane, bledy = [], {}
+    for rid, _, _ in lista:
+        try:
+            decyduj(magazyn, rid, "TEST", f"{uzasadnienie} [decyzja zbiorcza: A = {przeslanka_a}, {len(lista)} rekordów]",
+                    operator, None, potwierdz=lambda req: req.artifact_id in ids, kanal="cli-zbiorczo")
+            zapisane.append(rid)
+        except (ProtocolViolation, ValueError) as e:
+            bledy[rid] = str(e)
+    return {"przeslanka": przeslanka_a, "zatwierdzone": len(lista), "zapisane": zapisane, "bledy": bledy}
 
 
 class _Brak:
@@ -328,8 +441,15 @@ if __name__ == "__main__":
     q.add_argument("--warunek-powrotu")
     q.add_argument("--data-przegladu")
     q.add_argument("--cel-publikacji")
+    q = sub.add_parser("decyduj-zbiorczo")
+    for x in ("--magazyn", "--przeslanka", "--uzasadnienie", "--operator"):
+        q.add_argument(x, required=True)
+    q.add_argument("--pomin", nargs="*", default=[])
     a = ap.parse_args()
-    if a.komenda == "decyduj":
+    if a.komenda == "decyduj-zbiorczo":
+        print(json.dumps(decyduj_zbiorczo(a.magazyn, a.przeslanka, a.uzasadnienie, a.operator, a.pomin),
+                         ensure_ascii=False, indent=1))
+    elif a.komenda == "decyduj":
         kw = {k: v for k, v in (("reentry_condition", a.warunek_powrotu), ("review_date", a.data_przegladu),
                                 ("publication_target", a.cel_publikacji)) if v}
         print(decyduj(a.magazyn, a.id, a.decyzja, a.uzasadnienie, a.operator, a.powod, **kw))
