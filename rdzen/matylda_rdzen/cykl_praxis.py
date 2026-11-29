@@ -115,36 +115,50 @@ def prowadz(repo, rekord_id: str, wpis: dict, prawo: str, rzad, slownik: str, wp
     """Prowadzi jeden seed przez protokół do stanu „czeka na decyzję człowieka” albo do pierwszej odmowy protokołu."""
     from matylda_praxis.domain.types import HypothesisState as S
     from matylda_praxis.protocol.errors import ProtocolViolation
-    from matylda_praxis.protocol.lifecycle import advance, run_preflight
+    from matylda_praxis.protocol.lifecycle import EARLY_TRANSITIONS as EARLY, advance, run_preflight
     from matylda_praxis.protocol.service import PraxisService
 
     def zapisz(nowy, stary):
         repo.save(nowy, expected_revision=stary.revision)
         return nowy
 
-    slad = {"praxis_id": rekord_id, "teza": f"{wpis['a']} ⇒ {wpis['b']}", "etapy": ["SEED"]}
+    slad = {"praxis_id": rekord_id, "teza": f"{wpis['a']} ⇒ {wpis['b']}", "etapy": []}
     r = repo.get(rekord_id)
-    try:
-        r = zapisz(advance(r, S.INCUBATOR), r); slad["etapy"].append("INCUBATOR")      # noqa: E702
-        r = zapisz(advance(r, S.EXPLORATION), r); slad["etapy"].append("EXPLORATION")  # noqa: E702
-        r = zapisz(advance(r, S.WORKING, artefakt_z_seeda(wpis, prawo, rzad, slownik)), r); slad["etapy"].append("WORKING")  # noqa: E702
-        nowy, check = run_preflight(r, peers=repo.list(), negative_claims=negatywna_pamiec(repo))
-        r = zapisz(nowy, r)
-        if not check.passed:
-            slad.update(zatrzymanie="PREFLIGHT", problemy=[f"{i.code}:{i.field}" for i in check.issues])
-            return slad
+    if r.decision_memos:                                   # decyzja człowieka już zapisana: nic nie robić
+        slad.update(etapy=["DECYZJA_ZAPISANA"], decyzja=r.decision_memos[-1].decision.value,
+                    stan_praxis=r.effective_state.value)
+        return slad
+    wersja = lambda x: [i for i in x if i.artifact_version == r.current.number]  # noqa: E731
+    try:                                                   # wznowienie od bieżącego etapu (ponowne `prowadz` jest bezpieczne)
+        for cel, art in ((S.INCUBATOR, None), (S.EXPLORATION, None), (S.WORKING, True)):
+            if r.state is not S.WORKING and EARLY.get(r.state) is cel:
+                r = zapisz(advance(r, cel, artefakt_z_seeda(wpis, prawo, rzad, slownik) if art else None), r)
+                slad["etapy"].append(cel.name)
+        if not any(c.passed for c in wersja(r.preflight_checks)):
+            nowy, check = run_preflight(r, peers=repo.list(), negative_claims=negatywna_pamiec(repo))
+            r = zapisz(nowy, r)
+            if not check.passed:
+                slad.update(zatrzymanie="PREFLIGHT", problemy=[f"{i.code}:{i.field}" for i in check.issues])
+                return slad
         slad["etapy"].append("PREFLIGHT")
         svc = PraxisService(repo, dostawca(prawo, rzad, slownik, wpisy), RecenzentRdzenia(), _BezZgody())
-        bench = svc.benchmark(rekord_id); slad["etapy"].append("BENCHMARK")            # noqa: E702
-        rec = svc.review(rekord_id); slad["etapy"].append("RECENZJA")                   # noqa: E702
+        if not wersja(r.benchmark_results):
+            svc.benchmark(rekord_id)
+        slad["etapy"].append("BENCHMARK")
+        r = repo.get(rekord_id)
+        if not wersja(r.hostile_reviews):
+            svc.review(rekord_id)
+        slad["etapy"].append("RECENZJA")
     except ProtocolViolation as e:
         slad.update(zatrzymanie="ODMOWA_PROTOKOLU", blad=str(e))
         return slad
+    r = repo.get(rekord_id)
+    bench, rec = wersja(r.benchmark_results)[-1], wersja(r.hostile_reviews)[-1]
     w = odczytaj_werdykt(bench.result)
     slad["etapy"].append("CZEKA_NA_DECYZJE")
     slad.update(werdykt_benchmarku=w["werdykt"], zakres=w["zakres"], kontrprzyklad=w["kontrprzyklad"],
                 rekomendacja_recenzji=rec.recommendation.value, propozycja=propozycja_decyzji(w["werdykt"], wpis.get("werdykt_weryfikatora")),
-                stan_praxis=repo.get(rekord_id).effective_state.value)
+                stan_praxis=r.effective_state.value)
     return slad
 
 

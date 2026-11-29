@@ -107,6 +107,28 @@ def test_galezie_recenzenta(werdykt, cex, pamiec, rek):
         assert p["powod"] == "FALSIFIED"                 # obalenie ma pierwszeństwo przed redundancją
 
 
+def test_ponowne_prowadz_jest_idempotentne_i_wznawia_preflight(tmp_path):
+    """Ponowne `prowadz` nie dubluje benchmarków ani recenzji; po decyzji duplikatu niezaliczony preflight można powtórzyć."""
+    from matylda_praxis.adapters.sqlite import SQLiteArtifactRepository
+    from matylda_praxis.domain.models import HypothesisRecord
+    from matylda_rdzen.cykl_praxis import decyduj, prowadz, prowadz_magazyn
+    out = _cykl(tmp_path)
+    repo = SQLiteArtifactRepository(tmp_path / "praxis.sqlite3")
+    przed = {r.id: (len(r.benchmark_results), len(r.hostile_reviews)) for r in repo.list()}
+    drugi = prowadz_magazyn(tmp_path, "łączna", 3)
+    assert drugi["doszlo_do_decyzji"] == out["doszlo_do_decyzji"] and drugi["zatrzymania"] == {}
+    assert {r.id: (len(r.benchmark_results), len(r.hostile_reviews)) for r in repo.list()} == przed
+    s = next(x for x in out["slady"] if x["werdykt_benchmarku"] == "OBALONA")
+    wpis = next(w for w in out_wpisy(tmp_path) if f"{w['a']} ⇒ {w['b']}" == s["teza"])
+    kopia = HypothesisRecord.seed("duplikat")
+    repo.save(kopia, expected_revision=None)
+    assert prowadz(repo, kopia.id, wpis, "łączna", 3, "literaly", [wpis])["problemy"] == ["active_duplicate:claim"]
+    decyduj(str(tmp_path / "praxis.sqlite3"), s["praxis_id"], "REJECT", "t", "operator-testowy", "FALSIFIED", potwierdz=lambda r: True)
+    ponow = prowadz(repo, kopia.id, wpis, "łączna", 3, "literaly", [wpis])      # oryginał na cmentarzu → teraz negatywna pamięć
+    assert ponow["zatrzymanie"] == "PREFLIGHT" and any(p.startswith("negative_memory_match") for p in ponow["problemy"])
+    assert prowadz(repo, s["praxis_id"], wpis, "łączna", 3, "literaly", [wpis])["etapy"] == ["DECYZJA_ZAPISANA"]
+
+
 def out_wpisy(wyj):
     import json
     return json.loads((wyj / "przebudzenie.json").read_text(encoding="utf-8"))["wpisy"]
