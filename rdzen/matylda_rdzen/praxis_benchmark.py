@@ -147,7 +147,9 @@ def artefakt_z_seeda(wpis: dict, prawo: str, rzad=3, slownik: str = "literaly", 
         scope += f" [test poza zakresem: rząd={poza}] oraz {_zakres_opis(poza, len(sp.world))}"
         zal += ("Literały a·b=c czytane na nośniku {0,…,n−1}: w drugim zakresie to to samo zdanie o etykietach, "
                 "nie obraz izomorficzny tezy.",
-                "Drugi zakres jest próbką; brak kontrprzykładu w nim nie jest dowodem dla rzędu 4.")
+                ("Drugi zakres to WSZYSTKIE magmy rzędu 4 spełniające H (sprawdzenie wyczerpujące w rzędzie 4); "
+                 "brak kontrprzykładu nie jest dowodem dla rzędów ≥ 5." if poza == "4L" else
+                 "Drugi zakres jest próbką; brak kontrprzykładu w nim nie jest dowodem dla rzędu 4."))
         falsyf = f"Istnieje magma w W_H (rząd {rzad}) albo w W_H uniwersum {poza}, która spełnia A i nie spełnia B."
     return HypothesisArtifact(
         claim=f"{wpis['a']}{STRZALKA}{wpis['b']}",

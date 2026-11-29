@@ -181,6 +181,9 @@ def test_test_poza_zakresem_w_rzedzie_3(przebieg):
     repo = SQLiteArtifactRepository(wyj / "praxis.sqlite3")
     r = repo.get(out["slady"][0]["praxis_id"])
     assert "[test poza zakresem: rząd=4L]" in r.artifact.scope       # H z łącznością: pełny rząd 4
+    assert any("WSZYSTKIE magmy rzędu 4" in z for z in r.artifact.assumptions)     # nie „próbka” (uwaga Codex PR#22)
+    assert not any("próbką" in z for z in r.artifact.assumptions)
+    assert "próbka" not in r.hostile_reviews[-1].strongest_objection
     assert odczytaj_werdykt(r.benchmark_results[-1].result)["poza"]["rzad"] == "4L"
 
 
