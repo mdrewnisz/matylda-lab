@@ -1,6 +1,6 @@
 """Rozpoznawanie prawdziwości kandydatur w puli snu (dev; wyniki/ROZMIAR3_RECENZJA_PO.md §4).
 
-Sygnał symetrii (rząd 3): świat W_H to magmy spełniające równość H, więc jest zamknięty na izomorfizm (przenumerowanie elementów
+Sygnał symetrii (rząd 3; od 29.11 także uniwersum "4S" = U4 domknięte na izomorfizm, uniwersum4s.py): świat W_H to magmy spełniające równość H, więc jest zamknięty na izomorfizm (przenumerowanie elementów
 permutacją σ zbioru {0, 1, 2}). Pojęcia bazowe są niezmiennicze, literał a·b=c przechodzi w σa·σb=σc. Badacz zna tylko magmy
 widziane, ale jeśli zna m, to wie, że σ(m) też leży w świecie: obrazy znanych magm są „znane za darmo”. Analogicznie prawdziwa
 krawędź A ⇒ B daje prawdziwe σA ⇒ σB. To założenie strukturalne o klasie światów (równościowe), nie dostęp do świata.
@@ -32,12 +32,25 @@ def _obrazy():
     return np.stack(out)
 
 
-def orbita(magmy):
+def _uniwersum(nm: int):
+    """Rozpoznaje uniwersum zamknięte na izomorfizm po liczbie magm: (tablica obrazów J, permutacje).
+    Rząd 3: pełne M3. Rząd 4: tylko U4S (uniwersum4s, U4 domknięte na izomorfizm); U4 i 4T nie są zamknięte → ValueError."""
+    if nm == len(T):
+        return _obrazy(), PERMS
+    from . import uniwersum4s as u4s
+    if nm == len(u4s.wczytaj()):
+        return u4s.obrazy(), u4s.PERMS
+    raise ValueError("prz_sym wymaga uniwersum zamkniętego na izomorfizm: rząd 3 (pełne M3) albo \"4S\" (U4S); "
+                     "w rzędzie 4 (U4) użyj HeurystykaPrzyrostu(1)")
+
+
+def orbita(magmy, nm: int = len(T)):
     """Indeksy magm: znane i ich obrazy izomorficzne (bez powtórzeń, posortowane)."""
     m = np.asarray(magmy, dtype=np.int64)
     if len(m) == 0:
         return m
-    return np.unique(_obrazy()[:, m].ravel())
+    J, _ = _uniwersum(nm)
+    return np.unique(J[:, m].ravel())
 
 
 def sym_pojecie(nazwa, s):
@@ -48,8 +61,8 @@ def sym_pojecie(nazwa, s):
     return f"{s[a]}·{s[b]}={s[c]}"
 
 
-def sym_krawedzie(krawedzie):
-    return {(sym_pojecie(a, s), sym_pojecie(b, s)) for a, b in krawedzie for s in PERMS}
+def sym_krawedzie(krawedzie, perms=PERMS):
+    return {(sym_pojecie(a, s), sym_pojecie(b, s)) for a, b in krawedzie for s in perms}
 
 
 # ---------------------------------------------------------------- ramiona dev
@@ -73,12 +86,12 @@ class HeurystykaPrzyrostuSym:
 
     def ocen(self, kandydaci, ctx):
         p = ctx.pamiec
-        if len(next(iter(p.concepts.values()))) != len(T):
-            raise ValueError("prz_sym tylko w rzędzie 3 (pełne M3, zamknięte na izomorfizm); w rzędzie 4 użyj HeurystykaPrzyrostu(1)")
+        nm = len(next(iter(p.concepts.values())))
+        _, perms = _uniwersum(nm)               # ValueError poza uniwersami zamkniętymi na izomorfizm
         g = self._g.ocen(kandydaci, ctx)
-        zo = orbita(ctx.znane_magmy)
+        zo = orbita(ctx.znane_magmy, nm)
         E = porzadek_empiryczny(p.names, p.concepts, zo if self.ehat else ctx.znane_magmy, 1)
-        R, idx = closure(p.names, set(E) | (sym_krawedzie(p.prawdziwe) if self.sym_potw else set(p.prawdziwe)))
+        R, idx = closure(p.names, set(E) | (sym_krawedzie(p.prawdziwe, perms) if self.sym_potw else set(p.prawdziwe)))
         D = {(a, b) for a in p.names for b in p.names if a != b and R[idx[a], idx[b]]}
         _, TRh = klasy_i_redukcja(p.names, D)
         obal = np.array([bool((p.concepts[k.a][zo] & ~p.concepts[k.b][zo]).any()) for k in kandydaci]) if self.filtr \
@@ -106,7 +119,7 @@ class WyroczniaPrawdyTRh:
         sw, p = self._sw, ctx.pamiec
         W, c = sw.world, sw.concepts
         g = self._g.ocen(kandydaci, ctx)
-        zn = orbita(ctx.znane_magmy) if self.ehat_orb else ctx.znane_magmy
+        zn = orbita(ctx.znane_magmy, len(next(iter(p.concepts.values())))) if self.ehat_orb else ctx.znane_magmy
         E = porzadek_empiryczny(p.names, p.concepts, zn, 1)
         R, idx = closure(p.names, set(E) | set(p.prawdziwe))
         D = {(a, b) for a in p.names for b in p.names if a != b and R[idx[a], idx[b]]}

@@ -1,0 +1,451 @@
+{
+ "ziarno": 10202,
+ "rzad": "4S",
+ "ziarna_kwalifikacji": [
+  5190,
+  5199
+ ],
+ "min_wywolan_snu": 10,
+ "prawa": [
+  [
+   "L:((x*((z*y)*z))*x)=y",
+   48,
+   79,
+   0.385
+  ],
+  [
+   "L:((x*y)*((x*x)*x))=y",
+   42,
+   63,
+   0.429
+  ],
+  [
+   "L:(((y*x)*(y*x))*y)=y",
+   82,
+   98,
+   0.488
+  ],
+  [
+   "L:((z*(z*x))*(y*y))=(z*y)",
+   158,
+   82,
+   0.418
+  ],
+  [
+   "L:(z*(z*((z*z)*y)))=y",
+   66,
+   89,
+   0.359
+  ],
+  [
+   "L:((x*z)*(z*y))=(x*y)",
+   142,
+   76,
+   0.467
+  ],
+  [
+   "L:((x*(x*y))*x)=((z*z)*(y*x))",
+   1460,
+   84,
+   0.451
+  ],
+  [
+   "L:(x*(y*(y*y)))=(y*x)",
+   1344,
+   59,
+   0.398
+  ],
+  [
+   "L:(x*((z*x)*x))=((z*x)*x)",
+   4336,
+   86,
+   0.488
+  ],
+  [
+   "L:((x*z)*(x*z))=(((z*x)*z)*x)",
+   3896,
+   91,
+   0.465
+  ],
+  [
+   "L:((z*x)*z)=((z*(z*y))*x)",
+   918,
+   89,
+   0.433
+  ],
+  [
+   "L:((y*y)*(y*x))=(y*((y*z)*z))",
+   1236,
+   86,
+   0.456
+  ]
+ ],
+ "kandydaci": [
+  {
+   "H": "L:(((x*y)*y)*(z*y))=(x*z)",
+   "magmy": 156,
+   "TR": 76,
+   "jaccard": 0.306,
+   "pula_snu1": 1.0,
+   "med_wywolan_snu": 7.5,
+   "wazne": false
+  },
+  {
+   "H": "L:((x*((z*y)*z))*x)=y",
+   "magmy": 48,
+   "TR": 79,
+   "jaccard": 0.385,
+   "pula_snu1": 1.0,
+   "med_wywolan_snu": 14.0,
+   "wazne": true
+  },
+  {
+   "H": "L:(y*(z*(x*(z*x))))=((z*z)*y)",
+   "magmy": 1280,
+   "TR": 90,
+   "jaccard": 0.472,
+   "pula_snu1": 1.0,
+   "med_wywolan_snu": 5.5,
+   "wazne": false
+  },
+  {
+   "H": "L:((x*z)*(y*(y*y)))=(z*x)",
+   "magmy": 60,
+   "TR": 41,
+   "jaccard": 0.417,
+   "pula_snu1": 0.4,
+   "med_wywolan_snu": 0.0,
+   "wazne": false
+  },
+  {
+   "H": "L:((x*y)*((x*x)*x))=y",
+   "magmy": 42,
+   "TR": 63,
+   "jaccard": 0.429,
+   "pula_snu1": 0.9,
+   "med_wywolan_snu": 14.0,
+   "wazne": true
+  },
+  {
+   "H": "L:(y*((y*y)*(z*y)))=z",
+   "magmy": 40,
+   "TR": 58,
+   "jaccard": 0.25,
+   "pula_snu1": 0.2,
+   "med_wywolan_snu": 0.0,
+   "wazne": false
+  },
+  {
+   "H": "L:(((y*x)*(y*x))*y)=y",
+   "magmy": 82,
+   "TR": 98,
+   "jaccard": 0.488,
+   "pula_snu1": 1.0,
+   "med_wywolan_snu": 20.5,
+   "wazne": true
+  },
+  {
+   "H": "L:((z*(z*x))*(y*y))=(z*y)",
+   "magmy": 158,
+   "TR": 82,
+   "jaccard": 0.418,
+   "pula_snu1": 1.0,
+   "med_wywolan_snu": 30.0,
+   "wazne": true
+  },
+  {
+   "H": "L:(z*(z*((z*z)*y)))=y",
+   "magmy": 66,
+   "TR": 89,
+   "jaccard": 0.359,
+   "pula_snu1": 1.0,
+   "med_wywolan_snu": 16.0,
+   "wazne": true
+  },
+  {
+   "H": "L:((x*z)*(z*y))=(x*y)",
+   "magmy": 142,
+   "TR": 76,
+   "jaccard": 0.467,
+   "pula_snu1": 1.0,
+   "med_wywolan_snu": 15.5,
+   "wazne": true
+  },
+  {
+   "H": "L:((x*(x*y))*x)=((z*z)*(y*x))",
+   "magmy": 1460,
+   "TR": 84,
+   "jaccard": 0.451,
+   "pula_snu1": 1.0,
+   "med_wywolan_snu": 14.0,
+   "wazne": true
+  },
+  {
+   "H": "L:(x*((z*z)*(z*z)))=x",
+   "magmy": 412,
+   "TR": 93,
+   "jaccard": 0.359,
+   "pula_snu1": 1.0,
+   "med_wywolan_snu": 9.5,
+   "wazne": false
+  },
+  {
+   "H": "L:(x*(y*(y*y)))=(y*x)",
+   "magmy": 1344,
+   "TR": 59,
+   "jaccard": 0.398,
+   "pula_snu1": 1.0,
+   "med_wywolan_snu": 18.5,
+   "wazne": true
+  },
+  {
+   "H": "L:(x*((z*x)*x))=((z*x)*x)",
+   "magmy": 4336,
+   "TR": 86,
+   "jaccard": 0.488,
+   "pula_snu1": 1.0,
+   "med_wywolan_snu": 24.5,
+   "wazne": true
+  },
+  {
+   "H": "L:((x*z)*(x*z))=(((z*x)*z)*x)",
+   "magmy": 3896,
+   "TR": 91,
+   "jaccard": 0.465,
+   "pula_snu1": 1.0,
+   "med_wywolan_snu": 21.0,
+   "wazne": true
+  },
+  {
+   "H": "L:((z*x)*z)=((z*(z*y))*x)",
+   "magmy": 918,
+   "TR": 89,
+   "jaccard": 0.433,
+   "pula_snu1": 1.0,
+   "med_wywolan_snu": 13.0,
+   "wazne": true
+  },
+  {
+   "H": "L:((z*(x*x))*y)=(y*(y*y))",
+   "magmy": 1216,
+   "TR": 79,
+   "jaccard": 0.466,
+   "pula_snu1": 0.9,
+   "med_wywolan_snu": 4.5,
+   "wazne": false
+  },
+  {
+   "H": "L:((y*y)*(y*x))=(y*((y*z)*z))",
+   "magmy": 1236,
+   "TR": 86,
+   "jaccard": 0.456,
+   "pula_snu1": 1.0,
+   "med_wywolan_snu": 17.5,
+   "wazne": true
+  },
+  {
+   "H": "L:((z*(z*z))*x)=(x*(z*z))",
+   "magmy": 2164,
+   "TR": 87,
+   "jaccard": 0.457,
+   "pula_snu1": 1.0,
+   "med_wywolan_snu": 16.0,
+   "wazne": true
+  },
+  {
+   "H": "L:(y*(z*(x*x)))=((z*z)*y)",
+   "magmy": 580,
+   "TR": 78,
+   "jaccard": 0.445,
+   "pula_snu1": 1.0,
+   "med_wywolan_snu": 6.0,
+   "wazne": false
+  },
+  {
+   "H": "L:((z*((z*z)*x))*x)=z",
+   "magmy": 72,
+   "TR": 89,
+   "jaccard": 0.333,
+   "pula_snu1": 1.0,
+   "med_wywolan_snu": 17.5,
+   "wazne": true
+  },
+  {
+   "H": "L:(x*(((z*y)*x)*y))=(x*y)",
+   "magmy": 342,
+   "TR": 92,
+   "jaccard": 0.457,
+   "pula_snu1": 1.0,
+   "med_wywolan_snu": 38.5,
+   "wazne": true
+  },
+  {
+   "H": "L:((y*y)*(z*y))=(y*(y*z))",
+   "magmy": 2472,
+   "TR": 83,
+   "jaccard": 0.468,
+   "pula_snu1": 1.0,
+   "med_wywolan_snu": 25.5,
+   "wazne": true
+  },
+  {
+   "H": "L:(y*((y*x)*x))=y",
+   "magmy": 128,
+   "TR": 38,
+   "jaccard": 0.452,
+   "pula_snu1": 1.0,
+   "med_wywolan_snu": 5.5,
+   "wazne": false
+  },
+  {
+   "H": "L:(z*(y*((z*y)*x)))=x",
+   "magmy": 24,
+   "TR": 67,
+   "jaccard": 0.364,
+   "pula_snu1": 0.1,
+   "med_wywolan_snu": 0.0,
+   "wazne": false
+  },
+  {
+   "H": "L:((z*z)*x)=(x*((x*z)*(z*y)))",
+   "magmy": 1172,
+   "TR": 81,
+   "jaccard": 0.478,
+   "pula_snu1": 1.0,
+   "med_wywolan_snu": 5.0,
+   "wazne": false
+  },
+  {
+   "H": "L:((y*z)*(x*(x*z)))=y",
+   "magmy": 40,
+   "TR": 45,
+   "jaccard": 0.417,
+   "pula_snu1": 0.1,
+   "med_wywolan_snu": 0.0,
+   "wazne": false
+  },
+  {
+   "H": "L:(x*((x*(x*x))*z))=((z*x)*x)",
+   "magmy": 3568,
+   "TR": 93,
+   "jaccard": 0.406,
+   "pula_snu1": 1.0,
+   "med_wywolan_snu": 25.5,
+   "wazne": true
+  },
+  {
+   "H": "L:(((y*x)*x)*(x*y))=x",
+   "magmy": 40,
+   "TR": 42,
+   "jaccard": 0.381,
+   "pula_snu1": 1.0,
+   "med_wywolan_snu": 2.0,
+   "wazne": false
+  },
+  {
+   "H": "L:(x*(y*y))=(y*((y*y)*x))",
+   "magmy": 1590,
+   "TR": 90,
+   "jaccard": 0.435,
+   "pula_snu1": 1.0,
+   "med_wywolan_snu": 24.5,
+   "wazne": true
+  },
+  {
+   "H": "L:((x*x)*x)=(x*((z*z)*x))",
+   "magmy": 1930,
+   "TR": 86,
+   "jaccard": 0.486,
+   "pula_snu1": 1.0,
+   "med_wywolan_snu": 8.0,
+   "wazne": false
+  },
+  {
+   "H": "L:((y*y)*(x*(y*y)))=x",
+   "magmy": 150,
+   "TR": 86,
+   "jaccard": 0.447,
+   "pula_snu1": 1.0,
+   "med_wywolan_snu": 15.0,
+   "wazne": true
+  },
+  {
+   "H": "L:(((x*y)*y)*x)=(x*(x*(z*y)))",
+   "magmy": 836,
+   "TR": 81,
+   "jaccard": 0.448,
+   "pula_snu1": 1.0,
+   "med_wywolan_snu": 5.0,
+   "wazne": false
+  },
+  {
+   "H": "L:((y*x)*(x*(z*z)))=z",
+   "magmy": 26,
+   "TR": 68,
+   "jaccard": 0.19,
+   "pula_snu1": 0.9,
+   "med_wywolan_snu": 20.0,
+   "wazne": true
+  },
+  {
+   "H": "L:(((x*z)*x)*z)=z",
+   "magmy": 32,
+   "TR": 67,
+   "jaccard": 0.25,
+   "pula_snu1": 0.9,
+   "med_wywolan_snu": 17.5,
+   "wazne": true
+  },
+  {
+   "H": "L:((x*((y*y)*z))*y)=(x*z)",
+   "magmy": 60,
+   "TR": 66,
+   "jaccard": 0.429,
+   "pula_snu1": 0.8,
+   "med_wywolan_snu": 1.0,
+   "wazne": false
+  },
+  {
+   "H": "L:(z*(z*(z*x)))=z",
+   "magmy": 200,
+   "TR": 39,
+   "jaccard": 0.464,
+   "pula_snu1": 0.8,
+   "med_wywolan_snu": 4.5,
+   "wazne": false
+  },
+  {
+   "H": "L:((((y*z)*x)*y)*z)=(z*x)",
+   "magmy": 36,
+   "TR": 52,
+   "jaccard": 0.36,
+   "pula_snu1": 0.1,
+   "med_wywolan_snu": 0.0,
+   "wazne": false
+  },
+  {
+   "H": "L:(z*(((x*x)*x)*x))=z",
+   "magmy": 64,
+   "TR": 82,
+   "jaccard": 0.444,
+   "pula_snu1": 1.0,
+   "med_wywolan_snu": 5.5,
+   "wazne": false
+  },
+  {
+   "H": "L:(x*((x*(x*y))*y))=((y*y)*x)",
+   "magmy": 3184,
+   "TR": 98,
+   "jaccard": 0.361,
+   "pula_snu1": 1.0,
+   "med_wywolan_snu": 31.5,
+   "wazne": true
+  }
+ ],
+ "odrzucenia": {
+  "jaccard_lub_nadzbior": 1512,
+  "na_liscie": 30,
+  "rozmiar": 510
+ },
+ "n_zakazanych": 549
+}
