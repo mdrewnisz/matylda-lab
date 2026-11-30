@@ -1,6 +1,6 @@
 # Pilot etapu 3b: poprawiony format zadań, nowe ziarna (plan zamrażany przed przebiegiem)
 
-Status: projekt do recenzji przed (osobny agent) → poprawki → zamrożenie = commit z hashem runnera w §6.
+Status: recenzja przed (osobny agent, 30.11): GOTOWE PO POPRAWKACH → poprawki 1–9 wprowadzone (§5) → ZAMROŻONY (hash w §6).
 Decyzja Michała 30.11.2026 („ruszaj” na propozycję z raportu `wyniki/ETAP3_PILOT_2026-11-30.md` §6):
 wprowadzić 8 poprawek i powtórzyć pilot na świeżych ziarnach pilotowych; koszt ok. 2–4 USD w ramach
 zgody na kilka dolarów, twardy limit 5 USD (rejestr kosztów 1b liczony osobno od pilota 1).
@@ -48,33 +48,59 @@ wywołaniem, którego pesymistyczny koszt przekroczyłby limit; przerwanie zosta
 (kolejność rodzina → ramię), więc wycinek Sonnet może zostać ucięty – wtedy raportujemy to wprost.
 Przebieg: `python -m lmm_bench.etap3 pomiar` (4 epizody B1; wchodzą do pilota), potem `generuj --limit 5`
 do katalogu `wyniki/etap3_pilot1b` (osobny rejestr `koszty.jsonl`). Jeśli prognoza po pomiarze > 5 USD,
-nie zmieniamy runnera – ucina budżet.
+nie zmieniamy runnera – ucina budżet. Pesymistyczny check (pełne max_tokens wyjścia): dla Haiku najgorsze
+wywołanie ≈ 0,013 USD, dla Sonneta ≈ 0,25–0,32 USD, więc cięcie Sonneta nastąpi przy ok. 4,7 USD wydanych.
+Ocena w chmurze: `python narzedzia/ocen_etap3_rownolegle.py 4 etap3_pilot1b PILOT_ETAP3B.md` – ta sama
+`etap3.oceniaj` na pojedynczych epizodach, 4 procesy; NPH-1 w D2 z limitem 1800 s na epizod, więc
+najgorszy przypadek ≈ 130 × 0,5 h / 4 ≈ 16 h (w pilocie 1 typowo minuty, 2 epizody po kilka godzin).
 
-## 4. Odczyt (opisowy, bez testów istotności)
+## 4. Odczyt (opisowy, bez testów istotności; zaimplementowane w `etap3.aneks_d1p_N` i `podsumuj`)
 
-- Osiągalność wariantu N (cel 2): odsetek zgłoszonych pojęć spoza ETP na ramię. Jeśli we WSZYSTKICH
-  ramionach Haiku < 10% pojęć spoza ETP, wariant N pozostaje niemierzalny dla tego proxy = WYNIK NEGATYWNY
-  dla formatu D1'; wtedy aneksu z liczbą par nie proponujemy, tylko decyzję o przedefiniowaniu H1.
-- Liczba par do aneksu (cel 1): sd różnic B1 − A w wariancie N, Haiku. Para = rodzina; różnica rodziny =
-  średnia z 3 kolejności (n = 10). n = ⌈((z₀,₉₇₅ + z₀,₈) · sd_górne / 2)²⌉, sd_górne = górna granica 95%
-  przedziału sd (`etap3.liczba_par`). Obok: sd na 30 parach (rodzina × kolejność) jako górne oszacowanie.
-  Jeśli sd = 0 (podłoga), liczby nie podajemy. Sonnet tylko jako kontrola rzędu wielkości.
-- Efekt kolejności: średnia B1 − A w pozycjach 0–4 vs 5–9 (pamięć) i wariancja między kolejnościami
-  tej samej rodziny; opisowo.
+- Osiągalność wariantu N (cel 2), Haiku, na ramię: odsetek epizodów z ≥ 1 pojęciem zaliczonym w wariancie N
+  oraz odsetek epizodów z NPH*_N > 0; obok odsetek pojęć spoza ETP (mianownik: unikalne parsowalne pojęcia).
+  Jeśli we WSZYSTKICH ramionach Haiku odsetek epizodów z NPH*_N > 0 jest < 20%, wariant N pozostaje
+  praktycznie niemierzalny dla tego proxy = WYNIK NEGATYWNY dla formatu D1' → zamiast aneksu decyzja
+  o przedefiniowaniu H1.
+- Liczba par do aneksu (cel 1): różnice B1 − A w wariancie N, Haiku, para = (kolejność, rodzina), 30 par.
+  GŁÓWNE: sd pojedynczej kolejności (sd z 30 par), bo w teście każda rodzina wystąpi w jednej kolejności;
+  przedział i liczba par z df = liczba rodzin − 1 = 9 (klastry rodzin, konserwatywnie):
+  n = ⌈((z₀,₉₇₅ + z₀,₈) · sd_górne / 2)²⌉ (`etap3.liczba_par`). Obok jako DOLNE oszacowanie: sd średnich
+  rodzin z 3 kolejności. Reguła podłogi: jeśli > 50% par ma obie wartości 0 (albo sd = 0), liczby par
+  nie podajemy. Sonnet tylko jako kontrola rzędu wielkości.
+- Efekt kolejności: średnia B1 − A w pozycjach 0–4 vs 5–9 (pamięć); opisowo.
 - Format: > 20% rund bez JSON (osobno max_tokens, odmowy, zwykłe) w jakimkolwiek ramieniu = WYNIK
   NEGATYWNY dla formatu. Odmowy: wyniki z odmowami i bez.
-- D2: generalizacja (metryka kontrastu), błędy współczynników spoza zakresu, liczba przyjętych praw;
-  NPH-1 obok z liczbą „niepoliczonych”.
+- D2: generalizacja (metryka kontrastu), liczba odrzuconych współczynników spoza zakresu, liczba przyjętych
+  praw; NPH-1 obok z liczbą „niepoliczonych”.
+- Kontrole C_N, E_N, R0_N liczone na puli wariantu N BEZ praw o głębokości 5 (model nie może ich zgłosić);
+  dlatego nieporównywalne z kontrolami *_N pilota 1.
 - Precyzja jak w pilocie 1 (§4 `PILOT_ETAP3.md`).
 - B1 ≈ A przy niskim błędzie formatu = sygnał (HIPOTEZA), nie wynik; test właściwy rozstrzyga.
 - Ziarna zużyte po pilocie 1b: D1' 2150–2169, D2 2290–2309 (także nieużyte z powodu budżetu).
+- Uwaga do testu właściwego: przykład prawa w prompcie D1' (`(((x*x)*(x*y))*y)*z = y`) nie jest
+  pojęciem ok_new w rodzinach pilota; przed testem trzeba to sprawdzić także na ziarnach testu.
 
-## 5. Recenzja przed
+## 5. Recenzja przed (30.11, osobny agent)
 
-(do uzupełnienia po recenzji)
+Werdykt: GOTOWE PO POPRAWKACH. Potwierdzone: prompt mówi prawdę (wszystkie 1476 praw ≤ 4 działań w ETP,
+≥ 5 działań poza ETP z konstrukcji), `d1prime.score(variant_N=True)` zalicza takie pojęcia, brak wycieku H
+i tabel testowych, zakres współczynników zgodny z generatorem (prawdziwe współczynniki 2290–2309 przechodzą),
+permutacje, pamięć i nazwy epizodów pomiaru zgodne z `generuj`, prognoza 3,6–4,1 USD.
+Poprawione: (1) przykład w prompcie był ważnym pojęciem we wszystkich parach (darmowe pojęcie) → przykład
+z 5 działaniami, który nie jest ok_new w rodzinach 2150–2169, plus zdanie, że przykład nie jest pojęciem
+(test); (2) NPH w procesie: wyjątek w procesie potomnym wieszał `q.get()`, a `kill` osieracał twee → wynik
+z etykietą, `get(timeout)`, własna grupa procesów i `killpg` (test); (3) `BladTrwaly` zostawiał `.w_toku`
+(fałszywy restart po naprawie klucza) i kolejność zapisu błędu → poprawione (test); (4) hash planu: dokładnie
+jeden wiersz tabeli (test); (5) reguła odczytu była antykonserwatywna (średnia z 3 kolejności) → główne sd
+pojedynczej kolejności z df = 9, średnie rodzin jako dolne oszacowanie (`aneks_d1p_N`, test); (6) kryterium
+osiągalności z mianownikiem i progiem 20% epizodów z NPH*_N > 0, reguła podłogi; (7) `enumerate` z leniwym
+buforem (bez pełnego skanu przy dużym offsecie); (8) kontrole *_N bez praw o głębokości 5; (9) ocena
+równoległa i szacunek czasu, próg cięcia Sonneta.
+
+
 
 ## 6. Hash runnera (SHA256, sprawdzany przez runner przed startem)
 
 | Plik | SHA256 |
 |---|---|
-| lmm_bench/etap3.py | (do wpisania przy zamrożeniu) |
+| lmm_bench/etap3.py | 29f73bc0e147eaf3025fe2e30685f34c26dddb4c866413b5490fbd17bac8f930 |

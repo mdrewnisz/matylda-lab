@@ -219,6 +219,7 @@ def test_blad_trwaly_przerywa_bez_zapisu_bledu(tmp_path):
     cfg = [{"model": "claude-haiku-5-5", "arms": ["A"], "d1p_pairs": [], "d2_seeds": [2293]}]
     st = etap3.generuj(cfg, tmp_path, 1.0, model_factory=fab)
     assert "trwały" in st["przerwane"] and not list(tmp_path.glob("*.bledy.json"))
+    assert not list(tmp_path.glob("*.w_toku"))      # po naprawie klucza brak fałszywego „restartu”
 
 
 def test_bledy_z_rzedu_przerywaja(tmp_path):
@@ -321,3 +322,49 @@ def test_podsumuj_pomija_brakujace_nph():
             dict(base, arm="B1", seed=1, generalizacja=1.0, nph_hi=None)]
     p = etap3.podsumuj(rows)
     assert p["m|D2|B1-A|generalizacja"]["n_par"] == 1 and p["m|D2|B1-A|nph_hi"]["n_par"] == 0
+
+
+def test_przyklad_z_promptu_nie_jest_pojeciem():
+    from lmm_bench.terms import parse_law
+    from lmm_bench import etp
+    law = parse_law(etap3.PRZYKLAD_N)
+    assert not etp.in_etp(law) and etap3._liczba_dzialan(law[0]) + etap3._liczba_dzialan(law[1]) == 5
+    for f in range(2150, 2170, 2):
+        v = d1prime.check_concept(law, d1prime.make_family(f), d1prime.make_family(f + 1))
+        assert not v.ok_new
+
+
+def test_nph_blad_w_procesie_nie_wisi(monkeypatch):
+    from lmm_bench import zamrozenie
+    from lmm_bench.terms import parse_law
+    def zle(acc):
+        raise ValueError("twee padło")
+    monkeypatch.setattr(zamrozenie, "nph_zamrozone", zle)
+    fam = d2.make_family(2272, wersja=2)
+    with pytest.raises(RuntimeError, match="twee padło"):
+        etap3._d2_score_z_limitem(fam, list(fam.coefs), [parse_law("(x*x)*(y*z) = (x*y)*(x*z)")], limit_s=60)
+
+
+def test_hash_z_planu_dokladnie_jeden(tmp_path):
+    p = tmp_path / "plan.md"
+    h = "a" * 64
+    p.write_text(f"tekst etap3.py {'b' * 64}\n| lmm_bench/etap3.py | {h} |\n")
+    assert etap3.hash_z_planu(p) == h
+    p.write_text(f"| lmm_bench/etap3.py | {h} |\n| lmm_bench/etap3.py | {h} |\n")
+    with pytest.raises(etap3.NaruszenieIntegralnosci):
+        etap3.hash_z_planu(p)
+
+
+def test_aneks_N_i_podloga():
+    def row(arm, perm, f, n, poz):
+        return {"model": "claude-haiku-5-5", "class": "D1'", "arm": arm, "perm": perm, "seed_F": f, "pozycja": poz,
+                "pojecia_spoza_etp": 1, "pojecia_unikalne": 2,
+                "N": {"nph_star_reguly": n, "pojecia_zaliczone": int(n > 0)}}
+    rows = []
+    for perm in range(3):
+        for i, f in enumerate(range(2150, 2170, 2)):
+            rows += [row("A", perm, f, i % 2, i), row("B1", perm, f, (i + perm) % 4, i)]
+    a = etap3.aneks_d1p_N(rows)
+    assert a["n_par"] == 30 and a["n_rodzin"] == 10 and a["liczba_par"]["n_par"] >= a["liczba_par_dolna"]["n_par"]
+    zera = [dict(r, N={"nph_star_reguly": 0, "pojecia_zaliczone": 0}) for r in rows]
+    assert etap3.aneks_d1p_N(zera)["liczba_par"] is None

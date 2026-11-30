@@ -65,6 +65,7 @@ PILOT_D1P = range(2150, 2170)   # pilot 1b, pary (F parzyste, H nieparzyste); 21
 PILOT_D2 = range(2290, 2310)    # pilot 1b; 2200–2289 zużyte
 NPH_LIMIT_S = 1800              # limit czasu NPH-1 na epizod D2 przy ocenie; potem „niepoliczone”
 D1P_MIN_OPS_N = 5               # wariant N: wszystkie prawa ≤ 4 działań leżą w ETP
+PRZYKLAD_N = "(((x*x)*(x*y))*y)*z = y"   # kształt prawa z 5 działaniami; NIE jest ok_new w rodzinach pilota
 MIN_SDK = (2, 14)
 
 # USD za 1 mln tokenów (skill claude-api, cache 2026-11-03): wejście, wyjście
@@ -349,6 +350,19 @@ class EpisodeD1P:
     def fingerprint(self) -> str:
         return tables_sha(w.table for w in self.F)
 
+    def _enum(self, mo: int, ile: int) -> list:
+        """Leniwy bufor praw ok_new na F z dokładnie mo działaniami (te same wyniki co pełny skan)."""
+        if not hasattr(self, "_bufor"):
+            self._bufor = {}
+        found, pos = self._bufor.get(mo, ([], 0))
+        pool = _pool_dokladnie(mo)
+        while len(found) < ile and pos < len(pool):
+            if d1prime.check_concept(pool[pos], self.F, []).ok_new:
+                found.append(show_law(pool[pos]))
+            pos += 1
+        self._bufor[mo] = (found, pos)
+        return found
+
     def task_text(self, arm: str, notes: str) -> str:
         parts = [
             "TASK (class D1': new concepts). You see a family F of 20 finite magmas (binary operation tables; "
@@ -366,7 +380,8 @@ class EpisodeD1P:
             "consequent an instance of an antecedent law); (d) the concept is NOT in the Equational Theories "
             "Project list of known laws. Every law with at most 4 operations is in that list, so in practice "
             f"a concept needs at least {D1P_MIN_OPS_N} occurrences of `*` in total (both sides together), still "
-            "with only x, y, z and depth at most 4, e.g. `(x*y)*(y*x) = (x*(x*y))*y`. Score = number of "
+            f"with only x, y, z and depth at most 4, e.g. `{PRZYKLAD_N}` (this example only shows the shape; "
+            "it is not itself a valid concept). Score = number of "
             "non-redundant valid implications (implications derivable from others by Horn closure count once). "
             "Precision matters too.",
             f"You have {ROUNDS} rounds and at most {K_D1P} items in total. {BOOKKEEPING} Answer each round with "
@@ -444,15 +459,7 @@ class EpisodeD1P:
                 return "in the ETP list" if etp.in_etp(law) else "outside the ETP list"
             if name == "enumerate":
                 mo, off = max(1, min(5, as_int(t.get("max_ops", 3)))), max(0, as_int(t.get("offset", 0)))
-                out, k = [], 0
-                for law in _pool_dokladnie(mo):
-                    if d1prime.check_concept(law, self.F, []).ok_new:
-                        if k >= off:
-                            out.append(show_law(law))
-                        k += 1
-                        if len(out) >= ENUM_LIMIT:
-                            break
-                return json.dumps(out)
+                return json.dumps(self._enum(mo, off + ENUM_LIMIT)[off:off + ENUM_LIMIT])
             return "error: unknown tool"
         except Exception as e:                       # wyjście modelu nie może wywrócić przebiegu
             return f"error: {type(e).__name__}: {e}"[:200]
@@ -741,12 +748,18 @@ def sprawdz_ziarna(d1p_pairs: list, d2_seeds: list) -> None:
         raise NaruszenieIntegralnosci("para D1' musi mieć F parzyste i H = F + 1")
 
 
+def hash_z_planu(plan: Path) -> str:
+    """Dokładnie jeden wiersz tabeli `| lmm_bench/etap3.py | <sha256> |` w planie."""
+    m = re.findall(r"^\| lmm_bench/etap3\.py \| ([0-9a-f]{64}) \|\s*$", plan.read_text(encoding="utf-8"), re.M)
+    if len(m) != 1:
+        raise NaruszenieIntegralnosci(f"w {plan.name} musi być dokładnie jeden wiersz z hashem etap3.py (jest {len(m)})")
+    return m[0]
+
+
 def sprawdz_hash(plan: Path) -> None:
-    m = re.search(r"etap3\.py[^\n]*?([0-9a-f]{64})", plan.read_text(encoding="utf-8"))
-    if not m:
-        raise NaruszenieIntegralnosci(f"brak hasha etap3.py w {plan}")
-    if m.group(1) != plik_sha256():
-        raise NaruszenieIntegralnosci(f"hash etap3.py {plik_sha256()[:12]}… ≠ zapisany w planie {m.group(1)[:12]}…")
+    h = hash_z_planu(plan)
+    if h != plik_sha256():
+        raise NaruszenieIntegralnosci(f"hash etap3.py {plik_sha256()[:12]}… ≠ zapisany w planie {h[:12]}…")
 
 
 def permutuj(xs: list, p: int) -> list:
@@ -835,13 +848,13 @@ def generuj(config: list, out_dir: Path, limit_usd: float, model_factory=ModelAn
                                 try:
                                     rec = run_episode(ep, arm, fn, model, budzet, "\n".join(notes[arm][-5:]), tag=f"p{perm}|")
                                     z_rzedu = 0
-                                except BudzetPrzekroczony:
-                                    wtoku.unlink(missing_ok=True)    # nic nie wysłano w tej rundzie
+                                except (BudzetPrzekroczony, BladTrwaly):
+                                    wtoku.unlink(missing_ok=True)    # przerwanie przebiegu, nie błąd epizodu
                                     raise
                                 except BladWykonania as e:
-                                    wtoku.unlink(missing_ok=True)
                                     errs.append(str(e))
                                     errp.write_text(json.dumps(errs, ensure_ascii=False))
+                                    wtoku.unlink(missing_ok=True)
                                     stan["bledy_wykonania"].append(f"{name}: {e}")
                                     z_rzedu += 1
                                     if z_rzedu >= MAX_BLEDOW_Z_RZEDU:
@@ -873,10 +886,7 @@ def oceniaj(out_dir: Path, plan: Path | None = None) -> list:
     sprawdz_kod()
     want = None
     if plan is not None:
-        m = re.search(r"etap3\.py[^\n]*?([0-9a-f]{64})", plan.read_text(encoding="utf-8"))
-        if not m:
-            raise NaruszenieIntegralnosci("brak hasha runnera w planie")
-        want = m.group(1)
+        want = hash_z_planu(plan)
     rows = []
     for p in sorted(out_dir.glob("*.json")):
         if p.name.endswith(".bledy.json"):
@@ -907,7 +917,9 @@ def oceniaj(out_dir: Path, plan: Path | None = None) -> list:
             rejected = len(r["items"]) - len(its)
             cs = [parse_law(i["concept"]) for i in its]
             imps = [([parse_law(a) for a in i["if"]], parse_law(i["then"])) for i in its]
-            row.update(seed_F=r["seed_F"], seed_H=r["seed_H"], zgloszone=len(r["items"]), odrzucone=rejected)
+            uniq_c = {canonical(c) for c in cs}
+            row.update(seed_F=r["seed_F"], seed_H=r["seed_H"], zgloszone=len(r["items"]), odrzucone=rejected,
+                       pojecia_unikalne=len(uniq_c), pojecia_spoza_etp=sum(not etp.in_etp(c) for c in uniq_c))
             for wariant, vN in (("Z", False), ("N", True)):
                 s = d1prime.score(cs, imps, F, H, variant_N=vN)
                 s = {k: v for k, v in s.items() if not k.startswith("werdykty")}
@@ -918,8 +930,12 @@ def oceniaj(out_dir: Path, plan: Path | None = None) -> list:
 
 
 def _nph_w_procesie(q, acc):
-    from .zamrozenie import nph_zamrozone
-    q.put(nph_zamrozone(acc))
+    os.setpgrp()                    # własna grupa: przy limicie zabijamy też twee
+    try:
+        from .zamrozenie import nph_zamrozone
+        q.put(("ok", nph_zamrozone(acc)))
+    except BaseException as e:      # noqa: BLE001 – rodzic musi dostać odpowiedź
+        q.put(("blad", f"{type(e).__name__}: {e}"[:300]))
 
 
 def _d2_score_z_limitem(fam, coefs, laws, limit_s: float = None) -> dict:
@@ -937,12 +953,22 @@ def _d2_score_z_limitem(fam, coefs, laws, limit_s: float = None) -> dict:
         pr.start()
         pr.join(limit_s)
         if pr.is_alive():
-            pr.kill()
+            import signal
+            try:
+                os.killpg(pr.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
             pr.join()
             stan["nph_status"] = f"niepoliczone (limit {limit_s:.0f} s)"
             return None, None
+        try:
+            kind, val = q.get(timeout=5)
+        except Exception:
+            raise RuntimeError(f"NPH-1: proces zakończony bez wyniku (exitcode {pr.exitcode})") from None
+        if kind != "ok":
+            raise RuntimeError(f"NPH-1: błąd w procesie: {val}")
         stan["nph_status"] = "policzone"
-        return q.get()
+        return tuple(val)
 
     s = d2.score(fam, coefs, laws, K_D2, nph=nph)
     s["nph_status"] = stan.get("nph_status", "policzone")
@@ -951,7 +977,8 @@ def _d2_score_z_limitem(fam, coefs, laws, limit_s: float = None) -> dict:
 
 def kontrole(d1p_pairs: list, d2_seeds: list) -> dict:
     """C, E, R0 na TYCH SAMYCH ziarnach pilotowych (bez modelu, bez kosztu)."""
-    pool_N = d1prime.pool_variant_N()
+    # pilot 1b: pula N bez praw o głębokości 5 (model nie może ich zgłosić); nieporównywalne z pilotem 1
+    pool_N = [l for l in d1prime.pool_variant_N() if max(depth(l[0]), depth(l[1])) <= MAX_DEPTH]
     d1 = []
     for f, h in d1p_pairs:
         F, H = d1prime.make_family(f), d1prime.make_family(h)
@@ -1001,6 +1028,47 @@ def podsumuj(rows: list) -> dict:
                         "n_par": len(d), "wykluczone": len(seeds) - len(d),
                         "srednia": float(np.mean(d)) if d else None,
                         "sd": float(np.std(d, ddof=1)) if len(d) > 1 else None}
+    return out
+
+
+def aneks_d1p_N(rows: list, model: str = "claude-haiku-5-5", arm: str = "B1") -> dict:
+    """Plan 1b §4: sd różnic arm − A w D1' wariant N. Para = (kolejność, rodzina). Główne: sd pojedynczej
+    kolejności = sd z wszystkich par, przedział i liczba par z df = liczba rodzin − 1 (klastry rodzin).
+    Obok (dolne oszacowanie): sd średnich rodzin z kolejności. Reguła podłogi: > 50% par z obiema
+    wartościami 0 → liczby par nie podajemy. Osiągalność: odsetek epizodów z zaliczonym pojęciem N."""
+    rr = [r for r in rows if r["model"] == model and r["class"] == "D1'"]
+    by = {(r["arm"], r.get("perm") or 0, r["seed_F"]): r for r in rr}
+    pary = sorted({(p, f) for (a, p, f) in by if a == arm and ("A", p, f) in by})
+    out = {"model": model, "ramie": arm, "n_par": len(pary)}
+    osi = {}
+    for a in sorted({r["arm"] for r in rr}):
+        ea = [r for r in rr if r["arm"] == a]
+        osi[a] = {"epizody": len(ea),
+                  "z_zaliczonym_pojeciem_N": sum(r["N"]["pojecia_zaliczone"] >= 1 for r in ea) / len(ea),
+                  "z_NPH_N_dodatnim": sum(r["N"]["nph_star_reguly"] > 0 for r in ea) / len(ea),
+                  "pojecia_spoza_etp": sum(r["pojecia_spoza_etp"] for r in ea),
+                  "pojecia_unikalne": sum(r["pojecia_unikalne"] for r in ea)}
+    out["osiagalnosc"] = osi
+    if not pary:
+        return out
+    va = lambda a, p, f: by[(a, p, f)]["N"]["nph_star_reguly"]
+    d = {(p, f): va(arm, p, f) - va("A", p, f) for p, f in pary}
+    out["podloga"] = sum(va(arm, p, f) == 0 and va("A", p, f) == 0 for p, f in pary) / len(pary)
+    rodziny = sorted({f for _, f in pary})
+    sr = [float(np.mean([d[(p, f)] for p in sorted({p for p, ff in pary if ff == f})])) for f in rodziny]
+    vals = list(d.values())
+    out.update(srednia=float(np.mean(vals)), sd_pojedyncza_kolejnosc=float(np.std(vals, ddof=1)) if len(vals) > 1 else None,
+               sd_srednich_rodzin=float(np.std(sr, ddof=1)) if len(sr) > 1 else None, n_rodzin=len(rodziny))
+    if out["podloga"] > 0.5 or not out["sd_pojedyncza_kolejnosc"] or len(rodziny) < 4:
+        out["liczba_par"] = None
+        out["uwaga"] = "podłoga, sd = 0 albo < 4 rodziny: liczby par nie podajemy"
+    else:
+        out["liczba_par"] = liczba_par(out["sd_pojedyncza_kolejnosc"], len(rodziny))
+        if out["sd_srednich_rodzin"]:
+            out["liczba_par_dolna"] = liczba_par(out["sd_srednich_rodzin"], len(rodziny))
+    pos = [(by[(arm, p, f)].get("pozycja"), d[(p, f)]) for p, f in pary]
+    out["efekt_pozycji"] = {"pozycje_0_4": float(np.mean([x for q, x in pos if q is not None and q < 5] or [np.nan])),
+                            "pozycje_5_9": float(np.mean([x for q, x in pos if q is not None and q >= 5] or [np.nan]))}
     return out
 
 
@@ -1058,6 +1126,6 @@ if __name__ == "__main__":
         rows = oceniaj(out, plan=plan)
         k = kontrole(PILOT_CONFIG[0]["d1p_pairs"], PILOT_CONFIG[1]["d2_seeds"])
         (out.parent / f"{out.name}_ocena.json").write_text(json.dumps(
-            {"epizody": rows, "pary": podsumuj(rows), "kontrole": k},
+            {"epizody": rows, "pary": podsumuj(rows), "aneks_N": aneks_d1p_N(rows), "kontrole": k},
             ensure_ascii=False, indent=1, default=str))
         print(f"ocenionych epizodów: {len(rows)}")
