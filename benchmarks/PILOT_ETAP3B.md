@@ -99,8 +99,18 @@ równoległa i szacunek czasu, próg cięcia Sonneta.
 
 
 
+### Poprawka po pierwszym zamrożeniu (30.11, przed jakimkolwiek wywołaniem API)
+
+Pierwsza próba `pomiar` (runner 29f73bc0…) nie wysłała żadnego zapytania: SDK anthropic 2.14 odmawia
+po stronie klienta wywołania bez strumienia przy max_tokens = 24 000 („Streaming is required…”), 0 USD.
+Runner liczył to jako błąd wykonania (3 pliki `.bledy.json`, przerwanie po 3 z rzędu). Zmiana: wywołanie
+przez `messages.stream(...).get_final_message()` (ta sama wiadomość końcowa); błąd w trakcie strumienia
+= możliwe fakturowanie → najgorszy koszt do rejestru i błąd wykonania; odmowa klienta SDK (ValueError,
+TypeError) = błąd trwały (konfiguracja), nie błąd epizodu. Test na atrapie klienta. Pliki `.bledy.json`
+z próby bez wywołań przeniesione poza katalog wyników (nie są błędami epizodów). Nowe zamrożenie poniżej.
+
 ## 6. Hash runnera (SHA256, sprawdzany przez runner przed startem)
 
 | Plik | SHA256 |
 |---|---|
-| lmm_bench/etap3.py | 29f73bc0e147eaf3025fe2e30685f34c26dddb4c866413b5490fbd17bac8f930 |
+| lmm_bench/etap3.py | cd985a1358ffab15b8dfc09558d5d550c6c59a3cf513063be40436c549c1ca46 |

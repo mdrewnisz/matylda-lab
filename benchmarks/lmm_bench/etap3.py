@@ -175,20 +175,31 @@ class ModelAnthropic:
     def __call__(self, system: str, messages: list) -> tuple:
         import anthropic
         for proba in range(self.PROBY):
+            started = False
             try:
-                r = self.client.messages.create(
-                    model=self.model, max_tokens=MAX_TOKENS, system=system, messages=messages,
-                    output_config={"effort": EFFORT}, cache_control={"type": "ephemeral"})
+                # strumień: SDK odmawia wywołania bez strumienia przy max_tokens 24 000 (pilot 1b, pomiar);
+                # wynik końcowy = ta sama wiadomość co z messages.create
+                with self.client.messages.stream(
+                        model=self.model, max_tokens=MAX_TOKENS, system=system, messages=messages,
+                        output_config={"effort": EFFORT}, cache_control={"type": "ephemeral"}) as st:
+                    started = True
+                    r = st.get_final_message()
                 break
             except anthropic.APITimeoutError as e:
                 raise Timeout(str(e)) from e
             except anthropic.RateLimitError:
-                pass
+                if started:             # odrzucone przed generowaniem: niefakturowane, ale bez pewności
+                    raise Timeout("429 po rozpoczęciu strumienia") from None
             except anthropic.APIStatusError as e:
                 if e.status_code < 500:
                     raise BladTrwaly(f"HTTP {e.status_code}: {e.message}"[:300]) from e
-            except anthropic.APIConnectionError:
-                pass
+                if started:
+                    raise Timeout(f"HTTP {e.status_code} w trakcie strumienia") from e
+            except anthropic.APIConnectionError as e:
+                if started:             # zerwany strumień: mogło zostać zafakturowane
+                    raise Timeout(f"zerwany strumień: {e}") from e
+            except (ValueError, TypeError) as e:     # odmowa klienta SDK (parametry): konfiguracja
+                raise BladTrwaly(f"SDK: {type(e).__name__}: {e}"[:300]) from e
             if proba == self.PROBY - 1:
                 raise BladWykonania(f"{self.PROBY} prób bez odpowiedzi (429/5xx/połączenie)")
             time.sleep(min(60, 5 * 2 ** proba))

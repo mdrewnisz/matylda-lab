@@ -368,3 +368,36 @@ def test_aneks_N_i_podloga():
     assert a["n_par"] == 30 and a["n_rodzin"] == 10 and a["liczba_par"]["n_par"] >= a["liczba_par_dolna"]["n_par"]
     zera = [dict(r, N={"nph_star_reguly": 0, "pojecia_zaliczone": 0}) for r in rows]
     assert etap3.aneks_d1p_N(zera)["liczba_par"] is None
+
+
+def test_model_uzywa_strumienia():
+    """Pilot 1b: przy max_tokens 24 000 SDK wymaga strumienia (messages.create odmawia po stronie klienta)."""
+    pytest.importorskip("anthropic")
+    from types import SimpleNamespace as NS
+
+    class Strumien:
+        def __init__(self, kw):
+            self.kw = kw
+        def __enter__(self):
+            return self
+        def __exit__(self, *a):
+            return False
+        def get_final_message(self):
+            blok = NS(type="text", text="```json\n{}\n```", model_dump=lambda **k: {"type": "text", "text": "x"})
+            return NS(content=[blok], stop_reason="end_turn",
+                      usage=NS(input_tokens=10, output_tokens=5, cache_creation_input_tokens=None,
+                               cache_read_input_tokens=None))
+    wyw = []
+    def stream(**kw):
+        wyw.append(kw)
+        return Strumien(kw)
+    def create(**kw):
+        raise ValueError("Streaming is required for operations that may take longer than 10 minutes")
+    m = etap3.ModelAnthropic.__new__(etap3.ModelAnthropic)
+    m.model = "claude-haiku-5-5"
+    m.client = NS(messages=NS(stream=stream, create=create))
+    text, usage, content, stop = m("sys", [{"role": "user", "content": "hi"}])
+    assert stop == "end_turn" and usage["output_tokens"] == 5 and wyw[0]["max_tokens"] == etap3.MAX_TOKENS
+    m.client = NS(messages=NS(stream=lambda **kw: (_ for _ in ()).throw(ValueError("zły parametr"))))
+    with pytest.raises(etap3.BladTrwaly):
+        m("sys", [{"role": "user", "content": "hi"}])
