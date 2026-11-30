@@ -26,6 +26,15 @@ def _tables(prompt, header):
     return out
 
 
+_PN = []
+
+
+def _pool_N():
+    if not _PN:
+        _PN.append(d1prime.pool_variant_N())
+    return _PN[0]
+
+
 class Atrapa:
     """Zwraca w 1. rundzie zgłoszenia ramienia C (D1') albo C' (D2) odtworzone z promptu."""
 
@@ -47,7 +56,7 @@ class Atrapa:
         else:
             F = _tables(first, r"magma (\d+) \(size")
             fam = [type("W", (), {"table": F[i], "n": F[i].shape[0]})() for i in sorted(F)]
-            subs = d1prime.arm_C(fam, K=6)
+            subs = d1prime.arm_C(fam, K=6, pool=_pool_N())   # pojęcia spoza ETP (wariant N)
             body = {"items": [{"concept": show_law(c), "if": [show_law(a) for a in imp[0]],
                                "then": show_law(imp[1])} for c, imp in subs], "notes": "z puli"}
         text = "```json\n" + json.dumps(body) + "\n```"
@@ -55,32 +64,32 @@ class Atrapa:
 
 
 def test_prompt_przenosi_tabele():
-    ep = etap3.EpisodeD1P(2130, 2131)
+    ep = etap3.EpisodeD1P(2150, 2151)
     F = _tables(ep.task_text("A", ""), r"magma (\d+) \(size")
     assert len(F) == 20 and all(np.array_equal(F[i], w.table) for i, w in enumerate(ep.F))
-    e2 = etap3.EpisodeD2(2270)
+    e2 = etap3.EpisodeD2(2290)
     T = _tables(e2.task_text("A", ""), r"n = (\d+)")
     assert sorted(T) == list(d2.UCZACE) and all(np.array_equal(T[n], e2.train[n]) for n in T)
 
 
 def test_A_bez_informacji_zwrotnej_i_narzedzi():
-    txt = etap3.EpisodeD1P(2130, 2131).task_text("A", "notatka")
+    txt = etap3.EpisodeD1P(2150, 2151).task_text("A", "notatka")
     assert "Tools" not in txt and "detector" not in txt and "notatka" not in txt
-    txt1 = etap3.EpisodeD1P(2130, 2131).task_text("B1", "notatka")
+    txt1 = etap3.EpisodeD1P(2150, 2151).task_text("B1", "notatka")
     assert "Tools" in txt1 and "detector" in txt1 and "notatka" in txt1
-    assert "notatka" not in etap3.EpisodeD1P(2130, 2131).task_text("B-KL", "notatka")
+    assert "notatka" not in etap3.EpisodeD1P(2150, 2151).task_text("B-KL", "notatka")
 
 
 def test_epizod_i_ocena(tmp_path):
-    cfg = [{"model": "claude-haiku-5-5", "arms": ["A", "B1"], "d1p_pairs": [(2130, 2131)], "d2_seeds": [2270]}]
+    cfg = [{"model": "claude-haiku-5-5", "arms": ["A", "B1"], "d1p_pairs": [(2150, 2151)], "d2_seeds": [2290]}]
     st = etap3.generuj(cfg, tmp_path, 1.0, model_factory=Atrapa)
     assert st["przerwane"] is None and not st["bledy_wykonania"]
     files = sorted(tmp_path.glob("*.json"))
     assert len(files) == 4
-    rec = json.loads((tmp_path / "claude-haiku-5-5_A_D1P_2130.json").read_text())
+    rec = json.loads((tmp_path / "claude-haiku-5-5_A_D1P_p0_2150.json").read_text())
     assert len(rec["rounds"]) == etap3.ROUNDS and rec["item_errors"] == 0 and rec["rounds_no_json"] == 0
     assert all(not r["feedback"] for r in rec["rounds"])
-    recb = json.loads((tmp_path / "claude-haiku-5-5_B1_D1P_2130.json").read_text())
+    recb = json.loads((tmp_path / "claude-haiku-5-5_B1_D1P_p0_2150.json").read_text())
     assert any("counts on F" in f for f in recb["rounds"][0]["feedback"])
     assert (tmp_path / "koszty.jsonl").read_text().count("\n") == 4 * etap3.ROUNDS
     rows = etap3.oceniaj(tmp_path)
@@ -88,12 +97,14 @@ def test_epizod_i_ocena(tmp_path):
     assert d2row["generalizacja"] == 1.0          # C' z promptu odzyskuje regułę
     d1 = next(r for r in rows if r["class"] == "D1'")
     assert d1["Z"]["implikacje_zgloszone"] == 6
+    assert d1["N"]["nph_star_reguly"] > 0          # pilot 1b: wariant N osiągalny z promptu
+    assert d1["perm"] == 0 and d1["pozycja"] == 0
     p = etap3.podsumuj(rows)
     assert p["claude-haiku-5-5|D2|B1-A|generalizacja"]["n_par"] == 1
 
 
 def test_blad_formatu_i_wznowienie(tmp_path):
-    cfg = [{"model": "claude-haiku-5-5", "arms": ["A+"], "d1p_pairs": [], "d2_seeds": [2271]}]
+    cfg = [{"model": "claude-haiku-5-5", "arms": ["A+"], "d1p_pairs": [], "d2_seeds": [2291]}]
     etap3.generuj(cfg, tmp_path, 1.0, model_factory=lambda m: Atrapa(m, garbage=True))
     rec = json.loads(next(tmp_path.glob("*.json")).read_text())
     assert rec["rounds_no_json"] == etap3.ROUNDS and rec["coefs"] is None
@@ -103,7 +114,7 @@ def test_blad_formatu_i_wznowienie(tmp_path):
 
 
 def test_budzet_zatrzymuje(tmp_path):
-    cfg = [{"model": "claude-sonnet-5-5", "arms": ["A"], "d1p_pairs": [], "d2_seeds": [2270, 2271]}]
+    cfg = [{"model": "claude-sonnet-5-5", "arms": ["A"], "d1p_pairs": [], "d2_seeds": [2290, 2291]}]
     st = etap3.generuj(cfg, tmp_path, 0.05, model_factory=Atrapa)   # najgorsze wywołanie Sonnet ~0,17 USD
     assert st["przerwane"] and not list(tmp_path.glob("*.json"))
 
@@ -136,7 +147,7 @@ class Skrypt:
 
 
 def _ep(arm, texts, d2_=False, stop="end_turn"):
-    ep = etap3.EpisodeD2(2270) if d2_ else etap3.EpisodeD1P(2130, 2131)
+    ep = etap3.EpisodeD2(2290) if d2_ else etap3.EpisodeD1P(2150, 2151)
     m = Skrypt(texts, stop)
     return etap3.run_episode(ep, arm, m, "claude-haiku-5-5", etap3.Budzet(1.0)), m
 
@@ -178,7 +189,7 @@ def test_blad_api_trafia_do_rejestru_i_jest_powtarzany(tmp_path):
             if len(messages) >= 3:
                 raise ConnectionError("siec")
             return super().__call__(system, messages)
-    cfg = [{"model": "claude-haiku-5-5", "arms": ["A"], "d1p_pairs": [], "d2_seeds": [2272]}]
+    cfg = [{"model": "claude-haiku-5-5", "arms": ["A"], "d1p_pairs": [], "d2_seeds": [2292]}]
     for i in range(3):
         st = etap3.generuj(cfg, tmp_path, 1.0, model_factory=Pada)
     assert len(st["wykluczone"]) == 1 and not list(tmp_path.glob("*_2272.json"))
@@ -205,7 +216,7 @@ def test_blad_trwaly_przerywa_bez_zapisu_bledu(tmp_path):
         def f(system, messages):
             raise etap3.BladTrwaly("HTTP 401")
         return f
-    cfg = [{"model": "claude-haiku-5-5", "arms": ["A"], "d1p_pairs": [], "d2_seeds": [2273]}]
+    cfg = [{"model": "claude-haiku-5-5", "arms": ["A"], "d1p_pairs": [], "d2_seeds": [2293]}]
     st = etap3.generuj(cfg, tmp_path, 1.0, model_factory=fab)
     assert "trwały" in st["przerwane"] and not list(tmp_path.glob("*.bledy.json"))
 
@@ -215,7 +226,7 @@ def test_bledy_z_rzedu_przerywaja(tmp_path):
         def f(system, messages):
             raise ConnectionError("x")
         return f
-    cfg = [{"model": "claude-haiku-5-5", "arms": ["A"], "d1p_pairs": [], "d2_seeds": [2274, 2275, 2276, 2277]}]
+    cfg = [{"model": "claude-haiku-5-5", "arms": ["A"], "d1p_pairs": [], "d2_seeds": [2294, 2295, 2296, 2297]}]
     st = etap3.generuj(cfg, tmp_path, 1.0, model_factory=fab)
     assert "z rzędu" in st["przerwane"] and len(st["bledy_wykonania"]) == etap3.MAX_BLEDOW_Z_RZEDU
 
@@ -225,3 +236,88 @@ def test_tablica_chi2_zgodna_z_przyblizeniem():
     for df, v in etap3.CHI2_0025.items():
         wh = df * (1 - 2 / (9 * df) - 1.959964 * math.sqrt(2 / (9 * df))) ** 3
         assert abs(wh - v) / v < (0.45 if df < 5 else 0.05)
+
+
+# ---------- pilot 1b: poprawki z raportu ETAP3_PILOT_2026-11-30 §6 ----------
+def test_prompt_d1p_mowi_o_etp_i_narzedzia():
+    txt = etap3.EpisodeD1P(2150, 2151).task_text("B1", "")
+    assert "Equational Theories" in txt and "at least 5" in txt and '"etp"' in txt and "EXACTLY max_ops" in txt
+    ep = etap3.EpisodeD1P(2150, 2151)
+    assert ep.run_tool({"name": "etp", "law": "x*y = y*x"}) == "in the ETP list"
+    out5 = json.loads(ep.run_tool({"name": "enumerate", "max_ops": 5}))
+    assert out5
+    from lmm_bench import etp
+    from lmm_bench.terms import parse_law
+    for s_ in out5:
+        law = parse_law(s_)
+        assert not etp.in_etp(law)
+        assert etap3._liczba_dzialan(law[0]) + etap3._liczba_dzialan(law[1]) == 5
+    out2 = json.loads(ep.run_tool({"name": "enumerate", "max_ops": 2}))
+    assert all(s_.count("*") == 2 for s_ in out2)
+
+
+def test_feedback_d1p_odrzuca_pojecia_z_etp():
+    ep = etap3.EpisodeD1P(2150, 2151)
+    subs = d1prime.arm_C(ep.F, K=3)                 # pula ≤ 4 działań = ETP
+    msg, ok = ep.feedback_item(*subs[0])
+    assert "in the ETP list" in msg and not ok
+    subsN = d1prime.arm_C(ep.F, K=3, pool=_pool_N())
+    msg, ok = ep.feedback_item(*subsN[0])
+    assert "outside ETP" in msg and ok
+
+
+def test_wspolczynniki_spoza_zakresu_odrzucane():
+    ep = etap3.EpisodeD2(2290)
+    co = list(ep.fam.coefs)
+    assert ep.check_coefs(co) == sorted(ep.train)
+    zle = co[:2] + [co[2] + d2.L // 2] + co[3:]     # nierozróżnialne na n = 4..12, poza zakresem
+    with pytest.raises(ValueError):
+        ep.check_coefs(zle)
+    r, _ = _ep("A", ['{"coefs": ' + json.dumps(zle) + '}'], d2_=True)
+    assert r["coefs"] is None and r["item_errors"] == 1
+    assert "outside the stated range" in r["rounds"][0]["bookkeeping"][0]
+
+
+def test_restart_po_przerwaniu_to_blad_wykonania(tmp_path):
+    cfg = [{"model": "claude-haiku-5-5", "arms": ["A"], "d1p_pairs": [], "d2_seeds": [2291]}]
+    (tmp_path / "claude-haiku-5-5_A_D2_p0_2291.w_toku").write_text("123")
+    st = etap3.generuj(cfg, tmp_path, 1.0, model_factory=Atrapa)
+    assert any("restart" in b for b in st["bledy_wykonania"])
+    errs = json.loads((tmp_path / "claude-haiku-5-5_A_D2_p0_2291.bledy.json").read_text())
+    assert len(errs) == 1 and (tmp_path / "claude-haiku-5-5_A_D2_p0_2291.json").exists()
+    assert not list(tmp_path.glob("*.w_toku"))
+
+
+def test_permutacje_kolejnosci_rodzin(tmp_path):
+    cfg = [{"model": "claude-haiku-5-5", "arms": ["A"], "d1p_pairs": [], "d2_seeds": [2292, 2293, 2294],
+            "perms_d2": [0, 1]}]
+    st = etap3.generuj(cfg, tmp_path, 1.0, model_factory=Atrapa)
+    assert st["przerwane"] is None
+    assert len(list(tmp_path.glob("*_D2_p0_*.json"))) == 3 and len(list(tmp_path.glob("*_D2_p1_*.json"))) == 3
+    poz = {json.loads(p.read_text())["seed"]: json.loads(p.read_text())["pozycja"]
+           for p in tmp_path.glob("*_D2_p1_*.json")}
+    assert sorted(poz.values()) == [0, 1, 2]
+    assert etap3.permutuj([2292, 2293, 2294], 1) == [s for s, _ in sorted(poz.items(), key=lambda kv: kv[1])]
+
+
+def test_limit_nph_daje_niepoliczone():
+    from lmm_bench.terms import parse_law
+    fam = d2.make_family(2272, wersja=2)          # rodzina z pilota 1, w której zachodzi to prawo
+    law = parse_law("(x*x)*(y*z) = (x*y)*(x*z)")
+    assert d2.prawo_w_rodzinie(law, fam)
+    s = etap3._d2_score_z_limitem(fam, list(fam.coefs), [law], limit_s=0.0)
+    assert s["nph_hi"] is None and s["nph_status"].startswith("niepoliczone")
+    assert s["generalizacja"] == 1.0 and s["prawa_przyjete"] == 1
+    s1 = etap3._d2_score_z_limitem(fam, list(fam.coefs), [law], limit_s=600)
+    assert s1["nph_status"] == "policzone" and s1["nph_hi"] >= 1
+    s2 = etap3._d2_score_z_limitem(fam, list(fam.coefs), [], limit_s=0.0)
+    assert s2["nph_hi"] == 0 and s2["nph_status"] == "policzone"
+
+
+def test_podsumuj_pomija_brakujace_nph():
+    base = {"model": "m", "class": "D2", "rundy": 1, "rounds_no_json": 0, "stop_reasons": ["end_turn"],
+            "json_ok": [True], "odrzucone": 0, "cost_usd": 0.0, "perm": 0}
+    rows = [dict(base, arm="A", seed=1, generalizacja=0.5, nph_hi=1),
+            dict(base, arm="B1", seed=1, generalizacja=1.0, nph_hi=None)]
+    p = etap3.podsumuj(rows)
+    assert p["m|D2|B1-A|generalizacja"]["n_par"] == 1 and p["m|D2|B1-A|nph_hi"]["n_par"] == 0

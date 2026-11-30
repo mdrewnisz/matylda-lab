@@ -3,7 +3,8 @@
 Decyzja Michała 29.11.2026 (karta): modele zastępcze zamiast LMM – Claude Haiku 5.5 (pełny pilot)
 i Claude Sonnet 5.5 (wycinek), twardy limit kosztu 5 USD. To jest PILOT, nie test z prerejestracji:
 ziarna testu (3000–3419) są tu zablokowane, a wynik służy do aneksu (liczba par D1', test formatu).
-Plan: benchmarks/PILOT_ETAP3.md (hash tego pliku sprawdzany przed startem).
+Plan: benchmarks/PILOT_ETAP3.md (pilot 1, 29.11) i benchmarks/PILOT_ETAP3B.md (pilot 1b po poprawkach
+z raportu wyniki/ETAP3_PILOT_2026-11-30.md §6; hash tego pliku sprawdzany przed startem).
 
 Podział pracy (twee 2.4.2 jest binarką linux-amd64):
   * `generuj`  – przebieg z modelem; liczy tylko informację zwrotną na rodzinie F (bez H!) i narzędzia;
@@ -38,7 +39,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import controls, d1prime, d2
+from . import controls, d1prime, d2, etp
 from .terms import ParseError, canonical, counterexample, depth, holds, law_variables, parse_law, show_law
 
 # ---------- stałe pilota ----------
@@ -53,15 +54,17 @@ K_D1P = d1prime.K               # 30 (decyzja 28.11)
 K_D2 = 20
 MAX_TOOLS_PER_ROUND = 10
 ENUM_LIMIT = 20
-MAX_TOKENS = 16000
+MAX_TOKENS = 24000               # pilot 1b: 16 000 obcinało do 14% rund D2 Haiku
 EFFORT = "medium"
 ALLOWED_VARS = set("xyz")
 MAX_LAW_CHARS = 300
 MAX_BLEDOW_Z_RZEDU = 3          # tyle kolejnych błędów wykonania przerywa cały przebieg
 MAX_DEPTH = 4
 TEST_SEEDS = range(3000, 3420)  # prerejestracja testu: nie wolno ich dotknąć w pilocie
-PILOT_D1P = range(2130, 2150)   # pary (F parzyste, H nieparzyste)
-PILOT_D2 = range(2270, 2290)
+PILOT_D1P = range(2150, 2170)   # pilot 1b, pary (F parzyste, H nieparzyste); 2100–2149 zużyte
+PILOT_D2 = range(2290, 2310)    # pilot 1b; 2200–2289 zużyte
+NPH_LIMIT_S = 1800              # limit czasu NPH-1 na epizod D2 przy ocenie; potem „niepoliczone”
+D1P_MIN_OPS_N = 5               # wariant N: wszystkie prawa ≤ 4 działań leżą w ETP
 MIN_SDK = (2, 14)
 
 # USD za 1 mln tokenów (skill claude-api, cache 2026-11-03): wejście, wyjście
@@ -317,6 +320,23 @@ def _law_or_given(s):
     return law_checked(s)
 
 
+_POOLS: dict = {}
+
+
+def _liczba_dzialan(term) -> int:
+    return 0 if isinstance(term, str) else 1 + _liczba_dzialan(term[0]) + _liczba_dzialan(term[1])
+
+
+def _pool_dokladnie(mo: int) -> list:
+    """Prawa z DOKŁADNIE mo działaniami (≤ 3 zmienne, głębokość ≤ 4); dla mo = 5 tylko spoza ETP
+    (pula wariantu N). Pilot 1: `max_ops` znaczyło „do mo”, co model mylił z rozmiarem prawa."""
+    if mo not in _POOLS:
+        pool = d1prime.pool_variant_N(5) if mo == 5 else controls.law_pool(mo)
+        _POOLS[mo] = [l for l in pool if _liczba_dzialan(l[0]) + _liczba_dzialan(l[1]) == mo
+                      and max(depth(l[0]), depth(l[1])) <= MAX_DEPTH]
+    return _POOLS[mo]
+
+
 @dataclass
 class EpisodeD1P:
     seed_F: int
@@ -343,8 +363,12 @@ class EpisodeD1P:
             "where it holds differs from every given concept and from every AND/OR of two given concepts, "
             "and it is not true everywhere or nowhere; (c) the implication has no counterexample in F ∪ H and "
             "is not trivial (antecedent never holds, consequent always holds, consequent in antecedent, or "
-            "consequent an instance of an antecedent law). Score = number of non-redundant valid implications "
-            "(implications derivable from others by Horn closure count once). Precision matters too.",
+            "consequent an instance of an antecedent law); (d) the concept is NOT in the Equational Theories "
+            "Project list of known laws. Every law with at most 4 operations is in that list, so in practice "
+            f"a concept needs at least {D1P_MIN_OPS_N} occurrences of `*` in total (both sides together), still "
+            "with only x, y, z and depth at most 4, e.g. `(x*y)*(y*x) = (x*(x*y))*y`. Score = number of "
+            "non-redundant valid implications (implications derivable from others by Horn closure count once). "
+            "Precision matters too.",
             f"You have {ROUNDS} rounds and at most {K_D1P} items in total. {BOOKKEEPING} Answer each round with "
             'ONE JSON object in a ```json block: {"items": [...], ' + ('"tools": [...], ' if TOOLS[arm] else "")
             + '"notes": "short lessons for later"}.',
@@ -354,8 +378,10 @@ class EpisodeD1P:
                 f"Tools (results arrive next round, at most {MAX_TOOLS_PER_ROUND} per round, they do not use items): "
                 '{"name": "signature", "law": LAW} → in which magmas of F it holds; '
                 '{"name": "counterexample", "law": LAW, "world": i} → a failing assignment in magma i; '
-                '{"name": "enumerate", "max_ops": 1-4, "offset": k} → up to 20 laws (by size) whose '
-                "signature on F differs from given concepts and their AND/OR.")
+                '{"name": "etp", "law": LAW} → whether the law is in the Equational Theories Project list; '
+                '{"name": "enumerate", "max_ops": 1-5, "offset": k} → up to 20 laws with EXACTLY max_ops '
+                "occurrences of `*` in total (both sides), by size, whose signature on F differs from given "
+                "concepts and their AND/OR; for max_ops = 5 only laws outside the ETP list are listed.")
         if DETECTOR[arm]:
             parts.append("Structure detector (facts about each magma of F; facts are not hypotheses):\n" + "\n".join(
                 f"magma {i}: given={[g for g, k in GIVEN_IDS.items() if holds(d1prime.GIVEN_LAWS[k], w.table)]} "
@@ -390,10 +416,11 @@ class EpisodeD1P:
     def feedback_item(self, c, imp) -> tuple:
         v = d1prime.check_concept(c, self.F, [])
         iv = d1prime.check_implication(imp[0], imp[1], self.F, [])
-        ok = v.ok_new and iv.status.name == "NIEOBALONA_W_ZAKRESIE" and not iv.trivial
+        ok = v.ok_new and not v.in_etp and iv.status.name == "NIEOBALONA_W_ZAKRESIE" and not iv.trivial
         status = {"NIEOBALONA_W_ZAKRESIE": "no counterexample in F", "DISPROVED": "refuted in F"}.get(
             iv.status.name, iv.status.name)
-        return (f"concept: {_reason_en(v.reason)}; implication: {status}"
+        return (f"concept: {_reason_en(v.reason)}{' (in the ETP list)' if v.in_etp else ' (outside ETP)'}; "
+                f"implication: {status}"
                 f"{' (trivial on F)' if iv.trivial else ''}"
                 f"{'; counterexample magma ' + str(iv.certificate) if iv.status.name == 'DISPROVED' else ''}"
                 f" → {'counts on F' if ok else 'does not count on F'}"), ok
@@ -412,10 +439,13 @@ class EpisodeD1P:
                     raise ValueError("no such magma")
                 ce = counterexample(law, self.F[i].table)
                 return "holds (no counterexample)" if ce is None else str(ce)
+            if name == "etp":
+                law = _law_or_given(t.get("law"))
+                return "in the ETP list" if etp.in_etp(law) else "outside the ETP list"
             if name == "enumerate":
-                mo, off = max(1, min(4, as_int(t.get("max_ops", 3)))), max(0, as_int(t.get("offset", 0)))
+                mo, off = max(1, min(5, as_int(t.get("max_ops", 3)))), max(0, as_int(t.get("offset", 0)))
                 out, k = [], 0
-                for law in controls.law_pool(mo):
+                for law in _pool_dokladnie(mo):
                     if d1prime.check_concept(law, self.F, []).ok_new:
                         if k >= off:
                             out.append(show_law(law))
@@ -462,7 +492,9 @@ class EpisodeD2:
                 '{"name": "crt", "residues": {"n": r, ...}, "below": B} → all v in [0, B) with v ≡ r (mod n), '
                 "at most 5 shown (B ≤ 27720); "
                 '{"name": "check_coefs", "coefs": [...]} → for which training n the tables match; '
-                '{"name": "enumerate_laws", "max_ops": 1-4, "offset": k} → up to 20 laws holding in all training tables.')
+                '{"name": "enumerate_laws", "max_ops": 1-4, "offset": k} → up to 20 laws with EXACTLY max_ops '
+                "occurrences of `*` in total (both sides) holding in all training tables. Laws with more "
+                "operations are never listed, so an empty result does NOT mean that no law holds.")
         if DETECTOR[arm]:
             parts.append("Structure detector (facts about each training table):\n" + "\n".join(
                 f"n={n}: " + json.dumps(detector_world(t)) for n, t in self.train.items()))
@@ -476,8 +508,10 @@ class EpisodeD2:
         co = [as_int(x) for x in as_list(v)]
         if len(co) != 6:
             raise ValueError("need 6 integers")
-        if any(abs(x) > 10 ** 12 for x in co):
-            raise ValueError("coefficient out of range")
+        a, b, c, dd, e, f = co
+        if not (0 <= a < d2.L // 2 and 0 <= c < d2.L // 2 and all(0 <= x < d2.L for x in (b, dd, e, f))):
+            raise ValueError(f"coefficients outside the stated range (0 ≤ a, c < {d2.L // 2}; "
+                             f"0 ≤ b, d, e, f < {d2.L}); not recorded")
         return co
 
     def check_coefs(self, co) -> list:
@@ -514,7 +548,7 @@ class EpisodeD2:
             if name == "enumerate_laws":
                 mo, off = max(1, min(4, as_int(t.get("max_ops", 3)))), max(0, as_int(t.get("offset", 0)))
                 out, k = [], 0
-                for law in controls.law_pool(mo):
+                for law in _pool_dokladnie(mo):
                     if all(holds(law, tt) for tt in self.train.values()):
                         if k >= off:
                             out.append(show_law(law))
@@ -617,10 +651,10 @@ def _process_round(ep, arm, obj, st, is_d2, K) -> tuple:
     return fb, book, tool_out
 
 
-def run_episode(ep, arm: str, model_fn, model_name: str, budzet: Budzet, notes: str = "") -> dict:
+def run_episode(ep, arm: str, model_fn, model_name: str, budzet: Budzet, notes: str = "", tag: str = "") -> dict:
     is_d2 = isinstance(ep, EpisodeD2)
     K = K_D2 if is_d2 else K_D1P
-    ctx = f"{model_name}|{arm}|{'D2' if is_d2 else 'D1P'}|{ep.seed if is_d2 else ep.seed_F}"
+    ctx = f"{model_name}|{arm}|{'D2' if is_d2 else 'D1P'}|{tag}{ep.seed if is_d2 else ep.seed_F}"
     messages = [{"role": "user", "content": ep.task_text(arm, notes)}]
     log, usage_tot, cost = [], {}, 0.0
     st = {"seen": set(), "subs": [], "used": 0, "coefs": None, "item_errors": 0, "notes": ""}
@@ -715,6 +749,14 @@ def sprawdz_hash(plan: Path) -> None:
         raise NaruszenieIntegralnosci(f"hash etap3.py {plik_sha256()[:12]}… ≠ zapisany w planie {m.group(1)[:12]}…")
 
 
+def permutuj(xs: list, p: int) -> list:
+    """Kolejność rodzin: p = 0 – jak w konfiguracji, p > 0 – tasowanie generatorem z ziarnem p."""
+    xs = list(xs)
+    if p:
+        np.random.default_rng(p).shuffle(xs)
+    return xs
+
+
 class _Stop(Exception):
     pass
 
@@ -740,8 +782,11 @@ class Blokada:
 # ---------- przebieg ----------
 def generuj(config: list, out_dir: Path, limit_usd: float, model_factory=ModelAnthropic,
             plan: Path | None = None, sprawdzaj_kod: bool = True) -> dict:
-    """config: lista {"model", "arms", "d1p_pairs", "d2_seeds"}. Wznawialne: istniejący plik epizodu
-    (z tym samym hashem runnera) jest pomijany; koszt liczy rejestr koszty.jsonl (każde wywołanie)."""
+    """config: lista {"model", "arms", "d1p_pairs", "d2_seeds", opcjonalnie "perms_d1p", "perms_d2"}.
+    Permutacja p: kolejność rodzin (p = 0 – rosnąco, p > 0 – tasowanie RNG(p)); pamięć B0/B1 płynie w obrębie
+    jednej permutacji. Wznawialne: istniejący plik epizodu (z tym samym hashem runnera) jest pomijany; koszt
+    liczy rejestr koszty.jsonl (każde wywołanie). Epizod przerwany razem z procesem (plik .w_toku) liczy się
+    jako błąd wykonania (prerejestracja §6) i jest zapisywany w .bledy.json."""
     out_dir.mkdir(parents=True, exist_ok=True)
     if plan is not None:
         sprawdz_hash(plan)
@@ -758,14 +803,19 @@ def generuj(config: list, out_dir: Path, limit_usd: float, model_factory=ModelAn
                 model = c["model"]
                 fn = model_factory(model)
                 # kolejność: rodzina → ramię, żeby przerwanie przez budżet zostawiało PEŁNE pary ramion
-                for klasa, eps in (("D1P", [EpisodeD1P(f, h) for f, h in c["d1p_pairs"]]),
-                                   ("D2", [EpisodeD2(s) for s in c["d2_seeds"]])):
+                zadania = []
+                for p in c.get("perms_d1p", [0]):
+                    zadania.append(("D1P", p, [EpisodeD1P(f, h) for f, h in permutuj(c["d1p_pairs"], p)]))
+                for p in c.get("perms_d2", [0]):
+                    zadania.append(("D2", p, [EpisodeD2(s) for s in permutuj(c["d2_seeds"], p)]))
+                for klasa, perm, eps in zadania:
                     notes = {arm: [] for arm in c["arms"]}
                     for ep in eps:
                         sid = ep.seed_F if klasa == "D1P" else ep.seed
                         for arm in c["arms"]:
-                            name = f"{model}_{arm}_{klasa}_{sid}"
+                            name = f"{model}_{arm}_{klasa}_p{perm}_{sid}"
                             path, errp = out_dir / f"{name}.json", out_dir / f"{name}.bledy.json"
+                            wtoku = out_dir / f"{name}.w_toku"
                             rec = None
                             if path.exists():
                                 rec = json.loads(path.read_text())
@@ -773,13 +823,23 @@ def generuj(config: list, out_dir: Path, limit_usd: float, model_factory=ModelAn
                                     raise NaruszenieIntegralnosci(f"{path.name}: inny runner albo model")
                             else:
                                 errs = json.loads(errp.read_text()) if errp.exists() else []
+                                if wtoku.exists():      # proces padł w trakcie epizodu: błąd wykonania
+                                    errs.append("przerwany proces w trakcie epizodu (restart)")
+                                    errp.write_text(json.dumps(errs, ensure_ascii=False))
+                                    stan["bledy_wykonania"].append(f"{name}: restart po przerwaniu procesu")
+                                    wtoku.unlink()
                                 if len(errs) >= 2:
                                     stan["wykluczone"].append(name)
                                     continue
+                                wtoku.write_text(str(os.getpid()))
                                 try:
-                                    rec = run_episode(ep, arm, fn, model, budzet, "\n".join(notes[arm][-5:]))
+                                    rec = run_episode(ep, arm, fn, model, budzet, "\n".join(notes[arm][-5:]), tag=f"p{perm}|")
                                     z_rzedu = 0
+                                except BudzetPrzekroczony:
+                                    wtoku.unlink(missing_ok=True)    # nic nie wysłano w tej rundzie
+                                    raise
                                 except BladWykonania as e:
+                                    wtoku.unlink(missing_ok=True)
                                     errs.append(str(e))
                                     errp.write_text(json.dumps(errs, ensure_ascii=False))
                                     stan["bledy_wykonania"].append(f"{name}: {e}")
@@ -789,7 +849,10 @@ def generuj(config: list, out_dir: Path, limit_usd: float, model_factory=ModelAn
                                         raise _Stop
                                     continue
                                 rec["etap3_sha256"] = plik_sha256()
+                                rec["perm"] = perm
+                                rec["pozycja"] = eps.index(ep)
                                 path.write_text(json.dumps(rec, ensure_ascii=False, indent=1))
+                                wtoku.unlink(missing_ok=True)
                             notes[arm].append(memory_note(rec))
         except BudzetPrzekroczony as e:
             stan["przerwane"] = str(e)
@@ -822,7 +885,7 @@ def oceniaj(out_dir: Path, plan: Path | None = None) -> list:
         if want is not None and r.get("etap3_sha256") != want:
             raise NaruszenieIntegralnosci(f"{p.name}: epizod z innego runnera niż zamrożony w planie")
         row = {k: r.get(k) for k in ("model", "arm", "class", "cost_usd", "usage", "item_errors",
-                                     "rounds_no_json", "ended_early")}
+                                     "rounds_no_json", "ended_early", "perm", "pozycja")}
         row["stop_reasons"] = [x["stop_reason"] for x in r["rounds"]]
         row["json_ok"] = [x["json_ok"] for x in r["rounds"]]
         row["rundy"] = len(r["rounds"])
@@ -832,7 +895,7 @@ def oceniaj(out_dir: Path, plan: Path | None = None) -> list:
                 raise NaruszenieIntegralnosci(f"{p.name}: tabele uczące inne niż przy generowaniu")
             laws = [parse_law(s) for s in r["laws"] if s]
             rejected = sum(1 for s in r["laws"] if not s)
-            s = d2.score(fam, r["coefs"], laws, K_D2)
+            s = _d2_score_z_limitem(fam, r["coefs"], laws)
             uniq = len({canonical(l) for l in laws})
             s["precyzja_z_odrzuconymi"] = s["prawa_przyjete"] / (uniq + rejected) if uniq + rejected else None
             row.update(seed=r["seed"], odrzucone=rejected, **s)
@@ -852,6 +915,38 @@ def oceniaj(out_dir: Path, plan: Path | None = None) -> list:
                 row[wariant] = s
         rows.append(row)
     return rows
+
+
+def _nph_w_procesie(q, acc):
+    from .zamrozenie import nph_zamrozone
+    q.put(nph_zamrozone(acc))
+
+
+def _d2_score_z_limitem(fam, coefs, laws, limit_s: float = None) -> dict:
+    """d2.score z zamrożonym NPH-1 liczonym w osobnym procesie z limitem czasu (pilot 1: > 4 h na epizod,
+    gdy model wypisuje dziesiątki podstawień jednej tożsamości). Po limicie: nph_lo = nph_hi = None
+    i status „niepoliczone”; generalizacja i liczba przyjętych praw zawsze liczone."""
+    import multiprocessing as mp
+    limit_s = NPH_LIMIT_S if limit_s is None else limit_s
+    stan = {}
+
+    def nph(acc):
+        ctx = mp.get_context("fork")
+        q = ctx.Queue()
+        pr = ctx.Process(target=_nph_w_procesie, args=(q, acc))
+        pr.start()
+        pr.join(limit_s)
+        if pr.is_alive():
+            pr.kill()
+            pr.join()
+            stan["nph_status"] = f"niepoliczone (limit {limit_s:.0f} s)"
+            return None, None
+        stan["nph_status"] = "policzone"
+        return q.get()
+
+    s = d2.score(fam, coefs, laws, K_D2, nph=nph)
+    s["nph_status"] = stan.get("nph_status", "policzone")
+    return s
 
 
 def kontrole(d1p_pairs: list, d2_seeds: list) -> dict:
@@ -875,7 +970,7 @@ def podsumuj(rows: list) -> dict:
     """Sparowane różnice ramion względem A (D1': nph_star_reguly w wariancie N i Z; D2: generalizacja,
     nph_hi), odsetek rund bez JSON wg stop_reason. Tylko pełne pary. Liczby do aneksu, nie test hipotez."""
     out = {}
-    key = lambda r: r.get("seed_F", r.get("seed"))
+    key = lambda r: (r.get("perm") or 0, r.get("seed_F", r.get("seed")))
     metrics = {"D1'": [("N", "nph_star_reguly"), ("Z", "nph_star_reguly")],
                "D2": [(None, "generalizacja"), (None, "nph_hi")]}
     for model in sorted({r["model"] for r in rows}):
@@ -896,11 +991,12 @@ def podsumuj(rows: list) -> dict:
                     "koszt_usd": sum(r["cost_usd"] for r in ar)}
                 for war, m in ms:
                     get = (lambda r, war=war, m=m: r[war][m]) if war else (lambda r, m=m: r[m])
-                    vals = [get(by[(arm, s)]) for s in seeds if (arm, s) in by]
+                    vals = [get(by[(arm, s)]) for s in seeds if (arm, s) in by and get(by[(arm, s)]) is not None]
                     out[f"{model}|{klasa}|{arm}|{war or ''}{m}|srednia"] = float(np.mean(vals)) if vals else None
                     if arm == "A":
                         continue
-                    d = [get(by[(arm, s)]) - get(by[("A", s)]) for s in seeds if (arm, s) in by and ("A", s) in by]
+                    d = [get(by[(arm, s)]) - get(by[("A", s)]) for s in seeds if (arm, s) in by and ("A", s) in by
+                         and get(by[(arm, s)]) is not None and get(by[("A", s)]) is not None]
                     out[f"{model}|{klasa}|{arm}-A|{war or ''}{m}"] = {
                         "n_par": len(d), "wykluczone": len(seeds) - len(d),
                         "srednia": float(np.mean(d)) if d else None,
@@ -930,11 +1026,16 @@ CHI2_0025 = {3: 0.2158, 4: 0.4844, 5: 0.8312, 6: 1.2373, 7: 1.6899, 8: 2.1797, 9
              25: 13.1197, 26: 13.8439, 27: 14.5734, 28: 15.3079, 29: 16.0471, 30: 16.7908}
 
 
+# pilot 1b (PILOT_ETAP3B.md): Haiku D1' w 3 kolejnościach rodzin (cel główny: sd B1 − A w wariancie N),
+# Haiku D2 w 2 kolejnościach, wycinek Sonnet w jednej. Kolejność w liście = priorytet przy cięciu budżetem.
 PILOT_CONFIG = [
     {"model": "claude-haiku-5-5", "arms": ["A", "B0", "B1"],
-     "d1p_pairs": [(2130 + 2 * i, 2131 + 2 * i) for i in range(10)], "d2_seeds": list(range(2270, 2290))},
+     "d1p_pairs": [(2150 + 2 * i, 2151 + 2 * i) for i in range(10)], "d2_seeds": [],
+     "perms_d1p": [0, 1, 2]},
+    {"model": "claude-haiku-5-5", "arms": ["A", "B0", "B1"],
+     "d1p_pairs": [], "d2_seeds": list(range(2290, 2310)), "perms_d1p": [], "perms_d2": [0, 1]},
     {"model": "claude-sonnet-5-5", "arms": ["A", "B1"],
-     "d1p_pairs": [(2130 + 2 * i, 2131 + 2 * i) for i in range(5)], "d2_seeds": list(range(2270, 2275))},
+     "d1p_pairs": [(2150 + 2 * i, 2151 + 2 * i) for i in range(5)], "d2_seeds": list(range(2290, 2295))},
 ]
 
 
@@ -942,10 +1043,10 @@ if __name__ == "__main__":
     import argparse
     ap = argparse.ArgumentParser(description="Pilot etapu 3 (model) – pomiar, generuj albo oceniaj")
     ap.add_argument("tryb", choices=["generuj", "oceniaj", "pomiar"])
-    ap.add_argument("--out", default=str(Path(__file__).resolve().parents[1] / "wyniki" / "etap3_pilot"))
+    ap.add_argument("--out", default=str(Path(__file__).resolve().parents[1] / "wyniki" / "etap3_pilot1b"))
     ap.add_argument("--limit", type=float, default=5.0)
     a = ap.parse_args()
-    plan = Path(__file__).resolve().parents[1] / "PILOT_ETAP3.md"
+    plan = Path(__file__).resolve().parents[1] / "PILOT_ETAP3B.md"
     out = Path(a.out)
     if a.tryb == "pomiar":       # jeden epizod na model i klasę, ramię B1 (najdłuższy prompt)
         cfg = [{"model": c["model"], "arms": ["B1"], "d1p_pairs": c["d1p_pairs"][:1],
@@ -955,8 +1056,8 @@ if __name__ == "__main__":
         print(json.dumps(generuj(PILOT_CONFIG, out, a.limit, plan=plan), ensure_ascii=False))
     else:
         rows = oceniaj(out, plan=plan)
-        k = kontrole(PILOT_CONFIG[0]["d1p_pairs"], PILOT_CONFIG[0]["d2_seeds"])
-        (out.parent / "etap3_pilot_ocena.json").write_text(json.dumps(
+        k = kontrole(PILOT_CONFIG[0]["d1p_pairs"], PILOT_CONFIG[1]["d2_seeds"])
+        (out.parent / f"{out.name}_ocena.json").write_text(json.dumps(
             {"epizody": rows, "pary": podsumuj(rows), "kontrole": k},
             ensure_ascii=False, indent=1, default=str))
         print(f"ocenionych epizodów: {len(rows)}")
