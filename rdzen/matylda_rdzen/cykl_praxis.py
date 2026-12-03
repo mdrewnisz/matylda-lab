@@ -421,12 +421,14 @@ def grupa_do_decyzji(repo, przeslanka_a: str, pomin=()) -> list:
     return sorted(g, key=lambda x: x[0].artifact.claim)
 
 
-def decyduj_zbiorczo(magazyn: str, przeslanka_a: str, uzasadnienie: str, operator: str, pomin=(), potwierdz=None) -> dict:
+def decyduj_zbiorczo(magazyn: str, przeslanka_a: str, uzasadnienie: str, operator: str, pomin=(), potwierdz=None,
+                     kanal: str | None = None) -> dict:
     """Decyzja zbiorcza TEST (wybór Michała 29.11, wariant 2): jedna zgoda człowieka na grupę tez z tą samą przesłanką A.
     Tylko TEST; REJECT zawsze pojedynczo (`decyduj`), bo trafia do negatywnej pamięci. Człowiek widzi pełną listę
     (teza, werdykt w zakresie i poza nim, id) i zatwierdza, przepisując „TEST <liczba rekordów>”. Każdy rekord dostaje
     własną notatkę decyzji przez `PraxisService.decide`; zgoda obejmuje dokładnie pokazane id (kanał „cli-zbiorczo”).
-    `potwierdz(lista)` → bool zastępuje terminal tylko w testach."""
+    `potwierdz(lista)` → bool zastępuje terminal w testach i w lokalnym GUI (`matylda_rdzen.gui`, kanał „lab-gui-zbiorczo”:
+    człowiek widzi tę samą listę i przepisuje to samo słowo)."""
     import sys
     from matylda_praxis.adapters.sqlite import SQLiteArtifactRepository
     from matylda_praxis.protocol.errors import ApprovalDenied, ProtocolViolation
@@ -450,7 +452,7 @@ def decyduj_zbiorczo(magazyn: str, przeslanka_a: str, uzasadnienie: str, operato
         raise ApprovalDenied("Człowiek nie zatwierdził decyzji zbiorczej")
     ids = {rid for rid, _, _ in lista}
     skrot = hashlib.sha256("\n".join(sorted(ids)).encode()).hexdigest()[:16]
-    kanal = "cli-zbiorczo" if potwierdz is None else "programowy-zbiorczo"     # zgoda z kodu jest odróżnialna od terminala
+    kanal = kanal or ("cli-zbiorczo" if potwierdz is None else "programowy-zbiorczo")  # zgoda z kodu jest odróżnialna od terminala
     zapisane, bledy = [], {}
     for rid, _, _ in lista:
         try:

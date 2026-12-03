@@ -57,3 +57,6 @@ artifacts/
 # IDE
 .vscode/
 .idea/
+
+# Panel rdzenia: sesje lokalne (magazyny Praxis)
+rdzen/sesje/

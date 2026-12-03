@@ -45,9 +45,14 @@ S-0 i S-0b mają prerejestracje i surowe wyniki w `wyniki/`. Po niezależnej rec
 **aktualne wnioski są w `wyniki/RECENZJA_I_WNIOSKI_S0_S0B.md`** (powtórka porażek: wynik negatywny; sen jako generator
 po wygaśnięciu dnia: wynik eksploracyjny). `s0_wyniki.json` i `s0b_wyniki.json` pochodzą z kodu sprzed poprawek.
 
+## Panel (frontend)
+
+`python -m matylda_rdzen.gui` uruchamia lokalny panel nad `cykl_praxis` i Praxis: cykl z krzywą pokrycia, intuicje z genealogią,
+kolejka decyzji (także zbiorczych TEST), rejestr Praxis i raporty. Instrukcja: [`GUI.md`](GUI.md).
+
 ## Czego tu świadomie nie ma
 
-GUI, dashboardu, homeostazy, Focus Mode, routera modeli, wielu agentów ani prawdziwego LMM. Najpierw wynik pętli, potem framework.
+Dashboardu Lab, homeostazy, Focus Mode, routera modeli, wielu agentów ani prawdziwego LMM. Najpierw wynik pętli, potem framework.
 Weryfikator jest wymienny: kolejnym krokiem może być sprawdzacz wynikania z `benchmarks/lmm_bench/entail.py` (PR #1).
 
 ## S-1 (prerejestracja zamrożona 24.11)

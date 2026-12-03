@@ -58,6 +58,8 @@ def prototyp(prawo: str, rzad: int = 3, ziarno: int = 0, wyj: str | Path | None 
     out = {"prawo": prawo, "rzad": rzad, "ziarno": ziarno, "intuicja": getattr(domyslna_intuicja(rzad), "nazwa", type(domyslna_intuicja(rzad)).__name__),
            "wywolania": pr.wywolania, "cykle": pr.cykle, "koniec_dnia1": pr.dziennik.koniec_dnia1,
            "pokrycie_TR": pr.dziennik.krzywa[-1][1] if pr.dziennik.krzywa else 0, "seedy": len(wpisy), "werdykty": licz,
+           "krzywa": [list(k) for k in pr.dziennik.krzywa],          # (wywołania, pokrycie TR, pokrycie TR podłożonych); do podglądu
+           "dziennik": {k: getattr(pr.dziennik, k) for k in ("obalone_za_darmo", "pominiete_wynikajace", "ze_snu_sprawdzone", "ze_snu_prawdziwe")},
            "praxis": praxis, "wpisy": wpisy}
     if wyj is not None:
         (wyj / "przebudzenie.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
