@@ -84,6 +84,15 @@ def test_http_zapis_wymaga_naglowka(tmp_path):
             urllib.request.urlopen(req)
         assert e.value.code == 403
         assert b"Matylda" in urllib.request.urlopen(url + "/").read()
+        obcy = urllib.request.Request(url + "/api/sesje", headers={"Host": "atak.example:80"})
+        with pytest.raises(urllib.error.HTTPError) as e:          # DNS rebinding: obcy Host
+            urllib.request.urlopen(obcy)
+        assert e.value.code == 403
+        req = urllib.request.Request(url + "/api/sesje", data=b"{}", method="POST",
+                                     headers={"X-Matylda": "1", "Origin": "http://atak.example"})
+        with pytest.raises(urllib.error.HTTPError) as e:          # obcy Origin
+            urllib.request.urlopen(req)
+        assert e.value.code == 403
     finally:
         s.shutdown()
         s.server_close()

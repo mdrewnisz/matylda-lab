@@ -9,7 +9,7 @@ Panel niczego nie wymyśla: każda operacja woła istniejące funkcje rdzenia i 
   w panelu = przepisanie słowa decyzji (jak w terminalu), kanał „lab-gui” / „lab-gui-zbiorczo”, więc w rekordzie Praxis
   zgoda z panelu jest odróżnialna od zgody z terminala. Zgodność decyzji z werdyktem sprawdza `sprawdz_zgodnosc` jak w CLI.
 - Raporty: tylko odczyt plików .md z `rdzen/` i `benchmarks/`.
-Serwer słucha tylko na 127.0.0.1; zapisy wymagają nagłówka X-Matylda (inna strona w przeglądarce nie może ich wysłać).
+Serwer słucha tylko na 127.0.0.1, sprawdza Host i Origin (ochrona przed DNS rebinding), a zapisy wymagają nagłówka X-Matylda.
 """
 from __future__ import annotations
 
@@ -359,6 +359,16 @@ TYPY = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", 
 
 
 def serwer(panel: Panel, host: str = "127.0.0.1", port: int = 7575) -> ThreadingHTTPServer:
+    def zaufane_zrodlo(h) -> bool:
+        """Ochrona przed DNS rebinding i obcymi stronami: Host musi być pętlą zwrotną na tym porcie,
+        a Origin (gdy przeglądarka go wysyła) musi wskazywać na sam panel."""
+        port = h.server.server_address[1]
+        dozwolone = {f"127.0.0.1:{port}", f"localhost:{port}", f"[::1]:{port}"}
+        if (h.headers.get("Host") or "") not in dozwolone:
+            return False
+        origin = h.headers.get("Origin")
+        return origin is None or origin in {f"http://{x}" for x in dozwolone}
+
     class Obsluga(BaseHTTPRequestHandler):
         def _pisz(self, status: int, cialo: bytes, typ: str) -> None:
             self.send_response(status)
@@ -373,6 +383,8 @@ def serwer(panel: Panel, host: str = "127.0.0.1", port: int = 7575) -> Threading
             self._pisz(status, json.dumps(dane, ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8")
 
         def do_GET(self):  # noqa: N802
+            if not zaufane_zrodlo(self):
+                return self._json(403, {"blad": "dostęp tylko z panelu na 127.0.0.1"})
             sc = urlsplit(self.path).path
             if not sc.startswith("/api/"):
                 nazwa = "index.html" if sc in ("/", "") else sc.lstrip("/")
@@ -383,7 +395,7 @@ def serwer(panel: Panel, host: str = "127.0.0.1", port: int = 7575) -> Threading
             self._json(*panel.obsluz("GET", self.path))
 
         def do_POST(self):  # noqa: N802
-            if self.headers.get("X-Matylda") != "1":
+            if not zaufane_zrodlo(self) or self.headers.get("X-Matylda") != "1":
                 return self._json(403, {"blad": "zapis tylko z panelu (brak nagłówka X-Matylda)"})
             n = int(self.headers.get("Content-Length") or 0)
             if n > 1_000_000:

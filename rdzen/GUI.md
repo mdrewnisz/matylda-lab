@@ -44,7 +44,8 @@ i filtr duplikatów, więc obalone i odrzucone tezy nie wracają.
   W rekordzie zapisuje się kanał `lab-gui` albo `lab-gui-zbiorczo`, więc zgoda z panelu jest odróżnialna od zgody z terminala (`cli`).
 - Decyzja zbiorcza obejmuje dokładnie listę, którą widzisz; jeśli na serwerze lista jest inna, zapis jest odrzucany.
 - Decyzja sprzeczna z werdyktem weryfikatora (np. TEST dla tezy obalonej) jest odrzucana przez `sprawdz_zgodnosc`, jak w CLI.
-- Serwer słucha tylko na 127.0.0.1, a zapisy wymagają nagłówka wysyłanego przez panel (inne strony w przeglądarce ich nie wyślą).
+- Serwer słucha tylko na 127.0.0.1, odrzuca obcy Host i Origin (ochrona przed DNS rebinding), a zapisy wymagają nagłówka wysyłanego przez panel.
+- Linki w raportach otwierają się tylko dla http(s); inne schematy są pokazywane jako tekst.
 - Przebiegi z panelu są pokazowe: nie są prerejestrowane i nie zużywają rejestru ziaren. Ziarna ≥ 5000 należą do eksperymentów rdzenia;
   panel je przyjmuje, ale ostrzega.
 
