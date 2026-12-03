@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Matylda – rdzeń</title>
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="mark">◐</span>
+      <div><strong>Matylda</strong><small>rdzeń badacza · Praxis</small></div>
+    </div>
+    <div class="side-head">
+      <span class="eyebrow">Sesje</span>
+      <button class="btn small" id="btn-nowa">+ Nowa</button>
+    </div>
+    <form id="form-nowa" class="card hidden">
+      <label>Prawo H świata<select id="nowa-prawo"></select></label>
+      <label>Rząd magm<select id="nowa-rzad"></select></label>
+      <label>Nazwa (opcjonalnie)<input id="nowa-nazwa" placeholder="np. laczna-pokaz"></label>
+      <div class="row"><button class="btn primary" type="submit">Utwórz</button><button class="btn" type="button" id="btn-anuluj">Anuluj</button></div>
+      <p class="hint">Sesja = jeden magazyn Praxis. Kolejne cykle w tej samej sesji dzielą negatywną pamięć i filtr duplikatów.</p>
+    </form>
+    <ul id="lista-sesji" class="sesje"></ul>
+    <div class="side-foot">
+      <label>Operator (zapisywany w decyzjach)<input id="operator" placeholder="np. Michał"></label>
+      <small id="stan-praxis"></small>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="top">
+      <div>
+        <span class="eyebrow" id="sesja-meta">Brak wybranej sesji</span>
+        <h1 id="sesja-tytul">Panel rdzenia</h1>
+      </div>
+      <nav class="tabs">
+        <button data-tab="cykl" class="tab active">Cykl</button>
+        <button data-tab="kolejka" class="tab">Decyzje <span class="badge" id="badge-kolejka"></span></button>
+        <button data-tab="rejestr" class="tab">Rejestr Praxis</button>
+        <button data-tab="wyniki" class="tab">Wyniki badań</button>
+      </nav>
+    </header>
+
+    <div class="banner">Przebiegi z panelu są <b>pokazowe</b>: nie są prerejestrowane i nie są wynikiem. „Nieobalona w zakresie” znaczy tylko tyle, że w sprawdzonych magmach nie ma kontrprzykładu.</div>
+
+    <section id="tab-cykl" class="panel">
+      <div id="cykl-pusty" class="empty">
+        <h2>Zacznij od sesji</h2>
+        <p>Utwórz sesję po lewej (prawo H i rząd), a potem uruchom cykl: <b>czuwanie → sen → przebudzenie</b>. Seedy trafią do Praxis, operator poprowadzi je do recenzji, a decyzja zostanie po Twojej stronie.</p>
+      </div>
+      <div id="cykl-tresc" class="hidden">
+        <form id="form-cykl" class="card row wrap">
+          <label class="narrow">Ziarno<input id="ziarno" type="number" min="0" value="0"></label>
+          <label class="check"><input type="checkbox" id="prowadz" checked> od razu prowadź seedy do recenzji (operator)</label>
+          <button class="btn primary" type="submit" id="btn-cykl">▶ Uruchom cykl</button>
+          <button class="btn" type="button" id="btn-prowadz" title="Ponowne prowadzenie jest bezpieczne (wznawia od bieżącego etapu)">Prowadź ponownie</button>
+          <span class="hint">Ziarna pokazowe: małe liczby (0–99). Pula ≥ <span id="ziarna-od"></span> należy do eksperymentów.</span>
+        </form>
+        <div id="uwagi"></div>
+        <div id="potok" class="potok"></div>
+        <div class="grid2">
+          <div class="card"><h3>Pokrycie prawdziwych relacji w czasie</h3><div id="krzywa"></div>
+            <p class="hint">Oś X: wywołania weryfikatora. Linia przerywana: koniec dnia 1, dalej czuwanie sprawdza przeczucia ze snu.</p></div>
+          <div class="card"><h3>Historia cykli w sesji</h3><div id="historia"></div></div>
+        </div>
+        <div class="card"><h3>Przebudzenie: intuicje z ostatniego cyklu</h3><div id="seedy"></div></div>
+      </div>
+    </section>
+
+    <section id="tab-kolejka" class="panel hidden">
+      <div id="kolejka"></div>
+    </section>
+
+    <section id="tab-rejestr" class="panel hidden">
+      <div class="card"><input id="szukaj" placeholder="Szukaj tezy…"><div id="rejestr"></div></div>
+    </section>
+
+    <section id="tab-wyniki" class="panel hidden">
+      <div class="grid-raporty">
+        <div class="card lista-raportow" id="raporty"></div>
+        <article class="card raport" id="raport"><p class="hint">Wybierz raport z listy.</p></article>
+      </div>
+    </section>
+  </main>
+</div>
+
+<aside id="szuflada" class="drawer hidden">
+  <button class="btn small close" id="zamknij-szuflade">×</button>
+  <div id="szuflada-tresc"></div>
+</aside>
+
+<dialog id="dialog-decyzja">
+  <form id="form-decyzja" method="dialog">
+    <h2 id="dec-tytul">Decyzja</h2>
+    <div id="dec-opis"></div>
+    <div class="row wrap">
+      <label>Decyzja<select id="dec-decyzja"><option>REJECT</option><option>TEST</option><option>WAIT</option><option>PUBLISH</option></select></label>
+      <label>Powód (dla REJECT)<select id="dec-powod"><option value="">—</option><option>FALSIFIED</option><option>CONTRADICTED</option><option>REDUNDANT</option><option>UNTESTABLE</option><option>OUT_OF_SCOPE</option><option>RESOURCE_LIMIT</option><option>SUPERSEDED</option></select></label>
+    </div>
+    <div id="dec-wait" class="row wrap hidden">
+      <label>Warunek powrotu<input id="dec-reentry"></label>
+      <label>Data przeglądu<input id="dec-data" type="date"></label>
+    </div>
+    <label id="dec-pub" class="hidden">Cel publikacji<input id="dec-cel"></label>
+    <label>Uzasadnienie<textarea id="dec-uzasadnienie" rows="3"></textarea></label>
+    <label>Aby zatwierdzić, przepisz <b id="dec-slowo"></b><input id="dec-potwierdzenie" autocomplete="off"></label>
+    <p class="hint">Zapis idzie przez PraxisService.decide z Twoją zgodą (kanał „lab-gui”). Decyzji sprzecznej z werdyktem weryfikatora protokół nie przyjmie.</p>
+    <div class="row"><button class="btn primary" id="dec-ok" value="ok">Zapisz decyzję</button><button class="btn" value="cancel" formnovalidate>Anuluj</button></div>
+  </form>
+</dialog>
+
+<div id="toasty" class="toasts"></div>
+<script src="/app.js"></script>
+</body>
+</html>
