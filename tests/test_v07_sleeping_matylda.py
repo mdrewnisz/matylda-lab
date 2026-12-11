@@ -21,6 +21,8 @@ from pathlib import Path
 
 import pytest
 
+from tests.conftest import route_paths
+
 os.environ.setdefault("ANTHROPIC_API_KEY", "sk-test-dummy-key-for-unit-tests")
 sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 
@@ -481,7 +483,7 @@ class TestPrune:
 class TestSleepingMatyldaRoutes:
 
     def test_all_routes_registered(self, client):
-        routes = {r.path for r in client.app.routes}
+        routes = route_paths(client.app)
         expected = {
             "/api/sleeping-matylda/status",
             "/api/sleeping-matylda/run",

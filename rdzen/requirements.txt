@@ -1,0 +1,8 @@
+# Zależności rdzenia (prototyp, cykl_praxis, panel GUI).
+# Praxis = protokół epistemiczny (osobne repo), rdzeń jest jego klientem (ADR 0003–0007).
+# Przypięty do commitu main Matylda-praxis; przy pracy nad oboma repo naraz zamiast tego:
+#   pip install -e ../Matylda-praxis
+numpy
+pytest>=8.0
+matylda-praxis @ git+https://github.com/mdrewnisz/Matylda-praxis.git@e008582f289ef91f98506f169268f5c9c27761e8
+# Opcjonalnie (adapter LMM, testy pomijane bez niego): torch

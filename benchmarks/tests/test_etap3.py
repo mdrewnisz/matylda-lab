@@ -9,7 +9,7 @@ import re
 import numpy as np
 import pytest
 
-from lmm_bench import d1prime, d2, etap3
+from lmm_bench import d1prime, d2, etap3, twee
 from lmm_bench.terms import show_law
 
 
@@ -71,6 +71,7 @@ def test_A_bez_informacji_zwrotnej_i_narzedzi():
     assert "notatka" not in etap3.EpisodeD1P(2130, 2131).task_text("B-KL", "notatka")
 
 
+@pytest.mark.skipif(twee.binary() is None, reason="brak binarki twee (narzedzia/pobierz_twee.sh); metryka zamrożona niedostępna")
 def test_epizod_i_ocena(tmp_path):
     cfg = [{"model": "claude-haiku-5-5", "arms": ["A", "B1"], "d1p_pairs": [(2130, 2131)], "d2_seeds": [2270]}]
     st = etap3.generuj(cfg, tmp_path, 1.0, model_factory=Atrapa)
