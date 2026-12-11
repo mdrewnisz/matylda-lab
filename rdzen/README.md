@@ -34,7 +34,8 @@ czuwanie ──► sen (offline) ──► przebudzenie ──► czuwanie …
 
 ```bash
 cd rdzen
-python -m pytest            # testy prototypu (Praxis opcjonalnie: pip install -e ../Matylda-praxis)
+pip install -r requirements.txt   # numpy, pytest i matylda-praxis (przypięty commit); przy pracy na obu repo: pip install -e ../Matylda-praxis
+python -m pytest            # testy prototypu; bez matylda_praxis 20 testów mostu/GUI jest pomijanych
 python -m matylda_rdzen.s0  # S-0: zapis do wyniki/s0_wyniki.json i wyniki/S0_RAPORT.md
 ```
 

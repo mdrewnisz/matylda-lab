@@ -25,6 +25,8 @@ from pathlib import Path
 
 import pytest
 
+from tests.conftest import route_paths
+
 os.environ.setdefault("ANTHROPIC_API_KEY", "sk-test-dummy-key-for-unit-tests")
 sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 
@@ -619,7 +621,7 @@ class TestV08Routes:
 
     def test_all_v08_routes_registered(self, client):
         from matylda_lite.server import app
-        paths = {r.path for r in app.routes}
+        paths = route_paths(app)
         assert "/api/nogo-room/status" in paths
         assert "/api/nogo-room/trajectories" in paths
         assert "/api/forgetroom/status" in paths

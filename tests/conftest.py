@@ -125,3 +125,14 @@ def make_event(
         metadata=metadata,
         timestamp=timestamp,
     )
+
+
+def route_paths(app) -> set[str]:
+    """Ścieżki wszystkich tras aplikacji, niezależnie od wersji FastAPI.
+
+    Od nowszych wersji FastAPI ``app.routes`` zawiera też obiekty ``_IncludedRouter``
+    bez atrybutu ``path``, więc łączymy trasy z atrybutem ``path`` ze ścieżkami ze schematu OpenAPI.
+    """
+    paths = {r.path for r in app.routes if hasattr(r, "path")}
+    paths |= set(app.openapi().get("paths", {}))
+    return paths
