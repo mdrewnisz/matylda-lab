@@ -64,3 +64,11 @@ Nowych tez nie sieje, gdy czeka co najmniej 10 decyzji (`--limit`) albo gdy 3 ko
 Decyzje podejmujesz w panelu na tym samym katalogu: `git pull` w repozytorium stanu, potem
 `python -m matylda_rdzen.gui --katalog ~/kod/matylda-stan/sesje`, na koniec commit i `git push`. Magazyn to plik binarny,
 więc git go nie scala: przed decyzjami zawsze `git pull`, po nich od razu `git push`.
+
+### Decyzje w wątku (decyzja Michała 21.12)
+
+Zamiast panelu wystarczy odpowiedź w wątku. `python -m matylda_rdzen.watek pokaz --katalog …/sesje` numeruje czekające decyzje
+i podaje skrót listy; po odpowiedzi człowieka `… watek zapisz --skrot … --operator … --dowod <id odpowiedzi> --wszystkie`
+(albo `--pozycje 1,2,6-17`, `--zamiast 4=REJECT/OUT_OF_SCOPE`) zapisuje ją przez protokół Praxis, kanał `watek`.
+Jeśli lista zmieniła się od pokazania, zapis jest odrzucany. Jedna odpowiedź może objąć wiele REJECT; w panelu REJECT jest nadal
+pojedynczy. Program nie sprawdzi, kto napisał odpowiedź: gwarancją jest zasada i ślad `--dowod` w uzasadnieniu decyzji.
