@@ -27,6 +27,7 @@ def test_hamulec_powtorka_i_wznowienie_po_decyzjach(tmp_path):
     a = nocny.noc(tmp_path, dzien="2026-01-01")
     assert a["stan"] == "CYKL" and a["decyzji_czeka"] > a["limit"] == a["pokazanych"] and a["decyzji_zapisanych"] == 0
     assert nocny.noc(tmp_path, dzien="2026-01-01")["powtorka"]
+    assert nocny.noc(tmp_path, dzien="20260101")["powtorka"]
     b = nocny.noc(tmp_path, dzien="2026-01-02")
     assert b["stan"] == "HAMULEC" and b["rekordow"] == a["rekordow"]
     _zdecyduj_wszystko(tmp_path)

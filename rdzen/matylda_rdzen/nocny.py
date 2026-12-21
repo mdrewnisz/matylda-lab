@@ -75,8 +75,8 @@ def _bez_nowej(noce: list[dict]) -> int:
 
 
 def noc(katalog: str | Path, sesja: str = "proba", prawo: str = "łączna", rzad=3, limit: int = LIMIT, dzien: str | None = None) -> dict:
-    dzien = dzien or datetime.now(ZoneInfo("Europe/Warsaw")).date().isoformat()
-    date.fromisoformat(dzien)
+    # postać kanoniczna: „20260101” i „2026-01-01” to ten sam dzień (porównania niżej są tekstowe)
+    dzien = (date.fromisoformat(dzien) if dzien else datetime.now(ZoneInfo("Europe/Warsaw")).date()).isoformat()
     if limit < 1:
         raise ValueError("limit musi być dodatni")
     panel = Panel(katalog)
