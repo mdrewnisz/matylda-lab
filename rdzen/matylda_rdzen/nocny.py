@@ -26,7 +26,8 @@ from .gui.serwer import KANAL, KANAL_ZBIORCZY, Panel, _json, _zapisz
 
 LIMIT = 10
 NOCE_BEZ_NOWEJ = 3
-KANALY_CZLOWIEKA = {"cli", "cli-zbiorczo", KANAL, KANAL_ZBIORCZY}
+KANAL_WATEK = "watek"                                      # odpowiedź człowieka w wątku, przepisana przez `watek.zapisz`
+KANALY_CZLOWIEKA = {"cli", "cli-zbiorczo", KANAL, KANAL_ZBIORCZY, KANAL_WATEK}
 
 
 class NaruszenieStanu(RuntimeError):
@@ -137,7 +138,7 @@ def _wiersze(poz: list[dict], start: int = 1) -> list[str]:
 def _kolejka_md(meta: dict, poz: list[dict]) -> str:
     return "\n".join([f"# Pełna kolejka decyzji: H = {meta['prawo']}, rząd {meta['rzad']}", "",
                       f"Czeka {len(poz)} decyzji człowieka obejmujących {sum(len(p['tezy']) for p in poz)} tez (wszystkie noce).",
-                      "Propozycje, nie decyzje. Decyzję zapisuje człowiek w panelu albo w terminalu.", "", *_wiersze(poz)]) + "\n"
+                      "Propozycje, nie decyzje. Decyzję podejmuje człowiek: w wątku, w panelu albo w terminalu.", "", *_wiersze(poz)]) + "\n"
 
 
 OPIS = {"CYKL": "Cykl wykonany.", "HAMULEC": "Bez nowego cyklu: kolejka osiągnęła limit, najpierw decyzje człowieka.",
