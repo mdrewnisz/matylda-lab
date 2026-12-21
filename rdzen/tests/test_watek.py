@@ -33,7 +33,7 @@ def test_bledna_zgoda_nie_zapisuje_niczego(tmp_path):
     nocny.noc(tmp_path, dzien="2026-01-01")
     poz, skrot = watek.lista(Panel(tmp_path), "proba")
     obalona = next(i for i, p in enumerate(poz, 1) if p["tezy"][0]["werdykt"] == "OBALONA")
-    for kw in ({"dowod": " "}, {"pozycje": "0"}, {"pozycje": "1,1"}, {"pozycje": f"{len(poz) + 1}"},
+    for kw in ({"dowod": " "}, {"pozycje": "0"}, {"pozycje": "1,1"}, {"pozycje": "1,3-2"}, {"pozycje": f"{len(poz) + 1}"},
                {"zamiast": {obalona: ("TEST", None)}}, {"zamiast": {1: ("REJECT", None)}}, {"zamiast": {1: ("WAIT", None)}},
                {"pozycje": "1", "zamiast": {2: ("REJECT", "OUT_OF_SCOPE")}}):
         with pytest.raises(ValueError):

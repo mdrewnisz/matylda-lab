@@ -35,11 +35,14 @@ def lista(panel: Panel, sesja: str) -> tuple[list[dict], str]:
 
 
 def numery(tekst: str, ile: int) -> list[int]:
-    """„1,2,6-17” → numery pozycji; spoza listy albo powtórzone = błąd."""
+    """„1,2,6-17” → numery pozycji; spoza listy, powtórzone albo zakres malejący = błąd."""
     n: list[int] = []
     for cz in tekst.split(","):
         a, _, b = cz.strip().partition("-")
-        n += range(int(a), int(b or a) + 1)
+        od, do = int(a), int(b or a)
+        if do < od:
+            raise ValueError(f"zakres malejący {cz.strip()!r} w {tekst!r}")
+        n += range(od, do + 1)
     if not n or len(set(n)) != len(n) or min(n) < 1 or max(n) > ile:
         raise ValueError(f"pozycje {tekst!r} nie pasują do listy 1-{ile}")
     return n
