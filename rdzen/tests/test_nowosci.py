@@ -135,3 +135,9 @@ def test_noc_odrzuca_zle_wejscie(tmp_path, zm):
     with pytest.raises(N.ZlaTeza):
         N.noc(tmp_path, wejscie(**zm), "2026-12-22")
     assert not list(tmp_path.iterdir())
+
+
+@pytest.mark.parametrize("w", ["min(n) > 1", "max() > 1", "abs(n, m) > 1", "abs() > 1"])
+def test_zla_liczba_argumentow_to_zle_wejscie(w):
+    with pytest.raises(N.ZlaTeza):
+        N._drzewo(w, "graf")
