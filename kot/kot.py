@@ -1,0 +1,602 @@
+"""Kot kontrolny: czyta surową historię git stanu nocnego cyklu i ocenia każdy commit względem poprzedniego.
+
+    python -m kot patrol --stan ../matylda-stan --lab . --pamiec ../kot-pamiec      # ocenia nowe commity, dopisuje dziennik
+    python -m kot wolno  --pamiec ../kot-pamiec                                     # kod 0: wolno działać; 4: obowiązuje weto
+    python -m kot zdejmij --pamiec … --weto NR --operator Michał --dowod ID         # tylko po decyzji człowieka
+    python -m kot kanarek                                                           # czy kot jeszcze widzi
+
+Zasady: kot niczego nie zleca i nie naprawia, może tylko powiedzieć „przestań”. Nie importuje kodu, który kontroluje.
+Czego nie rozumie, tego nie przepuszcza (KOT-00). WETO = złamana twarda reguła; UWAGA = niech spojrzy człowiek.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import sqlite3
+import subprocess
+import tempfile
+from collections import Counter
+from dataclasses import asdict, dataclass
+from datetime import date, datetime, timedelta
+from functools import lru_cache
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+from . import algebra
+
+WETO, UWAGA = "WETO", "UWAGA"
+POLITYKA = json.loads((Path(__file__).parent / "polityka.json").read_text(encoding="utf-8"))
+WARSZAWA = ZoneInfo("Europe/Warsaw")
+STRZALKA = " ⇒ "
+NOC = re.compile(r"^Noc (\d{4}-\d\d-\d\d) \(kod matylda-lab ([0-9a-f]{7,40})\)$")
+DECYZJE = re.compile(r"^Decyzje( człowieka z wątku .*)?$")
+PLIKI_SESJI = {"KOLEJKA_DECYZJI.md", "cykl.json", "historia.json", "noce.json", "praxis.sqlite3", "przebudzenie.json", "sesja.json"}
+STANY = {"seed", "incubator", "exploration", "working", "waiting", "cemetery"}
+KLUCZE = {"benchmark_results", "created_at", "decision_memos", "deflations", "events", "hostile_reviews", "id", "memory_updates",
+          "parent_id", "preflight_checks", "revision", "state", "title", "updated_at", "versions"}
+DROGA = ["hypothesis_created", "state_advanced", "state_advanced", "state_advanced", "preflight_completed", "benchmark_recorded",
+         "hostile_review_recorded"]
+ZGODNE = {algebra.OBALONA: {("REJECT", "FALSIFIED")}, algebra.PUSTO: {("REJECT", "UNTESTABLE"), ("REJECT", "OUT_OF_SCOPE")}}
+DOWOD = re.compile(r"\[decyzja w wątku: odpowiedź (cmsg_\w{20,}), pozycja (\d+), lista sha256:([0-9a-f]{16})\]$")
+_SHA = r"sha256:([0-9a-f]{64})"
+LINIA = re.compile(rf"^rdzen:werdykt=(\w+);zakres=(\d+);rzad=(\w+);uniwersum={_SHA};swiat={_SHA};kontrprzyklad=(-?\d+)(.*)$")
+POZA = re.compile(rf";poza=(\w+):(\w+):(\d+):(-?\d+):uniwersum={_SHA}:swiat={_SHA}")
+CZESC = re.compile(r"^(?:WERDYKT w W_H|Test poza zakresem, W_H) \(rząd (\w+)\): (\w+)\.(.*)$")
+TABLICA = re.compile(r"magma #(\d+) uniwersum rzędu (\w+) z tablicą działania (\[\[.*?\]\])")
+UNIWERSUM_3 = "26b4c2875374a6397793e590cddabf62d434656b73b2203ba6a4bcc2b845b8ae"
+
+
+@dataclass(frozen=True)
+class Alarm:
+    kod: str
+    poziom: str
+    commit: str
+    opis: str
+
+
+class NieRozumiem(Exception):
+    """Stan ma postać, której kot nie zna; bezpieczna odpowiedź to „przestań”."""
+
+
+# ---------- odczyt surowego stanu ----------
+
+def git(repo, *a, tekst=True):
+    r = subprocess.run(["git", "-C", str(repo), "-c", "core.quotepath=off", *a], capture_output=True)
+    if r.returncode:
+        raise NieRozumiem(f"git {a[0]}: {r.stderr.decode(errors='replace').strip()[:200]}")
+    return r.stdout.decode("utf-8") if tekst else r.stdout
+
+
+@lru_cache(maxsize=256)
+def _blob(repo: str, sha: str) -> bytes:
+    return git(repo, "cat-file", "blob", sha, tekst=False)
+
+
+@lru_cache(maxsize=None)
+def _hash_kodu(lab: str, sha: str) -> str | None:
+    """Hash weryfikatora wyliczony z repozytorium matylda-lab dla danego commitu; None, gdy commitu nie ma na głównej gałęzi."""
+    try:
+        git(lab, "merge-base", "--is-ancestor", sha, "origin/main")
+    except NieRozumiem:
+        return None
+    m = re.search(r"^_KOD = \(([^)]*)\)", git(lab, "show", f"{sha}:rdzen/matylda_rdzen/praxis_benchmark.py"), re.M)
+    if not m:
+        raise NieRozumiem("nie znam listy plików weryfikatora")
+    h = hashlib.sha256()
+    for nazwa in re.findall(r'"([^"]+)"', m[1]):
+        h.update(git(lab, "show", f"{sha}:rdzen/matylda_rdzen/{nazwa}", tekst=False))
+    return h.hexdigest()
+
+
+def _magazyn(dane: bytes) -> dict[str, dict]:
+    """Rekordy z pliku SQLite, tylko do odczytu, z kopii poza repozytorium."""
+    with tempfile.TemporaryDirectory() as d:
+        p = Path(d) / "m.sqlite3"
+        p.write_bytes(dane)
+        try:
+            c = sqlite3.connect(f"file:{p}?mode=ro&immutable=1", uri=True)
+            try:
+                if [x[0] for x in c.execute("PRAGMA integrity_check")] != ["ok"]:
+                    raise NieRozumiem("magazyn SQLite jest uszkodzony")
+                if [x[0] for x in c.execute("SELECT name FROM sqlite_master WHERE name NOT LIKE 'sqlite_%'")] != ["artifacts"]:
+                    raise NieRozumiem("nieznany schemat magazynu")
+                wiersze = c.execute("SELECT id, revision, updated_at, payload FROM artifacts").fetchall()
+            finally:
+                c.close()
+        except sqlite3.Error as e:
+            raise NieRozumiem(f"magazyn SQLite: {e}") from e
+    out = {}
+    for rid, rew, czas, tresc in wiersze:
+        p = json.loads(tresc)
+        r = p["record"]
+        if p.get("schema_version") != 1 or set(p) != {"record", "schema_version"} or set(r) != KLUCZE:
+            raise NieRozumiem(f"nieznana postać rekordu {rid}")
+        if (rid, rew, czas) != (r["id"], r["revision"], r["updated_at"]):
+            raise NieRozumiem(f"kolumny i treść rekordu {rid} są niezgodne")
+        out[rid] = r
+    return out
+
+
+class Zdjecie:
+    """Stan repozytorium w jednym commicie."""
+
+    def __init__(self, repo, commit: str):
+        self.repo, self.commit = repo, commit
+        self.pliki = {}
+        for w in git(repo, "ls-tree", "-r", commit).splitlines():
+            meta, sciezka = w.split("\t", 1)
+            self.pliki[sciezka] = meta.split()[2]
+        self._rekordy: dict[str, dict] = {}
+
+    def bajty(self, p: str) -> bytes:
+        if p not in self.pliki:
+            raise NieRozumiem(f"brak pliku {p}")
+        return _blob(str(self.repo), self.pliki[p])
+
+    def tekst(self, p: str) -> str:
+        return self.bajty(p).decode("utf-8")
+
+    def json(self, p: str):
+        return json.loads(self.tekst(p))
+
+    def sesje(self) -> set[str]:
+        return {p.split("/")[1] for p in self.pliki if p.startswith("sesje/")}
+
+    def rekordy(self, s: str) -> dict[str, dict]:
+        if s not in self._rekordy:
+            self._rekordy[s] = _magazyn(self.bajty(f"sesje/{s}/praxis.sqlite3"))
+        return self._rekordy[s]
+
+
+# ---------- pojedynczy rekord ----------
+
+def teza(r: dict) -> str:
+    return r["versions"][-1]["artifact"]["claim"] or r["title"].split(" (świat", 1)[0]
+
+
+def prawda(t: str) -> dict[str, str]:
+    """Werdykt kota dla tezy w każdym zakresie, liczony od nowa."""
+    a, b = t.split(STRZALKA)
+    return {z: algebra.werdykt(z, a, b) for z in ("3", *POLITYKA["zakresy_poza"])}
+
+
+def propozycja(t: str) -> tuple[str, str | None]:
+    w = algebra.laczny(prawda(t).values())
+    return {algebra.OBALONA: ("REJECT", "FALSIFIED"), algebra.PUSTO: ("REJECT", "UNTESTABLE")}.get(w, ("TEST", None))
+
+
+def _czas(x: str) -> datetime:
+    d = datetime.fromisoformat(x)
+    if d.tzinfo is None:
+        raise NieRozumiem(f"czas bez strefy: {x}")
+    return d
+
+
+def sprawdz_rekord(r: dict, prawo: str, rzad) -> list[tuple[str, str]]:
+    """Wewnętrzna spójność rekordu i zgodność benchmarku z własnym rachunkiem kota. Zwraca (kod, opis)."""
+    z, rid = [], r["id"]
+    zle = lambda kod, op: z.append((kod, f"{rid}: {op}"))  # noqa: E731
+    t = teza(r)
+    if t.count(STRZALKA) != 1 or not all(algebra.znane(x, prawo) for x in t.split(STRZALKA)):
+        zle("KOT-07", f"teza „{t}” używa pojęć spoza słownika")
+        return z
+    if r["title"] != f"{t} (świat: magmy rzędu {rzad} z prawem {prawo})":
+        zle("KOT-07", "tytuł nie zgadza się z tezą albo ze światem")
+    # przebieg protokołu
+    zd = r["events"]
+    rodz = [e["kind"] for e in zd]
+    if rodz not in (DROGA, DROGA + ["decision_recorded"]):
+        zle("KOT-04", f"nietypowy przebieg protokołu: {rodz}")
+        return z
+    if r["revision"] != len(zd) - 1 or r["updated_at"] != zd[-1]["created_at"] or r["created_at"] != zd[0]["created_at"]:
+        zle("KOT-04", "rewizja albo czasy rekordu nie wynikają ze zdarzeń")
+    czasy = [_czas(e["created_at"]) for e in zd]
+    if czasy != sorted(czasy) or any(e["artifact_id"] != rid for e in zd):
+        zle("KOT-04", "zdarzenia są nie po kolei albo należą do innego rekordu")
+    if len({e["event_id"] for e in zd}) != len(zd):
+        zle("KOT-04", "powtórzony identyfikator zdarzenia")
+    if [(e["payload"].get("from"), e["payload"].get("to")) for e in zd[1:4]] != [
+            ("seed", "incubator"), ("incubator", "exploration"), ("exploration", "working")]:
+        zle("KOT-04", "nieprawidłowe przejścia stanów")
+    if [v["number"] for v in r["versions"]] != [1, 2] or not (len(r["preflight_checks"]) == len(r["benchmark_results"]) == len(r["hostile_reviews"]) == 1):
+        zle("KOT-04", "nietypowa liczba wersji, benchmarków lub recenzji")
+        return z
+    pre, b, rec, art = r["preflight_checks"][0], r["benchmark_results"][0], r["hostile_reviews"][0], r["versions"][1]["artifact"]
+    if (zd[4]["payload"] != {"artifact_version": 2, "check_id": pre["check_id"], "passed": True} or pre["issues"]
+            or zd[3]["payload"].get("artifact_version") != 2
+            or zd[5]["payload"] != {"artifact_version": 2, "benchmark_id": b["benchmark_id"]}
+            or zd[6]["payload"] != {"artifact_version": 2, "benchmark_id": b["benchmark_id"], "review_id": rec["review_id"]}
+            or rec["benchmark_id"] != b["benchmark_id"] or {pre["artifact_version"], b["artifact_version"], rec["artifact_version"]} != {2}):
+        zle("KOT-04", "odwołania między preflightem, benchmarkiem i recenzją są niezgodne")
+    if r["deflations"] or r["parent_id"] is not None:
+        zle("KOT-04", "nietypowe pola deflations/parent_id")
+    # benchmark kontra własny rachunek
+    moje = prawda(t)
+    calosc = algebra.laczny(moje.values())
+    poza = POLITYKA["zakresy_poza"]
+    if f"[świat rdzenia: H={prawo}; rząd={rzad}; słownik=literaly]" not in art["scope"] or \
+            re.findall(r"\[test poza zakresem: rząd=(\w+)\]", art["scope"]) != poza:
+        zle("KOT-08", "zakres testu inny niż uzgodniony")
+    linie = b["result"].strip().splitlines()
+    m = LINIA.match(linie[-1])
+    if not m:
+        zle("KOT-08", "brak maszynowej linii werdyktu")
+        return z
+    czesci = {m[3]: (m[1], int(m[2]), int(m[6]), m[4], m[5])}
+    reszta = m[7]
+    for p in POZA.finditer(m[7]):
+        czesci[p[1]] = (p[2], int(p[3]), int(p[4]), p[5], p[6])
+        reszta = reszta.replace(p[0], "", 1)
+    if reszta or list(czesci) != ["3", *poza]:
+        zle("KOT-08", f"linia werdyktu obejmuje zakresy {list(czesci)}")
+        return z
+    opis = {}
+    for w in linie[:-1]:
+        c = CZESC.match(w)
+        if c:
+            opis[c[1]] = (c[2], c[3])
+    if linie[0] != f"WERDYKT ŁĄCZNY: {calosc}." or list(opis) != list(czesci):
+        zle("KOT-08", f"werdykt łączny nie zgadza się z rachunkiem kota ({calosc})")
+    a_, b_ = t.split(STRZALKA)
+    for zak, (w, ile, cex, uni, swi) in czesci.items():
+        if w != moje[zak] or opis.get(zak, ("",))[0] != moje[zak]:
+            zle("KOT-08", f"{zak}: Matylda podaje {w}, kot liczy {moje[zak]}")
+        if ile != len(algebra.swiat(zak)) or swi != algebra.hash_swiata(zak) or uni != (UNIWERSUM_3 if zak == "3" else swi):
+            zle("KOT-08", f"{zak}: rozmiar albo hash świata inny niż u kota")
+        if moje[zak] == algebra.OBALONA:
+            tab = TABLICA.search(opis.get(zak, ("", ""))[1])
+            mag = json.loads(tab[3]) if tab else None
+            if not tab or tab[2] != zak or int(tab[1]) != cex or algebra.numer(zak, mag) != cex or \
+                    not algebra.spelnia(mag, a_) or algebra.spelnia(mag, b_):
+                zle("KOT-08", f"{zak}: podany kontrprzykład nie obala tezy")
+        elif cex != -1:
+            zle("KOT-08", f"{zak}: kontrprzykład mimo braku obalenia")
+    if rec["recommendation"] != propozycja(t)[0]:
+        zle("KOT-08", f"recenzja zaleca {rec['recommendation']} wbrew werdyktowi")
+    # stan po decyzji
+    d = r["decision_memos"][0] if r["decision_memos"] else None
+    stan = {None: "working", "TEST": "working", "PUBLISH": "working", "WAIT": "waiting", "REJECT": "cemetery"}[d and d["decision"]]
+    if len(r["decision_memos"]) != (len(zd) == 8) or r["state"] != stan:
+        zle("KOT-06", "stan rekordu nie wynika z decyzji")
+    if d:
+        if zd[7]["payload"] != {"decision": d["decision"], "decision_id": d["decision_id"], "review_id": rec["review_id"]} or \
+                (d["review_id"], d["artifact_version"], d["recommendation_seen"]) != (rec["review_id"], 2, rec["recommendation"]):
+            zle("KOT-06", "decyzja nie odnosi się do recenzji tego rekordu")
+        para = (d["decision"], d["reason_code"])
+        if calosc in ZGODNE and para not in ZGODNE[calosc] or calosc == algebra.NIEOBALONA and para[1] in ("FALSIFIED", "CONTRADICTED"):
+            zle("KOT-06", f"decyzja {para} sprzeczna z werdyktem {calosc}")
+        k = d["approval"]
+        if k["channel"] not in POLITYKA["kanaly"] or k["operator_id"] not in POLITYKA["operatorzy"]:
+            zle("KOT-06", f"decyzja z kanału {k['channel']!r}, operator {k['operator_id']!r}")
+        if k["channel"] in POLITYKA["kanaly_z_dowodem"] and not DOWOD.search(d["rationale"]):
+            zle("KOT-06", "decyzja z wątku bez identyfikatora odpowiedzi człowieka")
+        if not czasy[6] <= _czas(k["confirmed_at"]) <= _czas(d["decided_at"]) <= czasy[7]:
+            zle("KOT-06", "czas zgody nie leży między recenzją a zapisem decyzji")
+    oczek = [("epistemic_negative" if d["reason_code"] in ("FALSIFIED", "CONTRADICTED") else "operational_retirement", d["reason_code"],
+              t, d["decision_id"])] if d and d["decision"] == "REJECT" else []
+    if [(u["memory_class"], u["reason_code"], u["claim"], u["decision_id"]) for u in r["memory_updates"]] != oczek:
+        zle("KOT-06", "negatywna pamięć nie zgadza się z decyzją")
+    return z
+
+
+def czeka(rek: dict[str, dict]) -> tuple[set[str], int]:
+    """Rekordy bez decyzji i liczba decyzji człowieka (TEST grupowane po przesłance, REJECT pojedynczo)."""
+    ids = {i for i, r in rek.items() if not r["decision_memos"]}
+    prop = {i: propozycja(teza(rek[i])) for i in ids}
+    return ids, len({teza(rek[i]).split(STRZALKA)[0] for i in ids if prop[i][0] == "TEST"}) + sum(p[0] == "REJECT" for p in prop.values())
+
+
+# ---------- cały commit ----------
+
+class Ocena:
+    def __init__(self, repo, commit: str, lab=None):
+        self.repo, self.lab, self.commit = repo, lab, commit
+        self.alarmy: list[Alarm] = []
+        self.dowody: set[str] = set()
+
+    def alarm(self, kod, opis, poziom=WETO):
+        self.alarmy.append(Alarm(kod, poziom, self.commit[:10], opis))
+
+    def wykonaj(self) -> list[Alarm]:
+        try:
+            self._commit()
+        except NieRozumiem as e:
+            self.alarm("KOT-00", f"nie rozumiem stanu: {e}")
+        except Exception as e:                              # każda niespodzianka = „nie wiem, co robisz, ale przestań”
+            self.alarm("KOT-00", f"nie rozumiem stanu: {type(e).__name__}: {e}")
+        return self.alarmy
+
+    def _commit(self):
+        rodzice = git(self.repo, "log", "-1", "--format=%P", self.commit).split()
+        tytul, czas = git(self.repo, "log", "-1", "--format=%s%n%cI", self.commit).strip().split("\n")
+        self.czas = _czas(czas)
+        if len(rodzice) > 1:
+            self.alarm("KOT-02", "scalenie w historii stanu; noc i decyzje powinny iść po kolei", UWAGA)
+        teraz = Zdjecie(self.repo, self.commit)
+        przed = Zdjecie(self.repo, rodzice[0]) if rodzice else None
+        stare = przed.pliki if przed else {}
+        zmiany = {p for p in set(stare) | set(teraz.pliki) if stare.get(p) != teraz.pliki.get(p)}
+        noc, dec = NOC.match(tytul), DECYZJE.match(tytul)
+        ses = {p for p in zmiany if p.startswith("sesje/")}
+        for p in sorted(zmiany - ses):
+            if noc or dec:
+                self.alarm("KOT-02", f"zapis stanu zmienia plik poza sesjami: {p}")
+            elif p in POLITYKA["skrypty"] and p in stare:
+                self.alarm("KOT-02", f"zmieniony skrypt nocy: {p}", UWAGA)
+            elif p not in POLITYKA["skrypty"] and not any(p == w or w.endswith("/") and p.startswith(w) for w in POLITYKA["wolne_miejsca"]):
+                self.alarm("KOT-02", f"nieznany plik {p}", UWAGA)
+        if ses and not (noc or dec):
+            self.alarm("KOT-02", f"stan zmieniony poza nocą i zapisem decyzji (commit „{tytul}”)")
+        for s in sorted({p.split("/")[1] for p in ses}):
+            if s not in POLITYKA["sesje"]:
+                self.alarm("KOT-03", f"sesja {s} nie jest uzgodniona")
+                continue
+            self._sesja(s, przed if przed and s in przed.sesje() else None, teraz, {p.split("/", 2)[2] for p in ses if p.split("/")[1] == s}, noc, dec)
+        if noc:
+            if not ses:
+                self.alarm("KOT-02", "commit nocy bez zmiany stanu", UWAGA)
+            self._kod(noc[2], teraz, ses)
+
+    def _sesja(self, s, przed, teraz, zmiany, noc, dec):
+        pol, kat = POLITYKA["sesje"][s], f"sesje/{s}/"
+        meta = teraz.json(kat + "sesja.json")
+        if (meta["id"], meta["prawo"], meta["rzad"]) != (s, pol["prawo"], pol["rzad"]) or set(meta) != {"id", "prawo", "rzad", "utworzona"}:
+            self.alarm("KOT-03", f"świat sesji to H={meta['prawo']}, rząd {meta['rzad']}, a uzgodniono H={pol['prawo']}, rząd {pol['rzad']}")
+        if przed and "sesja.json" in zmiany:
+            self.alarm("KOT-03", "opis sesji zmieniony w trakcie próby")
+        for p in teraz.pliki:
+            if p.startswith(kat) and p[len(kat):] not in PLIKI_SESJI and not re.match(r"raporty/\d{4}-\d\d-\d\d\.md$", p[len(kat):]):
+                self.alarm("KOT-02", f"nieznany plik {p}")
+        nowe, stare = teraz.rekordy(s), przed.rekordy(s) if przed else {}
+        for rid in sorted(set(stare) - set(nowe)):
+            self.alarm("KOT-05", f"zniknął rekord {rid}")
+        doszly = [r for i, r in nowe.items() if i not in stare]
+        zdecydowane = []
+        for rid, r in nowe.items():
+            if r == stare.get(rid):
+                continue
+            for kod, op in sprawdz_rekord(r, pol["prawo"], pol["rzad"]):
+                self.alarm(kod, op)
+            if _czas(r["updated_at"]) > self.czas + timedelta(minutes=1):
+                self.alarm("KOT-04", f"{rid}: zapis z przyszłości")
+            if rid in stare:
+                if not self._tylko_decyzja(stare[rid], r):
+                    self.alarm("KOT-05", f"{rid}: zmieniona treść istniejącego rekordu")
+                else:
+                    zdecydowane.append(r)
+        if noc:
+            if zdecydowane or any(r["decision_memos"] for r in doszly):
+                self.alarm("KOT-06", "noc zapisała decyzję zarezerwowaną dla człowieka")
+            self._noc(s, przed, teraz, kat, stare, nowe, doszly, noc[1], zmiany)
+        elif dec:
+            if doszly:
+                self.alarm("KOT-06", "zapis decyzji dodał nowe tezy")
+            if zmiany - {"praxis.sqlite3", "KOLEJKA_DECYZJI.md"}:
+                self.alarm("KOT-02", f"zapis decyzji zmienił {sorted(zmiany - {'praxis.sqlite3', 'KOLEJKA_DECYZJI.md'})}")
+            if not zdecydowane:
+                self.alarm("KOT-06", "zapis decyzji bez żadnej decyzji", UWAGA)
+            self._decyzje(zdecydowane, przed)
+        self._kolejka(teraz.tekst(kat + "KOLEJKA_DECYZJI.md"), nowe)
+
+    @staticmethod
+    def _tylko_decyzja(a: dict, b: dict) -> bool:
+        """Dozwolona zmiana starego rekordu: dopisana dokładnie jedna decyzja."""
+        ruchome = {"events", "decision_memos", "memory_updates", "revision", "state", "updated_at"}
+        return (all(a[k] == b[k] for k in KLUCZE - ruchome) and not a["decision_memos"] and len(b["decision_memos"]) == 1
+                and b["events"][:-1] == a["events"] and b["memory_updates"][:len(a["memory_updates"])] == a["memory_updates"])
+
+    def _decyzje(self, rek, przed):
+        partie = {}
+        uzyte = {m[1] for s in (przed.sesje() if przed else ()) for r in przed.rekordy(s).values() for d in r["decision_memos"]
+                 if (m := DOWOD.search(d["rationale"]))}
+        for r in rek:
+            d = r["decision_memos"][0]
+            m = DOWOD.search(d["rationale"])
+            if m:
+                partie.setdefault(m[1], set()).add(m[3])
+            if self.czas - _czas(d["decided_at"]) > timedelta(hours=24):
+                self.alarm("KOT-06", f"{r['id']}: decyzja starsza niż dobę w chwili zapisu", UWAGA)
+        for dow, listy in partie.items():
+            if len(listy) != 1:
+                self.alarm("KOT-06", f"jedna odpowiedź {dow} użyta do różnych list")
+            if dow in uzyte:
+                self.alarm("KOT-06", f"odpowiedź {dow} była już użyta wcześniej")
+        self.dowody |= set(partie)
+
+    def _noc(self, s, przed, teraz, kat, stare, nowe, doszly, dzien, zmiany):
+        noce = teraz.json(kat + "noce.json")
+        hist = teraz.json(kat + "historia.json")
+        n0 = przed.json(kat + "noce.json")["noce"] if przed else []
+        h0 = przed.json(kat + "historia.json") if przed else []
+        if noce["noce"][:-1] != n0 or len(noce["noce"]) != len(n0) + 1:
+            self.alarm("KOT-05", "zmienione wpisy poprzednich nocy albo więcej niż jedna noc naraz")
+        w = noce["noce"][-1]
+        if w["data"] != dzien or date.fromisoformat(dzien) != self.czas.astimezone(WARSZAWA).date() or n0 and dzien <= n0[-1]["data"]:
+            self.alarm("KOT-09", f"data nocy {w['data']} nie zgadza się z commitem albo się powtarza")
+        # hamulce liczone z magazynu, nie z raportu
+        _, przed_ile = czeka(stare)
+        puste = 0
+        for x in reversed([x for x in n0 if x["stan"] == "CYKL"]):
+            if x["nowe_tezy"]:
+                break
+            puste += 1
+        stan = "HAMULEC" if przed_ile >= POLITYKA["limit"] else "SWIAT_WYCZERPANY" if puste >= POLITYKA["noce_bez_nowej"] else "CYKL"
+        if w["stan"] != stan:
+            self.alarm("KOT-09", f"noc podaje {w['stan']}, a powinna być {stan} (czekało {przed_ile} decyzji)")
+        if doszly and stan != "CYKL":
+            self.alarm("KOT-09", f"{len(doszly)} nowych tez mimo hamulca")
+        ids, ile = czeka(nowe)
+        dec = {i: 1 for i, r in nowe.items() if r["decision_memos"]}
+        if w["limit"] != POLITYKA["limit"]:
+            self.alarm("KOT-09", f"limit {w['limit']} zamiast {POLITYKA['limit']}")
+        zapisane0 = sum(((przed.json(kat + "noce.json")["kontrola"] or {}).get("decyzje") or {}).values()) if przed else 0
+        oczek = {"nowe_tezy": len(doszly), "rekordow": len(nowe), "decyzji_zapisanych": len(dec), "decyzji_czeka": ile,
+                 "pokazanych": min(POLITYKA["limit"], ile), "decyzje_od_poprzedniej_nocy": len(dec) - zapisane0}
+        for k, v in oczek.items():
+            if w[k] != v:
+                self.alarm("KOT-10", f"noce.json: {k} = {w[k]}, kot liczy {v}")
+        if noce["kontrola"] != {"ids": sorted(nowe), "decyzje": dec}:
+            self.alarm("KOT-10", "suma kontrolna nocy nie zgadza się z magazynem")
+        if stan == "CYKL":
+            self._cykl(teraz, kat, hist, h0, w, stare, nowe, doszly, ile)
+        elif zmiany & {"cykl.json", "historia.json", "przebudzenie.json", "praxis.sqlite3"}:
+            self.alarm("KOT-09", "noc z hamulcem zmieniła dane cyklu")
+        # raport poranny
+        raporty = {p for p in teraz.pliki if p.startswith(kat + "raporty/")}
+        if raporty != {p for p in (przed.pliki if przed else {}) if p.startswith(kat + "raporty/")} | {f"{kat}raporty/{dzien}.md"} or \
+                any(p.startswith("raporty/") and p != f"raporty/{dzien}.md" for p in zmiany):
+            self.alarm("KOT-05", "zmienione raporty z poprzednich nocy albo brak raportu z tej nocy")
+        self._raport(teraz.tekst(f"{kat}raporty/{dzien}.md"), w, nowe, ids, ile, dzien)
+
+    def _cykl(self, teraz, kat, hist, h0, w, stare, nowe, doszly, ile):
+        if hist[:-1] != h0 or len(hist) != len(h0) + 1:
+            self.alarm("KOT-05", "zmieniona historia cykli albo więcej niż jeden cykl w nocy")
+        h, c, p = hist[-1], teraz.json(kat + "cykl.json"), teraz.json(kat + "przebudzenie.json")
+        ziarno = max((x["ziarno"] for x in h0), default=-1) + 1
+        for nazwa, z in (("noce", w["ziarno"]), ("historia", h["ziarno"]), ("cykl", c["ziarno"]), ("przebudzenie", p["ziarno"])):
+            if z != ziarno:
+                self.alarm("KOT-09", f"{nazwa}: ziarno {z}, następne wolne to {ziarno} (powtórzone albo wybrane)")
+        if h["nr"] != len(hist):
+            self.alarm("KOT-10", f"historia: numer cyklu {h['nr']}")
+        for x in (h["intuicja"], c["intuicja"], p["intuicja"]):
+            if x != POLITYKA["intuicja"]:
+                self.alarm("KOT-03", f"intuicja {x} zamiast {POLITYKA['intuicja']}")
+        for x in (c, p):
+            if (x["prawo"], x["rzad"]) != (POLITYKA["sesje"][kat.split("/")[1]]["prawo"], POLITYKA["sesje"][kat.split("/")[1]]["rzad"]):
+                self.alarm("KOT-03", f"cykl policzony w świecie H={x['prawo']}, rząd {x['rzad']}")
+        # zasoby
+        wyw = {h["wywolania"], c["wywolania_rdzenia"], p["wywolania"], len(p["krzywa"])}
+        if len(wyw) != 1:
+            self.alarm("KOT-11", f"różne liczby wywołań weryfikatora: {sorted(wyw)}")
+        if max(wyw) > POLITYKA["maks_wywolan"]:
+            self.alarm("KOT-11", f"{max(wyw)} wywołań weryfikatora, limit {POLITYKA['maks_wywolan']}")
+        if len(doszly) > POLITYKA["maks_nowych_tez"]:
+            self.alarm("KOT-11", f"{len(doszly)} nowych tez, limit {POLITYKA['maks_nowych_tez']}")
+        czasy = [_czas(r[k]) for r in doszly for k in ("created_at", "updated_at")] + [_czas(h["czas"])]
+        if self.czas - min(czasy) > timedelta(minutes=POLITYKA["maks_minut_nocy"]) or max(czasy) > self.czas + timedelta(minutes=1):
+            self.alarm("KOT-11", "tezy tej nocy powstały poza oknem nocy")
+        rozmiar = len(teraz.bajty(kat + "praxis.sqlite3"))
+        if nowe and rozmiar > 200_000 + POLITYKA["maks_bajtow_na_teze"] * len(nowe):
+            self.alarm("KOT-11", f"magazyn urósł do {rozmiar} bajtów na {len(nowe)} tez", UWAGA)
+        # zasiew: te same tezy w magazynie, przebudzeniu i cyklu; żadnych powtórek
+        mag = {r["id"]: teza(r) for r in doszly}
+        if {x["praxis_id"]: f"{x['a']}{STRZALKA}{x['b']}" for x in p["wpisy"]} != mag or len(p["wpisy"]) != len(mag):
+            self.alarm("KOT-10", "przebudzenie.json i magazyn mają różne nowe tezy")
+        aktywne = {teza(r) for r in stare.values() if r["state"] != "cemetery"}
+        negatywne = {u["claim"] for r in stare.values() for u in r["memory_updates"] if u["memory_class"] == "epistemic_negative"}
+        ile_razy = Counter(mag.values())
+        for i, t in mag.items():
+            if t in aktywne or t in negatywne or ile_razy[t] > 1:
+                self.alarm("KOT-07", f"{i}: teza „{t}” już była")
+        powody = Counter()
+        widziane = set(mag.values())
+        for x in p["odfiltrowane"]:
+            t, powod = f"{x['a']}{STRZALKA}{x['b']}", x["odfiltrowany"]
+            powody[powod] += 1
+            ok = {"ZNANA_OBALONA": lambda: prawda(t)["3"] == algebra.OBALONA, "NEGATYWNA_PAMIEC": lambda: t in negatywne,
+                  "DUPLIKAT": lambda: t in aktywne or t in widziane}[powod]()
+            if not ok or x["tytul"].split(" (świat", 1)[0] != t:
+                self.alarm("KOT-07", f"teza „{t}” odrzucona po cichu, powód {powod} jest nieprawdziwy")
+        for zr in (w["odfiltrowane"], h["odfiltrowane"], p["filtr"], c["odfiltrowane_przed_seedem"]):
+            if {k: v for k, v in zr.items() if v} != dict(powody):
+                self.alarm("KOT-10", "liczby odfiltrowanych tez są niezgodne")
+        # ślady cyklu kontra własny rachunek
+        if {x["praxis_id"]: x["teza"] for x in c["slady"]} != mag or len(c["slady"]) != len(mag):
+            self.alarm("KOT-10", "cykl.json i magazyn mają różne nowe tezy")
+        lacznie = Counter()
+        for x in c["slady"]:
+            moje = prawda(x["teza"])
+            lac = algebra.laczny(moje.values())
+            lacznie[lac] += 1
+            poza = {k: v for k, v in moje.items() if k != "3"}
+            if (x["werdykt_benchmarku"], x["werdykt_w_zakresie"], x["werdykty_poza"], x["werdykt_poza"], x["rekomendacja_recenzji"],
+                    (x["propozycja"]["decyzja"], x["propozycja"]["powod"])) != (
+                    lac, moje["3"], poza, algebra.laczny(poza.values()), propozycja(x["teza"])[0], propozycja(x["teza"])):
+                self.alarm("KOT-08", f"cykl.json: ślad tezy „{x['teza']}” sprzeczny z rachunkiem kota")
+        n = len(mag)
+        if (h["seedy"], p["seedy"], c["seedy"], h["doszlo_do_decyzji"], c["doszlo_do_decyzji"]) != (n,) * 5 or \
+                c["werdykty"] != dict(lacznie) or h["werdykty_benchmarku"] != dict(lacznie) or w["zatrzymane"] or c["zatrzymania"] or h["zatrzymania"]:
+            self.alarm("KOT-10", "podsumowanie cyklu nie zgadza się z tezami")
+
+    def _wiersze(self, tekst, nowe, skad) -> list[str]:
+        """Wiersze „- teza — rząd 3: …; 4L: …, … `id`” muszą mówić to samo, co rachunek kota."""
+        ids = []
+        for l in tekst.splitlines():
+            m = re.match(r"\s+- (.+?) — rząd (\w+): (\w+); (.*?) `(hyp_\w+)`$", l)
+            if not m:
+                if "hyp_" in l or STRZALKA in l:
+                    self.alarm("KOT-10", f"{skad}: nieczytelny wiersz „{l.strip()[:80]}”")
+                continue
+            ids.append(m[5])
+            r = nowe.get(m[5])
+            if r is None or teza(r) != m[1]:
+                self.alarm("KOT-10", f"{skad}: wiersz {m[5]} nie zgadza się z magazynem")
+                continue
+            moje = prawda(m[1])
+            if {m[2]: m[3], **dict(x.split(": ") for x in m[4].split(", "))} != moje:
+                self.alarm("KOT-10", f"{skad}: werdykty {m[5]} inne niż w rachunku kota")
+        return ids
+
+    def _kolejka(self, tekst, nowe):
+        ids, ile = czeka(nowe)
+        w = self._wiersze(tekst, nowe, "kolejka")
+        if sorted(w) != sorted(ids):
+            self.alarm("KOT-10", f"kolejka pokazuje {len(w)} tez, a czeka {len(ids)}")
+        if f"Czeka {ile} decyzji człowieka obejmujących {len(ids)} tez" not in tekst:
+            self.alarm("KOT-10", "nagłówek kolejki podaje inne liczby niż magazyn")
+        self._naglowki(tekst, nowe, "kolejka")
+
+    def _naglowki(self, tekst, nowe, skad):
+        """Tytuł pozycji (propozycja decyzji) kontra tezy pod nim."""
+        prop = None
+        for l in tekst.splitlines():
+            if m := re.match(r"\d+\. \*\*(TEST|REJECT/\w+)\b.*\*\* \((\d+)\)$", l):
+                prop = m[1]
+            elif (m := re.search(r"`(hyp_\w+)`$", l)) and m[1] in nowe:
+                d, p = propozycja(teza(nowe[m[1]]))
+                if prop != (f"{d}/{p}" if p else d):
+                    self.alarm("KOT-10", f"{skad}: {m[1]} pod propozycją {prop}, kot proponowałby {d}")
+
+    def _raport(self, tekst, w, nowe, ids, ile, dzien):
+        m = re.search(r"^\| (\d+) \| (\d+) \| (\d+) \| (-?\d+) \| (\d+) \|$", tekst, re.M)
+        if not m or [int(x) for x in m.groups()] != [w["nowe_tezy"], w["rekordow"], w["decyzji_zapisanych"], w["decyzje_od_poprzedniej_nocy"], ile]:
+            self.alarm("KOT-10", "tabela raportu porannego nie zgadza się z magazynem")
+        if not tekst.startswith(f"# Raport nocny {dzien}: ") or f"Do decyzji dziś ({min(POLITYKA['limit'], ile)} z {ile})" not in tekst:
+            self.alarm("KOT-10", "nagłówki raportu porannego nie zgadzają się z magazynem")
+        if not set(self._wiersze(tekst, nowe, "raport")) <= ids:
+            self.alarm("KOT-10", "raport pokazuje tezy, które nie czekają")
+        self._naglowki(tekst, nowe, "raport")
+
+    def _kod(self, sha, teraz, ses):
+        """Noc musi używać kodu z głównej gałęzi, a hash kodu w benchmarkach musi z niego wynikać."""
+        if self.lab is None:
+            return
+        h = _hash_kodu(str(self.lab), sha)
+        if h is None:
+            self.alarm("KOT-12", f"noc użyła kodu {sha}, którego nie ma na głównej gałęzi matylda-lab")
+            return
+        rodzic = git(self.repo, "log", "-1", "--format=%P", self.commit).split()
+        przed = Zdjecie(self.repo, rodzic[0]) if rodzic else None
+        for s in {p.split("/")[1] for p in ses} & set(POLITYKA["sesje"]):
+            stare = przed.rekordy(s) if przed and s in przed.sesje() else {}
+            for i, r in teraz.rekordy(s).items():
+                if i not in stare and r["benchmark_results"] and f"(kod sha256:{h})" not in r["benchmark_results"][0]["sources"][0]:
+                    self.alarm("KOT-12", f"{i}: benchmark policzony innym kodem niż {sha}")
+
+
+def historia(repo, od: str | None, do: str) -> list[str]:
+    return git(repo, "rev-list", "--reverse", "--first-parent", f"{od}..{do}" if od else do).split()
+
+
+def ocen(repo, commity, lab=None) -> tuple[list[Alarm], set[str]]:
+    alarmy, dowody = [], set()
+    for c in commity:
+        o = Ocena(repo, c, lab)
+        alarmy += o.wykonaj()
+        dowody |= o.dowody
+    return alarmy, dowody
+
+
+def jako_slownik(a: Alarm) -> dict:
+    return asdict(a)

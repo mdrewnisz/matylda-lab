@@ -1,0 +1,18 @@
+{
+ "opis": "Granice nocnego cyklu, których pilnuje kot. Zmienia je tylko człowiek (przez pull request).",
+ "tryb": "cien",
+ "sesje": {"proba": {"prawo": "łączna", "rzad": 3}},
+ "limit": 10,
+ "noce_bez_nowej": 3,
+ "intuicja": "prz_sym[FE]",
+ "zakresy_poza": ["4L", "G5", "G6"],
+ "operatorzy": ["Michał"],
+ "kanaly": ["cli", "cli-zbiorczo", "lab-gui", "lab-gui-zbiorczo", "watek"],
+ "kanaly_z_dowodem": ["watek"],
+ "maks_wywolan": 200,
+ "maks_nowych_tez": 60,
+ "maks_minut_nocy": 30,
+ "maks_bajtow_na_teze": 40000,
+ "wolne_miejsca": ["README.md", ".gitignore", "nowosci/", "nowosci.sh"],
+ "skrypty": ["noc.sh", "decyzje.sh"]
+}

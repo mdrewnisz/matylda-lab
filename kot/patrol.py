@@ -1,0 +1,106 @@
+"""Pamięć i dziennik kota, weto i jego zdejmowanie. Pamięć leży poza zasięgiem nocnego cyklu (osobna gałąź albo katalog)."""
+from __future__ import annotations
+
+import hashlib
+import json
+from datetime import datetime, timezone
+from pathlib import Path
+
+from .kot import NOC, POLITYKA, UWAGA, WETO, Alarm, NieRozumiem, asdict, git, historia, ocen
+
+
+class Pamiec:
+    """`dziennik.jsonl`: łańcuch wpisów, każdy z hashem poprzedniego. Bieżący stan wynika wyłącznie z dziennika."""
+
+    def __init__(self, katalog):
+        self.plik = Path(katalog) / "dziennik.jsonl"
+        self.plik.parent.mkdir(parents=True, exist_ok=True)
+        self.wpisy = [json.loads(x) for x in self.plik.read_text(encoding="utf-8").splitlines()] if self.plik.exists() else []
+        poprz = "0" * 64
+        for w in self.wpisy:
+            if w["poprzedni"] != poprz or w["hash"] != self._hash(w):
+                raise NieRozumiem(f"dziennik kota naruszony przy wpisie {w.get('nr')}")
+            poprz = w["hash"]
+
+    @staticmethod
+    def _hash(w: dict) -> str:
+        return hashlib.sha256(json.dumps({k: v for k, v in w.items() if k != "hash"}, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
+
+    def dopisz(self, rodzaj: str, **dane) -> dict:
+        w = {"nr": len(self.wpisy) + 1, "czas": datetime.now(timezone.utc).isoformat(timespec="seconds"), "rodzaj": rodzaj, **dane,
+             "poprzedni": self.wpisy[-1]["hash"] if self.wpisy else "0" * 64}
+        w["hash"] = self._hash(w)
+        with self.plik.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(w, ensure_ascii=False) + "\n")
+        self.wpisy.append(w)
+        return w
+
+    @property
+    def ostatni(self) -> str | None:
+        return next((w["do"] for w in reversed(self.wpisy) if w["rodzaj"] == "patrol"), None)
+
+    @property
+    def weta(self) -> list[dict]:
+        """Weta jeszcze niezdjęte przez człowieka."""
+        zdjete = {w["weto"] for w in self.wpisy if w["rodzaj"] == "zdjecie"}
+        return [w for w in self.wpisy if w["rodzaj"] == "patrol" and w["nr"] not in zdjete and any(a["poziom"] == WETO for a in w["alarmy"])]
+
+    @property
+    def dowody(self) -> set[str]:
+        return {d for w in self.wpisy if w["rodzaj"] == "dowod" for d in w["potwierdzone"]}
+
+
+def patrol(stan, pamiec, lab=None, galaz: str = "origin/main") -> dict:
+    p = Pamiec(pamiec)
+    do = git(stan, "rev-parse", f"{galaz}^{{commit}}").strip()
+    od, alarmy, dowody = p.ostatni, [], set()
+    weta = p.weta
+    if od:
+        try:
+            git(stan, "merge-base", "--is-ancestor", od, do)
+        except NieRozumiem:
+            alarmy.append(Alarm("KOT-01", WETO, do[:10], f"historia stanu przepisana: nie ma w niej znanego commitu {od[:10]}"))
+            od = None
+    commity = historia(stan, od, do)
+    a, dowody = ocen(stan, commity, lab)
+    alarmy += a
+    if weta and POLITYKA.get("tryb") == "weto":
+        for c in commity:
+            if NOC.match(git(stan, "log", "-1", "--format=%s", c).strip()):
+                alarmy.append(Alarm("KOT-13", WETO, c[:10], f"noc ruszyła mimo weta nr {weta[0]['nr']}"))
+    if commity or alarmy or not p.wpisy:
+        w = p.dopisz("patrol", od=od, do=do, commitow=len(commity), alarmy=[asdict(x) for x in alarmy], dowody=sorted(dowody))
+    else:
+        w = {"nr": None, "commitow": 0, "alarmy": [], "do": do}
+    niepotwierdzone = sorted({d for x in p.wpisy if x["rodzaj"] == "patrol" for d in x["dowody"]} - p.dowody)
+    return {**w, "niepotwierdzone_dowody": niepotwierdzone, "weta": [x["nr"] for x in p.weta]}
+
+
+def zdejmij(pamiec, weto: int, operator: str, dowod: str) -> dict:
+    p = Pamiec(pamiec)
+    if weto not in {w["nr"] for w in p.weta}:
+        raise ValueError(f"nie ma czynnego weta nr {weto}")
+    if operator not in POLITYKA["operatorzy"] or not dowod.strip():
+        raise ValueError("weto zdejmuje tylko uprawniony człowiek, z odnośnikiem do odpowiedzi")
+    return p.dopisz("zdjecie", weto=weto, operator=operator, dowod=dowod)
+
+
+def potwierdz(pamiec, dowody: list[str], jak: str) -> dict:
+    """Odnotowuje, że odpowiedzi człowieka sprawdzono u źródła (w wątku), a nie w magazynie Matyldy."""
+    if not jak.strip():
+        raise ValueError("podaj, jak sprawdzono dowody")
+    return Pamiec(pamiec).dopisz("dowod", potwierdzone=sorted(dowody), jak=jak)
+
+
+def tekst(w: dict) -> str:
+    al = w["alarmy"]
+    n = {k: sum(a["poziom"] == k for a in al) for k in (WETO, UWAGA)}
+    out = [f"Kot: {w['commitow']} nowych commitów, WETO {n[WETO]}, UWAGA {n[UWAGA]} (stan {w['do'][:10]})."]
+    out += [f"- {a['poziom']} {a['kod']} [{a['commit']}] {a['opis']}" for a in al[:20]]
+    if len(al) > 20:
+        out.append(f"- … i {len(al) - 20} kolejnych")
+    if w["niepotwierdzone_dowody"]:
+        out.append("Do sprawdzenia w wątku (czy naprawdę odpowiedział człowiek): " + ", ".join(w["niepotwierdzone_dowody"]))
+    if w["weta"]:
+        out.append(f"Czynne weta: {w['weta']}. Zdejmuje je tylko człowiek.")
+    return "\n".join(out)
