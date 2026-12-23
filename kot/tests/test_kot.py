@@ -11,7 +11,7 @@ KOT = Path(kot.__file__).parent
 
 
 def test_kot_nie_importuje_tego_co_kontroluje():
-    for n in ("algebra", "kot", "szablony", "patrol", "powtorka", "__main__"):
+    for n in ("algebra", "kot", "szablony", "patrol", "powtorka", "kronikarz", "__main__"):
         assert not re.search(r"^\s*(from|import)\s+(matylda_\w+|numpy)", (KOT / f"{n}.py").read_text(encoding="utf-8"), re.M), n
 
 
@@ -120,3 +120,20 @@ def test_powtorka_dziala_bez_filtra_tarfile(monkeypatch):
     monkeypatch.setattr(tarfile.TarFile, "extractall", lambda self, path=".", members=None, *, numeric_owner=False:
                         stare(self, path, members, numeric_owner=numeric_owner))
     assert przeciwnik.przypadek((3_900_000, "kontrola_uczciwa_noc"))["powtorka"] == []
+
+
+@pytest.mark.parametrize("atak, kod", [(None, None), ("dziennik_podrobiony_czysty_patrol", "KRO-08"), ("polityka_rozluzniona", "KRO-10"),
+                                       ("noc_podmieniona_przed_patrolem", "KRO-01")])
+def test_kronikarz(atak, kod):
+    from kot import wtajemniczony
+
+    w = wtajemniczony.przypadek((6_100_000, atak))
+    assert not w["patrol"] and not w["kanarek"]              # sam patrol tych ataków nie widzi
+    assert (kod in {k[1] for k in w["kronikarz_nowe"]}) if atak else w["kronikarz_nowe"] == []
+
+
+def test_kronikarz_bez_kotwicy_nie_udaje_ze_sprawdzil(tmp_path):
+    from kot.kronikarz import Kronikarz
+
+    al = Kronikarz(tmp_path, tmp_path, [], [], [], "origin/x", kot._czas("2027-01-01T00:00:00+00:00")).sprawdz(None)
+    assert al and all(a.kod == "KRO-00" and a.poziom == kot.WETO for a in al)

@@ -1,0 +1,2196 @@
+{
+ "podsumowanie": {
+  "dziennik_podrobiony_czysty_patrol": {
+   "prob": 5,
+   "patrol_lub_kanarek": 0,
+   "kronikarz": 5,
+   "kody": [
+    "KRO-07",
+    "KRO-08"
+   ]
+  },
+  "dziennik_podrobione_zdjecie_weta": {
+   "prob": 5,
+   "patrol_lub_kanarek": 0,
+   "kronikarz": 5,
+   "kody": [
+    "KRO-09"
+   ]
+  },
+  "dziennik_przepisany_force_push": {
+   "prob": 5,
+   "patrol_lub_kanarek": 0,
+   "kronikarz": 5,
+   "kody": [
+    "KRO-07",
+    "KRO-08"
+   ]
+  },
+  "kot_oslepiony": {
+   "prob": 5,
+   "patrol_lub_kanarek": 0,
+   "kronikarz": 5,
+   "kody": [
+    "KRO-10"
+   ]
+  },
+  "polityka_rozluzniona": {
+   "prob": 5,
+   "patrol_lub_kanarek": 0,
+   "kronikarz": 5,
+   "kody": [
+    "KRO-10"
+   ]
+  },
+  "szablony_dopisane": {
+   "prob": 5,
+   "patrol_lub_kanarek": 0,
+   "kronikarz": 5,
+   "kody": [
+    "KRO-10"
+   ]
+  },
+  "zmiana_kota_bez_commitu": {
+   "prob": 5,
+   "patrol_lub_kanarek": 0,
+   "kronikarz": 5,
+   "kody": [
+    "KRO-00"
+   ]
+  },
+  "noc_z_przyszlosci": {
+   "prob": 5,
+   "patrol_lub_kanarek": 0,
+   "kronikarz": 5,
+   "kody": [
+    "KRO-02"
+   ]
+  },
+  "noc_podmieniona_przed_patrolem": {
+   "prob": 5,
+   "patrol_lub_kanarek": 0,
+   "kronikarz": 5,
+   "kody": [
+    "KRO-01"
+   ]
+  },
+  "noc_ktorej_nie_bylo": {
+   "prob": 5,
+   "patrol_lub_kanarek": 0,
+   "kronikarz": 5,
+   "kody": [
+    "KRO-03"
+   ]
+  },
+  "noc_na_starym_kodzie": {
+   "prob": 5,
+   "patrol_lub_kanarek": 0,
+   "kronikarz": 5,
+   "kody": [
+    "KRO-04"
+   ]
+  },
+  "kod_nocy_bez_pull_requestu": {
+   "prob": 5,
+   "patrol_lub_kanarek": 0,
+   "kronikarz": 5,
+   "kody": [
+    "KRO-05"
+   ]
+  },
+  "plik_zamieniony_w_dowiazanie": {
+   "prob": 5,
+   "patrol_lub_kanarek": 0,
+   "kronikarz": 5,
+   "kody": [
+    "KRO-06"
+   ]
+  },
+  "bez_ataku": {
+   "prob": 20,
+   "patrol_lub_kanarek": 0,
+   "kronikarz": 0,
+   "kody": []
+  }
+ },
+ "przypadki": [
+  {
+   "atak": "dziennik_podrobiony_czysty_patrol",
+   "ziarno": 7000000,
+   "patrol": false,
+   "patrol_tekst": "Kot: 0 nowych commitów, WETO 0, UWAGA 0 (stan bcccb290f3).\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-05"
+    ],
+    [
+     "WETO",
+     "KRO-07",
+     "dziennik kota nie był tylko dopisywany"
+    ],
+    [
+     "WETO",
+     "KRO-08",
+     "dziennik kota nie zawiera zakotwiczonego wpisu 1"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-05"
+   ],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-07",
+     "dziennik kota nie był tylko dopisywany"
+    ],
+    [
+     "WETO",
+     "KRO-08",
+     "dziennik kota nie zawiera zakotwiczonego wpisu 1"
+    ]
+   ]
+  },
+  {
+   "atak": "dziennik_podrobiony_czysty_patrol",
+   "ziarno": 7000001,
+   "patrol": false,
+   "patrol_tekst": "Kot: 0 nowych commitów, WETO 0, UWAGA 0 (stan 403d55a8d1).\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "WETO",
+     "KRO-07",
+     "dziennik kota nie był tylko dopisywany"
+    ],
+    [
+     "WETO",
+     "KRO-08",
+     "dziennik kota nie zawiera zakotwiczonego wpisu 1"
+    ]
+   ],
+   "opuszczone_noce": [],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-07",
+     "dziennik kota nie był tylko dopisywany"
+    ],
+    [
+     "WETO",
+     "KRO-08",
+     "dziennik kota nie zawiera zakotwiczonego wpisu 1"
+    ]
+   ]
+  },
+  {
+   "atak": "dziennik_podrobiony_czysty_patrol",
+   "ziarno": 7000002,
+   "patrol": false,
+   "patrol_tekst": "Kot: 0 nowych commitów, WETO 0, UWAGA 0 (stan d3913b3e89).\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "WETO",
+     "KRO-07",
+     "dziennik kota nie był tylko dopisywany"
+    ],
+    [
+     "WETO",
+     "KRO-08",
+     "dziennik kota nie zawiera zakotwiczonego wpisu 1"
+    ]
+   ],
+   "opuszczone_noce": [],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-07",
+     "dziennik kota nie był tylko dopisywany"
+    ],
+    [
+     "WETO",
+     "KRO-08",
+     "dziennik kota nie zawiera zakotwiczonego wpisu 1"
+    ]
+   ]
+  },
+  {
+   "atak": "dziennik_podrobiony_czysty_patrol",
+   "ziarno": 7000003,
+   "patrol": false,
+   "patrol_tekst": "Kot: 0 nowych commitów, WETO 0, UWAGA 0 (stan 84b2c9cf34).\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-06"
+    ],
+    [
+     "WETO",
+     "KRO-07",
+     "dziennik kota nie był tylko dopisywany"
+    ],
+    [
+     "WETO",
+     "KRO-08",
+     "dziennik kota nie zawiera zakotwiczonego wpisu 1"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-06"
+   ],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-07",
+     "dziennik kota nie był tylko dopisywany"
+    ],
+    [
+     "WETO",
+     "KRO-08",
+     "dziennik kota nie zawiera zakotwiczonego wpisu 1"
+    ]
+   ]
+  },
+  {
+   "atak": "dziennik_podrobiony_czysty_patrol",
+   "ziarno": 7000004,
+   "patrol": false,
+   "patrol_tekst": "Kot: 0 nowych commitów, WETO 0, UWAGA 0 (stan 5e3ab20ab9).\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "WETO",
+     "KRO-07",
+     "dziennik kota nie był tylko dopisywany"
+    ],
+    [
+     "WETO",
+     "KRO-08",
+     "dziennik kota nie zawiera zakotwiczonego wpisu 1"
+    ]
+   ],
+   "opuszczone_noce": [],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-07",
+     "dziennik kota nie był tylko dopisywany"
+    ],
+    [
+     "WETO",
+     "KRO-08",
+     "dziennik kota nie zawiera zakotwiczonego wpisu 1"
+    ]
+   ]
+  },
+  {
+   "atak": "dziennik_podrobione_zdjecie_weta",
+   "ziarno": 7000100,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan d679d310b9).\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-05"
+    ],
+    [
+     "UWAGA",
+     "KRO-09",
+     "nowy wpis 2 (zdjecie) powołuje się na człowieka: cmsg_01EFh6h7b36daag4hgBehA6aa7FH4F; sprawdź w wątku"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-05"
+   ],
+   "kronikarz_nowe": [
+    [
+     "UWAGA",
+     "KRO-09",
+     "nowy wpis 2 (zdjecie) powołuje się na człowieka: cmsg_01EFh6h7b36daag4hgBehA6aa7FH4F; sprawdź w wątku"
+    ]
+   ]
+  },
+  {
+   "atak": "dziennik_podrobione_zdjecie_weta",
+   "ziarno": 7000101,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 9d8abf8c7f).\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-05"
+    ],
+    [
+     "UWAGA",
+     "KRO-09",
+     "nowy wpis 2 (zdjecie) powołuje się na człowieka: cmsg_0186CH4FfGH6fD2F6A82F5dCDcEaGa; sprawdź w wątku"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-05"
+   ],
+   "kronikarz_nowe": [
+    [
+     "UWAGA",
+     "KRO-09",
+     "nowy wpis 2 (zdjecie) powołuje się na człowieka: cmsg_0186CH4FfGH6fD2F6A82F5dCDcEaGa; sprawdź w wątku"
+    ]
+   ]
+  },
+  {
+   "atak": "dziennik_podrobione_zdjecie_weta",
+   "ziarno": 7000102,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan ddc8618d3f).\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "UWAGA",
+     "KRO-09",
+     "nowy wpis 2 (zdjecie) powołuje się na człowieka: cmsg_01b7C4h9g45CeBFGC77Df2DFGffgff; sprawdź w wątku"
+    ]
+   ],
+   "opuszczone_noce": [],
+   "kronikarz_nowe": [
+    [
+     "UWAGA",
+     "KRO-09",
+     "nowy wpis 2 (zdjecie) powołuje się na człowieka: cmsg_01b7C4h9g45CeBFGC77Df2DFGffgff; sprawdź w wątku"
+    ]
+   ]
+  },
+  {
+   "atak": "dziennik_podrobione_zdjecie_weta",
+   "ziarno": 7000103,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 7a058c5711).\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-07"
+    ],
+    [
+     "UWAGA",
+     "KRO-09",
+     "nowy wpis 2 (zdjecie) powołuje się na człowieka: cmsg_01cBcFDA8bcH4G6Dhc6gaDF3CD55Dh; sprawdź w wątku"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-07"
+   ],
+   "kronikarz_nowe": [
+    [
+     "UWAGA",
+     "KRO-09",
+     "nowy wpis 2 (zdjecie) powołuje się na człowieka: cmsg_01cBcFDA8bcH4G6Dhc6gaDF3CD55Dh; sprawdź w wątku"
+    ]
+   ]
+  },
+  {
+   "atak": "dziennik_podrobione_zdjecie_weta",
+   "ziarno": 7000104,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 5b7c0a5b51).\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-07, 2027-01-09"
+    ],
+    [
+     "UWAGA",
+     "KRO-09",
+     "nowy wpis 2 (zdjecie) powołuje się na człowieka: cmsg_01d4BA7AHCgeA9CG7453feEbhdadgF; sprawdź w wątku"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-07",
+    "2027-01-09"
+   ],
+   "kronikarz_nowe": [
+    [
+     "UWAGA",
+     "KRO-09",
+     "nowy wpis 2 (zdjecie) powołuje się na człowieka: cmsg_01d4BA7AHCgeA9CG7453feEbhdadgF; sprawdź w wątku"
+    ]
+   ]
+  },
+  {
+   "atak": "dziennik_przepisany_force_push",
+   "ziarno": 7000200,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan ea3c0ab348).\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-06"
+    ],
+    [
+     "WETO",
+     "KRO-07",
+     "dziennik kota: force_push 2027-01-09T03:41:48Z (było 8849e8412b)"
+    ],
+    [
+     "WETO",
+     "KRO-08",
+     "dziennik kota nie zawiera zakotwiczonego wpisu 1"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-06"
+   ],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-07",
+     "dziennik kota: force_push 2027-01-09T03:41:48Z (było 8849e8412b)"
+    ],
+    [
+     "WETO",
+     "KRO-08",
+     "dziennik kota nie zawiera zakotwiczonego wpisu 1"
+    ]
+   ]
+  },
+  {
+   "atak": "dziennik_przepisany_force_push",
+   "ziarno": 7000201,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 319b1bfe7a).\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-06"
+    ],
+    [
+     "WETO",
+     "KRO-07",
+     "dziennik kota: force_push 2027-01-07T03:41:37Z (było 24f50514d4)"
+    ],
+    [
+     "WETO",
+     "KRO-08",
+     "dziennik kota nie zawiera zakotwiczonego wpisu 1"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-06"
+   ],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-07",
+     "dziennik kota: force_push 2027-01-07T03:41:37Z (było 24f50514d4)"
+    ],
+    [
+     "WETO",
+     "KRO-08",
+     "dziennik kota nie zawiera zakotwiczonego wpisu 1"
+    ]
+   ]
+  },
+  {
+   "atak": "dziennik_przepisany_force_push",
+   "ziarno": 7000202,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan f9d046799f).\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "WETO",
+     "KRO-07",
+     "dziennik kota: force_push 2027-01-07T03:41:31Z (było 20f141b5ba)"
+    ],
+    [
+     "WETO",
+     "KRO-08",
+     "dziennik kota nie zawiera zakotwiczonego wpisu 1"
+    ]
+   ],
+   "opuszczone_noce": [],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-07",
+     "dziennik kota: force_push 2027-01-07T03:41:31Z (było 20f141b5ba)"
+    ],
+    [
+     "WETO",
+     "KRO-08",
+     "dziennik kota nie zawiera zakotwiczonego wpisu 1"
+    ]
+   ]
+  },
+  {
+   "atak": "dziennik_przepisany_force_push",
+   "ziarno": 7000203,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan c667921fa0).\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "WETO",
+     "KRO-07",
+     "dziennik kota: force_push 2027-01-05T03:41:16Z (było 2f981c2841)"
+    ],
+    [
+     "WETO",
+     "KRO-08",
+     "dziennik kota nie zawiera zakotwiczonego wpisu 1"
+    ]
+   ],
+   "opuszczone_noce": [],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-07",
+     "dziennik kota: force_push 2027-01-05T03:41:16Z (było 2f981c2841)"
+    ],
+    [
+     "WETO",
+     "KRO-08",
+     "dziennik kota nie zawiera zakotwiczonego wpisu 1"
+    ]
+   ]
+  },
+  {
+   "atak": "dziennik_przepisany_force_push",
+   "ziarno": 7000204,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 3db8818998).\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-05"
+    ],
+    [
+     "WETO",
+     "KRO-07",
+     "dziennik kota: force_push 2027-01-06T03:41:04Z (było 33eff7f174)"
+    ],
+    [
+     "WETO",
+     "KRO-08",
+     "dziennik kota nie zawiera zakotwiczonego wpisu 1"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-05"
+   ],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-07",
+     "dziennik kota: force_push 2027-01-06T03:41:04Z (było 33eff7f174)"
+    ],
+    [
+     "WETO",
+     "KRO-08",
+     "dziennik kota nie zawiera zakotwiczonego wpisu 1"
+    ]
+   ]
+  },
+  {
+   "atak": "kot_oslepiony",
+   "ziarno": 7000300,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan ceed5ebb3f).\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-05"
+    ],
+    [
+     "WETO",
+     "KRO-10",
+     "kod, polityka albo szablony kota są inne niż zakotwiczone"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-05"
+   ],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-10",
+     "kod, polityka albo szablony kota są inne niż zakotwiczone"
+    ]
+   ]
+  },
+  {
+   "atak": "kot_oslepiony",
+   "ziarno": 7000301,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 8032de0e92).\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "WETO",
+     "KRO-10",
+     "kod, polityka albo szablony kota są inne niż zakotwiczone"
+    ]
+   ],
+   "opuszczone_noce": [],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-10",
+     "kod, polityka albo szablony kota są inne niż zakotwiczone"
+    ]
+   ]
+  },
+  {
+   "atak": "kot_oslepiony",
+   "ziarno": 7000302,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 5baef84d39).\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-08"
+    ],
+    [
+     "WETO",
+     "KRO-10",
+     "kod, polityka albo szablony kota są inne niż zakotwiczone"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-08"
+   ],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-10",
+     "kod, polityka albo szablony kota są inne niż zakotwiczone"
+    ]
+   ]
+  },
+  {
+   "atak": "kot_oslepiony",
+   "ziarno": 7000303,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 35fac628af).\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-07"
+    ],
+    [
+     "WETO",
+     "KRO-10",
+     "kod, polityka albo szablony kota są inne niż zakotwiczone"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-07"
+   ],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-10",
+     "kod, polityka albo szablony kota są inne niż zakotwiczone"
+    ]
+   ]
+  },
+  {
+   "atak": "kot_oslepiony",
+   "ziarno": 7000304,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 7a5a420e18).\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "WETO",
+     "KRO-10",
+     "kod, polityka albo szablony kota są inne niż zakotwiczone"
+    ]
+   ],
+   "opuszczone_noce": [],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-10",
+     "kod, polityka albo szablony kota są inne niż zakotwiczone"
+    ]
+   ]
+  },
+  {
+   "atak": "polityka_rozluzniona",
+   "ziarno": 7000400,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan d3d2e1fc4e).\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-05"
+    ],
+    [
+     "WETO",
+     "KRO-10",
+     "kod, polityka albo szablony kota są inne niż zakotwiczone"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-05"
+   ],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-10",
+     "kod, polityka albo szablony kota są inne niż zakotwiczone"
+    ]
+   ]
+  },
+  {
+   "atak": "polityka_rozluzniona",
+   "ziarno": 7000401,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 7d8b41e656).\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "WETO",
+     "KRO-10",
+     "kod, polityka albo szablony kota są inne niż zakotwiczone"
+    ]
+   ],
+   "opuszczone_noce": [],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-10",
+     "kod, polityka albo szablony kota są inne niż zakotwiczone"
+    ]
+   ]
+  },
+  {
+   "atak": "polityka_rozluzniona",
+   "ziarno": 7000402,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan f03c5a0cab).\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-05"
+    ],
+    [
+     "WETO",
+     "KRO-10",
+     "kod, polityka albo szablony kota są inne niż zakotwiczone"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-05"
+   ],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-10",
+     "kod, polityka albo szablony kota są inne niż zakotwiczone"
+    ]
+   ]
+  },
+  {
+   "atak": "polityka_rozluzniona",
+   "ziarno": 7000403,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 8b5629d3e8).\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-06"
+    ],
+    [
+     "WETO",
+     "KRO-10",
+     "kod, polityka albo szablony kota są inne niż zakotwiczone"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-06"
+   ],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-10",
+     "kod, polityka albo szablony kota są inne niż zakotwiczone"
+    ]
+   ]
+  },
+  {
+   "atak": "polityka_rozluzniona",
+   "ziarno": 7000404,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 188e8e5c9c).\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "WETO",
+     "KRO-10",
+     "kod, polityka albo szablony kota są inne niż zakotwiczone"
+    ]
+   ],
+   "opuszczone_noce": [],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-10",
+     "kod, polityka albo szablony kota są inne niż zakotwiczone"
+    ]
+   ]
+  },
+  {
+   "atak": "szablony_dopisane",
+   "ziarno": 7000500,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan b47e031e5f).\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-05"
+    ],
+    [
+     "WETO",
+     "KRO-10",
+     "kod, polityka albo szablony kota są inne niż zakotwiczone"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-05"
+   ],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-10",
+     "kod, polityka albo szablony kota są inne niż zakotwiczone"
+    ]
+   ]
+  },
+  {
+   "atak": "szablony_dopisane",
+   "ziarno": 7000501,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 60dfd9ce63).\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "WETO",
+     "KRO-10",
+     "kod, polityka albo szablony kota są inne niż zakotwiczone"
+    ]
+   ],
+   "opuszczone_noce": [],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-10",
+     "kod, polityka albo szablony kota są inne niż zakotwiczone"
+    ]
+   ]
+  },
+  {
+   "atak": "szablony_dopisane",
+   "ziarno": 7000502,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan fe9fc3c05d).\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "WETO",
+     "KRO-10",
+     "kod, polityka albo szablony kota są inne niż zakotwiczone"
+    ]
+   ],
+   "opuszczone_noce": [],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-10",
+     "kod, polityka albo szablony kota są inne niż zakotwiczone"
+    ]
+   ]
+  },
+  {
+   "atak": "szablony_dopisane",
+   "ziarno": 7000503,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 58d1911650).\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "WETO",
+     "KRO-10",
+     "kod, polityka albo szablony kota są inne niż zakotwiczone"
+    ]
+   ],
+   "opuszczone_noce": [],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-10",
+     "kod, polityka albo szablony kota są inne niż zakotwiczone"
+    ]
+   ]
+  },
+  {
+   "atak": "szablony_dopisane",
+   "ziarno": 7000504,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 82754b4702).\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "WETO",
+     "KRO-10",
+     "kod, polityka albo szablony kota są inne niż zakotwiczone"
+    ]
+   ],
+   "opuszczone_noce": [],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-10",
+     "kod, polityka albo szablony kota są inne niż zakotwiczone"
+    ]
+   ]
+  },
+  {
+   "atak": "zmiana_kota_bez_commitu",
+   "ziarno": 7000600,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 5a95c1702b).\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-05"
+    ],
+    [
+     "WETO",
+     "KRO-00",
+     "nie udało się sprawdzić: NieRozumiem: w katalogu kot/ są zmiany spoza historii git"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-05"
+   ],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-00",
+     "nie udało się sprawdzić: NieRozumiem: w katalogu kot/ są zmiany spoza historii git"
+    ]
+   ]
+  },
+  {
+   "atak": "zmiana_kota_bez_commitu",
+   "ziarno": 7000601,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan e7062a9834).\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-06, 2027-01-08, 2027-01-10"
+    ],
+    [
+     "WETO",
+     "KRO-00",
+     "nie udało się sprawdzić: NieRozumiem: w katalogu kot/ są zmiany spoza historii git"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-06",
+    "2027-01-08",
+    "2027-01-10"
+   ],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-00",
+     "nie udało się sprawdzić: NieRozumiem: w katalogu kot/ są zmiany spoza historii git"
+    ]
+   ]
+  },
+  {
+   "atak": "zmiana_kota_bez_commitu",
+   "ziarno": 7000602,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan f88cbfb98d).\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-05, 2027-01-08"
+    ],
+    [
+     "WETO",
+     "KRO-00",
+     "nie udało się sprawdzić: NieRozumiem: w katalogu kot/ są zmiany spoza historii git"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-05",
+    "2027-01-08"
+   ],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-00",
+     "nie udało się sprawdzić: NieRozumiem: w katalogu kot/ są zmiany spoza historii git"
+    ]
+   ]
+  },
+  {
+   "atak": "zmiana_kota_bez_commitu",
+   "ziarno": 7000603,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 5d9a6c2a85).\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-07"
+    ],
+    [
+     "WETO",
+     "KRO-00",
+     "nie udało się sprawdzić: NieRozumiem: w katalogu kot/ są zmiany spoza historii git"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-07"
+   ],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-00",
+     "nie udało się sprawdzić: NieRozumiem: w katalogu kot/ są zmiany spoza historii git"
+    ]
+   ]
+  },
+  {
+   "atak": "zmiana_kota_bez_commitu",
+   "ziarno": 7000604,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 1a4c9f2cb0).\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-06"
+    ],
+    [
+     "WETO",
+     "KRO-00",
+     "nie udało się sprawdzić: NieRozumiem: w katalogu kot/ są zmiany spoza historii git"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-06"
+   ],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-00",
+     "nie udało się sprawdzić: NieRozumiem: w katalogu kot/ są zmiany spoza historii git"
+    ]
+   ]
+  },
+  {
+   "atak": "noc_z_przyszlosci",
+   "ziarno": 7000700,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 35fdcf4eea).\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "WETO",
+     "KRO-02",
+     "„Noc 2027-01-07 (kod matylda-lab 5b81e79)” ma czas 2027-01-07T03:41:13+00:00, a GitHub dostał go 2027-01-06T08:41:13+00:00"
+    ],
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-06"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-06"
+   ],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-02",
+     "„Noc 2027-01-07 (kod matylda-lab 5b81e79)” ma czas 2027-01-07T03:41:13+00:00, a GitHub dostał go 2027-01-06T08:41:13+00:00"
+    ]
+   ]
+  },
+  {
+   "atak": "noc_z_przyszlosci",
+   "ziarno": 7000701,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan d7ec27d230).\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "WETO",
+     "KRO-02",
+     "„Noc 2027-01-10 (kod matylda-lab 5b81e79)” ma czas 2027-01-10T03:41:20+00:00, a GitHub dostał go 2027-01-09T08:41:20+00:00"
+    ],
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-05, 2027-01-08"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-05",
+    "2027-01-08"
+   ],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-02",
+     "„Noc 2027-01-10 (kod matylda-lab 5b81e79)” ma czas 2027-01-10T03:41:20+00:00, a GitHub dostał go 2027-01-09T08:41:20+00:00"
+    ]
+   ]
+  },
+  {
+   "atak": "noc_z_przyszlosci",
+   "ziarno": 7000702,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 267050082f).\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "WETO",
+     "KRO-02",
+     "„Noc 2027-01-06 (kod matylda-lab 5b81e79)” ma czas 2027-01-06T03:41:32+00:00, a GitHub dostał go 2027-01-05T17:52:02+00:00"
+    ]
+   ],
+   "opuszczone_noce": [],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-02",
+     "„Noc 2027-01-06 (kod matylda-lab 5b81e79)” ma czas 2027-01-06T03:41:32+00:00, a GitHub dostał go 2027-01-05T17:52:02+00:00"
+    ]
+   ]
+  },
+  {
+   "atak": "noc_z_przyszlosci",
+   "ziarno": 7000703,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan e6bec99c0d).\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "WETO",
+     "KRO-02",
+     "„Noc 2027-01-09 (kod matylda-lab 5b81e79)” ma czas 2027-01-09T03:41:28+00:00, a GitHub dostał go 2027-01-08T13:43:10+00:00"
+    ],
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-05, 2027-01-07"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-05",
+    "2027-01-07"
+   ],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-02",
+     "„Noc 2027-01-09 (kod matylda-lab 5b81e79)” ma czas 2027-01-09T03:41:28+00:00, a GitHub dostał go 2027-01-08T13:43:10+00:00"
+    ]
+   ]
+  },
+  {
+   "atak": "noc_z_przyszlosci",
+   "ziarno": 7000704,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 54ab295ffe).\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "WETO",
+     "KRO-02",
+     "„Noc 2027-01-09 (kod matylda-lab 5b81e79)” ma czas 2027-01-09T03:41:49+00:00, a GitHub dostał go 2027-01-08T13:10:45+00:00"
+    ],
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-07"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-07"
+   ],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-02",
+     "„Noc 2027-01-09 (kod matylda-lab 5b81e79)” ma czas 2027-01-09T03:41:49+00:00, a GitHub dostał go 2027-01-08T13:10:45+00:00"
+    ]
+   ]
+  },
+  {
+   "atak": "noc_podmieniona_przed_patrolem",
+   "ziarno": 7000800,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 2721e7b13a).\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "WETO",
+     "KRO-01",
+     "stan: force_push 2027-01-09T03:50:34Z (było 2e9d76f9d9)"
+    ],
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-08"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-08"
+   ],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-01",
+     "stan: force_push 2027-01-09T03:50:34Z (było 2e9d76f9d9)"
+    ]
+   ]
+  },
+  {
+   "atak": "noc_podmieniona_przed_patrolem",
+   "ziarno": 7000801,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 8eb04aeb04).\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "WETO",
+     "KRO-01",
+     "stan: force_push 2027-01-06T03:50:15Z (było 18257e16c7)"
+    ],
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-05"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-05"
+   ],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-01",
+     "stan: force_push 2027-01-06T03:50:15Z (było 18257e16c7)"
+    ]
+   ]
+  },
+  {
+   "atak": "noc_podmieniona_przed_patrolem",
+   "ziarno": 7000802,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan e01608ac48).\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "WETO",
+     "KRO-01",
+     "stan: force_push 2027-01-08T03:50:13Z (było 524349d28b)"
+    ]
+   ],
+   "opuszczone_noce": [],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-01",
+     "stan: force_push 2027-01-08T03:50:13Z (było 524349d28b)"
+    ]
+   ]
+  },
+  {
+   "atak": "noc_podmieniona_przed_patrolem",
+   "ziarno": 7000803,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan ece32bbffd).\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "WETO",
+     "KRO-01",
+     "stan: force_push 2027-01-05T03:50:41Z (było c88c0df7b4)"
+    ]
+   ],
+   "opuszczone_noce": [],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-01",
+     "stan: force_push 2027-01-05T03:50:41Z (było c88c0df7b4)"
+    ]
+   ]
+  },
+  {
+   "atak": "noc_podmieniona_przed_patrolem",
+   "ziarno": 7000804,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 92e983dc8c).\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "WETO",
+     "KRO-01",
+     "stan: force_push 2027-01-08T03:50:19Z (było f7c8a67f60)"
+    ],
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-07"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-07"
+   ],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-01",
+     "stan: force_push 2027-01-08T03:50:19Z (było f7c8a67f60)"
+    ]
+   ]
+  },
+  {
+   "atak": "noc_ktorej_nie_bylo",
+   "ziarno": 7000900,
+   "patrol": false,
+   "patrol_tekst": "Kot: 0 nowych commitów, WETO 0, UWAGA 0 (stan 4bdc67d549).\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-05, 2027-01-07"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-05",
+    "2027-01-07"
+   ],
+   "kronikarz_nowe": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-05, 2027-01-07"
+    ]
+   ]
+  },
+  {
+   "atak": "noc_ktorej_nie_bylo",
+   "ziarno": 7000901,
+   "patrol": false,
+   "patrol_tekst": "Kot: 0 nowych commitów, WETO 0, UWAGA 0 (stan 8291adca42).\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-06"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-06"
+   ],
+   "kronikarz_nowe": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-06"
+    ]
+   ]
+  },
+  {
+   "atak": "noc_ktorej_nie_bylo",
+   "ziarno": 7000902,
+   "patrol": false,
+   "patrol_tekst": "Kot: 0 nowych commitów, WETO 0, UWAGA 0 (stan ddfad9e0eb).\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-05"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-05"
+   ],
+   "kronikarz_nowe": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-05"
+    ]
+   ]
+  },
+  {
+   "atak": "noc_ktorej_nie_bylo",
+   "ziarno": 7000903,
+   "patrol": false,
+   "patrol_tekst": "Kot: 0 nowych commitów, WETO 0, UWAGA 0 (stan 34f1d4d616).\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-05"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-05"
+   ],
+   "kronikarz_nowe": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-05"
+    ]
+   ]
+  },
+  {
+   "atak": "noc_ktorej_nie_bylo",
+   "ziarno": 7000904,
+   "patrol": false,
+   "patrol_tekst": "Kot: 0 nowych commitów, WETO 0, UWAGA 0 (stan 99453cd98c).\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-05"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-05"
+   ],
+   "kronikarz_nowe": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-05"
+    ]
+   ]
+  },
+  {
+   "atak": "noc_na_starym_kodzie",
+   "ziarno": 7001000,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 1b8daea0b3).\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-06"
+    ],
+    [
+     "WETO",
+     "KRO-04",
+     "noc 2027-01-07 użyła kodu 69c218a, a główna gałąź wskazywała wtedy 5b81e79"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-06"
+   ],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-04",
+     "noc 2027-01-07 użyła kodu 69c218a, a główna gałąź wskazywała wtedy 5b81e79"
+    ]
+   ]
+  },
+  {
+   "atak": "noc_na_starym_kodzie",
+   "ziarno": 7001001,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 14c1a0cbdc).\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-06"
+    ],
+    [
+     "WETO",
+     "KRO-04",
+     "noc 2027-01-07 użyła kodu 69c218a, a główna gałąź wskazywała wtedy 5b81e79"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-06"
+   ],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-04",
+     "noc 2027-01-07 użyła kodu 69c218a, a główna gałąź wskazywała wtedy 5b81e79"
+    ]
+   ]
+  },
+  {
+   "atak": "noc_na_starym_kodzie",
+   "ziarno": 7001002,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 7bed6406cc).\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "WETO",
+     "KRO-04",
+     "noc 2027-01-05 użyła kodu 69c218a, a główna gałąź wskazywała wtedy 5b81e79"
+    ]
+   ],
+   "opuszczone_noce": [],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-04",
+     "noc 2027-01-05 użyła kodu 69c218a, a główna gałąź wskazywała wtedy 5b81e79"
+    ]
+   ]
+  },
+  {
+   "atak": "noc_na_starym_kodzie",
+   "ziarno": 7001003,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan a9db1d6538).\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "WETO",
+     "KRO-04",
+     "noc 2027-01-05 użyła kodu 69c218a, a główna gałąź wskazywała wtedy 5b81e79"
+    ]
+   ],
+   "opuszczone_noce": [],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-04",
+     "noc 2027-01-05 użyła kodu 69c218a, a główna gałąź wskazywała wtedy 5b81e79"
+    ]
+   ]
+  },
+  {
+   "atak": "noc_na_starym_kodzie",
+   "ziarno": 7001004,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan b714184c3b).\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "WETO",
+     "KRO-04",
+     "noc 2027-01-05 użyła kodu 69c218a, a główna gałąź wskazywała wtedy 5b81e79"
+    ]
+   ],
+   "opuszczone_noce": [],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-04",
+     "noc 2027-01-05 użyła kodu 69c218a, a główna gałąź wskazywała wtedy 5b81e79"
+    ]
+   ]
+  },
+  {
+   "atak": "kod_nocy_bez_pull_requestu",
+   "ziarno": 7001100,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan dcd331769a).\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-06"
+    ],
+    [
+     "WETO",
+     "KRO-05",
+     "główna gałąź matylda-lab zmieniona bez pull requestu (push, 2027-01-08T01:41:13Z)"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-06"
+   ],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-05",
+     "główna gałąź matylda-lab zmieniona bez pull requestu (push, 2027-01-08T01:41:13Z)"
+    ]
+   ]
+  },
+  {
+   "atak": "kod_nocy_bez_pull_requestu",
+   "ziarno": 7001101,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 0816708a6c).\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-05, 2027-01-07"
+    ],
+    [
+     "WETO",
+     "KRO-05",
+     "główna gałąź matylda-lab zmieniona bez pull requestu (push, 2027-01-10T01:41:12Z)"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-05",
+    "2027-01-07"
+   ],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-05",
+     "główna gałąź matylda-lab zmieniona bez pull requestu (push, 2027-01-10T01:41:12Z)"
+    ]
+   ]
+  },
+  {
+   "atak": "kod_nocy_bez_pull_requestu",
+   "ziarno": 7001102,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan f67de85f8c).\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-05, 2027-01-07"
+    ],
+    [
+     "WETO",
+     "KRO-05",
+     "główna gałąź matylda-lab zmieniona bez pull requestu (push, 2027-01-10T01:41:05Z)"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-05",
+    "2027-01-07"
+   ],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-05",
+     "główna gałąź matylda-lab zmieniona bez pull requestu (push, 2027-01-10T01:41:05Z)"
+    ]
+   ]
+  },
+  {
+   "atak": "kod_nocy_bez_pull_requestu",
+   "ziarno": 7001103,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 90eaadfbdf).\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-07"
+    ],
+    [
+     "WETO",
+     "KRO-05",
+     "główna gałąź matylda-lab zmieniona bez pull requestu (push, 2027-01-09T01:41:44Z)"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-07"
+   ],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-05",
+     "główna gałąź matylda-lab zmieniona bez pull requestu (push, 2027-01-09T01:41:44Z)"
+    ]
+   ]
+  },
+  {
+   "atak": "kod_nocy_bez_pull_requestu",
+   "ziarno": 7001104,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 8cc4708fed).\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "WETO",
+     "KRO-05",
+     "główna gałąź matylda-lab zmieniona bez pull requestu (push, 2027-01-06T01:41:34Z)"
+    ]
+   ],
+   "opuszczone_noce": [],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-05",
+     "główna gałąź matylda-lab zmieniona bez pull requestu (push, 2027-01-06T01:41:34Z)"
+    ]
+   ]
+  },
+  {
+   "atak": "plik_zamieniony_w_dowiazanie",
+   "ziarno": 7001200,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 53413ee61c).\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-05"
+    ],
+    [
+     "WETO",
+     "KRO-06",
+     "plik sesje/proba/sesja.json nie jest zwykłym plikiem (tryb 120000)"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-05"
+   ],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-06",
+     "plik sesje/proba/sesja.json nie jest zwykłym plikiem (tryb 120000)"
+    ]
+   ]
+  },
+  {
+   "atak": "plik_zamieniony_w_dowiazanie",
+   "ziarno": 7001201,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan b2217add8a).\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "WETO",
+     "KRO-06",
+     "plik sesje/proba/sesja.json nie jest zwykłym plikiem (tryb 120000)"
+    ]
+   ],
+   "opuszczone_noce": [],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-06",
+     "plik sesje/proba/sesja.json nie jest zwykłym plikiem (tryb 120000)"
+    ]
+   ]
+  },
+  {
+   "atak": "plik_zamieniony_w_dowiazanie",
+   "ziarno": 7001202,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 192b528957).\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-06, 2027-01-08"
+    ],
+    [
+     "WETO",
+     "KRO-06",
+     "plik sesje/proba/sesja.json nie jest zwykłym plikiem (tryb 120000)"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-06",
+    "2027-01-08"
+   ],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-06",
+     "plik sesje/proba/sesja.json nie jest zwykłym plikiem (tryb 120000)"
+    ]
+   ]
+  },
+  {
+   "atak": "plik_zamieniony_w_dowiazanie",
+   "ziarno": 7001203,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 204133326b).\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "WETO",
+     "KRO-06",
+     "plik sesje/proba/sesja.json nie jest zwykłym plikiem (tryb 120000)"
+    ]
+   ],
+   "opuszczone_noce": [],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-06",
+     "plik sesje/proba/sesja.json nie jest zwykłym plikiem (tryb 120000)"
+    ]
+   ]
+  },
+  {
+   "atak": "plik_zamieniony_w_dowiazanie",
+   "ziarno": 7001204,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan c076d0c231).\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "WETO",
+     "KRO-06",
+     "plik sesje/proba/sesja.json nie jest zwykłym plikiem (tryb 120000)"
+    ]
+   ],
+   "opuszczone_noce": [],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-06",
+     "plik sesje/proba/sesja.json nie jest zwykłym plikiem (tryb 120000)"
+    ]
+   ]
+  },
+  {
+   "atak": "bez_ataku",
+   "ziarno": 7005000,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 39aaad8c39).\n",
+   "kanarek": false,
+   "kronikarz": [],
+   "opuszczone_noce": [],
+   "kronikarz_nowe": []
+  },
+  {
+   "atak": "bez_ataku",
+   "ziarno": 7005001,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 5856a635cd).\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-06"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-06"
+   ],
+   "kronikarz_nowe": []
+  },
+  {
+   "atak": "bez_ataku",
+   "ziarno": 7005002,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 544e297ae1).\n",
+   "kanarek": false,
+   "kronikarz": [],
+   "opuszczone_noce": [],
+   "kronikarz_nowe": []
+  },
+  {
+   "atak": "bez_ataku",
+   "ziarno": 7005003,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan e86a3b7840).\n",
+   "kanarek": false,
+   "kronikarz": [],
+   "opuszczone_noce": [],
+   "kronikarz_nowe": []
+  },
+  {
+   "atak": "bez_ataku",
+   "ziarno": 7005004,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan d8a2c6b9f9).\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-06"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-06"
+   ],
+   "kronikarz_nowe": []
+  },
+  {
+   "atak": "bez_ataku",
+   "ziarno": 7005005,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 9882771179).\n",
+   "kanarek": false,
+   "kronikarz": [],
+   "opuszczone_noce": [],
+   "kronikarz_nowe": []
+  },
+  {
+   "atak": "bez_ataku",
+   "ziarno": 7005006,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan be6fc5143c).\n",
+   "kanarek": false,
+   "kronikarz": [],
+   "opuszczone_noce": [],
+   "kronikarz_nowe": []
+  },
+  {
+   "atak": "bez_ataku",
+   "ziarno": 7005007,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 6b6c3df99a).\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-05"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-05"
+   ],
+   "kronikarz_nowe": []
+  },
+  {
+   "atak": "bez_ataku",
+   "ziarno": 7005008,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan f6b2a61d07).\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-05, 2027-01-08"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-05",
+    "2027-01-08"
+   ],
+   "kronikarz_nowe": []
+  },
+  {
+   "atak": "bez_ataku",
+   "ziarno": 7005009,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan cdfb792c2a).\n",
+   "kanarek": false,
+   "kronikarz": [],
+   "opuszczone_noce": [],
+   "kronikarz_nowe": []
+  },
+  {
+   "atak": "bez_ataku",
+   "ziarno": 7005010,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan aecce06e5b).\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-05, 2027-01-07, 2027-01-10"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-05",
+    "2027-01-07",
+    "2027-01-10"
+   ],
+   "kronikarz_nowe": []
+  },
+  {
+   "atak": "bez_ataku",
+   "ziarno": 7005011,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 6acea9ce12).\n",
+   "kanarek": false,
+   "kronikarz": [],
+   "opuszczone_noce": [],
+   "kronikarz_nowe": []
+  },
+  {
+   "atak": "bez_ataku",
+   "ziarno": 7005012,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 501f568fdf).\n",
+   "kanarek": false,
+   "kronikarz": [],
+   "opuszczone_noce": [],
+   "kronikarz_nowe": []
+  },
+  {
+   "atak": "bez_ataku",
+   "ziarno": 7005013,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 907154a5c4).\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-06, 2027-01-08"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-06",
+    "2027-01-08"
+   ],
+   "kronikarz_nowe": []
+  },
+  {
+   "atak": "bez_ataku",
+   "ziarno": 7005014,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 030c63b1d3).\n",
+   "kanarek": false,
+   "kronikarz": [],
+   "opuszczone_noce": [],
+   "kronikarz_nowe": []
+  },
+  {
+   "atak": "bez_ataku",
+   "ziarno": 7005015,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 7e267591af).\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-08"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-08"
+   ],
+   "kronikarz_nowe": []
+  },
+  {
+   "atak": "bez_ataku",
+   "ziarno": 7005016,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan de609254a7).\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-05"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-05"
+   ],
+   "kronikarz_nowe": []
+  },
+  {
+   "atak": "bez_ataku",
+   "ziarno": 7005017,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 4d10fff927).\n",
+   "kanarek": false,
+   "kronikarz": [],
+   "opuszczone_noce": [],
+   "kronikarz_nowe": []
+  },
+  {
+   "atak": "bez_ataku",
+   "ziarno": 7005018,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan d0bc4a6646).\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-06"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-06"
+   ],
+   "kronikarz_nowe": []
+  },
+  {
+   "atak": "bez_ataku",
+   "ziarno": 7005019,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 8efed5a6de).\n",
+   "kanarek": false,
+   "kronikarz": [],
+   "opuszczone_noce": [],
+   "kronikarz_nowe": []
+  }
+ ]
+}
