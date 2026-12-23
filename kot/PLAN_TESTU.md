@@ -37,3 +37,9 @@ Oba spełnione = WYNIK „kot pomaga”. Tylko pierwsze = „nieszkodliwy, bez w
 
 ## Odstępstwa
 Brak.
+
+## Zamrożenie v1 (przed walidacją)
+KOT_SHA256: `bc31ca63f72b8b7b2d446a3390e0fae9a8bc8df900fd2ec582c646615527223c`
+Obejmuje reguły, politykę, szablony i samą próbę; walidacja (ziarno 2) odmawia startu przy innym hashu.
+Rozmiar walidacji: 400 mutacji losowych, 40 czystych historii, 3 próby każdej usterki nazwanej.
+Dewelopment: v0 wykryła 175/200 mutacji, v1 po poprawkach 200/200 na tych samych mutacjach (liczba dopasowana, nie wynik).

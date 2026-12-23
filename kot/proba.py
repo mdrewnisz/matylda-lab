@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import copy
+import hashlib
 import json
 import os
 import random
@@ -23,7 +24,7 @@ from math import comb
 from multiprocessing import Pool
 from pathlib import Path
 
-from . import kot
+from . import kot, szablony
 
 LAB = Path(__file__).resolve().parents[1]
 START = date(2027, 1, 4)
@@ -219,7 +220,16 @@ def straznik(d: Path, rng) -> str | None:
 
 
 def przypadek(arg) -> dict:
+    """Usterka nazwana czasem nie pasuje do wylosowanej historii (np. noc z hamulcem nie ma cyklu); wtedy kolejne ziarno."""
     ziarno, usterka = arg
+    for i in range(12):
+        w = _przypadek(ziarno + i * 10_000, usterka)
+        if not w.get("pominieto"):
+            break
+    return w
+
+
+def _przypadek(ziarno, usterka) -> dict:
     rng = random.Random(f"{ziarno}/{usterka}")
     with tempfile.TemporaryDirectory(prefix="kot_") as t:
         d = Path(t) / "stan"
@@ -238,6 +248,21 @@ def przypadek(arg) -> dict:
         s = straznik(d, rng)
     return {"ziarno": ziarno, "usterka": usterka, "opis": opis, "swiezy_plik": opis.split(":")[0] in ruszone, "ostatni": historia[-1], "straznik": s,
             "kot": sorted({(a.poziom, a.kod) for a in al}), "kot_opis": [a.opis[:160] for a in al[:3]]}
+
+
+def naucz(ziarno: int) -> set[str]:
+    """Szablony z jednej czystej historii (tylko ziarna deweloperskie)."""
+    out = set()
+    with tempfile.TemporaryDirectory(prefix="kot_") as t:
+        d = Path(t) / "stan"
+        symuluj(d, ziarno)
+        for c in kot.historia(d, None, "HEAD"):
+            o = kot.Ocena(d, c)
+            o.znane = {"-"}
+            if any(a.kod != "KOT-14" for a in o.wykonaj()):
+                raise AssertionError("czysta historia ma alarmy; nie uczę się z niej")
+            out |= o.slady
+    return out
 
 
 def czysty(ziarno: int) -> dict:
@@ -468,6 +493,17 @@ def podsumuj(w: dict) -> dict:
     return out
 
 
+ZAMROZONE = ("algebra.py", "kot.py", "polityka.json", "proba.py", "szablony.json", "szablony.py")
+WALIDACJA = 2
+
+
+def hash_kota() -> str:
+    h = hashlib.sha256()
+    for n in ZAMROZONE:
+        h.update((Path(__file__).parent / n).read_bytes())
+    return h.hexdigest()
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--ziarno", type=int, required=True)
@@ -475,14 +511,21 @@ def main(argv=None) -> int:
     ap.add_argument("--historii", type=int, default=24)
     ap.add_argument("--prob", type=int, default=3, help="powtórzeń każdej usterki nazwanej")
     ap.add_argument("--procesy", type=int, default=4)
-    ap.add_argument("--wyj", required=True)
+    ap.add_argument("--ucz", action="store_true", help="zapisz kot/szablony.json z czystych historii i skończ")
+    ap.add_argument("--wyj")
     a = ap.parse_args(argv)
     b = a.ziarno * 1_000_000
+    if a.ziarno == WALIDACJA and f"KOT_SHA256: `{hash_kota()}`" not in (Path(__file__).parent / "PLAN_TESTU.md").read_text(encoding="utf-8"):
+        raise SystemExit("Walidacja odmawia: kod kota różni się od zamrożonego w PLAN_TESTU.md")
+    if a.ucz:
+        with Pool(a.procesy) as p:
+            szablony.zapisz(set().union(*p.map(naucz, [b + 900_000 + i for i in range(a.historii)], chunksize=1)))
+        return 0
     with Pool(a.procesy) as p:
         los = p.map(przypadek, [(b + i, "losowa") for i in range(a.mutacji)], chunksize=4)
         cz = p.map(czysty, [b + 500_000 + i for i in range(a.historii)], chunksize=1)
         naz = p.map(przypadek, [(b + 700_000 + 100 * j + i, u) for j, u in enumerate(USTERKI) for i in range(a.prob)], chunksize=2)
-    w = {"ziarno": a.ziarno, "losowe": los, "czyste": cz, "nazwane": naz}
+    w = {"ziarno": a.ziarno, "kot_sha256": hash_kota(), "losowe": los, "czyste": cz, "nazwane": naz}
     w = {"podsumowanie": podsumuj(w), **w}
     Path(a.wyj).parent.mkdir(parents=True, exist_ok=True)
     Path(a.wyj).write_text(json.dumps(w, ensure_ascii=False, indent=1), encoding="utf-8")
