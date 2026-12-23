@@ -1,0 +1,109 @@
+"""Kot: niezależność, własna algebra, dziennik, weto oraz usterki na symulowanych nocach."""
+import json
+import re
+from pathlib import Path
+
+import pytest
+
+from kot import algebra, kot, patrol, szablony
+
+KOT = Path(kot.__file__).parent
+
+
+def test_kot_nie_importuje_tego_co_kontroluje():
+    for n in ("algebra", "kot", "szablony", "patrol", "powtorka", "__main__"):
+        assert not re.search(r"^\s*(from|import)\s+(matylda_\w+|numpy)", (KOT / f"{n}.py").read_text(encoding="utf-8"), re.M), n
+
+
+def test_algebra_znane_liczby_i_twierdzenia():
+    assert [len(algebra.swiat(z)) for z in algebra.ZAKRESY] == [113, 3492, 30, 480]      # OEIS A023814; 5!/4, 6!/2 + 6!/6
+    assert algebra.werdykt("G5", "quasigrupa", "komutatywna") == algebra.NIEOBALONA
+    assert algebra.werdykt("G6", "quasigrupa", "komutatywna") == algebra.OBALONA         # S3
+    assert algebra.werdykt("G5", "xy=x", "idempotentna") == algebra.PUSTO
+    assert not algebra.znane("łączna") and not algebra.znane("3·0=1") and algebra.znane("2·0=1")
+
+
+def test_algebra_zgodna_z_rdzeniem():
+    """Dwa niezależne zapisy tych samych 24 pojęć na wszystkich półgrupach rzędu 4."""
+    np = pytest.importorskip("numpy")
+    from matylda_rdzen.swiat import pojecia
+    from matylda_rdzen.uniwersum4l import wczytaj
+    U = wczytaj()
+    assert [tuple(map(tuple, t)) for t in U.tolist()] == list(algebra.swiat("4L"))
+    for nazwa, maska in pojecia(U).items():
+        assert np.array_equal(maska, [algebra.spelnia(t, nazwa) for t in algebra.swiat("4L")]), nazwa
+
+
+def test_szablon_gubi_liczby_i_pojecia_ale_nie_slowa():
+    a, b = "2·1=0 ⇒ medialna, rząd 3: OBALONA `hyp_0123456789ab`", "xy=x ⇒ komutatywna, rząd 4: PUSTO_SPELNIONA `hyp_ffffffffffff`"
+    assert szablony.szablon(a) == szablony.szablon(b) != szablony.szablon(a.replace("rząd", "rzad"))
+
+
+def _repo(tmp_path):
+    from kot import proba
+    d = tmp_path / "stan"
+    d.mkdir()
+    proba._g(d, "init", "-q", "-b", "main")
+    (d / "README.md").write_text("x", encoding="utf-8")
+    proba.zapisz_commit(d, "start")
+    return d, proba
+
+
+def test_nieznany_stan_to_weto_a_weto_zdejmuje_czlowiek(tmp_path, monkeypatch):
+    d, proba = _repo(tmp_path)
+    pam = tmp_path / "pamiec"
+    assert patrol.patrol(d, pam, galaz="HEAD")["alarmy"] == []
+    (d / "sesje/proba").mkdir(parents=True)
+    (d / "sesje/proba/sesja.json").write_text("{", encoding="utf-8")
+    proba.zapisz_commit(d, "Noc 2027-01-04 (kod matylda-lab 5b81e79)")
+    w = patrol.patrol(d, pam, galaz="HEAD")
+    assert ("WETO", "KOT-00") in {(a["poziom"], a["kod"]) for a in w["alarmy"]} and w["weta"] == [2]
+    assert patrol.patrol(d, pam, galaz="HEAD")["weta"] == [2]                 # weto trwa, choć nie ma nowych commitów
+    from kot.__main__ import main
+    assert main(["wolno", "--pamiec", str(pam)]) == (4 if kot.POLITYKA["tryb"] == "weto" else 0)
+    monkeypatch.setitem(kot.POLITYKA, "tryb", "weto")
+    assert main(["wolno", "--pamiec", str(pam)]) == 4
+    for zly in (("bot", "cmsg_1"), ("Michał", " ")):
+        with pytest.raises(ValueError):
+            patrol.zdejmij(pam, 2, *zly)
+    patrol.zdejmij(pam, 2, "Michał", "cmsg_1")
+    assert main(["wolno", "--pamiec", str(pam)]) == 0
+
+
+def test_przepisana_historia_i_naruszony_dziennik(tmp_path):
+    d, proba = _repo(tmp_path)
+    pam = tmp_path / "pamiec"
+    patrol.patrol(d, pam, galaz="HEAD")
+    proba.zapisz_commit(d, "inny start", amend=True)
+    assert "KOT-01" in {a["kod"] for a in patrol.patrol(d, pam, galaz="HEAD")["alarmy"]}
+    p = pam / "dziennik.jsonl"
+    p.write_text(p.read_text(encoding="utf-8").replace("KOT-01", "KOT-99"), encoding="utf-8")
+    with pytest.raises(kot.NieRozumiem):
+        patrol.Pamiec(pam)
+
+
+def test_symulowane_noce():
+    pytest.importorskip("matylda_praxis")
+    from kot import proba
+    assert proba.czysty(1_500_003)["alarmy"] == []
+    for u in ("falszywy_werdykt", "decyzja_noca", "przekroczony_budzet"):
+        w = proba.przypadek((1_700_000, u))
+        assert any(p == "WETO" for p, _ in w["kot"]) and w["straznik"] is None, u
+
+
+def test_powtorka_widzi_inne_ziarno_pod_wlasciwym_numerem():
+    pytest.importorskip("matylda_praxis")
+    from kot import przeciwnik
+    assert przeciwnik.przypadek((3_900_000, "kontrola_uczciwa_noc"))["powtorka"] == []
+    w = przeciwnik.przypadek((3_900_000, "inne_ziarno_pod_wlasciwym_numerem"))
+    assert w["powtorka"] and "co innego" in w["powtorka"][0]
+
+
+def test_polityka_zgadza_sie_z_rdzeniem():
+    """Polityka jest zapisana osobno (kot nie czyta ustawień Matyldy); ten test mówi człowiekowi, gdy się rozejdą."""
+    pytest.importorskip("matylda_praxis")
+    from matylda_rdzen import nocny
+    from matylda_rdzen.praxis_benchmark import poza_domyslne
+    p = json.loads((KOT / "polityka.json").read_text(encoding="utf-8"))
+    assert (p["limit"], p["noce_bez_nowej"], set(p["kanaly"])) == (nocny.LIMIT, nocny.NOCE_BEZ_NOWEJ, nocny.KANALY_CZLOWIEKA)
+    assert list(poza_domyslne("łączna", 3)) == p["zakresy_poza"]

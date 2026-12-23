@@ -50,7 +50,7 @@ class Pamiec:
         return {d for w in self.wpisy if w["rodzaj"] == "dowod" for d in w["potwierdzone"]}
 
 
-def patrol(stan, pamiec, lab=None, galaz: str = "origin/main") -> dict:
+def patrol(stan, pamiec, lab=None, galaz: str = "origin/main", python: str | None = None) -> dict:
     p = Pamiec(pamiec)
     do = git(stan, "rev-parse", f"{galaz}^{{commit}}").strip()
     od, alarmy, dowody = p.ostatni, [], set()
@@ -64,12 +64,16 @@ def patrol(stan, pamiec, lab=None, galaz: str = "origin/main") -> dict:
     commity = historia(stan, od, do)
     a, dowody = ocen(stan, commity, lab)
     alarmy += a
+    if python and lab:
+        from .powtorka import powtorz
+        for c in commity:
+            alarmy += powtorz(stan, c, lab, python)
     if weta and POLITYKA.get("tryb") == "weto":
         for c in commity:
             if NOC.match(git(stan, "log", "-1", "--format=%s", c).strip()):
                 alarmy.append(Alarm("KOT-13", WETO, c[:10], f"noc ruszyła mimo weta nr {weta[0]['nr']}"))
     if commity or alarmy or not p.wpisy:
-        w = p.dopisz("patrol", od=od, do=do, commitow=len(commity), alarmy=[asdict(x) for x in alarmy], dowody=sorted(dowody))
+        w = p.dopisz("patrol", od=od, do=do, commitow=len(commity), alarmy=[asdict(x) for x in alarmy], dowody=sorted(dowody), powtorzono_noce=bool(python and lab))
     else:
         w = {"nr": None, "commitow": 0, "alarmy": [], "do": do}
     niepotwierdzone = sorted({d for x in p.wpisy if x["rodzaj"] == "patrol" for d in x["dowody"]} - p.dowody)
