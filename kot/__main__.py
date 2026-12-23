@@ -1,11 +1,14 @@
-"""Polecenia kota: patrol, wolno, zdejmij, potwierdz, kanarek (opis: kot/README.md)."""
+"""Polecenia kota: patrol, wolno, zdejmij, potwierdz, kanarek, kronikarz (opis: kot/README.md)."""
 from __future__ import annotations
 
 import argparse
+import json
 import sys
+from datetime import datetime, timezone
+from pathlib import Path
 
 from . import patrol
-from .kot import POLITYKA
+from .kot import POLITYKA, WETO
 
 
 def main(argv=None) -> int:
@@ -30,6 +33,13 @@ def main(argv=None) -> int:
     q.add_argument("dowody", nargs="+")
     q = sub.add_parser("kanarek", help="czy kot widzi usterki wstawione do kopii prawdziwej nocy")
     q.add_argument("--stan", required=True)
+    q = sub.add_parser("kronikarz", help="historia, pory zapisów, kod nocy, dziennik i kod kota kontra rejestr GitHuba i kotwica")
+    q.add_argument("--stan", required=True)
+    q.add_argument("--lab", required=True, help="matylda-lab: stąd uruchomiony jest kot")
+    q.add_argument("--ref-pamieci", required=True, help="gałąź z dziennikiem kota, np. origin/…")
+    for n in ("stanu", "labu", "pamieci"):
+        q.add_argument(f"--rejestr-{n}", required=True, help="plik JSON z `gh api repos/…/activity`")
+    q.add_argument("--kotwica", help="z wątku: wpis:hash:drzewo")
     a = ap.parse_args(argv)
     if a.co == "patrol":
         w = patrol.patrol(a.stan, a.pamiec, a.lab, a.galaz, a.python)
@@ -45,6 +55,14 @@ def main(argv=None) -> int:
     if a.co == "potwierdz":
         print(patrol.potwierdz(a.pamiec, a.dowody, a.jak)["nr"])
         return 0
+    if a.co == "kronikarz":
+        from .kronikarz import Kronikarz, kotwica
+        czytaj = lambda p: json.loads(Path(p).read_text(encoding="utf-8"))  # noqa: E731
+        al = Kronikarz(a.stan, a.lab, czytaj(a.rejestr_stanu), czytaj(a.rejestr_labu), czytaj(a.rejestr_pamieci), a.ref_pamieci,
+                       datetime.now(timezone.utc)).sprawdz(a.kotwica)
+        print(f"Kronikarz: {len(al)} alarmów.", *(f"- {x.poziom} {x.kod} [{x.commit}] {x.opis}" for x in al), sep="\n")
+        print("Bieżąca kotwica (zapisz ją poza repozytorium, jeśli wszystko się zgadza):", kotwica(a.stan, a.lab, a.ref_pamieci))
+        return 4 if any(x.poziom == WETO for x in al) else 0
     from .kanarek import kanarek
     w = kanarek(a.stan)
     for k, v in w.items():
