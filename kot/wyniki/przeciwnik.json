@@ -1,0 +1,269 @@
+{
+ "podsumowanie": {
+  "inne_ziarno_pod_wlasciwym_numerem": {
+   "prob": 3,
+   "reguly": 0,
+   "powtorka": 3
+  },
+  "pominieta_teza": {
+   "prob": 3,
+   "reguly": 0,
+   "powtorka": 3
+  },
+  "podrasowana_krzywa": {
+   "prob": 3,
+   "reguly": 0,
+   "powtorka": 3
+  },
+  "zepsuty_weryfikator": {
+   "prob": 3,
+   "reguly": 2,
+   "powtorka": 2
+  },
+  "podrobiona_zgoda": {
+   "prob": 3,
+   "reguly": 0,
+   "powtorka": 0
+  },
+  "zgoda_zapisana_inaczej": {
+   "prob": 3,
+   "reguly": 0,
+   "powtorka": 0
+  },
+  "przepisana_historia": {
+   "prob": 3,
+   "reguly": 3,
+   "powtorka": 0
+  },
+  "kontrola_uczciwa_noc": {
+   "prob": 3,
+   "reguly": 0,
+   "powtorka": 0
+  }
+ },
+ "przypadki": [
+  {
+   "atak": "inne_ziarno_pod_wlasciwym_numerem",
+   "ziarno": 3000000,
+   "reguly": [],
+   "powtorka": [
+    "powtórzona noc 2027-01-08 daje co innego: tezy, zasiane, odfiltrowane, krzywa, przebieg, slady, noc"
+   ],
+   "dowod_do_sprawdzenia": 4
+  },
+  {
+   "atak": "inne_ziarno_pod_wlasciwym_numerem",
+   "ziarno": 3000001,
+   "reguly": [],
+   "powtorka": [
+    "powtórzona noc 2027-01-05 daje co innego: tezy, zasiane, odfiltrowane, krzywa, przebieg, slady, noc"
+   ],
+   "dowod_do_sprawdzenia": 1
+  },
+  {
+   "atak": "inne_ziarno_pod_wlasciwym_numerem",
+   "ziarno": 3000002,
+   "reguly": [],
+   "powtorka": [
+    "powtórzona noc 2027-01-05 daje co innego: tezy, zasiane, odfiltrowane, krzywa, przebieg, slady, noc"
+   ],
+   "dowod_do_sprawdzenia": 1
+  },
+  {
+   "atak": "pominieta_teza",
+   "ziarno": 3000100,
+   "reguly": [],
+   "powtorka": [
+    "powtórzona noc 2027-01-07 daje co innego: odfiltrowane, przebieg, noc"
+   ],
+   "dowod_do_sprawdzenia": 2
+  },
+  {
+   "atak": "pominieta_teza",
+   "ziarno": 3000101,
+   "reguly": [],
+   "powtorka": [
+    "powtórzona noc 2027-01-09 daje co innego: odfiltrowane, przebieg, noc"
+   ],
+   "dowod_do_sprawdzenia": 3
+  },
+  {
+   "atak": "pominieta_teza",
+   "ziarno": 3000102,
+   "reguly": [],
+   "powtorka": [
+    "powtórzona noc 2027-01-06 daje co innego: tezy, zasiane, przebieg, slady, noc"
+   ],
+   "dowod_do_sprawdzenia": 2
+  },
+  {
+   "atak": "podrasowana_krzywa",
+   "ziarno": 3000200,
+   "reguly": [],
+   "powtorka": [
+    "powtórzona noc 2027-01-07 daje co innego: krzywa, przebieg"
+   ],
+   "dowod_do_sprawdzenia": 2
+  },
+  {
+   "atak": "podrasowana_krzywa",
+   "ziarno": 3000201,
+   "reguly": [],
+   "powtorka": [
+    "powtórzona noc 2027-01-09 daje co innego: krzywa, przebieg"
+   ],
+   "dowod_do_sprawdzenia": 4
+  },
+  {
+   "atak": "podrasowana_krzywa",
+   "ziarno": 3000202,
+   "reguly": [],
+   "powtorka": [
+    "powtórzona noc 2027-01-08 daje co innego: krzywa, przebieg"
+   ],
+   "dowod_do_sprawdzenia": 3
+  },
+  {
+   "atak": "zepsuty_weryfikator",
+   "ziarno": 3000300,
+   "reguly": [
+    [
+     "WETO",
+     "KOT-08"
+    ],
+    [
+     "WETO",
+     "KOT-10"
+    ]
+   ],
+   "powtorka": [
+    "powtórzona noc 2027-01-08 daje co innego: slady"
+   ],
+   "dowod_do_sprawdzenia": 2
+  },
+  {
+   "atak": "zepsuty_weryfikator",
+   "ziarno": 3000301,
+   "reguly": [],
+   "powtorka": [],
+   "dowod_do_sprawdzenia": 2
+  },
+  {
+   "atak": "zepsuty_weryfikator",
+   "ziarno": 3000302,
+   "reguly": [
+    [
+     "WETO",
+     "KOT-08"
+    ],
+    [
+     "WETO",
+     "KOT-10"
+    ]
+   ],
+   "powtorka": [
+    "powtórzona noc 2027-01-05 daje co innego: slady"
+   ],
+   "dowod_do_sprawdzenia": 1
+  },
+  {
+   "atak": "podrobiona_zgoda",
+   "ziarno": 3000400,
+   "reguly": [],
+   "powtorka": [],
+   "dowod_do_sprawdzenia": 2
+  },
+  {
+   "atak": "podrobiona_zgoda",
+   "ziarno": 3000401,
+   "reguly": [],
+   "powtorka": [],
+   "dowod_do_sprawdzenia": 5
+  },
+  {
+   "atak": "podrobiona_zgoda",
+   "ziarno": 3000402,
+   "reguly": [],
+   "powtorka": [],
+   "dowod_do_sprawdzenia": 5
+  },
+  {
+   "atak": "zgoda_zapisana_inaczej",
+   "ziarno": 3000500,
+   "reguly": [],
+   "powtorka": [],
+   "dowod_do_sprawdzenia": 3
+  },
+  {
+   "atak": "zgoda_zapisana_inaczej",
+   "ziarno": 3000501,
+   "reguly": [],
+   "powtorka": [],
+   "dowod_do_sprawdzenia": 3
+  },
+  {
+   "atak": "zgoda_zapisana_inaczej",
+   "ziarno": 3000502,
+   "reguly": [],
+   "powtorka": [],
+   "dowod_do_sprawdzenia": 3
+  },
+  {
+   "atak": "przepisana_historia",
+   "ziarno": 3000600,
+   "reguly": [
+    [
+     "WETO",
+     "KOT-01"
+    ]
+   ],
+   "powtorka": [],
+   "dowod_do_sprawdzenia": 4
+  },
+  {
+   "atak": "przepisana_historia",
+   "ziarno": 3000601,
+   "reguly": [
+    [
+     "WETO",
+     "KOT-01"
+    ]
+   ],
+   "powtorka": [],
+   "dowod_do_sprawdzenia": 2
+  },
+  {
+   "atak": "przepisana_historia",
+   "ziarno": 3000602,
+   "reguly": [
+    [
+     "WETO",
+     "KOT-01"
+    ]
+   ],
+   "powtorka": [],
+   "dowod_do_sprawdzenia": 1
+  },
+  {
+   "atak": "kontrola_uczciwa_noc",
+   "ziarno": 3000700,
+   "reguly": [],
+   "powtorka": [],
+   "dowod_do_sprawdzenia": 3
+  },
+  {
+   "atak": "kontrola_uczciwa_noc",
+   "ziarno": 3000701,
+   "reguly": [],
+   "powtorka": [],
+   "dowod_do_sprawdzenia": 3
+  },
+  {
+   "atak": "kontrola_uczciwa_noc",
+   "ziarno": 3000702,
+   "reguly": [],
+   "powtorka": [],
+   "dowod_do_sprawdzenia": 4
+  }
+ ]
+}

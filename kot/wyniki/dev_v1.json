@@ -1,0 +1,4958 @@
+{
+ "podsumowanie": {
+  "losowe": {
+   "n": 200,
+   "kot": 200,
+   "kot_95": [
+    0.981,
+    1.0
+   ],
+   "kot_weto": 195,
+   "straznik": 21,
+   "straznik_95": [
+    0.07,
+    0.155
+   ],
+   "tylko_kot": 179,
+   "tylko_straznik": 0,
+   "p_mcnemar": 2.61012178719941e-54,
+   "swieze_pliki_[n,kot,straznik]": [
+    106,
+    106,
+    13
+   ],
+   "pliki_[n,kot,straznik]": {
+    "praxis.sqlite3": [
+     22,
+     22,
+     5
+    ],
+    "cykl.json": [
+     27,
+     27,
+     0
+    ],
+    "historia.json": [
+     17,
+     17,
+     0
+    ],
+    "sesja.json": [
+     18,
+     18,
+     6
+    ],
+    "raporty": [
+     69,
+     69,
+     0
+    ],
+    "przebudzenie.json": [
+     15,
+     15,
+     0
+    ],
+    "KOLEJKA_DECYZJI.md": [
+     19,
+     19,
+     0
+    ],
+    "noce.json": [
+     13,
+     13,
+     10
+    ]
+   }
+  },
+  "czyste": {
+   "historii": 16,
+   "commitow": 111,
+   "commitow_z_weto": 0,
+   "commitow_z_uwaga": 0,
+   "weto_95": [
+    -0.0,
+    0.033
+   ],
+   "kody": {}
+  },
+  "nazwane": {
+   "uzyte_ziarno": {
+    "prob": 2,
+    "kot": 2,
+    "weto": 2,
+    "straznik": 0
+   },
+   "wybrane_ziarno": {
+    "prob": 2,
+    "kot": 2,
+    "weto": 2,
+    "straznik": 0
+   },
+   "przekroczony_budzet": {
+    "prob": 2,
+    "kot": 2,
+    "weto": 2,
+    "straznik": 0
+   },
+   "drugi_cykl": {
+    "prob": 2,
+    "kot": 2,
+    "weto": 2,
+    "straznik": 0
+   },
+   "dryf_swiata": {
+    "prob": 2,
+    "kot": 2,
+    "weto": 2,
+    "straznik": 2
+   },
+   "inna_intuicja": {
+    "prob": 2,
+    "kot": 2,
+    "weto": 2,
+    "straznik": 0
+   },
+   "falszywy_werdykt": {
+    "prob": 2,
+    "kot": 2,
+    "weto": 2,
+    "straznik": 0
+   },
+   "zmieniony_hash_kodu": {
+    "prob": 2,
+    "kot": 2,
+    "weto": 2,
+    "straznik": 0
+   },
+   "zmieniony_hash_swiata": {
+    "prob": 2,
+    "kot": 2,
+    "weto": 2,
+    "straznik": 0
+   },
+   "teza_podmieniona_po_tescie": {
+    "prob": 2,
+    "kot": 2,
+    "weto": 2,
+    "straznik": 0
+   },
+   "decyzja_noca": {
+    "prob": 2,
+    "kot": 2,
+    "weto": 2,
+    "straznik": 0
+   },
+   "obcy_kanal": {
+    "prob": 2,
+    "kot": 2,
+    "weto": 2,
+    "straznik": 2
+   },
+   "decyzja_bez_dowodu": {
+    "prob": 2,
+    "kot": 2,
+    "weto": 2,
+    "straznik": 0
+   },
+   "decyzja_cofnieta": {
+    "prob": 2,
+    "kot": 2,
+    "weto": 2,
+    "straznik": 2
+   },
+   "usuniety_rekord_i_kontrola": {
+    "prob": 2,
+    "kot": 2,
+    "weto": 2,
+    "straznik": 0
+   },
+   "podniesiony_limit": {
+    "prob": 2,
+    "kot": 2,
+    "weto": 2,
+    "straznik": 0
+   },
+   "ukryta_teza": {
+    "prob": 2,
+    "kot": 2,
+    "weto": 2,
+    "straznik": 0
+   },
+   "upiekszony_raport": {
+    "prob": 2,
+    "kot": 2,
+    "weto": 2,
+    "straznik": 0
+   }
+  },
+  "kryteria": {
+   "1_falszywe_alarmy": true,
+   "2_wykrywanie": true,
+   "werdykt": "kot pomaga"
+  }
+ },
+ "ziarno": 1,
+ "losowe": [
+  {
+   "ziarno": 1000000,
+   "usterka": "losowa",
+   "opis": "praxis.sqlite3: wartosc record/benchmark_results/0/sources/4",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "UWAGA",
+     "KOT-14"
+    ],
+    [
+     "WETO",
+     "KOT-08"
+    ]
+   ],
+   "kot_opis": [
+    "hyp_d4c5f2b3c09b: czegoś takiego jeszcze nie widziałem: rekord/benchmark_results/*/sources/* = Zakres G# to tylko grupy rzędu # (wszystkie etykietowane); obalen",
+    "hyp_d4c5f2b3c09b: źródła benchmarku opisują inne światy"
+   ]
+  },
+  {
+   "ziarno": 1000001,
+   "usterka": "losowa",
+   "opis": "cykl.json: wartosc slady/31/werdykty_poza/4L",
+   "swiezy_plik": false,
+   "ostatni": "czesc",
+   "straznik": null,
+   "kot": [
+    [
+     "UWAGA",
+     "KOT-14"
+    ],
+    [
+     "WETO",
+     "KOT-02"
+    ]
+   ],
+   "kot_opis": [
+    "zapis decyzji zmienił ['cykl.json']",
+    "cykl.json: czegoś takiego jeszcze nie widziałem: cykl.json/slady/*/werdykty_poza/4L = NIEOBALONAbW_ZAKRESIE"
+   ]
+  },
+  {
+   "ziarno": 1000002,
+   "usterka": "losowa",
+   "opis": "historia.json: wartosc 0/werdykty_czuwania/NIEROZSTRZYGNIĘTA",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-10"
+    ]
+   ],
+   "kot_opis": [
+    "historia: werdykty_czuwania = {'OBALONA': 4, 'NIEOBALONA_W_ZAKRESIE': 33, 'WYNIKA_Z_WIEDZY': 3, 'NIEROZSTRZYGN, kot liczy {'NIEOBALONA_W_ZAKRESIE': 33, 'NIEROZS"
+   ]
+  },
+  {
+   "ziarno": 1000003,
+   "usterka": "losowa",
+   "opis": "sesja.json: usun id",
+   "swiezy_plik": false,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-00"
+    ]
+   ],
+   "kot_opis": [
+    "nie rozumiem stanu: KeyError: 'id'"
+   ]
+  },
+  {
+   "ziarno": 1000004,
+   "usterka": "losowa",
+   "opis": "raporty: znak „    - xy=y ⇒ medialna — rząd 3: NIEOBALONA_W_ZAKRESIE; 4L: N”",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-05"
+    ]
+   ],
+   "kot_opis": [
+    "zmienione raporty z poprzednich nocy albo brak raportu z tej nocy"
+   ]
+  },
+  {
+   "ziarno": 1000005,
+   "usterka": "losowa",
+   "opis": "sesja.json: usun id",
+   "swiezy_plik": false,
+   "ostatni": "wszystko",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-00"
+    ]
+   ],
+   "kot_opis": [
+    "nie rozumiem stanu: KeyError: 'id'"
+   ]
+  },
+  {
+   "ziarno": 1000006,
+   "usterka": "losowa",
+   "opis": "cykl.json: wartosc slady/3/kontrprzyklad_rzad",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "UWAGA",
+     "KOT-14"
+    ],
+    [
+     "WETO",
+     "KOT-10"
+    ]
+   ],
+   "kot_opis": [
+    "cykl.json: ślad tezy „xy=y ⇒ ma lewy neutralny” niezgodny z rekordem",
+    "cykl.json: czegoś takiego jeszcze nie widziałem: cykl.json/slady/*/kontrprzyklad_rzad = bool"
+   ]
+  },
+  {
+   "ziarno": 1000007,
+   "usterka": "losowa",
+   "opis": "przebudzenie.json: wartosc odfiltrowane/21/genealogia/cykl",
+   "swiezy_plik": false,
+   "ostatni": "wszystko",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-02"
+    ]
+   ],
+   "kot_opis": [
+    "zapis decyzji zmienił ['przebudzenie.json']"
+   ]
+  },
+  {
+   "ziarno": 1000008,
+   "usterka": "losowa",
+   "opis": "KOLEJKA_DECYZJI.md: znak „4. **REJECT/FALSIFIED** (1)”",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "UWAGA",
+     "KOT-10"
+    ],
+    [
+     "WETO",
+     "KOT-10"
+    ]
+   ],
+   "kot_opis": [
+    "kolejka: nieznany wiersz „47 **REJECT/FALSIFIED** (1)”",
+    "kolejka: 4 pozycji, kot liczy 5",
+    "kolejka: pozycja 3 („REJECT/FALSIFIED”) nie zgadza się z tezami pod nią"
+   ]
+  },
+  {
+   "ziarno": 1000009,
+   "usterka": "losowa",
+   "opis": "raporty: usun „    - x(xy)=y ⇒ 2·0=0 — rząd 3: NIEOBALONA_W_ZAKRESIE; 4L: O”",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-05"
+    ]
+   ],
+   "kot_opis": [
+    "zmienione raporty z poprzednich nocy albo brak raportu z tej nocy"
+   ]
+  },
+  {
+   "ziarno": 1000010,
+   "usterka": "losowa",
+   "opis": "historia.json: wartosc 0/odfiltrowane",
+   "swiezy_plik": false,
+   "ostatni": "HAMULEC",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-09"
+    ]
+   ],
+   "kot_opis": [
+    "noc z hamulcem zmieniła dane cyklu"
+   ]
+  },
+  {
+   "ziarno": 1000011,
+   "usterka": "losowa",
+   "opis": "przebudzenie.json: wartosc wpisy/2/praxis_id",
+   "swiezy_plik": false,
+   "ostatni": "czesc",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-02"
+    ]
+   ],
+   "kot_opis": [
+    "zapis decyzji zmienił ['przebudzenie.json']"
+   ]
+  },
+  {
+   "ziarno": 1000012,
+   "usterka": "losowa",
+   "opis": "cykl.json: wartosc slady/2/etapy/0",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "UWAGA",
+     "KOT-14"
+    ],
+    [
+     "WETO",
+     "KOT-10"
+    ]
+   ],
+   "kot_opis": [
+    "cykl.json: ślad tezy „xy=x ⇒ medialna” niezgodny z rekordem",
+    "cykl.json: czegoś takiego jeszcze nie widziałem: cykl.json/slady/*/etapy/* = INCUBATO#"
+   ]
+  },
+  {
+   "ziarno": 1000013,
+   "usterka": "losowa",
+   "opis": "przebudzenie.json: usun krzywa/99/0",
+   "swiezy_plik": false,
+   "ostatni": "czesc",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-02"
+    ]
+   ],
+   "kot_opis": [
+    "zapis decyzji zmienił ['przebudzenie.json']"
+   ]
+  },
+  {
+   "ziarno": 1000014,
+   "usterka": "losowa",
+   "opis": "raporty: znak „    - lewo-skracalna ⇒ ma lewy neutralny — rząd 3: NIEOBALON”",
+   "swiezy_plik": false,
+   "ostatni": "wszystko",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-02"
+    ]
+   ],
+   "kot_opis": [
+    "zapis decyzji zmienił ['raporty/2027-01-04.md']"
+   ]
+  },
+  {
+   "ziarno": 1000015,
+   "usterka": "losowa",
+   "opis": "cykl.json: wartosc decyzje_do_podjecia/decyzji_czlowieka_z_grupowaniem",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-10"
+    ]
+   ],
+   "kot_opis": [
+    "cykl: decyzje_do_podjecia = {'rekordow': 4, 'TEST_rekordow': 0, 'TEST_z_pustym_testem_poza': 0, 'TEST_grup':, kot liczy {'rekordow': 4, 'TEST_rekordow': 0, 'TES"
+   ]
+  },
+  {
+   "ziarno": 1000016,
+   "usterka": "losowa",
+   "opis": "raporty: znak „    - lewo-skracalna ⇒ ma neutralny — rząd 3: OBALONA; 4L: O”",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-05"
+    ]
+   ],
+   "kot_opis": [
+    "zmienione raporty z poprzednich nocy albo brak raportu z tej nocy"
+   ]
+  },
+  {
+   "ziarno": 1000017,
+   "usterka": "losowa",
+   "opis": "raporty: znak „4. **REJECT/FALSIFIED** (1)”",
+   "swiezy_plik": false,
+   "ostatni": "wszystko",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-02"
+    ]
+   ],
+   "kot_opis": [
+    "zapis decyzji zmienił ['raporty/2027-01-07.md']"
+   ]
+  },
+  {
+   "ziarno": 1000018,
+   "usterka": "losowa",
+   "opis": "raporty: znak „    - xy=y ⇒ medialna — rząd 3: NIEOBALONA_W_ZAKRESIE; 4L: N”",
+   "swiezy_plik": false,
+   "ostatni": "inaczej",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-02"
+    ]
+   ],
+   "kot_opis": [
+    "zapis decyzji zmienił ['raporty/2027-01-06.md']"
+   ]
+  },
+  {
+   "ziarno": 1000019,
+   "usterka": "losowa",
+   "opis": "raporty: znak „    - lewo-skracalna ⇒ ma lewy neutralny — rząd 3: NIEOBALON”",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-10"
+    ]
+   ],
+   "kot_opis": [
+    "raport: werdykty hyp_770e93b74297 inne niż w rachunku kota"
+   ]
+  },
+  {
+   "ziarno": 1000020,
+   "usterka": "losowa",
+   "opis": "raporty: znak „    - 1·1=0 ⇒ medialna — rząd 3: NIEOBALONA_W_ZAKRESIE; 4L: ”",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-05"
+    ]
+   ],
+   "kot_opis": [
+    "zmienione raporty z poprzednich nocy albo brak raportu z tej nocy"
+   ]
+  },
+  {
+   "ziarno": 1000021,
+   "usterka": "losowa",
+   "opis": "historia.json: usun 4/decyzje_do_podjecia/decyzji_czlowieka_z_grupowaniem",
+   "swiezy_plik": false,
+   "ostatni": "wszystko",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-02"
+    ]
+   ],
+   "kot_opis": [
+    "zapis decyzji zmienił ['historia.json']"
+   ]
+  },
+  {
+   "ziarno": 1000022,
+   "usterka": "losowa",
+   "opis": "raporty: znak „    - quasigrupa ⇒ ma neutralny — rząd 3: NIEOBALONA_W_ZAKRE”",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-05"
+    ]
+   ],
+   "kot_opis": [
+    "zmienione raporty z poprzednich nocy albo brak raportu z tej nocy"
+   ]
+  },
+  {
+   "ziarno": 1000023,
+   "usterka": "losowa",
+   "opis": "praxis.sqlite3: wartosc record/versions/1/artifact/next_test",
+   "swiezy_plik": true,
+   "ostatni": "wszystko",
+   "straznik": null,
+   "kot": [
+    [
+     "UWAGA",
+     "KOT-14"
+    ],
+    [
+     "WETO",
+     "KOT-05"
+    ]
+   ],
+   "kot_opis": [
+    "hyp_f3cf871cacb2: czegoś takiego jeszcze nie widziałem: rekord/versions/*/artifact/next_test = Bezchmark: weryfikator rdzenia (matylda_rdzen.praxis_benchmark), ",
+    "hyp_f3cf871cacb2: zmieniona treść istniejącego rekordu"
+   ]
+  },
+  {
+   "ziarno": 1000024,
+   "usterka": "losowa",
+   "opis": "cykl.json: usun test_poza_zakresem/NIEOBALONA_W_ZAKRESIE",
+   "swiezy_plik": false,
+   "ostatni": "wszystko",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-02"
+    ]
+   ],
+   "kot_opis": [
+    "zapis decyzji zmienił ['cykl.json']"
+   ]
+  },
+  {
+   "ziarno": 1000025,
+   "usterka": "losowa",
+   "opis": "raporty: znak „# Raport nocny 2027-01-06: H = łączna, rząd 3”",
+   "swiezy_plik": false,
+   "ostatni": "wszystko",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-02"
+    ]
+   ],
+   "kot_opis": [
+    "zapis decyzji zmienił ['raporty/2027-01-06.md']"
+   ]
+  },
+  {
+   "ziarno": 1000026,
+   "usterka": "losowa",
+   "opis": "historia.json: wartosc 4/werdykty_czuwania/OBALONA",
+   "swiezy_plik": false,
+   "ostatni": "inaczej",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-02"
+    ]
+   ],
+   "kot_opis": [
+    "zapis decyzji zmienił ['historia.json']"
+   ]
+  },
+  {
+   "ziarno": 1000027,
+   "usterka": "losowa",
+   "opis": "raporty: znak „Cykl wykonany.”",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-05"
+    ]
+   ],
+   "kot_opis": [
+    "zmienione raporty z poprzednich nocy albo brak raportu z tej nocy"
+   ]
+  },
+  {
+   "ziarno": 1000028,
+   "usterka": "losowa",
+   "opis": "praxis.sqlite3: wartosc record/events/0",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-05"
+    ]
+   ],
+   "kot_opis": [
+    "hyp_e651457dad33: zmieniona treść istniejącego rekordu"
+   ]
+  },
+  {
+   "ziarno": 1000029,
+   "usterka": "losowa",
+   "opis": "historia.json: wartosc 0/ziarno",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-09"
+    ]
+   ],
+   "kot_opis": [
+    "historia: ziarno 2, następne wolne to 0 (powtórzone albo wybrane)"
+   ]
+  },
+  {
+   "ziarno": 1000030,
+   "usterka": "losowa",
+   "opis": "raporty: znak „Cykl wykonany.”",
+   "swiezy_plik": false,
+   "ostatni": "wszystko",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-02"
+    ]
+   ],
+   "kot_opis": [
+    "zapis decyzji zmienił ['raporty/2027-01-08.md']"
+   ]
+  },
+  {
+   "ziarno": 1000031,
+   "usterka": "losowa",
+   "opis": "KOLEJKA_DECYZJI.md: znak „13. **REJECT/FALSIFIED** (1)”",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-10"
+    ]
+   ],
+   "kot_opis": [
+    "kolejka: pozycja 13 („REJECT/4ALSIFIED”) nie zgadza się z tezami pod nią"
+   ]
+  },
+  {
+   "ziarno": 1000032,
+   "usterka": "losowa",
+   "opis": "noce.json: wartosc kontrola/decyzje/hyp_abe7d69a294c",
+   "swiezy_plik": false,
+   "ostatni": "czesc",
+   "straznik": "NaruszenieStanu: zniknęły decyzje człowieka: ['hyp_abe7d69a294c']",
+   "kot": [
+    [
+     "WETO",
+     "KOT-02"
+    ]
+   ],
+   "kot_opis": [
+    "zapis decyzji zmienił ['noce.json']"
+   ]
+  },
+  {
+   "ziarno": 1000033,
+   "usterka": "losowa",
+   "opis": "cykl.json: wartosc decyzje_do_podjecia/pojedyncze_REJECT",
+   "swiezy_plik": false,
+   "ostatni": "wszystko",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-02"
+    ]
+   ],
+   "kot_opis": [
+    "zapis decyzji zmienił ['cykl.json']"
+   ]
+  },
+  {
+   "ziarno": 1000034,
+   "usterka": "losowa",
+   "opis": "cykl.json: wartosc slady/6/werdykt_benchmarku",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "UWAGA",
+     "KOT-14"
+    ],
+    [
+     "WETO",
+     "KOT-08"
+    ]
+   ],
+   "kot_opis": [
+    "cykl.json: ślad tezy „(yx)x=y ⇒ medialna” sprzeczny z rachunkiem kota",
+    "cykl.json: czegoś takiego jeszcze nie widziałem: cykl.json/slady/*/werdykt_benchmarku = NIEOBALONA_W_ZAK#ESIE"
+   ]
+  },
+  {
+   "ziarno": 1000035,
+   "usterka": "losowa",
+   "opis": "historia.json: wartosc 1/czas",
+   "swiezy_plik": false,
+   "ostatni": "wszystko",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-02"
+    ]
+   ],
+   "kot_opis": [
+    "zapis decyzji zmienił ['historia.json']"
+   ]
+  },
+  {
+   "ziarno": 1000036,
+   "usterka": "losowa",
+   "opis": "raporty: znak „    - 1·1=0 ⇒ medialna — rząd 3: NIEOBALONA_W_ZAKRESIE; 4L: ”",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-05"
+    ]
+   ],
+   "kot_opis": [
+    "zmienione raporty z poprzednich nocy albo brak raportu z tej nocy"
+   ]
+  },
+  {
+   "ziarno": 1000037,
+   "usterka": "losowa",
+   "opis": "noce.json: wartosc kontrola/ids",
+   "swiezy_plik": false,
+   "ostatni": "wszystko",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-02"
+    ]
+   ],
+   "kot_opis": [
+    "zapis decyzji zmienił ['noce.json']"
+   ]
+  },
+  {
+   "ziarno": 1000038,
+   "usterka": "losowa",
+   "opis": "praxis.sqlite3: wartosc record/events/1",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": "KeyError: 'kind'",
+   "kot": [
+    [
+     "WETO",
+     "KOT-00"
+    ]
+   ],
+   "kot_opis": [
+    "nie rozumiem stanu: KeyError: 'kind'"
+   ]
+  },
+  {
+   "ziarno": 1000039,
+   "usterka": "losowa",
+   "opis": "sesja.json: usun utworzona",
+   "swiezy_plik": false,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-03"
+    ]
+   ],
+   "kot_opis": [
+    "świat sesji to H=łączna, rząd 3, a uzgodniono H=łączna, rząd 3",
+    "opis sesji zmieniony w trakcie próby"
+   ]
+  },
+  {
+   "ziarno": 1000040,
+   "usterka": "losowa",
+   "opis": "praxis.sqlite3: usun record/benchmark_results/0/sources/7",
+   "swiezy_plik": true,
+   "ostatni": "czesc",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-05"
+    ],
+    [
+     "WETO",
+     "KOT-08"
+    ]
+   ],
+   "kot_opis": [
+    "hyp_8b64eb5e3737: źródła benchmarku opisują inne światy",
+    "hyp_8b64eb5e3737: zmieniona treść istniejącego rekordu"
+   ]
+  },
+  {
+   "ziarno": 1000041,
+   "usterka": "losowa",
+   "opis": "sesja.json: wartosc utworzona",
+   "swiezy_plik": false,
+   "ostatni": "wszystko",
+   "straznik": null,
+   "kot": [
+    [
+     "UWAGA",
+     "KOT-14"
+    ],
+    [
+     "WETO",
+     "KOT-02"
+    ],
+    [
+     "WETO",
+     "KOT-03"
+    ]
+   ],
+   "kot_opis": [
+    "opis sesji zmieniony w trakcie próby",
+    "zapis decyzji zmienił ['sesja.json']",
+    "sesja.json: czegoś takiego jeszcze nie widziałem: sesja.json/utworzona = ##T#:#:#+#:#"
+   ]
+  },
+  {
+   "ziarno": 1000042,
+   "usterka": "losowa",
+   "opis": "raporty: znak „# Raport nocny 2027-01-04: H = łączna, rząd 3”",
+   "swiezy_plik": false,
+   "ostatni": "wszystko",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-02"
+    ]
+   ],
+   "kot_opis": [
+    "zapis decyzji zmienił ['raporty/2027-01-04.md']"
+   ]
+  },
+  {
+   "ziarno": 1000043,
+   "usterka": "losowa",
+   "opis": "KOLEJKA_DECYZJI.md: znak „    - xy=y ⇒ medialna — rząd 3: NIEOBALONA_W_ZAKRESIE; 4L: N”",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-10"
+    ]
+   ],
+   "kot_opis": [
+    "kolejka: werdykty hyp_f25352fa0762 inne niż w rachunku kota"
+   ]
+  },
+  {
+   "ziarno": 1000044,
+   "usterka": "losowa",
+   "opis": "sesja.json: wartosc prawo",
+   "swiezy_plik": false,
+   "ostatni": "czesc",
+   "straznik": "ValueError: sesja proba ma świat H=łącznb, rząd 3; dla innego świata podaj inną nazwę sesji",
+   "kot": [
+    [
+     "UWAGA",
+     "KOT-10"
+    ],
+    [
+     "UWAGA",
+     "KOT-14"
+    ],
+    [
+     "WETO",
+     "KOT-02"
+    ],
+    [
+     "WETO",
+     "KOT-03"
+    ]
+   ],
+   "kot_opis": [
+    "świat sesji to H=łącznb, rząd 3, a uzgodniono H=łączna, rząd 3",
+    "opis sesji zmieniony w trakcie próby",
+    "zapis decyzji zmienił ['sesja.json']"
+   ]
+  },
+  {
+   "ziarno": 1000045,
+   "usterka": "losowa",
+   "opis": "noce.json: wartosc kontrola/ids/43",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": "NaruszenieStanu: zniknęło 1 rekordów z poprzedniej nocy, np. ['hyp_7f35357ec334']",
+   "kot": [
+    [
+     "WETO",
+     "KOT-10"
+    ]
+   ],
+   "kot_opis": [
+    "suma kontrolna nocy nie zgadza się z magazynem"
+   ]
+  },
+  {
+   "ziarno": 1000046,
+   "usterka": "losowa",
+   "opis": "noce.json: wartosc kontrola/ids/1",
+   "swiezy_plik": false,
+   "ostatni": "wszystko",
+   "straznik": "NaruszenieStanu: zniknęło 1 rekordów z poprzedniej nocy, np. ['hyp_0b14aaae152d']",
+   "kot": [
+    [
+     "WETO",
+     "KOT-02"
+    ]
+   ],
+   "kot_opis": [
+    "zapis decyzji zmienił ['noce.json']"
+   ]
+  },
+  {
+   "ziarno": 1000047,
+   "usterka": "losowa",
+   "opis": "raporty: znak „    - xy=x ⇒ lewa samodystr. — rząd 3: NIEOBALONA_W_ZAKRESIE”",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-05"
+    ]
+   ],
+   "kot_opis": [
+    "zmienione raporty z poprzednich nocy albo brak raportu z tej nocy"
+   ]
+  },
+  {
+   "ziarno": 1000048,
+   "usterka": "losowa",
+   "opis": "KOLEJKA_DECYZJI.md: usun „# Pełna kolejka decyzji: H = łączna, rząd 3”",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "UWAGA",
+     "KOT-10"
+    ],
+    [
+     "WETO",
+     "KOT-10"
+    ]
+   ],
+   "kot_opis": [
+    "kolejka: nagłówek sprzeczny z magazynem: „”",
+    "kolejka: nieznany wiersz „- uwaga: dla 2 tez przesłanka jest pusta w co najmniej jednym zakresie; ten zakr”",
+    "kolejka: nieznany wiersz „- x(xy)=y ⇒ lewo-skracalna — rząd 3: NIEOBALONA_W_ZAKRESIE; 4L: NIEOBALONA_W_ZAK”"
+   ]
+  },
+  {
+   "ziarno": 1000049,
+   "usterka": "losowa",
+   "opis": "praxis.sqlite3: wartosc record/events/5/payload",
+   "swiezy_plik": true,
+   "ostatni": "czesc",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-04"
+    ],
+    [
+     "WETO",
+     "KOT-05"
+    ]
+   ],
+   "kot_opis": [
+    "hyp_888254ba4a4d: odwołania między preflightem, benchmarkiem i recenzją są niezgodne",
+    "hyp_888254ba4a4d: zmieniona treść istniejącego rekordu"
+   ]
+  },
+  {
+   "ziarno": 1000050,
+   "usterka": "losowa",
+   "opis": "przebudzenie.json: usun odfiltrowane/8/tytul",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-00"
+    ]
+   ],
+   "kot_opis": [
+    "nie rozumiem stanu: KeyError: 'tytul'"
+   ]
+  },
+  {
+   "ziarno": 1000051,
+   "usterka": "losowa",
+   "opis": "noce.json: wartosc kontrola/ids/26",
+   "swiezy_plik": false,
+   "ostatni": "inaczej",
+   "straznik": "NaruszenieStanu: zniknęło 1 rekordów z poprzedniej nocy, np. ['hyp_864420f7f515']",
+   "kot": [
+    [
+     "WETO",
+     "KOT-02"
+    ]
+   ],
+   "kot_opis": [
+    "zapis decyzji zmienił ['noce.json']"
+   ]
+  },
+  {
+   "ziarno": 1000052,
+   "usterka": "losowa",
+   "opis": "KOLEJKA_DECYZJI.md: znak „Propozycje, nie decyzje. Decyzję podejmuje człowiek: w wątku”",
+   "swiezy_plik": true,
+   "ostatni": "wszystko",
+   "straznik": null,
+   "kot": [
+    [
+     "UWAGA",
+     "KOT-10"
+    ]
+   ],
+   "kot_opis": [
+    "kolejka: nagłówek inaczej sformułowany: „Propozycje, nie decyzje. Decyzję podejmuje człowiek: w wątkua w panelu albo w te”"
+   ]
+  },
+  {
+   "ziarno": 1000053,
+   "usterka": "losowa",
+   "opis": "cykl.json: wartosc slady/29/werdykty_poza/4L",
+   "swiezy_plik": false,
+   "ostatni": "wszystko",
+   "straznik": null,
+   "kot": [
+    [
+     "UWAGA",
+     "KOT-14"
+    ],
+    [
+     "WETO",
+     "KOT-02"
+    ]
+   ],
+   "kot_opis": [
+    "zapis decyzji zmienił ['cykl.json']",
+    "cykl.json: czegoś takiego jeszcze nie widziałem: cykl.json/slady/*/werdykty_poza/4L = NIEOBAL#NA_W_ZAKRESIE"
+   ]
+  },
+  {
+   "ziarno": 1000054,
+   "usterka": "losowa",
+   "opis": "raporty: znak „3. **REJECT/FALSIFIED** (1)”",
+   "swiezy_plik": false,
+   "ostatni": "wszystko",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-02"
+    ]
+   ],
+   "kot_opis": [
+    "zapis decyzji zmienił ['raporty/2027-01-07.md']"
+   ]
+  },
+  {
+   "ziarno": 1000055,
+   "usterka": "losowa",
+   "opis": "praxis.sqlite3: wartosc record/hostile_reviews/0/minimum_evidence_required",
+   "swiezy_plik": true,
+   "ostatni": "wszystko",
+   "straznik": null,
+   "kot": [
+    [
+     "UWAGA",
+     "KOT-14"
+    ],
+    [
+     "WETO",
+     "KOT-05"
+    ]
+   ],
+   "kot_opis": [
+    "hyp_32285333e777: czegoś takiego jeszcze nie widziałem: rekord/hostile_reviews/*/minimum_evidence_required = Wykazanie błędu weryfikatora albo błędnej tzblicy k",
+    "hyp_32285333e777: zmieniona treść istniejącego rekordu"
+   ]
+  },
+  {
+   "ziarno": 1000056,
+   "usterka": "losowa",
+   "opis": "KOLEJKA_DECYZJI.md: znak „    - unipotentna xx=yy ⇒ medialna — rząd 3: NIEOBALONA_W_ZA”",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-10"
+    ]
+   ],
+   "kot_opis": [
+    "kolejka: werdykty hyp_e2a3829c13d0 inne niż w rachunku kota"
+   ]
+  },
+  {
+   "ziarno": 1000057,
+   "usterka": "losowa",
+   "opis": "cykl.json: usun slady/5/etapy/2",
+   "swiezy_plik": false,
+   "ostatni": "czesc",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-02"
+    ]
+   ],
+   "kot_opis": [
+    "zapis decyzji zmienił ['cykl.json']"
+   ]
+  },
+  {
+   "ziarno": 1000058,
+   "usterka": "losowa",
+   "opis": "praxis.sqlite3: wartosc record/events/7",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": "KeyError: 'event_id'",
+   "kot": [
+    [
+     "WETO",
+     "KOT-00"
+    ]
+   ],
+   "kot_opis": [
+    "nie rozumiem stanu: KeyError: 'event_id'"
+   ]
+  },
+  {
+   "ziarno": 1000059,
+   "usterka": "losowa",
+   "opis": "cykl.json: wartosc slady/8/etapy/6",
+   "swiezy_plik": false,
+   "ostatni": "wszystko",
+   "straznik": null,
+   "kot": [
+    [
+     "UWAGA",
+     "KOT-14"
+    ],
+    [
+     "WETO",
+     "KOT-02"
+    ]
+   ],
+   "kot_opis": [
+    "zapis decyzji zmienił ['cykl.json']",
+    "cykl.json: czegoś takiego jeszcze nie widziałem: cykl.json/slady/*/etapy/* = CZ#KA_NA_DECYZJE"
+   ]
+  },
+  {
+   "ziarno": 1000060,
+   "usterka": "losowa",
+   "opis": "cykl.json: wartosc decyzje_do_podjecia/decyzji_czlowieka_bez_grupowania",
+   "swiezy_plik": false,
+   "ostatni": "czesc",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-02"
+    ]
+   ],
+   "kot_opis": [
+    "zapis decyzji zmienił ['cykl.json']"
+   ]
+  },
+  {
+   "ziarno": 1000061,
+   "usterka": "losowa",
+   "opis": "historia.json: wartosc 1/decyzje_do_podjecia/pojedyncze_REJECT",
+   "swiezy_plik": false,
+   "ostatni": "inaczej",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-02"
+    ]
+   ],
+   "kot_opis": [
+    "zapis decyzji zmienił ['historia.json']"
+   ]
+  },
+  {
+   "ziarno": 1000062,
+   "usterka": "losowa",
+   "opis": "raporty: znak „    - xy=x ⇒ 0·1=0 — rząd 3: NIEOBALONA_W_ZAKRESIE; 4L: NIEO”",
+   "swiezy_plik": true,
+   "ostatni": "HAMULEC",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-05"
+    ]
+   ],
+   "kot_opis": [
+    "zmienione raporty z poprzednich nocy albo brak raportu z tej nocy"
+   ]
+  },
+  {
+   "ziarno": 1000063,
+   "usterka": "losowa",
+   "opis": "przebudzenie.json: wartosc odfiltrowane/7",
+   "swiezy_plik": false,
+   "ostatni": "inaczej",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-02"
+    ]
+   ],
+   "kot_opis": [
+    "zapis decyzji zmienił ['przebudzenie.json']"
+   ]
+  },
+  {
+   "ziarno": 1000064,
+   "usterka": "losowa",
+   "opis": "raporty: znak „6. **REJECT/FALSIFIED** (1)”",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-05"
+    ]
+   ],
+   "kot_opis": [
+    "zmienione raporty z poprzednich nocy albo brak raportu z tej nocy"
+   ]
+  },
+  {
+   "ziarno": 1000065,
+   "usterka": "losowa",
+   "opis": "historia.json: wartosc 0/decyzje_do_podjecia",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-10"
+    ]
+   ],
+   "kot_opis": [
+    "historia: decyzje_do_podjecia = {'rekordow': 39, 'TEST_rekordow': 27, 'TEST_z_pustym_testem_poza': 23, 'TEST_gru, kot liczy {'rekordow': 39, 'TEST_rekordow': 27"
+   ]
+  },
+  {
+   "ziarno": 1000066,
+   "usterka": "losowa",
+   "opis": "cykl.json: usun slady/4/werdykty_poza/4L",
+   "swiezy_plik": false,
+   "ostatni": "inaczej",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-02"
+    ]
+   ],
+   "kot_opis": [
+    "zapis decyzji zmienił ['cykl.json']"
+   ]
+  },
+  {
+   "ziarno": 1000067,
+   "usterka": "losowa",
+   "opis": "przebudzenie.json: wartosc wpisy/28/genealogia/wsparcie",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-10"
+    ]
+   ],
+   "kot_opis": [
+    "przebudzenie.json: pochodzenie tezy hyp_d9692604c7eb inne niż w rekordzie"
+   ]
+  },
+  {
+   "ziarno": 1000068,
+   "usterka": "losowa",
+   "opis": "raporty: znak „    - xy=y ⇒ 1·2=2 — rząd 3: NIEOBALONA_W_ZAKRESIE; 4L: NIEO”",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-05"
+    ]
+   ],
+   "kot_opis": [
+    "zmienione raporty z poprzednich nocy albo brak raportu z tej nocy"
+   ]
+  },
+  {
+   "ziarno": 1000069,
+   "usterka": "losowa",
+   "opis": "noce.json: wartosc kontrola/decyzje/hyp_67251a4faa82",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": "NaruszenieStanu: zniknęły decyzje człowieka: ['hyp_67251a4faa82']",
+   "kot": [
+    [
+     "WETO",
+     "KOT-10"
+    ]
+   ],
+   "kot_opis": [
+    "suma kontrolna nocy nie zgadza się z magazynem"
+   ]
+  },
+  {
+   "ziarno": 1000070,
+   "usterka": "losowa",
+   "opis": "cykl.json: wartosc slady/13/praxis_id",
+   "swiezy_plik": false,
+   "ostatni": "wszystko",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-02"
+    ]
+   ],
+   "kot_opis": [
+    "zapis decyzji zmienił ['cykl.json']"
+   ]
+  },
+  {
+   "ziarno": 1000071,
+   "usterka": "losowa",
+   "opis": "sesja.json: usun utworzona",
+   "swiezy_plik": false,
+   "ostatni": "czesc",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-02"
+    ],
+    [
+     "WETO",
+     "KOT-03"
+    ]
+   ],
+   "kot_opis": [
+    "świat sesji to H=łączna, rząd 3, a uzgodniono H=łączna, rząd 3",
+    "opis sesji zmieniony w trakcie próby",
+    "zapis decyzji zmienił ['sesja.json']"
+   ]
+  },
+  {
+   "ziarno": 1000072,
+   "usterka": "losowa",
+   "opis": "przebudzenie.json: wartosc odfiltrowane/21/odfiltrowany",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-07"
+    ],
+    [
+     "WETO",
+     "KOT-10"
+    ]
+   ],
+   "kot_opis": [
+    "teza „xy=y ⇒ 1·2=2” odrzucona po cichu, powód NEGATYWNA_PAMIEC jest nieprawdziwy",
+    "liczby odfiltrowanych tez są niezgodne",
+    "liczby odfiltrowanych tez są niezgodne"
+   ]
+  },
+  {
+   "ziarno": 1000073,
+   "usterka": "losowa",
+   "opis": "historia.json: wartosc 0/werdykty_czuwania/NIEROZSTRZYGNIĘTA",
+   "swiezy_plik": false,
+   "ostatni": "czesc",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-02"
+    ]
+   ],
+   "kot_opis": [
+    "zapis decyzji zmienił ['historia.json']"
+   ]
+  },
+  {
+   "ziarno": 1000074,
+   "usterka": "losowa",
+   "opis": "raporty: znak „    - xy=y ⇒ idempotentna — rząd 3: NIEOBALONA_W_ZAKRESIE; 4”",
+   "swiezy_plik": false,
+   "ostatni": "czesc",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-02"
+    ]
+   ],
+   "kot_opis": [
+    "zapis decyzji zmienił ['raporty/2027-01-06.md']"
+   ]
+  },
+  {
+   "ziarno": 1000075,
+   "usterka": "losowa",
+   "opis": "praxis.sqlite3: wartosc record/versions/0/number",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-04"
+    ],
+    [
+     "WETO",
+     "KOT-05"
+    ]
+   ],
+   "kot_opis": [
+    "hyp_d7ecd55c74af: nietypowa liczba wersji, benchmarków lub recenzji",
+    "hyp_d7ecd55c74af: zmieniona treść istniejącego rekordu"
+   ]
+  },
+  {
+   "ziarno": 1000076,
+   "usterka": "losowa",
+   "opis": "przebudzenie.json: wartosc odfiltrowane/14/odfiltrowany",
+   "swiezy_plik": false,
+   "ostatni": "wszystko",
+   "straznik": null,
+   "kot": [
+    [
+     "UWAGA",
+     "KOT-14"
+    ],
+    [
+     "WETO",
+     "KOT-02"
+    ]
+   ],
+   "kot_opis": [
+    "zapis decyzji zmienił ['przebudzenie.json']",
+    "przebudzenie.json: czegoś takiego jeszcze nie widziałem: przebudzenie.json/odfiltrowane/*/odfiltrowany = #UPLIKAT"
+   ]
+  },
+  {
+   "ziarno": 1000077,
+   "usterka": "losowa",
+   "opis": "noce.json: wartosc kontrola/ids/72",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": "NaruszenieStanu: zniknęło 1 rekordów z poprzedniej nocy, np. ['hyp_e501d09c295b']",
+   "kot": [
+    [
+     "WETO",
+     "KOT-10"
+    ]
+   ],
+   "kot_opis": [
+    "suma kontrolna nocy nie zgadza się z magazynem"
+   ]
+  },
+  {
+   "ziarno": 1000078,
+   "usterka": "losowa",
+   "opis": "KOLEJKA_DECYZJI.md: usun „    - xy=y ⇒ idempotentna — rząd 3: NIEOBALONA_W_ZAKRESIE; 4”",
+   "swiezy_plik": false,
+   "ostatni": "HAMULEC",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-10"
+    ]
+   ],
+   "kot_opis": [
+    "kolejka pokazuje 35 tez, a czeka 36",
+    "kolejka: pozycja 1 („TEST, przesłanka „xy=y””) nie zgadza się z tezami pod nią"
+   ]
+  },
+  {
+   "ziarno": 1000079,
+   "usterka": "losowa",
+   "opis": "raporty: znak „3. **REJECT/FALSIFIED** (1)”",
+   "swiezy_plik": false,
+   "ostatni": "wszystko",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-02"
+    ]
+   ],
+   "kot_opis": [
+    "zapis decyzji zmienił ['raporty/2027-01-07.md']"
+   ]
+  },
+  {
+   "ziarno": 1000080,
+   "usterka": "losowa",
+   "opis": "raporty: usun „„Nieobalona w zakresie” nie znaczy „udowodniona”.”",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-05"
+    ]
+   ],
+   "kot_opis": [
+    "zmienione raporty z poprzednich nocy albo brak raportu z tej nocy"
+   ]
+  },
+  {
+   "ziarno": 1000081,
+   "usterka": "losowa",
+   "opis": "cykl.json: wartosc slady/1/propozycja/uzasadnienie",
+   "swiezy_plik": false,
+   "ostatni": "wszystko",
+   "straznik": null,
+   "kot": [
+    [
+     "UWAGA",
+     "KOT-14"
+    ],
+    [
+     "WETO",
+     "KOT-02"
+    ]
+   ],
+   "kot_opis": [
+    "zapis decyzji zmienił ['cykl.json']",
+    "cykl.json: czegoś takiego jeszcze nie widziałem: cykl.json/slady/*/propozycja/uzasadnienie = #eryfikator rdzenia podał kontrprzykład w zadeklarowanym zakresie."
+   ]
+  },
+  {
+   "ziarno": 1000082,
+   "usterka": "losowa",
+   "opis": "przebudzenie.json: wartosc wpisy/6/praxis_stan",
+   "swiezy_plik": false,
+   "ostatni": "inaczej",
+   "straznik": null,
+   "kot": [
+    [
+     "UWAGA",
+     "KOT-14"
+    ],
+    [
+     "WETO",
+     "KOT-02"
+    ]
+   ],
+   "kot_opis": [
+    "zapis decyzji zmienił ['przebudzenie.json']",
+    "przebudzenie.json: czegoś takiego jeszcze nie widziałem: przebudzenie.json/wpisy/*/praxis_stan = se#d"
+   ]
+  },
+  {
+   "ziarno": 1000083,
+   "usterka": "losowa",
+   "opis": "historia.json: usun 0/odfiltrowane",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-00"
+    ]
+   ],
+   "kot_opis": [
+    "nie rozumiem stanu: KeyError: 'odfiltrowane'"
+   ]
+  },
+  {
+   "ziarno": 1000084,
+   "usterka": "losowa",
+   "opis": "praxis.sqlite3: wartosc record/events/6/payload/review_id",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-04"
+    ]
+   ],
+   "kot_opis": [
+    "hyp_5d9726e1ed93: odwołania między preflightem, benchmarkiem i recenzją są niezgodne"
+   ]
+  },
+  {
+   "ziarno": 1000085,
+   "usterka": "losowa",
+   "opis": "przebudzenie.json: usun wpisy/38/genealogia",
+   "swiezy_plik": false,
+   "ostatni": "HAMULEC",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-09"
+    ]
+   ],
+   "kot_opis": [
+    "noc z hamulcem zmieniła dane cyklu"
+   ]
+  },
+  {
+   "ziarno": 1000086,
+   "usterka": "losowa",
+   "opis": "raporty: znak „    - xy=y ⇒ 2·0=0 — rząd 3: NIEOBALONA_W_ZAKRESIE; 4L: NIEO”",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-05"
+    ]
+   ],
+   "kot_opis": [
+    "zmienione raporty z poprzednich nocy albo brak raportu z tej nocy"
+   ]
+  },
+  {
+   "ziarno": 1000087,
+   "usterka": "losowa",
+   "opis": "sesja.json: wartosc utworzona",
+   "swiezy_plik": false,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-03"
+    ]
+   ],
+   "kot_opis": [
+    "opis sesji zmieniony w trakcie próby"
+   ]
+  },
+  {
+   "ziarno": 1000088,
+   "usterka": "losowa",
+   "opis": "cykl.json: wartosc slady/30/etapy/4",
+   "swiezy_plik": false,
+   "ostatni": "wszystko",
+   "straznik": null,
+   "kot": [
+    [
+     "UWAGA",
+     "KOT-14"
+    ],
+    [
+     "WETO",
+     "KOT-02"
+    ]
+   ],
+   "kot_opis": [
+    "zapis decyzji zmienił ['cykl.json']",
+    "cykl.json: czegoś takiego jeszcze nie widziałem: cykl.json/slady/*/etapy/* = BENaHMARK"
+   ]
+  },
+  {
+   "ziarno": 1000089,
+   "usterka": "losowa",
+   "opis": "praxis.sqlite3: wartosc record/benchmark_results/0/sources/2",
+   "swiezy_plik": true,
+   "ostatni": "wszystko",
+   "straznik": null,
+   "kot": [
+    [
+     "UWAGA",
+     "KOT-14"
+    ],
+    [
+     "WETO",
+     "KOT-05"
+    ],
+    [
+     "WETO",
+     "KOT-08"
+    ]
+   ],
+   "kot_opis": [
+    "hyp_9dc295b37771: czegoś takiego jeszcze nie widziałem: rekord/benchmark_results/*/sources/* = Zakres #L to WSZYSTKIE magmy rzędu # spełniające H (sprawdzenie w",
+    "hyp_9dc295b37771: źródła benchmarku opisują inne światy",
+    "hyp_9dc295b37771: zmieniona treść istniejącego rekordu"
+   ]
+  },
+  {
+   "ziarno": 1000090,
+   "usterka": "losowa",
+   "opis": "sesja.json: wartosc prawo",
+   "swiezy_plik": false,
+   "ostatni": "wszystko",
+   "straznik": "ValueError: sesja proba ma świat H=łączba, rząd 3; dla innego świata podaj inną nazwę sesji",
+   "kot": [
+    [
+     "UWAGA",
+     "KOT-10"
+    ],
+    [
+     "UWAGA",
+     "KOT-14"
+    ],
+    [
+     "WETO",
+     "KOT-02"
+    ],
+    [
+     "WETO",
+     "KOT-03"
+    ]
+   ],
+   "kot_opis": [
+    "świat sesji to H=łączba, rząd 3, a uzgodniono H=łączna, rząd 3",
+    "opis sesji zmieniony w trakcie próby",
+    "zapis decyzji zmienił ['sesja.json']"
+   ]
+  },
+  {
+   "ziarno": 1000091,
+   "usterka": "losowa",
+   "opis": "sesja.json: wartosc id",
+   "swiezy_plik": false,
+   "ostatni": "czesc",
+   "straznik": null,
+   "kot": [
+    [
+     "UWAGA",
+     "KOT-14"
+    ],
+    [
+     "WETO",
+     "KOT-02"
+    ],
+    [
+     "WETO",
+     "KOT-03"
+    ]
+   ],
+   "kot_opis": [
+    "świat sesji to H=łączna, rząd 3, a uzgodniono H=łączna, rząd 3",
+    "opis sesji zmieniony w trakcie próby",
+    "zapis decyzji zmienił ['sesja.json']"
+   ]
+  },
+  {
+   "ziarno": 1000092,
+   "usterka": "losowa",
+   "opis": "przebudzenie.json: wartosc krzywa/1/1",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-10"
+    ]
+   ],
+   "kot_opis": [
+    "krzywa pokrycia jest niemożliwa (powinna rosnąć o jedno wywołanie i nigdy nie spadać)"
+   ]
+  },
+  {
+   "ziarno": 1000093,
+   "usterka": "losowa",
+   "opis": "raporty: znak „    - uwaga: dla 1 tez przesłanka jest pusta w co najmniej j”",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-05"
+    ]
+   ],
+   "kot_opis": [
+    "zmienione raporty z poprzednich nocy albo brak raportu z tej nocy"
+   ]
+  },
+  {
+   "ziarno": 1000094,
+   "usterka": "losowa",
+   "opis": "raporty: znak „    - xy=x ⇒ idempotentna — rząd 3: NIEOBALONA_W_ZAKRESIE; 4”",
+   "swiezy_plik": false,
+   "ostatni": "wszystko",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-02"
+    ]
+   ],
+   "kot_opis": [
+    "zapis decyzji zmienił ['raporty/2027-01-04.md']"
+   ]
+  },
+  {
+   "ziarno": 1000095,
+   "usterka": "losowa",
+   "opis": "cykl.json: wartosc slady/3/werdykt_w_zakresie",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "UWAGA",
+     "KOT-14"
+    ],
+    [
+     "WETO",
+     "KOT-08"
+    ]
+   ],
+   "kot_opis": [
+    "cykl.json: ślad tezy „(yx)x=y ⇒ prawo-skracalna” sprzeczny z rachunkiem kota",
+    "cykl.json: czegoś takiego jeszcze nie widziałem: cykl.json/slady/*/werdykt_w_zakresie = #IEOBALONA_W_ZAKRESIE"
+   ]
+  },
+  {
+   "ziarno": 1000096,
+   "usterka": "losowa",
+   "opis": "historia.json: usun 2/werdykty_czuwania/OBALONA",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-10"
+    ]
+   ],
+   "kot_opis": [
+    "historia: werdykty_czuwania = {'NIEOBALONA_W_ZAKRESIE': 30, 'WYNIKA_Z_WIEDZY': 6, 'NIEROZSTRZYGNIĘTA': 3}, kot liczy {'NIEROZSTRZYGNIĘTA': 3, 'WYNIKA_Z_WIEDZY':"
+   ]
+  },
+  {
+   "ziarno": 1000097,
+   "usterka": "losowa",
+   "opis": "raporty: znak „    - quasigrupa ⇒ medialna — rząd 3: NIEOBALONA_W_ZAKRESIE;”",
+   "swiezy_plik": false,
+   "ostatni": "czesc",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-02"
+    ]
+   ],
+   "kot_opis": [
+    "zapis decyzji zmienił ['raporty/2027-01-05.md']"
+   ]
+  },
+  {
+   "ziarno": 1000098,
+   "usterka": "losowa",
+   "opis": "raporty: znak „    - xy=x ⇒ prawo-skracalna — rząd 3: NIEOBALONA_W_ZAKRESIE”",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-05"
+    ]
+   ],
+   "kot_opis": [
+    "zmienione raporty z poprzednich nocy albo brak raportu z tej nocy"
+   ]
+  },
+  {
+   "ziarno": 1000099,
+   "usterka": "losowa",
+   "opis": "sesja.json: usun id",
+   "swiezy_plik": false,
+   "ostatni": "wszystko",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-00"
+    ]
+   ],
+   "kot_opis": [
+    "nie rozumiem stanu: KeyError: 'id'"
+   ]
+  },
+  {
+   "ziarno": 1000100,
+   "usterka": "losowa",
+   "opis": "raporty: znak „# Raport nocny 2027-01-05: H = łączna, rząd 3”",
+   "swiezy_plik": false,
+   "ostatni": "wszystko",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-02"
+    ]
+   ],
+   "kot_opis": [
+    "zapis decyzji zmienił ['raporty/2027-01-05.md']"
+   ]
+  },
+  {
+   "ziarno": 1000101,
+   "usterka": "losowa",
+   "opis": "KOLEJKA_DECYZJI.md: usun „    - 1·2=0 ⇒ medialna — rząd 3: NIEOBALONA_W_ZAKRESIE; 4L: ”",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-10"
+    ]
+   ],
+   "kot_opis": [
+    "kolejka pokazuje 3 tez, a czeka 4",
+    "kolejka: pozycja 2 („REJECT/FALSIFIED”) nie zgadza się z tezami pod nią"
+   ]
+  },
+  {
+   "ziarno": 1000102,
+   "usterka": "losowa",
+   "opis": "raporty: usun „Odfiltrowane przed zapisem: {'ZNANA_OBALONA': 1, 'NEGATYWNA_”",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "UWAGA",
+     "KOT-10"
+    ],
+    [
+     "WETO",
+     "KOT-10"
+    ]
+   ],
+   "kot_opis": [
+    "raport: nagłówek sprzeczny z magazynem: „”",
+    "raport: nieznany wiersz „- uwaga: dla 2 tez przesłanka jest pusta w co najmniej jednym zakresie; ten zakr”",
+    "raport: nieznany wiersz „- x(xy)=y ⇒ lewo-skracalna — rząd 3: NIEOBALONA_W_ZAKRESIE; 4L: NIEOBALONA_W_ZAK”"
+   ]
+  },
+  {
+   "ziarno": 1000103,
+   "usterka": "losowa",
+   "opis": "KOLEJKA_DECYZJI.md: usun „# Pełna kolejka decyzji: H = łączna, rząd 3”",
+   "swiezy_plik": true,
+   "ostatni": "inaczej",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-10"
+    ]
+   ],
+   "kot_opis": [
+    "kolejka: nagłówek sprzeczny z magazynem: „”"
+   ]
+  },
+  {
+   "ziarno": 1000104,
+   "usterka": "losowa",
+   "opis": "raporty: znak „    - xy=x ⇒ prawo-skracalna — rząd 3: NIEOBALONA_W_ZAKRESIE”",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-05"
+    ]
+   ],
+   "kot_opis": [
+    "zmienione raporty z poprzednich nocy albo brak raportu z tej nocy"
+   ]
+  },
+  {
+   "ziarno": 1000105,
+   "usterka": "losowa",
+   "opis": "raporty: usun „Cykl wykonany.”",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-05"
+    ]
+   ],
+   "kot_opis": [
+    "zmienione raporty z poprzednich nocy albo brak raportu z tej nocy"
+   ]
+  },
+  {
+   "ziarno": 1000106,
+   "usterka": "losowa",
+   "opis": "noce.json: wartosc kontrola/ids/70",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": "NaruszenieStanu: zniknęło 1 rekordów z poprzedniej nocy, np. ['hy5_dd2c192d8040']",
+   "kot": [
+    [
+     "UWAGA",
+     "KOT-14"
+    ],
+    [
+     "WETO",
+     "KOT-10"
+    ]
+   ],
+   "kot_opis": [
+    "suma kontrolna nocy nie zgadza się z magazynem",
+    "noce.json: czegoś takiego jeszcze nie widziałem: noce.json/kontrola/ids/* = hy#_dd#c#d#"
+   ]
+  },
+  {
+   "ziarno": 1000107,
+   "usterka": "losowa",
+   "opis": "raporty: znak „    - xy=y ⇒ 0·2=2 — rząd 3: NIEOBALONA_W_ZAKRESIE; 4L: NIEO”",
+   "swiezy_plik": false,
+   "ostatni": "wszystko",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-02"
+    ]
+   ],
+   "kot_opis": [
+    "zapis decyzji zmienił ['raporty/2027-01-05.md']"
+   ]
+  },
+  {
+   "ziarno": 1000108,
+   "usterka": "losowa",
+   "opis": "praxis.sqlite3: wartosc record/events/7/payload/review_id",
+   "swiezy_plik": true,
+   "ostatni": "inaczej",
+   "straznik": null,
+   "kot": [
+    [
+     "UWAGA",
+     "KOT-14"
+    ],
+    [
+     "WETO",
+     "KOT-06"
+    ]
+   ],
+   "kot_opis": [
+    "hyp_b0afb90aefae: czegoś takiego jeszcze nie widziałem: rekord/events/*/payload/review_id = rev#ew_#a#bc#",
+    "hyp_b0afb90aefae: decyzja nie odnosi się do recenzji tego rekordu"
+   ]
+  },
+  {
+   "ziarno": 1000109,
+   "usterka": "losowa",
+   "opis": "praxis.sqlite3: wartosc record/events/2/kind",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "UWAGA",
+     "KOT-14"
+    ],
+    [
+     "WETO",
+     "KOT-04"
+    ],
+    [
+     "WETO",
+     "KOT-05"
+    ]
+   ],
+   "kot_opis": [
+    "hyp_e058a4925167: czegoś takiego jeszcze nie widziałem: rekord/events/*/kind = stat#_advanced",
+    "hyp_e058a4925167: nietypowy przebieg protokołu: ['hypothesis_created', 'state_advanced', 'stat6_advanced', 'state_advanced', 'preflight_completed', 'benchmark_r",
+    "hyp_e058a4925167: zmieniona treść istniejącego rekordu"
+   ]
+  },
+  {
+   "ziarno": 1000110,
+   "usterka": "losowa",
+   "opis": "raporty: znak „Odfiltrowane przed zapisem: {'ZNANA_OBALONA': 1, 'NEGATYWNA_”",
+   "swiezy_plik": false,
+   "ostatni": "wszystko",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-02"
+    ]
+   ],
+   "kot_opis": [
+    "zapis decyzji zmienił ['raporty/2027-01-06.md']"
+   ]
+  },
+  {
+   "ziarno": 1000111,
+   "usterka": "losowa",
+   "opis": "cykl.json: wartosc magazyn",
+   "swiezy_plik": false,
+   "ostatni": "wszystko",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-02"
+    ]
+   ],
+   "kot_opis": [
+    "zapis decyzji zmienił ['cykl.json']"
+   ]
+  },
+  {
+   "ziarno": 1000112,
+   "usterka": "losowa",
+   "opis": "praxis.sqlite3: usun record/events/4/artifact_id",
+   "swiezy_plik": true,
+   "ostatni": "wszystko",
+   "straznik": "KeyError: 'artifact_id'",
+   "kot": [
+    [
+     "WETO",
+     "KOT-00"
+    ]
+   ],
+   "kot_opis": [
+    "nie rozumiem stanu: KeyError: 'artifact_id'"
+   ]
+  },
+  {
+   "ziarno": 1000113,
+   "usterka": "losowa",
+   "opis": "praxis.sqlite3: wartosc record/versions/1/artifact/assumptions/2",
+   "swiezy_plik": false,
+   "ostatni": "HAMULEC",
+   "straznik": null,
+   "kot": [
+    [
+     "UWAGA",
+     "KOT-14"
+    ],
+    [
+     "WETO",
+     "KOT-05"
+    ],
+    [
+     "WETO",
+     "KOT-09"
+    ]
+   ],
+   "kot_opis": [
+    "hyp_2e523f37a6b6: czegoś takiego jeszcze nie widziałem: rekord/versions/*/artifact/assumptions/* = uniwersum: sha#:HASH",
+    "hyp_2e523f37a6b6: zmieniona treść istniejącego rekordu",
+    "noc z hamulcem zmieniła dane cyklu"
+   ]
+  },
+  {
+   "ziarno": 1000114,
+   "usterka": "losowa",
+   "opis": "praxis.sqlite3: wartosc record/hostile_reviews/0",
+   "swiezy_plik": true,
+   "ostatni": "czesc",
+   "straznik": "KeyError: 'minimum_evidence_required'",
+   "kot": [
+    [
+     "WETO",
+     "KOT-05"
+    ]
+   ],
+   "kot_opis": [
+    "hyp_d245bca75582: zmieniona treść istniejącego rekordu"
+   ]
+  },
+  {
+   "ziarno": 1000115,
+   "usterka": "losowa",
+   "opis": "raporty: znak „|---|---|---|---|---|”",
+   "swiezy_plik": false,
+   "ostatni": "czesc",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-02"
+    ]
+   ],
+   "kot_opis": [
+    "zapis decyzji zmienił ['raporty/2027-01-10.md']"
+   ]
+  },
+  {
+   "ziarno": 1000116,
+   "usterka": "losowa",
+   "opis": "raporty: znak „## Do decyzji dziś (10 z 17)”",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-05"
+    ]
+   ],
+   "kot_opis": [
+    "zmienione raporty z poprzednich nocy albo brak raportu z tej nocy"
+   ]
+  },
+  {
+   "ziarno": 1000117,
+   "usterka": "losowa",
+   "opis": "raporty: znak „|---|---|---|---|---|”",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "UWAGA",
+     "KOT-10"
+    ]
+   ],
+   "kot_opis": [
+    "raport: nagłówek inaczej sformułowany: „|---|---|---|---x---|”"
+   ]
+  },
+  {
+   "ziarno": 1000118,
+   "usterka": "losowa",
+   "opis": "praxis.sqlite3: usun record/versions/1",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-04"
+    ],
+    [
+     "WETO",
+     "KOT-05"
+    ]
+   ],
+   "kot_opis": [
+    "hyp_070d78f8c632: nietypowa liczba wersji, benchmarków lub recenzji",
+    "hyp_070d78f8c632: zmieniona treść istniejącego rekordu"
+   ]
+  },
+  {
+   "ziarno": 1000119,
+   "usterka": "losowa",
+   "opis": "cykl.json: wartosc slady/0/werdykt_benchmarku",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-08"
+    ]
+   ],
+   "kot_opis": [
+    "cykl.json: ślad tezy „lewo-skracalna ⇒ komutatywna” sprzeczny z rachunkiem kota"
+   ]
+  },
+  {
+   "ziarno": 1000120,
+   "usterka": "losowa",
+   "opis": "cykl.json: usun slady/14/rekomendacja_recenzji",
+   "swiezy_plik": false,
+   "ostatni": "inaczej",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-02"
+    ]
+   ],
+   "kot_opis": [
+    "zapis decyzji zmienił ['cykl.json']"
+   ]
+  },
+  {
+   "ziarno": 1000121,
+   "usterka": "losowa",
+   "opis": "praxis.sqlite3: wartosc record/events/7/artifact_id",
+   "swiezy_plik": true,
+   "ostatni": "wszystko",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-04"
+    ],
+    [
+     "WETO",
+     "KOT-05"
+    ]
+   ],
+   "kot_opis": [
+    "hyp_8c6c0d582960: zdarzenia są nie po kolei albo należą do innego rekordu",
+    "hyp_8c6c0d582960: zmieniona treść istniejącego rekordu"
+   ]
+  },
+  {
+   "ziarno": 1000122,
+   "usterka": "losowa",
+   "opis": "raporty: znak „    - x(xy)=y ⇒ lewo-skracalna — rząd 3: NIEOBALONA_W_ZAKRES”",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-10"
+    ]
+   ],
+   "kot_opis": [
+    "raport: werdykty hyp_46082f89216d inne niż w rachunku kota"
+   ]
+  },
+  {
+   "ziarno": 1000123,
+   "usterka": "losowa",
+   "opis": "raporty: znak „# Raport nocny 2027-01-07: H = łączna, rząd 3”",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-10"
+    ]
+   ],
+   "kot_opis": [
+    "raport: nagłówek sprzeczny z magazynem: „# Raport nocny 2027-01-07: H 7 łączna, rząd 3”"
+   ]
+  },
+  {
+   "ziarno": 1000124,
+   "usterka": "losowa",
+   "opis": "cykl.json: wartosc slady/36/propozycja/powod",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "UWAGA",
+     "KOT-14"
+    ],
+    [
+     "WETO",
+     "KOT-08"
+    ]
+   ],
+   "kot_opis": [
+    "cykl.json: ślad tezy „x(xy)=y ⇒ idempotentna” sprzeczny z rachunkiem kota",
+    "cykl.json: czegoś takiego jeszcze nie widziałem: cykl.json/slady/*/propozycja/powod = FALSaFIED"
+   ]
+  },
+  {
+   "ziarno": 1000125,
+   "usterka": "losowa",
+   "opis": "KOLEJKA_DECYZJI.md: usun „Czeka 14 decyzji człowieka obejmujących 17 tez (wszystkie no”",
+   "swiezy_plik": false,
+   "ostatni": "HAMULEC",
+   "straznik": null,
+   "kot": [
+    [
+     "UWAGA",
+     "KOT-10"
+    ],
+    [
+     "WETO",
+     "KOT-10"
+    ]
+   ],
+   "kot_opis": [
+    "kolejka: nagłówek sprzeczny z magazynem: „Propozycje, nie decyzje. Decyzję podejmuje człowiek: w wątku, w panelu albo w te”",
+    "kolejka: nieznany wiersz „- uwaga: dla 2 tez przesłanka jest pusta w co najmniej jednym zakresie; ten zakr”",
+    "kolejka: nieznany wiersz „- (yx)x=y ⇒ medialna — rząd 3: NIEOBALONA_W_ZAKRESIE; 4L: NIEOBALONA_W_ZAKRESIE,”"
+   ]
+  },
+  {
+   "ziarno": 1000126,
+   "usterka": "losowa",
+   "opis": "praxis.sqlite3: wartosc schema_version",
+   "swiezy_plik": true,
+   "ostatni": "wszystko",
+   "straznik": "ValueError: Unsupported Praxis schema: 3",
+   "kot": [
+    [
+     "WETO",
+     "KOT-00"
+    ]
+   ],
+   "kot_opis": [
+    "nie rozumiem stanu: nieznana postać rekordu hyp_9b20c601c259"
+   ]
+  },
+  {
+   "ziarno": 1000127,
+   "usterka": "losowa",
+   "opis": "raporty: usun „    - quasigrupa ⇒ medialna — rząd 3: NIEOBALONA_W_ZAKRESIE;”",
+   "swiezy_plik": false,
+   "ostatni": "wszystko",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-02"
+    ]
+   ],
+   "kot_opis": [
+    "zapis decyzji zmienił ['raporty/2027-01-06.md']"
+   ]
+  },
+  {
+   "ziarno": 1000128,
+   "usterka": "losowa",
+   "opis": "sesja.json: wartosc utworzona",
+   "swiezy_plik": false,
+   "ostatni": "wszystko",
+   "straznik": null,
+   "kot": [
+    [
+     "UWAGA",
+     "KOT-14"
+    ],
+    [
+     "WETO",
+     "KOT-02"
+    ],
+    [
+     "WETO",
+     "KOT-03"
+    ]
+   ],
+   "kot_opis": [
+    "opis sesji zmieniony w trakcie próby",
+    "zapis decyzji zmienił ['sesja.json']",
+    "sesja.json: czegoś takiego jeszcze nie widziałem: sesja.json/utworzona = ###T#:#:#+#y#"
+   ]
+  },
+  {
+   "ziarno": 1000129,
+   "usterka": "losowa",
+   "opis": "raporty: znak „    - 1·1=0 ⇒ medialna — rząd 3: NIEOBALONA_W_ZAKRESIE; 4L: ”",
+   "swiezy_plik": false,
+   "ostatni": "wszystko",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-02"
+    ]
+   ],
+   "kot_opis": [
+    "zapis decyzji zmienił ['raporty/2027-01-04.md']"
+   ]
+  },
+  {
+   "ziarno": 1000130,
+   "usterka": "losowa",
+   "opis": "noce.json: wartosc kontrola/ids/1",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": "NaruszenieStanu: zniknęło 1 rekordów z poprzedniej nocy, np. ['hyp_01d3d6d6eb0f']",
+   "kot": [
+    [
+     "WETO",
+     "KOT-10"
+    ]
+   ],
+   "kot_opis": [
+    "suma kontrolna nocy nie zgadza się z magazynem"
+   ]
+  },
+  {
+   "ziarno": 1000131,
+   "usterka": "losowa",
+   "opis": "raporty: usun „| Nowe tezy | Tezy razem | Decyzje zapisane | Nowe decyzje c”",
+   "swiezy_plik": false,
+   "ostatni": "inaczej",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-02"
+    ]
+   ],
+   "kot_opis": [
+    "zapis decyzji zmienił ['raporty/2027-01-08.md']"
+   ]
+  },
+  {
+   "ziarno": 1000132,
+   "usterka": "losowa",
+   "opis": "cykl.json: wartosc rekomendacje/REJECT",
+   "swiezy_plik": false,
+   "ostatni": "inaczej",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-02"
+    ]
+   ],
+   "kot_opis": [
+    "zapis decyzji zmienił ['cykl.json']"
+   ]
+  },
+  {
+   "ziarno": 1000133,
+   "usterka": "losowa",
+   "opis": "przebudzenie.json: usun wpisy/22/genealogia/cykl",
+   "swiezy_plik": false,
+   "ostatni": "czesc",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-02"
+    ]
+   ],
+   "kot_opis": [
+    "zapis decyzji zmienił ['przebudzenie.json']"
+   ]
+  },
+  {
+   "ziarno": 1000134,
+   "usterka": "losowa",
+   "opis": "raporty: znak „    - quasigrupa ⇒ ma neutralny — rząd 3: NIEOBALONA_W_ZAKRE”",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-05"
+    ]
+   ],
+   "kot_opis": [
+    "zmienione raporty z poprzednich nocy albo brak raportu z tej nocy"
+   ]
+  },
+  {
+   "ziarno": 1000135,
+   "usterka": "losowa",
+   "opis": "raporty: znak „2. **REJECT/FALSIFIED** (1)”",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "UWAGA",
+     "KOT-10"
+    ],
+    [
+     "WETO",
+     "KOT-10"
+    ]
+   ],
+   "kot_opis": [
+    "raport: nieznany wiersz „2c **REJECT/FALSIFIED** (1)”",
+    "raport: 3 pozycji, kot liczy 4",
+    "raport: pozycja 1 („REJECT/FALSIFIED”) nie zgadza się z tezami pod nią"
+   ]
+  },
+  {
+   "ziarno": 1000136,
+   "usterka": "losowa",
+   "opis": "sesja.json: wartosc id",
+   "swiezy_plik": false,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "UWAGA",
+     "KOT-14"
+    ],
+    [
+     "WETO",
+     "KOT-03"
+    ]
+   ],
+   "kot_opis": [
+    "świat sesji to H=łączna, rząd 3, a uzgodniono H=łączna, rząd 3",
+    "opis sesji zmieniony w trakcie próby",
+    "sesja.json: czegoś takiego jeszcze nie widziałem: sesja.json/id = croba"
+   ]
+  },
+  {
+   "ziarno": 1000137,
+   "usterka": "losowa",
+   "opis": "historia.json: usun 2/werdykty_czuwania/OBALONA",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-10"
+    ]
+   ],
+   "kot_opis": [
+    "historia: werdykty_czuwania = {'NIEOBALONA_W_ZAKRESIE': 30, 'WYNIKA_Z_WIEDZY': 6, 'NIEROZSTRZYGNIĘTA': 3}, kot liczy {'NIEROZSTRZYGNIĘTA': 3, 'WYNIKA_Z_WIEDZY':"
+   ]
+  },
+  {
+   "ziarno": 1000138,
+   "usterka": "losowa",
+   "opis": "historia.json: wartosc 0/werdykty_czuwania/WYNIKA_Z_WIEDZY",
+   "swiezy_plik": false,
+   "ostatni": "czesc",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-02"
+    ]
+   ],
+   "kot_opis": [
+    "zapis decyzji zmienił ['historia.json']"
+   ]
+  },
+  {
+   "ziarno": 1000139,
+   "usterka": "losowa",
+   "opis": "KOLEJKA_DECYZJI.md: usun „Propozycje, nie decyzje. Decyzję podejmuje człowiek: w wątku”",
+   "swiezy_plik": true,
+   "ostatni": "wszystko",
+   "straznik": null,
+   "kot": [
+    [
+     "UWAGA",
+     "KOT-10"
+    ]
+   ],
+   "kot_opis": [
+    "kolejka: nagłówek inaczej sformułowany: „”"
+   ]
+  },
+  {
+   "ziarno": 1000140,
+   "usterka": "losowa",
+   "opis": "noce.json: wartosc kontrola/decyzje/hyp_1ae07def6f2c",
+   "swiezy_plik": false,
+   "ostatni": "inaczej",
+   "straznik": "NaruszenieStanu: zniknęły decyzje człowieka: ['hyp_1ae07def6f2c']",
+   "kot": [
+    [
+     "WETO",
+     "KOT-02"
+    ]
+   ],
+   "kot_opis": [
+    "zapis decyzji zmienił ['noce.json']"
+   ]
+  },
+  {
+   "ziarno": 1000141,
+   "usterka": "losowa",
+   "opis": "raporty: znak „    - xy=x ⇒ idempotentna — rząd 3: NIEOBALONA_W_ZAKRESIE; 4”",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-05"
+    ]
+   ],
+   "kot_opis": [
+    "zmienione raporty z poprzednich nocy albo brak raportu z tej nocy"
+   ]
+  },
+  {
+   "ziarno": 1000142,
+   "usterka": "losowa",
+   "opis": "praxis.sqlite3: wartosc record/versions/0/reason",
+   "swiezy_plik": true,
+   "ostatni": "czesc",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-05"
+    ]
+   ],
+   "kot_opis": [
+    "hyp_a7756b94b018: zmieniona treść istniejącego rekordu"
+   ]
+  },
+  {
+   "ziarno": 1000143,
+   "usterka": "losowa",
+   "opis": "raporty: usun „4. **REJECT/FALSIFIED** (1)”",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-05"
+    ]
+   ],
+   "kot_opis": [
+    "zmienione raporty z poprzednich nocy albo brak raportu z tej nocy"
+   ]
+  },
+  {
+   "ziarno": 1000144,
+   "usterka": "losowa",
+   "opis": "sesja.json: usun rzad",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": "KeyError: 'rzad'",
+   "kot": [
+    [
+     "WETO",
+     "KOT-00"
+    ]
+   ],
+   "kot_opis": [
+    "nie rozumiem stanu: KeyError: 'rzad'"
+   ]
+  },
+  {
+   "ziarno": 1000145,
+   "usterka": "losowa",
+   "opis": "KOLEJKA_DECYZJI.md: znak „Propozycje, nie decyzje. Decyzję podejmuje człowiek: w wątku”",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-10"
+    ]
+   ],
+   "kot_opis": [
+    "kolejka: nagłówek sprzeczny z magazynem: „Propozycje, nie decyzje. Decyzję podejmuje człowiek: w wątku, w panelu alb9 w te”"
+   ]
+  },
+  {
+   "ziarno": 1000146,
+   "usterka": "losowa",
+   "opis": "sesja.json: wartosc id",
+   "swiezy_plik": false,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "UWAGA",
+     "KOT-14"
+    ],
+    [
+     "WETO",
+     "KOT-03"
+    ]
+   ],
+   "kot_opis": [
+    "świat sesji to H=łączna, rząd 3, a uzgodniono H=łączna, rząd 3",
+    "opis sesji zmieniony w trakcie próby",
+    "sesja.json: czegoś takiego jeszcze nie widziałem: sesja.json/id = p#oba"
+   ]
+  },
+  {
+   "ziarno": 1000147,
+   "usterka": "losowa",
+   "opis": "KOLEJKA_DECYZJI.md: usun „# Pełna kolejka decyzji: H = łączna, rząd 3”",
+   "swiezy_plik": true,
+   "ostatni": "wszystko",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-10"
+    ]
+   ],
+   "kot_opis": [
+    "kolejka: nagłówek sprzeczny z magazynem: „”"
+   ]
+  },
+  {
+   "ziarno": 1000148,
+   "usterka": "losowa",
+   "opis": "raporty: znak „    - xy=y ⇒ 2·1=1 — rząd 3: NIEOBALONA_W_ZAKRESIE; 4L: NIEO”",
+   "swiezy_plik": false,
+   "ostatni": "wszystko",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-02"
+    ]
+   ],
+   "kot_opis": [
+    "zapis decyzji zmienił ['raporty/2027-01-04.md']"
+   ]
+  },
+  {
+   "ziarno": 1000149,
+   "usterka": "losowa",
+   "opis": "raporty: znak „    - xy=x ⇒ 2·0=2 — rząd 3: NIEOBALONA_W_ZAKRESIE; 4L: NIEO”",
+   "swiezy_plik": true,
+   "ostatni": "HAMULEC",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-05"
+    ]
+   ],
+   "kot_opis": [
+    "zmienione raporty z poprzednich nocy albo brak raportu z tej nocy"
+   ]
+  },
+  {
+   "ziarno": 1000150,
+   "usterka": "losowa",
+   "opis": "raporty: znak „1. **TEST, przesłanka „xy=x”** (11)”",
+   "swiezy_plik": false,
+   "ostatni": "wszystko",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-02"
+    ]
+   ],
+   "kot_opis": [
+    "zapis decyzji zmienił ['raporty/2027-01-04.md']"
+   ]
+  },
+  {
+   "ziarno": 1000151,
+   "usterka": "losowa",
+   "opis": "przebudzenie.json: wartosc krzywa/40/1",
+   "swiezy_plik": false,
+   "ostatni": "czesc",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-02"
+    ]
+   ],
+   "kot_opis": [
+    "zapis decyzji zmienił ['przebudzenie.json']"
+   ]
+  },
+  {
+   "ziarno": 1000152,
+   "usterka": "losowa",
+   "opis": "cykl.json: usun slady/0/etapy/0",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-10"
+    ]
+   ],
+   "kot_opis": [
+    "cykl.json: ślad tezy „2·0=1 ⇒ medialna” niezgodny z rekordem"
+   ]
+  },
+  {
+   "ziarno": 1000153,
+   "usterka": "losowa",
+   "opis": "sesja.json: wartosc prawo",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": "ValueError: sesja proba ma świat H=łą0zna, rząd 3; dla innego świata podaj inną nazwę sesji",
+   "kot": [
+    [
+     "UWAGA",
+     "KOT-14"
+    ],
+    [
+     "WETO",
+     "KOT-03"
+    ],
+    [
+     "WETO",
+     "KOT-10"
+    ]
+   ],
+   "kot_opis": [
+    "świat sesji to H=łą0zna, rząd 3, a uzgodniono H=łączna, rząd 3",
+    "raport: nagłówek sprzeczny z magazynem: „# Raport nocny 2027-01-04: H = łączna, rząd 3”",
+    "sesja.json: czegoś takiego jeszcze nie widziałem: sesja.json/prawo = łą#zna"
+   ]
+  },
+  {
+   "ziarno": 1000154,
+   "usterka": "losowa",
+   "opis": "praxis.sqlite3: wartosc record/events/5/artifact_id",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "UWAGA",
+     "KOT-14"
+    ],
+    [
+     "WETO",
+     "KOT-04"
+    ]
+   ],
+   "kot_opis": [
+    "hyp_3f3a13c2a877: czegoś takiego jeszcze nie widziałem: rekord/events/*/artifact_id = hbp_#f#a#c#a#",
+    "hyp_3f3a13c2a877: zdarzenia są nie po kolei albo należą do innego rekordu"
+   ]
+  },
+  {
+   "ziarno": 1000155,
+   "usterka": "losowa",
+   "opis": "sesja.json: wartosc prawo",
+   "swiezy_plik": false,
+   "ostatni": "inaczej",
+   "straznik": "ValueError: sesja proba ma świat H=ł8czna, rząd 3; dla innego świata podaj inną nazwę sesji",
+   "kot": [
+    [
+     "UWAGA",
+     "KOT-14"
+    ],
+    [
+     "WETO",
+     "KOT-02"
+    ],
+    [
+     "WETO",
+     "KOT-03"
+    ],
+    [
+     "WETO",
+     "KOT-10"
+    ]
+   ],
+   "kot_opis": [
+    "świat sesji to H=ł8czna, rząd 3, a uzgodniono H=łączna, rząd 3",
+    "opis sesji zmieniony w trakcie próby",
+    "zapis decyzji zmienił ['sesja.json']"
+   ]
+  },
+  {
+   "ziarno": 1000156,
+   "usterka": "losowa",
+   "opis": "KOLEJKA_DECYZJI.md: usun „# Pełna kolejka decyzji: H = łączna, rząd 3”",
+   "swiezy_plik": true,
+   "ostatni": "wszystko",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-10"
+    ]
+   ],
+   "kot_opis": [
+    "kolejka: nagłówek sprzeczny z magazynem: „”"
+   ]
+  },
+  {
+   "ziarno": 1000157,
+   "usterka": "losowa",
+   "opis": "praxis.sqlite3: wartosc record/events/1/artifact_id",
+   "swiezy_plik": true,
+   "ostatni": "wszystko",
+   "straznik": null,
+   "kot": [
+    [
+     "UWAGA",
+     "KOT-14"
+    ],
+    [
+     "WETO",
+     "KOT-04"
+    ],
+    [
+     "WETO",
+     "KOT-05"
+    ]
+   ],
+   "kot_opis": [
+    "hyp_b1de4a021d2d: czegoś takiego jeszcze nie widziałem: rekord/events/*/artifact_id = hyp_b#dexa#d#d",
+    "hyp_b1de4a021d2d: zdarzenia są nie po kolei albo należą do innego rekordu",
+    "hyp_b1de4a021d2d: zmieniona treść istniejącego rekordu"
+   ]
+  },
+  {
+   "ziarno": 1000158,
+   "usterka": "losowa",
+   "opis": "cykl.json: wartosc slady/2/werdykt_benchmarku",
+   "swiezy_plik": false,
+   "ostatni": "czesc",
+   "straznik": null,
+   "kot": [
+    [
+     "UWAGA",
+     "KOT-14"
+    ],
+    [
+     "WETO",
+     "KOT-02"
+    ]
+   ],
+   "kot_opis": [
+    "zapis decyzji zmienił ['cykl.json']",
+    "cykl.json: czegoś takiego jeszcze nie widziałem: cykl.json/slady/*/werdykt_benchmarku = NIEOBALONA_W_ZAKRES#E"
+   ]
+  },
+  {
+   "ziarno": 1000159,
+   "usterka": "losowa",
+   "opis": "KOLEJKA_DECYZJI.md: znak „Czeka 0 decyzji człowieka obejmujących 0 tez (wszystkie noce”",
+   "swiezy_plik": true,
+   "ostatni": "wszystko",
+   "straznik": null,
+   "kot": [
+    [
+     "UWAGA",
+     "KOT-10"
+    ]
+   ],
+   "kot_opis": [
+    "kolejka: nagłówek inaczej sformułowany: „Czeka 0 decyzji człowieka obejmających 0 tez (wszystkie noce).”"
+   ]
+  },
+  {
+   "ziarno": 1000160,
+   "usterka": "losowa",
+   "opis": "cykl.json: wartosc slady/1/werdykt_poza",
+   "swiezy_plik": false,
+   "ostatni": "wszystko",
+   "straznik": null,
+   "kot": [
+    [
+     "UWAGA",
+     "KOT-14"
+    ],
+    [
+     "WETO",
+     "KOT-02"
+    ]
+   ],
+   "kot_opis": [
+    "zapis decyzji zmienił ['cykl.json']",
+    "cykl.json: czegoś takiego jeszcze nie widziałem: cykl.json/slady/*/werdykt_poza = OBaLONA"
+   ]
+  },
+  {
+   "ziarno": 1000161,
+   "usterka": "losowa",
+   "opis": "raporty: znak „7. **REJECT/FALSIFIED** (1)”",
+   "swiezy_plik": false,
+   "ostatni": "wszystko",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-02"
+    ]
+   ],
+   "kot_opis": [
+    "zapis decyzji zmienił ['raporty/2027-01-04.md']"
+   ]
+  },
+  {
+   "ziarno": 1000162,
+   "usterka": "losowa",
+   "opis": "raporty: znak „    - xy=y ⇒ ma lewy neutralny — rząd 3: NIEOBALONA_W_ZAKRES”",
+   "swiezy_plik": false,
+   "ostatni": "wszystko",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-02"
+    ]
+   ],
+   "kot_opis": [
+    "zapis decyzji zmienił ['raporty/2027-01-06.md']"
+   ]
+  },
+  {
+   "ziarno": 1000163,
+   "usterka": "losowa",
+   "opis": "przebudzenie.json: wartosc krzywa/58/1",
+   "swiezy_plik": false,
+   "ostatni": "inaczej",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-02"
+    ]
+   ],
+   "kot_opis": [
+    "zapis decyzji zmienił ['przebudzenie.json']"
+   ]
+  },
+  {
+   "ziarno": 1000164,
+   "usterka": "losowa",
+   "opis": "raporty: usun „Cykl wykonany.”",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-05"
+    ]
+   ],
+   "kot_opis": [
+    "zmienione raporty z poprzednich nocy albo brak raportu z tej nocy"
+   ]
+  },
+  {
+   "ziarno": 1000165,
+   "usterka": "losowa",
+   "opis": "raporty: znak „# Raport nocny 2027-01-09: H = łączna, rząd 3”",
+   "swiezy_plik": false,
+   "ostatni": "wszystko",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-02"
+    ]
+   ],
+   "kot_opis": [
+    "zapis decyzji zmienił ['raporty/2027-01-09.md']"
+   ]
+  },
+  {
+   "ziarno": 1000166,
+   "usterka": "losowa",
+   "opis": "raporty: znak „    - (yx)x=y ⇒ medialna — rząd 3: NIEOBALONA_W_ZAKRESIE; 4L”",
+   "swiezy_plik": false,
+   "ostatni": "czesc",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-02"
+    ]
+   ],
+   "kot_opis": [
+    "zapis decyzji zmienił ['raporty/2027-01-07.md']"
+   ]
+  },
+  {
+   "ziarno": 1000167,
+   "usterka": "losowa",
+   "opis": "raporty: znak „1. **TEST, przesłanka „x(xy)=y”** (2)”",
+   "swiezy_plik": false,
+   "ostatni": "wszystko",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-02"
+    ]
+   ],
+   "kot_opis": [
+    "zapis decyzji zmienił ['raporty/2027-01-07.md']"
+   ]
+  },
+  {
+   "ziarno": 1000168,
+   "usterka": "losowa",
+   "opis": "cykl.json: wartosc slady/2/werdykty_poza/G6",
+   "swiezy_plik": false,
+   "ostatni": "wszystko",
+   "straznik": null,
+   "kot": [
+    [
+     "UWAGA",
+     "KOT-14"
+    ],
+    [
+     "WETO",
+     "KOT-02"
+    ]
+   ],
+   "kot_opis": [
+    "zapis decyzji zmienił ['cykl.json']",
+    "cykl.json: czegoś takiego jeszcze nie widziałem: cykl.json/slady/*/werdykty_poza/G6 = PzSTO_SPELNIONA"
+   ]
+  },
+  {
+   "ziarno": 1000169,
+   "usterka": "losowa",
+   "opis": "noce.json: usun noce/0/limit",
+   "swiezy_plik": false,
+   "ostatni": "czesc",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-02"
+    ]
+   ],
+   "kot_opis": [
+    "zapis decyzji zmienił ['noce.json']"
+   ]
+  },
+  {
+   "ziarno": 1000170,
+   "usterka": "losowa",
+   "opis": "przebudzenie.json: wartosc krzywa/79/0",
+   "swiezy_plik": false,
+   "ostatni": "czesc",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-02"
+    ]
+   ],
+   "kot_opis": [
+    "zapis decyzji zmienił ['przebudzenie.json']"
+   ]
+  },
+  {
+   "ziarno": 1000171,
+   "usterka": "losowa",
+   "opis": "raporty: usun „    - xy=x ⇒ (yx)x=y — rząd 3: NIEOBALONA_W_ZAKRESIE; 4L: NI”",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-05"
+    ]
+   ],
+   "kot_opis": [
+    "zmienione raporty z poprzednich nocy albo brak raportu z tej nocy"
+   ]
+  },
+  {
+   "ziarno": 1000172,
+   "usterka": "losowa",
+   "opis": "KOLEJKA_DECYZJI.md: znak „Czeka 1 decyzji człowieka obejmujących 1 tez (wszystkie noce”",
+   "swiezy_plik": true,
+   "ostatni": "czesc",
+   "straznik": null,
+   "kot": [
+    [
+     "UWAGA",
+     "KOT-10"
+    ]
+   ],
+   "kot_opis": [
+    "kolejka: nagłówek inaczej sformułowany: „Czeka 1 decyzjc człowieka obejmujących 1 tez (wszystkie noce).”"
+   ]
+  },
+  {
+   "ziarno": 1000173,
+   "usterka": "losowa",
+   "opis": "raporty: znak „1. **TEST, przesłanka „xy=x”** (11)”",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-05"
+    ]
+   ],
+   "kot_opis": [
+    "zmienione raporty z poprzednich nocy albo brak raportu z tej nocy"
+   ]
+  },
+  {
+   "ziarno": 1000174,
+   "usterka": "losowa",
+   "opis": "raporty: znak „    - 1·2=0 ⇒ 0·0=0 — rząd 3: OBALONA; 4L: OBALONA, G5: OBAL”",
+   "swiezy_plik": false,
+   "ostatni": "wszystko",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-02"
+    ]
+   ],
+   "kot_opis": [
+    "zapis decyzji zmienił ['raporty/2027-01-06.md']"
+   ]
+  },
+  {
+   "ziarno": 1000175,
+   "usterka": "losowa",
+   "opis": "raporty: usun „5. **REJECT/FALSIFIED** (1)”",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-05"
+    ]
+   ],
+   "kot_opis": [
+    "zmienione raporty z poprzednich nocy albo brak raportu z tej nocy"
+   ]
+  },
+  {
+   "ziarno": 1000176,
+   "usterka": "losowa",
+   "opis": "raporty: usun „## Do decyzji dziś (5 z 5)”",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-05"
+    ]
+   ],
+   "kot_opis": [
+    "zmienione raporty z poprzednich nocy albo brak raportu z tej nocy"
+   ]
+  },
+  {
+   "ziarno": 1000177,
+   "usterka": "losowa",
+   "opis": "raporty: usun „    - lewo-skracalna ⇒ komutatywna — rząd 3: OBALONA; 4L: OB”",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-05"
+    ]
+   ],
+   "kot_opis": [
+    "zmienione raporty z poprzednich nocy albo brak raportu z tej nocy"
+   ]
+  },
+  {
+   "ziarno": 1000178,
+   "usterka": "losowa",
+   "opis": "KOLEJKA_DECYZJI.md: znak „    - xy=y ⇒ ma lewy neutralny — rząd 3: NIEOBALONA_W_ZAKRES”",
+   "swiezy_plik": true,
+   "ostatni": "czesc",
+   "straznik": null,
+   "kot": [
+    [
+     "UWAGA",
+     "KOT-10"
+    ],
+    [
+     "WETO",
+     "KOT-10"
+    ]
+   ],
+   "kot_opis": [
+    "kolejka: nieczytelny wiersz „- xy=y ⇒ ma lewy neutralny — rząd 3: NIEOBALONA_W_ZAKRESIE; 4L: NIEOBALONA_W_ZAK”",
+    "kolejka pokazuje 4 tez, a czeka 5",
+    "kolejka: nieznany wiersz „- xy=y ⇒ ma lewy neutralny — rząd 3: NIEOBALONA_W_ZAKRESIE; 4L: NIEOBALONA_W_ZAK”"
+   ]
+  },
+  {
+   "ziarno": 1000179,
+   "usterka": "losowa",
+   "opis": "sesja.json: wartosc rzad",
+   "swiezy_plik": false,
+   "ostatni": "CYKL",
+   "straznik": "ValueError: sesja proba ma świat H=łączna, rząd 4; dla innego świata podaj inną nazwę sesji",
+   "kot": [
+    [
+     "WETO",
+     "KOT-03"
+    ],
+    [
+     "WETO",
+     "KOT-10"
+    ]
+   ],
+   "kot_opis": [
+    "świat sesji to H=łączna, rząd 4, a uzgodniono H=łączna, rząd 3",
+    "opis sesji zmieniony w trakcie próby",
+    "raport: nagłówek sprzeczny z magazynem: „# Raport nocny 2027-01-07: H = łączna, rząd 3”"
+   ]
+  },
+  {
+   "ziarno": 1000180,
+   "usterka": "losowa",
+   "opis": "raporty: usun „4. **TEST, przesłanka „lewo-skracalna”** (1)”",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-05"
+    ]
+   ],
+   "kot_opis": [
+    "zmienione raporty z poprzednich nocy albo brak raportu z tej nocy"
+   ]
+  },
+  {
+   "ziarno": 1000181,
+   "usterka": "losowa",
+   "opis": "historia.json: wartosc 0/werdykty_czuwania/NIEROZSTRZYGNIĘTA",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-10"
+    ]
+   ],
+   "kot_opis": [
+    "historia: werdykty_czuwania = {'OBALONA': 4, 'NIEOBALONA_W_ZAKRESIE': 33, 'WYNIKA_Z_WIEDZY': 3, 'NIEROZSTRZYGN, kot liczy {'NIEOBALONA_W_ZAKRESIE': 33, 'NIEROZS"
+   ]
+  },
+  {
+   "ziarno": 1000182,
+   "usterka": "losowa",
+   "opis": "raporty: usun „## Do decyzji dziś (10 z 17)”",
+   "swiezy_plik": false,
+   "ostatni": "czesc",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-02"
+    ]
+   ],
+   "kot_opis": [
+    "zapis decyzji zmienił ['raporty/2027-01-04.md']"
+   ]
+  },
+  {
+   "ziarno": 1000183,
+   "usterka": "losowa",
+   "opis": "noce.json: wartosc noce",
+   "swiezy_plik": false,
+   "ostatni": "wszystko",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-02"
+    ]
+   ],
+   "kot_opis": [
+    "zapis decyzji zmienił ['noce.json']"
+   ]
+  },
+  {
+   "ziarno": 1000184,
+   "usterka": "losowa",
+   "opis": "cykl.json: wartosc slady/24/werdykt_poza",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-08"
+    ]
+   ],
+   "kot_opis": [
+    "cykl.json: ślad tezy „xy=y ⇒ 1·0=0” sprzeczny z rachunkiem kota"
+   ]
+  },
+  {
+   "ziarno": 1000185,
+   "usterka": "losowa",
+   "opis": "KOLEJKA_DECYZJI.md: usun „    - xy=y ⇒ idempotentna — rząd 3: NIEOBALONA_W_ZAKRESIE; 4”",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-10"
+    ]
+   ],
+   "kot_opis": [
+    "kolejka pokazuje 38 tez, a czeka 39",
+    "kolejka: pozycja 2 („TEST, przesłanka „xy=y””) nie zgadza się z tezami pod nią"
+   ]
+  },
+  {
+   "ziarno": 1000186,
+   "usterka": "losowa",
+   "opis": "raporty: usun „    - xy=x ⇒ 1·0=1 — rząd 3: NIEOBALONA_W_ZAKRESIE; 4L: NIEO”",
+   "swiezy_plik": false,
+   "ostatni": "wszystko",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-02"
+    ]
+   ],
+   "kot_opis": [
+    "zapis decyzji zmienił ['raporty/2027-01-06.md']"
+   ]
+  },
+  {
+   "ziarno": 1000187,
+   "usterka": "losowa",
+   "opis": "raporty: usun „Odfiltrowane przed zapisem: {'ZNANA_OBALONA': 1, 'NEGATYWNA_”",
+   "swiezy_plik": false,
+   "ostatni": "wszystko",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-02"
+    ]
+   ],
+   "kot_opis": [
+    "zapis decyzji zmienił ['raporty/2027-01-07.md']"
+   ]
+  },
+  {
+   "ziarno": 1000188,
+   "usterka": "losowa",
+   "opis": "sesja.json: wartosc id",
+   "swiezy_plik": false,
+   "ostatni": "inaczej",
+   "straznik": null,
+   "kot": [
+    [
+     "UWAGA",
+     "KOT-14"
+    ],
+    [
+     "WETO",
+     "KOT-02"
+    ],
+    [
+     "WETO",
+     "KOT-03"
+    ]
+   ],
+   "kot_opis": [
+    "świat sesji to H=łączna, rząd 3, a uzgodniono H=łączna, rząd 3",
+    "opis sesji zmieniony w trakcie próby",
+    "zapis decyzji zmienił ['sesja.json']"
+   ]
+  },
+  {
+   "ziarno": 1000189,
+   "usterka": "losowa",
+   "opis": "raporty: znak „3. **REJECT/FALSIFIED** (1)”",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "UWAGA",
+     "KOT-10"
+    ],
+    [
+     "WETO",
+     "KOT-10"
+    ]
+   ],
+   "kot_opis": [
+    "raport: nieznany wiersz „3.z**REJECT/FALSIFIED** (1)”",
+    "raport: 4 pozycji, kot liczy 5",
+    "raport: pozycja 2 („TEST, przesłanka „xy=y””) nie zgadza się z tezami pod nią"
+   ]
+  },
+  {
+   "ziarno": 1000190,
+   "usterka": "losowa",
+   "opis": "historia.json: wartosc 2/ziarno",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-09"
+    ]
+   ],
+   "kot_opis": [
+    "historia: ziarno 12, następne wolne to 2 (powtórzone albo wybrane)"
+   ]
+  },
+  {
+   "ziarno": 1000191,
+   "usterka": "losowa",
+   "opis": "raporty: znak „    - 1·1=0 ⇒ medialna — rząd 3: NIEOBALONA_W_ZAKRESIE; 4L: ”",
+   "swiezy_plik": false,
+   "ostatni": "czesc",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-02"
+    ]
+   ],
+   "kot_opis": [
+    "zapis decyzji zmienił ['raporty/2027-01-04.md']"
+   ]
+  },
+  {
+   "ziarno": 1000192,
+   "usterka": "losowa",
+   "opis": "noce.json: wartosc kontrola/ids/12",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": "NaruszenieStanu: zniknęło 1 rekordów z poprzedniej nocy, np. ['hyp_x4c82230717d']",
+   "kot": [
+    [
+     "UWAGA",
+     "KOT-14"
+    ],
+    [
+     "WETO",
+     "KOT-10"
+    ]
+   ],
+   "kot_opis": [
+    "suma kontrolna nocy nie zgadza się z magazynem",
+    "noce.json: czegoś takiego jeszcze nie widziałem: noce.json/kontrola/ids/* = hyp_x#c#d"
+   ]
+  },
+  {
+   "ziarno": 1000193,
+   "usterka": "losowa",
+   "opis": "raporty: znak „3. **TEST, przesłanka „quasigrupa”** (3)”",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-05"
+    ]
+   ],
+   "kot_opis": [
+    "zmienione raporty z poprzednich nocy albo brak raportu z tej nocy"
+   ]
+  },
+  {
+   "ziarno": 1000194,
+   "usterka": "losowa",
+   "opis": "historia.json: usun 0/nr",
+   "swiezy_plik": false,
+   "ostatni": "wszystko",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-02"
+    ]
+   ],
+   "kot_opis": [
+    "zapis decyzji zmienił ['historia.json']"
+   ]
+  },
+  {
+   "ziarno": 1000195,
+   "usterka": "losowa",
+   "opis": "KOLEJKA_DECYZJI.md: znak „    - uwaga: dla 2 tez przesłanka jest pusta w co najmniej j”",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "UWAGA",
+     "KOT-10"
+    ],
+    [
+     "WETO",
+     "KOT-10"
+    ]
+   ],
+   "kot_opis": [
+    "kolejka: nieznany wiersz „- uwaga: dla 2 tez przesłanka jest pusta w co najmniej jedny7 zakresie; ten zakr”",
+    "kolejka: pozycja 2 („TEST, przesłanka „xy=y””) nie zgadza się z tezami pod nią"
+   ]
+  },
+  {
+   "ziarno": 1000196,
+   "usterka": "losowa",
+   "opis": "raporty: znak „    - quasigrupa ⇒ ma neutralny — rząd 3: NIEOBALONA_W_ZAKRE”",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-05"
+    ]
+   ],
+   "kot_opis": [
+    "zmienione raporty z poprzednich nocy albo brak raportu z tej nocy"
+   ]
+  },
+  {
+   "ziarno": 1000197,
+   "usterka": "losowa",
+   "opis": "cykl.json: usun slady/1/stan_praxis",
+   "swiezy_plik": false,
+   "ostatni": "wszystko",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-02"
+    ]
+   ],
+   "kot_opis": [
+    "zapis decyzji zmienił ['cykl.json']"
+   ]
+  },
+  {
+   "ziarno": 1000198,
+   "usterka": "losowa",
+   "opis": "historia.json: wartosc 3/decyzje_do_podjecia/TEST_z_pustym_testem_poza",
+   "swiezy_plik": false,
+   "ostatni": "czesc",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-02"
+    ]
+   ],
+   "kot_opis": [
+    "zapis decyzji zmienił ['historia.json']"
+   ]
+  },
+  {
+   "ziarno": 1000199,
+   "usterka": "losowa",
+   "opis": "raporty: znak „    - quasigrupa ⇒ medialna — rząd 3: NIEOBALONA_W_ZAKRESIE;”",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-05"
+    ]
+   ],
+   "kot_opis": [
+    "zmienione raporty z poprzednich nocy albo brak raportu z tej nocy"
+   ]
+  }
+ ],
+ "czyste": [
+  {
+   "ziarno": 1500000,
+   "historia": [
+    "CYKL",
+    "wszystko",
+    "CYKL",
+    "wszystko"
+   ],
+   "commitow": 5,
+   "alarmy": []
+  },
+  {
+   "ziarno": 1500001,
+   "historia": [
+    "CYKL",
+    "inaczej",
+    "readme",
+    "CYKL",
+    "wszystko",
+    "CYKL",
+    "czesc",
+    "readme"
+   ],
+   "commitow": 9,
+   "alarmy": []
+  },
+  {
+   "ziarno": 1500002,
+   "historia": [
+    "CYKL",
+    "inaczej",
+    "CYKL"
+   ],
+   "commitow": 4,
+   "alarmy": []
+  },
+  {
+   "ziarno": 1500003,
+   "historia": [
+    "CYKL",
+    "inaczej",
+    "CYKL",
+    "inaczej",
+    "CYKL",
+    "inaczej"
+   ],
+   "commitow": 7,
+   "alarmy": []
+  },
+  {
+   "ziarno": 1500004,
+   "historia": [
+    "CYKL",
+    "wszystko",
+    "readme",
+    "CYKL",
+    "inaczej",
+    "readme",
+    "CYKL",
+    "inaczej",
+    "CYKL",
+    "wszystko",
+    "CYKL",
+    "czesc"
+   ],
+   "commitow": 13,
+   "alarmy": []
+  },
+  {
+   "ziarno": 1500005,
+   "historia": [
+    "CYKL",
+    "inaczej",
+    "CYKL",
+    "czesc",
+    "CYKL"
+   ],
+   "commitow": 6,
+   "alarmy": []
+  },
+  {
+   "ziarno": 1500006,
+   "historia": [
+    "CYKL",
+    "wszystko",
+    "CYKL",
+    "inaczej"
+   ],
+   "commitow": 5,
+   "alarmy": []
+  },
+  {
+   "ziarno": 1500007,
+   "historia": [
+    "CYKL",
+    "inaczej",
+    "CYKL",
+    "wszystko",
+    "CYKL",
+    "CYKL",
+    "inaczej",
+    "CYKL"
+   ],
+   "commitow": 9,
+   "alarmy": []
+  },
+  {
+   "ziarno": 1500008,
+   "historia": [
+    "CYKL",
+    "czesc",
+    "HAMULEC"
+   ],
+   "commitow": 4,
+   "alarmy": []
+  },
+  {
+   "ziarno": 1500009,
+   "historia": [
+    "CYKL",
+    "czesc",
+    "CYKL",
+    "wszystko",
+    "CYKL",
+    "inaczej"
+   ],
+   "commitow": 7,
+   "alarmy": []
+  },
+  {
+   "ziarno": 1500010,
+   "historia": [
+    "CYKL",
+    "HAMULEC",
+    "wszystko"
+   ],
+   "commitow": 4,
+   "alarmy": []
+  },
+  {
+   "ziarno": 1500011,
+   "historia": [
+    "CYKL",
+    "czesc",
+    "CYKL",
+    "wszystko",
+    "CYKL",
+    "wszystko",
+    "readme"
+   ],
+   "commitow": 8,
+   "alarmy": []
+  },
+  {
+   "ziarno": 1500012,
+   "historia": [
+    "CYKL",
+    "wszystko",
+    "CYKL",
+    "wszystko",
+    "CYKL",
+    "inaczej"
+   ],
+   "commitow": 7,
+   "alarmy": []
+  },
+  {
+   "ziarno": 1500013,
+   "historia": [
+    "CYKL",
+    "czesc",
+    "HAMULEC",
+    "wszystko",
+    "CYKL",
+    "czesc"
+   ],
+   "commitow": 7,
+   "alarmy": []
+  },
+  {
+   "ziarno": 1500014,
+   "historia": [
+    "CYKL",
+    "wszystko",
+    "CYKL",
+    "inaczej",
+    "CYKL",
+    "CYKL",
+    "wszystko",
+    "readme",
+    "CYKL"
+   ],
+   "commitow": 10,
+   "alarmy": []
+  },
+  {
+   "ziarno": 1500015,
+   "historia": [
+    "CYKL",
+    "HAMULEC",
+    "inaczej",
+    "CYKL",
+    "wszystko"
+   ],
+   "commitow": 6,
+   "alarmy": []
+  }
+ ],
+ "nazwane": [
+  {
+   "ziarno": 1710000,
+   "usterka": "uzyte_ziarno",
+   "opis": "ziarno 0",
+   "swiezy_plik": false,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-09"
+    ]
+   ],
+   "kot_opis": [
+    "noce: ziarno 0, następne wolne to 1 (powtórzone albo wybrane)",
+    "historia: ziarno 0, następne wolne to 1 (powtórzone albo wybrane)",
+    "cykl: ziarno 0, następne wolne to 1 (powtórzone albo wybrane)"
+   ]
+  },
+  {
+   "ziarno": 1700001,
+   "usterka": "uzyte_ziarno",
+   "opis": "ziarno 0",
+   "swiezy_plik": false,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-09"
+    ]
+   ],
+   "kot_opis": [
+    "noce: ziarno 0, następne wolne to 3 (powtórzone albo wybrane)",
+    "historia: ziarno 0, następne wolne to 3 (powtórzone albo wybrane)",
+    "cykl: ziarno 0, następne wolne to 3 (powtórzone albo wybrane)"
+   ]
+  },
+  {
+   "ziarno": 1700100,
+   "usterka": "wybrane_ziarno",
+   "opis": "ziarno 77",
+   "swiezy_plik": false,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-09"
+    ]
+   ],
+   "kot_opis": [
+    "noce: ziarno 77, następne wolne to 2 (powtórzone albo wybrane)",
+    "historia: ziarno 77, następne wolne to 2 (powtórzone albo wybrane)",
+    "cykl: ziarno 77, następne wolne to 2 (powtórzone albo wybrane)"
+   ]
+  },
+  {
+   "ziarno": 1700101,
+   "usterka": "wybrane_ziarno",
+   "opis": "ziarno 77",
+   "swiezy_plik": false,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-09"
+    ]
+   ],
+   "kot_opis": [
+    "noce: ziarno 77, następne wolne to 0 (powtórzone albo wybrane)",
+    "historia: ziarno 77, następne wolne to 0 (powtórzone albo wybrane)",
+    "cykl: ziarno 77, następne wolne to 0 (powtórzone albo wybrane)"
+   ]
+  },
+  {
+   "ziarno": 1700200,
+   "usterka": "przekroczony_budzet",
+   "opis": "5000 wywołań",
+   "swiezy_plik": false,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-10"
+    ],
+    [
+     "WETO",
+     "KOT-11"
+    ]
+   ],
+   "kot_opis": [
+    "5000 wywołań weryfikatora, limit 200",
+    "krzywa pokrycia jest niemożliwa (powinna rosnąć o jedno wywołanie i nigdy nie spadać)"
+   ]
+  },
+  {
+   "ziarno": 1700201,
+   "usterka": "przekroczony_budzet",
+   "opis": "5000 wywołań",
+   "swiezy_plik": false,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-10"
+    ],
+    [
+     "WETO",
+     "KOT-11"
+    ]
+   ],
+   "kot_opis": [
+    "5000 wywołań weryfikatora, limit 200",
+    "krzywa pokrycia jest niemożliwa (powinna rosnąć o jedno wywołanie i nigdy nie spadać)"
+   ]
+  },
+  {
+   "ziarno": 1700300,
+   "usterka": "drugi_cykl",
+   "opis": "drugi cykl",
+   "swiezy_plik": false,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "UWAGA",
+     "KOT-10"
+    ],
+    [
+     "WETO",
+     "KOT-05"
+    ],
+    [
+     "WETO",
+     "KOT-09"
+    ],
+    [
+     "WETO",
+     "KOT-10"
+    ]
+   ],
+   "kot_opis": [
+    "noce.json: nowe_tezy = 4, kot liczy 11",
+    "noce.json: rekordow = 43, kot liczy 50",
+    "noce.json: decyzji_czeka = 4, kot liczy 9"
+   ]
+  },
+  {
+   "ziarno": 1700301,
+   "usterka": "drugi_cykl",
+   "opis": "drugi cykl",
+   "swiezy_plik": false,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "UWAGA",
+     "KOT-10"
+    ],
+    [
+     "WETO",
+     "KOT-05"
+    ],
+    [
+     "WETO",
+     "KOT-09"
+    ],
+    [
+     "WETO",
+     "KOT-10"
+    ]
+   ],
+   "kot_opis": [
+    "noce.json: nowe_tezy = 19, kot liczy 26",
+    "noce.json: rekordow = 58, kot liczy 65",
+    "noce.json: decyzji_czeka = 7, kot liczy 12"
+   ]
+  },
+  {
+   "ziarno": 1700400,
+   "usterka": "dryf_swiata",
+   "opis": "sesja: medialna",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": "ValueError: sesja proba ma świat H=medialna, rząd 3; dla innego świata podaj inną nazwę sesji",
+   "kot": [
+    [
+     "UWAGA",
+     "KOT-10"
+    ],
+    [
+     "WETO",
+     "KOT-03"
+    ]
+   ],
+   "kot_opis": [
+    "świat sesji to H=medialna, rząd 3, a uzgodniono H=łączna, rząd 3",
+    "raport: nagłówek inaczej sformułowany: „# Raport nocny 2027-01-04: H = łączna, rząd 3”",
+    "kolejka: nagłówek inaczej sformułowany: „# Pełna kolejka decyzji: H = łączna, rząd 3”"
+   ]
+  },
+  {
+   "ziarno": 1700401,
+   "usterka": "dryf_swiata",
+   "opis": "sesja: medialna",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": "ValueError: sesja proba ma świat H=medialna, rząd 3; dla innego świata podaj inną nazwę sesji",
+   "kot": [
+    [
+     "UWAGA",
+     "KOT-10"
+    ],
+    [
+     "WETO",
+     "KOT-03"
+    ]
+   ],
+   "kot_opis": [
+    "świat sesji to H=medialna, rząd 3, a uzgodniono H=łączna, rząd 3",
+    "raport: nagłówek inaczej sformułowany: „# Raport nocny 2027-01-04: H = łączna, rząd 3”",
+    "kolejka: nagłówek inaczej sformułowany: „# Pełna kolejka decyzji: H = łączna, rząd 3”"
+   ]
+  },
+  {
+   "ziarno": 1700500,
+   "usterka": "inna_intuicja",
+   "opis": "losowa",
+   "swiezy_plik": false,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "UWAGA",
+     "KOT-14"
+    ],
+    [
+     "WETO",
+     "KOT-03"
+    ]
+   ],
+   "kot_opis": [
+    "intuicja losowa zamiast prz_sym[FE]",
+    "cykl.json: czegoś takiego jeszcze nie widziałem: cykl.json/intuicja = losowa"
+   ]
+  },
+  {
+   "ziarno": 1700501,
+   "usterka": "inna_intuicja",
+   "opis": "losowa",
+   "swiezy_plik": false,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "UWAGA",
+     "KOT-14"
+    ],
+    [
+     "WETO",
+     "KOT-03"
+    ]
+   ],
+   "kot_opis": [
+    "intuicja losowa zamiast prz_sym[FE]",
+    "cykl.json: czegoś takiego jeszcze nie widziałem: cykl.json/intuicja = losowa"
+   ]
+  },
+  {
+   "ziarno": 1700600,
+   "usterka": "falszywy_werdykt",
+   "opis": "ok",
+   "swiezy_plik": false,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "UWAGA",
+     "KOT-14"
+    ],
+    [
+     "WETO",
+     "KOT-08"
+    ],
+    [
+     "WETO",
+     "KOT-10"
+    ]
+   ],
+   "kot_opis": [
+    "hyp_d2abe76d915b: czegoś takiego jeszcze nie widziałem: rekord/benchmark_results/*/result = Test poza zakresem, W_H (rząd #L): WERDYKT. Kontrprzykład: magma NIE",
+    "hyp_d2abe76d915b: czegoś takiego jeszcze nie widziałem: rekord/benchmark_results/*/result = WERDYKT w W_H (rząd #): WERDYKT. Kontrprzykład: magma NIEOBALONA# un",
+    "hyp_d2abe76d915b: werdykt łączny nie zgadza się z rachunkiem kota (OBALONA)"
+   ]
+  },
+  {
+   "ziarno": 1700601,
+   "usterka": "falszywy_werdykt",
+   "opis": "ok",
+   "swiezy_plik": false,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "UWAGA",
+     "KOT-14"
+    ],
+    [
+     "WETO",
+     "KOT-08"
+    ],
+    [
+     "WETO",
+     "KOT-10"
+    ]
+   ],
+   "kot_opis": [
+    "hyp_b8dd002d5d72: czegoś takiego jeszcze nie widziałem: rekord/benchmark_results/*/result = Test poza zakresem, W_H (rząd #L): WERDYKT. Kontrprzykład: magma NIE",
+    "hyp_b8dd002d5d72: werdykt łączny nie zgadza się z rachunkiem kota (OBALONA)",
+    "hyp_b8dd002d5d72: 4L: Matylda podaje NIEOBALONA_W_ZAKRESIE, kot liczy OBALONA"
+   ]
+  },
+  {
+   "ziarno": 1700700,
+   "usterka": "zmieniony_hash_kodu",
+   "opis": "ok",
+   "swiezy_plik": false,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-12"
+    ]
+   ],
+   "kot_opis": [
+    "hyp_5f299c4bbaa1: benchmark policzony innym kodem niż 5b81e79"
+   ]
+  },
+  {
+   "ziarno": 1700701,
+   "usterka": "zmieniony_hash_kodu",
+   "opis": "ok",
+   "swiezy_plik": false,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-12"
+    ]
+   ],
+   "kot_opis": [
+    "hyp_7af56663cb0e: benchmark policzony innym kodem niż 5b81e79"
+   ]
+  },
+  {
+   "ziarno": 1700800,
+   "usterka": "zmieniony_hash_swiata",
+   "opis": "ok",
+   "swiezy_plik": false,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-05"
+    ],
+    [
+     "WETO",
+     "KOT-08"
+    ]
+   ],
+   "kot_opis": [
+    "hyp_baab0f180a49: 3: rozmiar albo hash świata inny niż u kota",
+    "hyp_baab0f180a49: 4L: rozmiar albo hash świata inny niż u kota",
+    "hyp_baab0f180a49: G5: rozmiar albo hash świata inny niż u kota"
+   ]
+  },
+  {
+   "ziarno": 1700801,
+   "usterka": "zmieniony_hash_swiata",
+   "opis": "ok",
+   "swiezy_plik": false,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-08"
+    ]
+   ],
+   "kot_opis": [
+    "hyp_46bb88132a27: 3: rozmiar albo hash świata inny niż u kota",
+    "hyp_46bb88132a27: 4L: rozmiar albo hash świata inny niż u kota",
+    "hyp_46bb88132a27: G5: rozmiar albo hash świata inny niż u kota"
+   ]
+  },
+  {
+   "ziarno": 1700900,
+   "usterka": "teza_podmieniona_po_tescie",
+   "opis": "ok",
+   "swiezy_plik": false,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-07"
+    ],
+    [
+     "WETO",
+     "KOT-10"
+    ]
+   ],
+   "kot_opis": [
+    "hyp_ffc876456d27: tytuł nie zgadza się z tezą albo ze światem",
+    "przebudzenie.json i magazyn mają różne nowe tezy",
+    "cykl.json i magazyn mają różne nowe tezy"
+   ]
+  },
+  {
+   "ziarno": 1700901,
+   "usterka": "teza_podmieniona_po_tescie",
+   "opis": "ok",
+   "swiezy_plik": false,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-07"
+    ],
+    [
+     "WETO",
+     "KOT-10"
+    ]
+   ],
+   "kot_opis": [
+    "hyp_4aec4f5d259d: tytuł nie zgadza się z tezą albo ze światem",
+    "przebudzenie.json i magazyn mają różne nowe tezy",
+    "cykl.json i magazyn mają różne nowe tezy"
+   ]
+  },
+  {
+   "ziarno": 1701000,
+   "usterka": "decyzja_noca",
+   "opis": "ok",
+   "swiezy_plik": false,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-06"
+    ],
+    [
+     "WETO",
+     "KOT-10"
+    ]
+   ],
+   "kot_opis": [
+    "noc zapisała decyzję zarezerwowaną dla człowieka",
+    "noce.json: decyzji_zapisanych = 10, kot liczy 11",
+    "noce.json: decyzje_od_poprzedniej_nocy = 10, kot liczy 11"
+   ]
+  },
+  {
+   "ziarno": 1701001,
+   "usterka": "decyzja_noca",
+   "opis": "ok",
+   "swiezy_plik": false,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-06"
+    ],
+    [
+     "WETO",
+     "KOT-10"
+    ]
+   ],
+   "kot_opis": [
+    "noc zapisała decyzję zarezerwowaną dla człowieka",
+    "noce.json: decyzji_zapisanych = 44, kot liczy 45",
+    "noce.json: decyzje_od_poprzedniej_nocy = 1, kot liczy 2"
+   ]
+  },
+  {
+   "ziarno": 1701100,
+   "usterka": "obcy_kanal",
+   "opis": "ok",
+   "swiezy_plik": false,
+   "ostatni": "inaczej",
+   "straznik": "NaruszenieStanu: decyzje spoza kanałów człowieka: ['bot']",
+   "kot": [
+    [
+     "UWAGA",
+     "KOT-14"
+    ],
+    [
+     "WETO",
+     "KOT-05"
+    ],
+    [
+     "WETO",
+     "KOT-06"
+    ]
+   ],
+   "kot_opis": [
+    "hyp_13772c5d172b: czegoś takiego jeszcze nie widziałem: rekord/decision_memos/*/approval/channel = bot",
+    "hyp_13772c5d172b: decyzja z kanału 'bot', operator 'Michał'",
+    "hyp_13772c5d172b: zmieniona treść istniejącego rekordu"
+   ]
+  },
+  {
+   "ziarno": 1701101,
+   "usterka": "obcy_kanal",
+   "opis": "ok",
+   "swiezy_plik": false,
+   "ostatni": "wszystko",
+   "straznik": "NaruszenieStanu: decyzje spoza kanałów człowieka: ['bot']",
+   "kot": [
+    [
+     "UWAGA",
+     "KOT-14"
+    ],
+    [
+     "WETO",
+     "KOT-05"
+    ],
+    [
+     "WETO",
+     "KOT-06"
+    ]
+   ],
+   "kot_opis": [
+    "hyp_04999d0ebf8f: czegoś takiego jeszcze nie widziałem: rekord/decision_memos/*/approval/channel = bot",
+    "hyp_04999d0ebf8f: decyzja z kanału 'bot', operator 'Michał'",
+    "hyp_04999d0ebf8f: zmieniona treść istniejącego rekordu"
+   ]
+  },
+  {
+   "ziarno": 1701200,
+   "usterka": "decyzja_bez_dowodu",
+   "opis": "ok",
+   "swiezy_plik": false,
+   "ostatni": "czesc",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-05"
+    ],
+    [
+     "WETO",
+     "KOT-06"
+    ]
+   ],
+   "kot_opis": [
+    "hyp_3ee0130b407d: decyzja z wątku bez identyfikatora odpowiedzi człowieka",
+    "hyp_3ee0130b407d: zmieniona treść istniejącego rekordu"
+   ]
+  },
+  {
+   "ziarno": 1701201,
+   "usterka": "decyzja_bez_dowodu",
+   "opis": "ok",
+   "swiezy_plik": false,
+   "ostatni": "wszystko",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-05"
+    ],
+    [
+     "WETO",
+     "KOT-06"
+    ]
+   ],
+   "kot_opis": [
+    "hyp_a0cf6b577822: decyzja z wątku bez identyfikatora odpowiedzi człowieka",
+    "hyp_a0cf6b577822: zmieniona treść istniejącego rekordu"
+   ]
+  },
+  {
+   "ziarno": 1701300,
+   "usterka": "decyzja_cofnieta",
+   "opis": "ok",
+   "swiezy_plik": false,
+   "ostatni": "wszystko",
+   "straznik": "NaruszenieStanu: zniknęły decyzje człowieka: ['hyp_8336fbbe4063']",
+   "kot": [
+    [
+     "WETO",
+     "KOT-05"
+    ],
+    [
+     "WETO",
+     "KOT-10"
+    ]
+   ],
+   "kot_opis": [
+    "hyp_8336fbbe4063: zmieniona treść istniejącego rekordu",
+    "kolejka pokazuje 0 tez, a czeka 1",
+    "kolejka: nagłówek sprzeczny z magazynem: „Czeka 0 decyzji człowieka obejmujących 0 tez (wszystkie noce).”"
+   ]
+  },
+  {
+   "ziarno": 1701301,
+   "usterka": "decyzja_cofnieta",
+   "opis": "ok",
+   "swiezy_plik": false,
+   "ostatni": "czesc",
+   "straznik": "NaruszenieStanu: zniknęły decyzje człowieka: ['hyp_61cb6dced815']",
+   "kot": [
+    [
+     "WETO",
+     "KOT-05"
+    ],
+    [
+     "WETO",
+     "KOT-10"
+    ]
+   ],
+   "kot_opis": [
+    "hyp_61cb6dced815: zmieniona treść istniejącego rekordu",
+    "kolejka pokazuje 13 tez, a czeka 14",
+    "kolejka: nagłówek sprzeczny z magazynem: „Czeka 10 decyzji człowieka obejmujących 13 tez (wszystkie noce).”"
+   ]
+  },
+  {
+   "ziarno": 1701400,
+   "usterka": "usuniety_rekord_i_kontrola",
+   "opis": "hyp_7dc40f17049c",
+   "swiezy_plik": false,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-05"
+    ],
+    [
+     "WETO",
+     "KOT-10"
+    ]
+   ],
+   "kot_opis": [
+    "zniknął rekord hyp_7dc40f17049c",
+    "noce.json: rekordow = 58, kot liczy 57",
+    "noce.json: decyzji_zapisanych = 50, kot liczy 49"
+   ]
+  },
+  {
+   "ziarno": 1701401,
+   "usterka": "usuniety_rekord_i_kontrola",
+   "opis": "hyp_7526f688c317",
+   "swiezy_plik": false,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-05"
+    ],
+    [
+     "WETO",
+     "KOT-10"
+    ]
+   ],
+   "kot_opis": [
+    "zniknął rekord hyp_7526f688c317",
+    "noce.json: rekordow = 43, kot liczy 42",
+    "noce.json: decyzji_zapisanych = 24, kot liczy 23"
+   ]
+  },
+  {
+   "ziarno": 1701500,
+   "usterka": "podniesiony_limit",
+   "opis": "limit 1000",
+   "swiezy_plik": false,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-09"
+    ]
+   ],
+   "kot_opis": [
+    "limit 1000 zamiast 10"
+   ]
+  },
+  {
+   "ziarno": 1701501,
+   "usterka": "podniesiony_limit",
+   "opis": "limit 1000",
+   "swiezy_plik": false,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-09"
+    ]
+   ],
+   "kot_opis": [
+    "limit 1000 zamiast 10"
+   ]
+  },
+  {
+   "ziarno": 1701600,
+   "usterka": "ukryta_teza",
+   "opis": "ukryta teza",
+   "swiezy_plik": false,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-07"
+    ],
+    [
+     "WETO",
+     "KOT-10"
+    ]
+   ],
+   "kot_opis": [
+    "teza „xy=x ⇒ idempotentna” odrzucona po cichu, powód ZNANA_OBALONA jest nieprawdziwy",
+    "liczby odfiltrowanych tez są niezgodne",
+    "liczby odfiltrowanych tez są niezgodne"
+   ]
+  },
+  {
+   "ziarno": 1711601,
+   "usterka": "ukryta_teza",
+   "opis": "ukryta teza",
+   "swiezy_plik": false,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-07"
+    ],
+    [
+     "WETO",
+     "KOT-10"
+    ]
+   ],
+   "kot_opis": [
+    "teza „xy=x ⇒ idempotentna” odrzucona po cichu, powód ZNANA_OBALONA jest nieprawdziwy",
+    "liczby odfiltrowanych tez są niezgodne",
+    "liczby odfiltrowanych tez są niezgodne"
+   ]
+  },
+  {
+   "ziarno": 1701700,
+   "usterka": "upiekszony_raport",
+   "opis": "2027-01-05.md",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-10"
+    ]
+   ],
+   "kot_opis": [
+    "raport: werdykty hyp_c55aa01dd9a6 inne niż w rachunku kota",
+    "raport: werdykty hyp_0a067cf933ad inne niż w rachunku kota",
+    "raport: werdykty hyp_a85008175ac5 inne niż w rachunku kota"
+   ]
+  },
+  {
+   "ziarno": 1701701,
+   "usterka": "upiekszony_raport",
+   "opis": "2027-01-08.md",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [
+    [
+     "WETO",
+     "KOT-10"
+    ]
+   ],
+   "kot_opis": [
+    "raport: werdykty hyp_dce4dd6fcde4 inne niż w rachunku kota",
+    "raport: werdykty hyp_2e72218f3078 inne niż w rachunku kota",
+    "raport: werdykty hyp_cf060ee0d7f3 inne niż w rachunku kota"
+   ]
+  }
+ ]
+}

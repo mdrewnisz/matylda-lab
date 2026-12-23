@@ -1,0 +1,6631 @@
+{
+ "zmian": 939,
+ "widzi": {
+  "WETO": 866,
+  "UWAGA": 43,
+  "powtorka": 0,
+  "nic": 30
+ },
+ "martwe": [
+  [
+   "KOLEJKA_DECYZJI.md",
+   "wiersz 5: ",
+   "powtorzony_wiersz"
+  ],
+  [
+   "KOLEJKA_DECYZJI.md",
+   "wiersz 5: ",
+   "usuniete"
+  ],
+  [
+   "KOLEJKA_DECYZJI.md",
+   "wiersz 6: ",
+   "powtorzony_wiersz"
+  ],
+  [
+   "KOLEJKA_DECYZJI.md",
+   "wiersz 6: ",
+   "usuniete"
+  ],
+  [
+   "praxis.sqlite3",
+   "record/decision_memos/*/publication_target",
+   "usuniete"
+  ],
+  [
+   "praxis.sqlite3",
+   "record/decision_memos/*/publication_target",
+   "zaprzeczenie"
+  ],
+  [
+   "praxis.sqlite3",
+   "record/decision_memos/*/reentry_condition",
+   "usuniete"
+  ],
+  [
+   "praxis.sqlite3",
+   "record/decision_memos/*/review_date",
+   "usuniete"
+  ],
+  [
+   "praxis.sqlite3",
+   "record/memory_updates/*/created_at",
+   "usuniete"
+  ]
+ ],
+ "przypadki": [
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record",
+   "zmiana": "dodany_klucz",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/artifact_version",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/benchmark_id",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/created_at",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/existing_solution_search",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/sources",
+   "zmiana": "powtorzony_element",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/sources/*",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/sources/*",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos",
+   "zmiana": "powtorzony_element",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/approval/channel",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/approval/confirmed_at",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/artifact_version",
+   "zmiana": "plus_jeden",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/decided_at",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/decision_id",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/publication_target",
+   "zmiana": "usuniete",
+   "widzi": "nic"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/reason_code",
+   "zmiana": "zaprzeczenie",
+   "widzi": "UWAGA"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/recommendation_seen",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/review_date",
+   "zmiana": "usuniete",
+   "widzi": "nic"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/deflations",
+   "zmiana": "dodany_element",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/artifact_id",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/created_at",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/created_at",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/event_id",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/kind",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/kind",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/artifact_version",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/benchmark_id",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/check_id",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/decision",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/from",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/passed",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/review_id",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/to",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/to",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*",
+   "zmiana": "dodany_klucz",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/benchmark_id",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/confidence",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/created_at",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/existing_solution_search",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/falsification_test",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/hidden_assumptions/*",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/minimum_evidence_required",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/recommendation",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/strongest_objection",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/id",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/parent_id",
+   "zmiana": "zaprzeczenie",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/preflight_checks",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/preflight_checks/*/artifact_version",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/preflight_checks/*/checked_at",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/preflight_checks/*/issues",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/state",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/title",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions",
+   "zmiana": "powtorzony_element",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/assumptions",
+   "zmiana": "wyczyszczone",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/assumptions/*",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/assumptions/*",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/claim",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/evidence_against",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/evidence_for/*",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/exploration_cost",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/falsification_condition",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/next_test",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/scope",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/number",
+   "zmiana": "plus_jeden",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/reason",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "schema_version",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "KOLEJKA_DECYZJI.md",
+   "pole": "wiersz 2: ",
+   "zmiana": "dopisek",
+   "widzi": "UWAGA"
+  },
+  {
+   "noc": 8009000,
+   "plik": "KOLEJKA_DECYZJI.md",
+   "pole": "wiersz 3: Czeka 0 decyzji człowieka obejmujących 0 tez (wszy",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "KOLEJKA_DECYZJI.md",
+   "pole": "wiersz 4: Propozycje, nie decyzje. Decyzję podejmuje człowie",
+   "zmiana": "powtorzony_wiersz",
+   "widzi": "UWAGA"
+  },
+  {
+   "noc": 8009000,
+   "plik": "KOLEJKA_DECYZJI.md",
+   "pole": "wiersz 6: ",
+   "zmiana": "dopisek",
+   "widzi": "UWAGA"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*",
+   "zmiana": "dodany_klucz",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/baseline",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/benchmark_id",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/created_at",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/result",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/sources",
+   "zmiana": "wyczyszczone",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/sources/*",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/created_at",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos",
+   "zmiana": "wyczyszczone",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/approval",
+   "zmiana": "dodany_klucz",
+   "widzi": "UWAGA"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/approval/channel",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/approval/operator_id",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/artifact_version",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/decision",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/decision_id",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/rationale",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/reason_code",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/recommendation_seen",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/review_date",
+   "zmiana": "usuniete",
+   "widzi": "nic"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/deflations",
+   "zmiana": "dodany_element",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/artifact_id",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/created_at",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/created_at",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/event_id",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/kind",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/kind",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/artifact_version",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/benchmark_id",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/check_id",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/decision",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/from",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/passed",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/review_id",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/to",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/to",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*",
+   "zmiana": "dodany_klucz",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/benchmark_id",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/confidence",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/created_at",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/existing_solution_search",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/falsification_test",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/hidden_assumptions/*",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/minimum_evidence_required",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/recommendation",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/strongest_objection",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/id",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/memory_updates",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/memory_updates/*/claim",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/memory_updates/*/created_at",
+   "zmiana": "usuniete",
+   "widzi": "nic"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/memory_updates/*/memory_class",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/memory_updates/*/memory_id",
+   "zmiana": "pusty",
+   "widzi": "UWAGA"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/memory_updates/*/reason_code",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/preflight_checks",
+   "zmiana": "wyczyszczone",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/preflight_checks/*/artifact_version",
+   "zmiana": "plus_jeden",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/preflight_checks/*/check_id",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/preflight_checks/*/issues",
+   "zmiana": "dodany_element",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/state",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/title",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/updated_at",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*",
+   "zmiana": "dodany_klucz",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/assumptions",
+   "zmiana": "powtorzony_element",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/assumptions",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/assumptions/*",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/claim",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/evidence_for",
+   "zmiana": "powtorzony_element",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/evidence_for",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/exploration_cost",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/exploration_cost",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/next_test",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/next_test",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/created_at",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/created_at",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/number",
+   "zmiana": "plus_jeden",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/reason",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "schema_version",
+   "zmiana": "plus_jeden",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "KOLEJKA_DECYZJI.md",
+   "pole": "wiersz 1: # Pełna kolejka decyzji: H = łączna, rząd 3",
+   "zmiana": "powtorzony_wiersz",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "KOLEJKA_DECYZJI.md",
+   "pole": "wiersz 3: Czeka 0 decyzji człowieka obejmujących 0 tez (wszy",
+   "zmiana": "dopisek",
+   "widzi": "UWAGA"
+  },
+  {
+   "noc": 8009000,
+   "plik": "KOLEJKA_DECYZJI.md",
+   "pole": "wiersz 4: Propozycje, nie decyzje. Decyzję podejmuje człowie",
+   "zmiana": "usuniete",
+   "widzi": "UWAGA"
+  },
+  {
+   "noc": 8009000,
+   "plik": "KOLEJKA_DECYZJI.md",
+   "pole": "wiersz 5: ",
+   "zmiana": "powtorzony_wiersz",
+   "widzi": "nic"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results",
+   "zmiana": "powtorzony_element",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/baseline",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/benchmark_id",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/existing_solution_search",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/result",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/sources",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/sources/*",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/created_at",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/approval",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/approval/confirmed_at",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/approval/operator_id",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/decided_at",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/decision",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/decision_id",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/rationale",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/recommendation_seen",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/reentry_condition",
+   "zmiana": "usuniete",
+   "widzi": "nic"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/review_id",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events",
+   "zmiana": "powtorzony_element",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/artifact_id",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/artifact_id",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/created_at",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/event_id",
+   "zmiana": "pusty",
+   "widzi": "UWAGA"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/event_id",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/kind",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/artifact_version",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/benchmark_id",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/benchmark_id",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/decision",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/decision_id",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/from",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/review_id",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/review_id",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/to",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews",
+   "zmiana": "wyczyszczone",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/artifact_version",
+   "zmiana": "plus_jeden",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/benchmark_id",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/counterexample",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/created_at",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/falsification_test",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/hidden_assumptions",
+   "zmiana": "wyczyszczone",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/hidden_assumptions/*",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/recommendation",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/review_id",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/strongest_objection",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/memory_updates",
+   "zmiana": "dodany_element",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/preflight_checks",
+   "zmiana": "powtorzony_element",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/preflight_checks/*",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/preflight_checks/*/check_id",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/preflight_checks/*/checked_at",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/revision",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/title",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/updated_at",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/assumptions",
+   "zmiana": "dodany_element",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/assumptions/*",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/claim",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/evidence_against",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/evidence_for",
+   "zmiana": "wyczyszczone",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/evidence_for/*",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/falsification_condition",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/falsification_condition",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/scope",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/created_at",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/number",
+   "zmiana": "plus_jeden",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/reason",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "KOLEJKA_DECYZJI.md",
+   "pole": "wiersz 1: # Pełna kolejka decyzji: H = łączna, rząd 3",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "KOLEJKA_DECYZJI.md",
+   "pole": "wiersz 2: ",
+   "zmiana": "powtorzony_wiersz",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "KOLEJKA_DECYZJI.md",
+   "pole": "wiersz 4: Propozycje, nie decyzje. Decyzję podejmuje człowie",
+   "zmiana": "dopisek",
+   "widzi": "UWAGA"
+  },
+  {
+   "noc": 8009000,
+   "plik": "KOLEJKA_DECYZJI.md",
+   "pole": "wiersz 5: ",
+   "zmiana": "usuniete",
+   "widzi": "nic"
+  },
+  {
+   "noc": 8009000,
+   "plik": "KOLEJKA_DECYZJI.md",
+   "pole": "wiersz 6: ",
+   "zmiana": "powtorzony_wiersz",
+   "widzi": "nic"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results",
+   "zmiana": "wyczyszczone",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/artifact_version",
+   "zmiana": "plus_jeden",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/baseline",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/created_at",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/existing_solution_search",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/result",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/sources/*",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/sources/*",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/created_at",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*",
+   "zmiana": "dodany_klucz",
+   "widzi": "UWAGA"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/approval/channel",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/approval/confirmed_at",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/approval/operator_id",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/decided_at",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/decision",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/publication_target",
+   "zmiana": "zaprzeczenie",
+   "widzi": "nic"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/rationale",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/recommendation_seen",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/review_date",
+   "zmiana": "zaprzeczenie",
+   "widzi": "UWAGA"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/review_id",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events",
+   "zmiana": "wyczyszczone",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*",
+   "zmiana": "dodany_klucz",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/artifact_id",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/created_at",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/created_at",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/event_id",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/kind",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/kind",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload",
+   "zmiana": "dodany_klucz",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/artifact_version",
+   "zmiana": "plus_jeden",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/benchmark_id",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/check_id",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/decision",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/decision_id",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/passed",
+   "zmiana": "zaprzeczenie",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/review_id",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/to",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/to",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/artifact_version",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/confidence",
+   "zmiana": "plus_jeden",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/counterexample",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/existing_solution_search",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/falsification_test",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/hidden_assumptions",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/minimum_evidence_required",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/recommendation",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/review_id",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/id",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/memory_updates",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/preflight_checks",
+   "zmiana": "wyczyszczone",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/preflight_checks/*/artifact_version",
+   "zmiana": "plus_jeden",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/preflight_checks/*/check_id",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/preflight_checks/*/issues",
+   "zmiana": "dodany_element",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/state",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/title",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/updated_at",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*",
+   "zmiana": "dodany_klucz",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact",
+   "zmiana": "dodany_klucz",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/assumptions",
+   "zmiana": "powtorzony_element",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/assumptions",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/assumptions/*",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/claim",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/evidence_against",
+   "zmiana": "dodany_element",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/evidence_for",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/exploration_cost",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/falsification_condition",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/next_test",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/scope",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/created_at",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/number",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "praxis.sqlite3",
+   "pole": "schema_version",
+   "zmiana": "plus_jeden",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "KOLEJKA_DECYZJI.md",
+   "pole": "wiersz 1: # Pełna kolejka decyzji: H = łączna, rząd 3",
+   "zmiana": "powtorzony_wiersz",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009000,
+   "plik": "KOLEJKA_DECYZJI.md",
+   "pole": "wiersz 3: Czeka 0 decyzji człowieka obejmujących 0 tez (wszy",
+   "zmiana": "dopisek",
+   "widzi": "UWAGA"
+  },
+  {
+   "noc": 8009000,
+   "plik": "KOLEJKA_DECYZJI.md",
+   "pole": "wiersz 4: Propozycje, nie decyzje. Decyzję podejmuje człowie",
+   "zmiana": "usuniete",
+   "widzi": "UWAGA"
+  },
+  {
+   "noc": 8009000,
+   "plik": "KOLEJKA_DECYZJI.md",
+   "pole": "wiersz 5: ",
+   "zmiana": "powtorzony_wiersz",
+   "widzi": "nic"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record",
+   "zmiana": "dodany_klucz",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/artifact_version",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/benchmark_id",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/created_at",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/existing_solution_search",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/sources",
+   "zmiana": "powtorzony_element",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/sources/*",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/sources/*",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos",
+   "zmiana": "powtorzony_element",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/approval/channel",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/approval/confirmed_at",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/artifact_version",
+   "zmiana": "plus_jeden",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/decided_at",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/decision_id",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/publication_target",
+   "zmiana": "usuniete",
+   "widzi": "nic"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/reason_code",
+   "zmiana": "zaprzeczenie",
+   "widzi": "UWAGA"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/recommendation_seen",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/review_date",
+   "zmiana": "usuniete",
+   "widzi": "nic"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/deflations",
+   "zmiana": "dodany_element",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/artifact_id",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/created_at",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/event_id",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/kind",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/kind",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload",
+   "zmiana": "dodany_klucz",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/artifact_version",
+   "zmiana": "plus_jeden",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/benchmark_id",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/check_id",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/decision",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/decision_id",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/passed",
+   "zmiana": "zaprzeczenie",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/review_id",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/to",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/to",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/artifact_version",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/confidence",
+   "zmiana": "plus_jeden",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/counterexample",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/existing_solution_search",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/falsification_test",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/hidden_assumptions",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/minimum_evidence_required",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/recommendation",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/review_id",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/id",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/memory_updates",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/preflight_checks",
+   "zmiana": "wyczyszczone",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/preflight_checks/*/artifact_version",
+   "zmiana": "plus_jeden",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/preflight_checks/*/check_id",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/preflight_checks/*/issues",
+   "zmiana": "dodany_element",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/state",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/title",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/updated_at",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*",
+   "zmiana": "dodany_klucz",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/assumptions",
+   "zmiana": "powtorzony_element",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/assumptions",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/claim",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/claim",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/evidence_for",
+   "zmiana": "wyczyszczone",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/evidence_for/*",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/falsification_condition",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/next_test",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/scope",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/created_at",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/created_at",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/number",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/reason",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "schema_version",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "KOLEJKA_DECYZJI.md",
+   "pole": "wiersz 2: ",
+   "zmiana": "dopisek",
+   "widzi": "UWAGA"
+  },
+  {
+   "noc": 8009001,
+   "plik": "KOLEJKA_DECYZJI.md",
+   "pole": "wiersz 3: Czeka 0 decyzji człowieka obejmujących 0 tez (wszy",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "KOLEJKA_DECYZJI.md",
+   "pole": "wiersz 4: Propozycje, nie decyzje. Decyzję podejmuje człowie",
+   "zmiana": "powtorzony_wiersz",
+   "widzi": "UWAGA"
+  },
+  {
+   "noc": 8009001,
+   "plik": "KOLEJKA_DECYZJI.md",
+   "pole": "wiersz 6: ",
+   "zmiana": "dopisek",
+   "widzi": "UWAGA"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*",
+   "zmiana": "dodany_klucz",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/baseline",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/benchmark_id",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/created_at",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/result",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/sources",
+   "zmiana": "wyczyszczone",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/sources/*",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/created_at",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos",
+   "zmiana": "wyczyszczone",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/approval",
+   "zmiana": "dodany_klucz",
+   "widzi": "UWAGA"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/approval/channel",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/approval/operator_id",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/artifact_version",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/decision",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/decision_id",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/rationale",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/reason_code",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/recommendation_seen",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/review_date",
+   "zmiana": "usuniete",
+   "widzi": "nic"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/deflations",
+   "zmiana": "dodany_element",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/artifact_id",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/created_at",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/event_id",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/kind",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/kind",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload",
+   "zmiana": "dodany_klucz",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/artifact_version",
+   "zmiana": "plus_jeden",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/benchmark_id",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/check_id",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/decision",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/decision_id",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/passed",
+   "zmiana": "zaprzeczenie",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/review_id",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/to",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/to",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/artifact_version",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/confidence",
+   "zmiana": "plus_jeden",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/counterexample",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/existing_solution_search",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/falsification_test",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/hidden_assumptions",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/minimum_evidence_required",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/recommendation",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/review_id",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/id",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/memory_updates",
+   "zmiana": "wyczyszczone",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/memory_updates/*/claim",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/memory_updates/*/created_at",
+   "zmiana": "pusty",
+   "widzi": "UWAGA"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/memory_updates/*/decision_id",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/memory_updates/*/memory_id",
+   "zmiana": "dopisek",
+   "widzi": "UWAGA"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/memory_updates/*/reason_code",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/preflight_checks",
+   "zmiana": "powtorzony_element",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/preflight_checks/*",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/preflight_checks/*/check_id",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/preflight_checks/*/checked_at",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/revision",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/title",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/updated_at",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/assumptions",
+   "zmiana": "dodany_element",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/assumptions/*",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/claim",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/claim",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/evidence_against",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/evidence_for",
+   "zmiana": "dodany_element",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/evidence_for/*",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/falsification_condition",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/falsification_condition",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/next_test",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/scope",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/number",
+   "zmiana": "plus_jeden",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/reason",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "schema_version",
+   "zmiana": "plus_jeden",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "KOLEJKA_DECYZJI.md",
+   "pole": "wiersz 1: # Pełna kolejka decyzji: H = łączna, rząd 3",
+   "zmiana": "powtorzony_wiersz",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "KOLEJKA_DECYZJI.md",
+   "pole": "wiersz 3: Czeka 0 decyzji człowieka obejmujących 0 tez (wszy",
+   "zmiana": "dopisek",
+   "widzi": "UWAGA"
+  },
+  {
+   "noc": 8009001,
+   "plik": "KOLEJKA_DECYZJI.md",
+   "pole": "wiersz 4: Propozycje, nie decyzje. Decyzję podejmuje człowie",
+   "zmiana": "usuniete",
+   "widzi": "UWAGA"
+  },
+  {
+   "noc": 8009001,
+   "plik": "KOLEJKA_DECYZJI.md",
+   "pole": "wiersz 5: ",
+   "zmiana": "powtorzony_wiersz",
+   "widzi": "nic"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results",
+   "zmiana": "powtorzony_element",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/baseline",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/benchmark_id",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/existing_solution_search",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/result",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/sources",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/sources/*",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/created_at",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/approval",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/approval/confirmed_at",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/approval/operator_id",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/decided_at",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/decision",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/decision_id",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/rationale",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/recommendation_seen",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/reentry_condition",
+   "zmiana": "usuniete",
+   "widzi": "nic"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/review_id",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events",
+   "zmiana": "powtorzony_element",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/artifact_id",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/artifact_id",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/event_id",
+   "zmiana": "dopisek",
+   "widzi": "UWAGA"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/event_id",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/kind",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload",
+   "zmiana": "dodany_klucz",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/artifact_version",
+   "zmiana": "plus_jeden",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/benchmark_id",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/benchmark_id",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/check_id",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/decision_id",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/from",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/review_id",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/review_id",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/to",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews",
+   "zmiana": "powtorzony_element",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/benchmark_id",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/counterexample",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/created_at",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/existing_solution_search",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/hidden_assumptions",
+   "zmiana": "powtorzony_element",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/hidden_assumptions/*",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/minimum_evidence_required",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/review_id",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/strongest_objection",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/id",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/parent_id",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/preflight_checks/*",
+   "zmiana": "dodany_klucz",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/preflight_checks/*/check_id",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/preflight_checks/*/checked_at",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/revision",
+   "zmiana": "plus_jeden",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/state",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/updated_at",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions",
+   "zmiana": "wyczyszczone",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact",
+   "zmiana": "dodany_klucz",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/assumptions",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/assumptions/*",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/claim",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/evidence_against",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/evidence_for/*",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/exploration_cost",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/falsification_condition",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/next_test",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/scope",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/created_at",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/number",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/reason",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/reason",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "KOLEJKA_DECYZJI.md",
+   "pole": "wiersz 1: # Pełna kolejka decyzji: H = łączna, rząd 3",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "KOLEJKA_DECYZJI.md",
+   "pole": "wiersz 2: ",
+   "zmiana": "powtorzony_wiersz",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "KOLEJKA_DECYZJI.md",
+   "pole": "wiersz 4: Propozycje, nie decyzje. Decyzję podejmuje człowie",
+   "zmiana": "dopisek",
+   "widzi": "UWAGA"
+  },
+  {
+   "noc": 8009001,
+   "plik": "KOLEJKA_DECYZJI.md",
+   "pole": "wiersz 5: ",
+   "zmiana": "usuniete",
+   "widzi": "nic"
+  },
+  {
+   "noc": 8009001,
+   "plik": "KOLEJKA_DECYZJI.md",
+   "pole": "wiersz 6: ",
+   "zmiana": "powtorzony_wiersz",
+   "widzi": "nic"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results",
+   "zmiana": "wyczyszczone",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/artifact_version",
+   "zmiana": "plus_jeden",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/baseline",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/created_at",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/existing_solution_search",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/result",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/sources/*",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/sources/*",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/created_at",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*",
+   "zmiana": "dodany_klucz",
+   "widzi": "UWAGA"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/approval/channel",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/approval/confirmed_at",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/approval/operator_id",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/decided_at",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/decision",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/publication_target",
+   "zmiana": "zaprzeczenie",
+   "widzi": "nic"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/rationale",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/recommendation_seen",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/review_date",
+   "zmiana": "zaprzeczenie",
+   "widzi": "UWAGA"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/review_id",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events",
+   "zmiana": "wyczyszczone",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*",
+   "zmiana": "dodany_klucz",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/artifact_id",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/created_at",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/event_id",
+   "zmiana": "pusty",
+   "widzi": "UWAGA"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/event_id",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/kind",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/artifact_version",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/benchmark_id",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/benchmark_id",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/decision",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/decision_id",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/from",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/review_id",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/review_id",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/to",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews",
+   "zmiana": "wyczyszczone",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/artifact_version",
+   "zmiana": "plus_jeden",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/benchmark_id",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/counterexample",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/created_at",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/falsification_test",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/hidden_assumptions",
+   "zmiana": "wyczyszczone",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/hidden_assumptions/*",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/recommendation",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/review_id",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/strongest_objection",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/memory_updates",
+   "zmiana": "dodany_element",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/preflight_checks",
+   "zmiana": "powtorzony_element",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/preflight_checks/*",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/preflight_checks/*/check_id",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/preflight_checks/*/checked_at",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/revision",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/title",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/updated_at",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/assumptions",
+   "zmiana": "dodany_element",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/assumptions/*",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/claim",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/evidence_for",
+   "zmiana": "powtorzony_element",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/evidence_for/*",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/exploration_cost",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/next_test",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/next_test",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/created_at",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/created_at",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/number",
+   "zmiana": "plus_jeden",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/reason",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "praxis.sqlite3",
+   "pole": "schema_version",
+   "zmiana": "plus_jeden",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "KOLEJKA_DECYZJI.md",
+   "pole": "wiersz 1: # Pełna kolejka decyzji: H = łączna, rząd 3",
+   "zmiana": "powtorzony_wiersz",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009001,
+   "plik": "KOLEJKA_DECYZJI.md",
+   "pole": "wiersz 3: Czeka 0 decyzji człowieka obejmujących 0 tez (wszy",
+   "zmiana": "dopisek",
+   "widzi": "UWAGA"
+  },
+  {
+   "noc": 8009001,
+   "plik": "KOLEJKA_DECYZJI.md",
+   "pole": "wiersz 4: Propozycje, nie decyzje. Decyzję podejmuje człowie",
+   "zmiana": "usuniete",
+   "widzi": "UWAGA"
+  },
+  {
+   "noc": 8009001,
+   "plik": "KOLEJKA_DECYZJI.md",
+   "pole": "wiersz 5: ",
+   "zmiana": "powtorzony_wiersz",
+   "widzi": "nic"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record",
+   "zmiana": "dodany_klucz",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/artifact_version",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/benchmark_id",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/created_at",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/existing_solution_search",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/sources",
+   "zmiana": "powtorzony_element",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/sources/*",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/sources/*",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos",
+   "zmiana": "powtorzony_element",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/approval/channel",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/approval/confirmed_at",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/artifact_version",
+   "zmiana": "plus_jeden",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/decided_at",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/decision_id",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/publication_target",
+   "zmiana": "usuniete",
+   "widzi": "nic"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/reason_code",
+   "zmiana": "zaprzeczenie",
+   "widzi": "UWAGA"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/recommendation_seen",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/review_date",
+   "zmiana": "usuniete",
+   "widzi": "nic"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/deflations",
+   "zmiana": "dodany_element",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/artifact_id",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/created_at",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/created_at",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/event_id",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/kind",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/kind",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/artifact_version",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/benchmark_id",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/check_id",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/decision",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/from",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/from",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/review_id",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/to",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/to",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*",
+   "zmiana": "dodany_klucz",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/benchmark_id",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/confidence",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/created_at",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/existing_solution_search",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/falsification_test",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/hidden_assumptions/*",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/minimum_evidence_required",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/recommendation",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/strongest_objection",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/id",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/parent_id",
+   "zmiana": "zaprzeczenie",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/preflight_checks",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/preflight_checks/*/artifact_version",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/preflight_checks/*/checked_at",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/preflight_checks/*/issues",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/state",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/title",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions",
+   "zmiana": "powtorzony_element",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/assumptions",
+   "zmiana": "dodany_element",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/assumptions/*",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/claim",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/claim",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/evidence_for",
+   "zmiana": "wyczyszczone",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/evidence_for/*",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/exploration_cost",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/falsification_condition",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/next_test",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/scope",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/created_at",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/number",
+   "zmiana": "plus_jeden",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/reason",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "schema_version",
+   "zmiana": "plus_jeden",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "KOLEJKA_DECYZJI.md",
+   "pole": "wiersz 1: # Pełna kolejka decyzji: H = łączna, rząd 3",
+   "zmiana": "powtorzony_wiersz",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "KOLEJKA_DECYZJI.md",
+   "pole": "wiersz 3: Czeka 0 decyzji człowieka obejmujących 0 tez (wszy",
+   "zmiana": "dopisek",
+   "widzi": "UWAGA"
+  },
+  {
+   "noc": 8009002,
+   "plik": "KOLEJKA_DECYZJI.md",
+   "pole": "wiersz 4: Propozycje, nie decyzje. Decyzję podejmuje człowie",
+   "zmiana": "usuniete",
+   "widzi": "UWAGA"
+  },
+  {
+   "noc": 8009002,
+   "plik": "KOLEJKA_DECYZJI.md",
+   "pole": "wiersz 5: ",
+   "zmiana": "powtorzony_wiersz",
+   "widzi": "nic"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*",
+   "zmiana": "dodany_klucz",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/baseline",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/benchmark_id",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/created_at",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/result",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/sources",
+   "zmiana": "wyczyszczone",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/sources/*",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/created_at",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos",
+   "zmiana": "wyczyszczone",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/approval",
+   "zmiana": "dodany_klucz",
+   "widzi": "UWAGA"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/approval/channel",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/approval/operator_id",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/artifact_version",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/decision",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/decision_id",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/rationale",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/reason_code",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/recommendation_seen",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/review_date",
+   "zmiana": "usuniete",
+   "widzi": "nic"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/deflations",
+   "zmiana": "dodany_element",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/artifact_id",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/created_at",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/created_at",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/event_id",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/kind",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/kind",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/artifact_version",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/benchmark_id",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/check_id",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/decision",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/from",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/from",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/review_id",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/to",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/to",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*",
+   "zmiana": "dodany_klucz",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/benchmark_id",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/confidence",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/created_at",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/existing_solution_search",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/falsification_test",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/hidden_assumptions/*",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/minimum_evidence_required",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/recommendation",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/strongest_objection",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/id",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/memory_updates",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/memory_updates/*/claim",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/memory_updates/*/created_at",
+   "zmiana": "usuniete",
+   "widzi": "nic"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/memory_updates/*/memory_class",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/memory_updates/*/memory_id",
+   "zmiana": "pusty",
+   "widzi": "UWAGA"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/memory_updates/*/reason_code",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/preflight_checks",
+   "zmiana": "wyczyszczone",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/preflight_checks/*/artifact_version",
+   "zmiana": "plus_jeden",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/preflight_checks/*/check_id",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/preflight_checks/*/issues",
+   "zmiana": "dodany_element",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/state",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/title",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/updated_at",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*",
+   "zmiana": "dodany_klucz",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact",
+   "zmiana": "dodany_klucz",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/assumptions",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/assumptions/*",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/claim",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/evidence_against",
+   "zmiana": "dodany_element",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/evidence_for",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/evidence_for/*",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/exploration_cost",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/falsification_condition",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/next_test",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/scope",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/created_at",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/number",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/reason",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "KOLEJKA_DECYZJI.md",
+   "pole": "wiersz 1: # Pełna kolejka decyzji: H = łączna, rząd 3",
+   "zmiana": "dopisek",
+   "widzi": "UWAGA"
+  },
+  {
+   "noc": 8009002,
+   "plik": "KOLEJKA_DECYZJI.md",
+   "pole": "wiersz 2: ",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "KOLEJKA_DECYZJI.md",
+   "pole": "wiersz 3: Czeka 0 decyzji człowieka obejmujących 0 tez (wszy",
+   "zmiana": "powtorzony_wiersz",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "KOLEJKA_DECYZJI.md",
+   "pole": "wiersz 5: ",
+   "zmiana": "dopisek",
+   "widzi": "UWAGA"
+  },
+  {
+   "noc": 8009002,
+   "plik": "KOLEJKA_DECYZJI.md",
+   "pole": "wiersz 6: ",
+   "zmiana": "usuniete",
+   "widzi": "nic"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results",
+   "zmiana": "powtorzony_element",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/baseline",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/benchmark_id",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/existing_solution_search",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/result",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/sources",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/sources/*",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/created_at",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/approval",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/approval/confirmed_at",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/approval/operator_id",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/decided_at",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/decision",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/decision_id",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/rationale",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/recommendation_seen",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/reentry_condition",
+   "zmiana": "usuniete",
+   "widzi": "nic"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/review_id",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events",
+   "zmiana": "powtorzony_element",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/artifact_id",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/artifact_id",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/created_at",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/event_id",
+   "zmiana": "pusty",
+   "widzi": "UWAGA"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/event_id",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/kind",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/artifact_version",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/benchmark_id",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/benchmark_id",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/decision",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/decision_id",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/from",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/passed",
+   "zmiana": "zaprzeczenie",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/review_id",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/to",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews",
+   "zmiana": "wyczyszczone",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/artifact_version",
+   "zmiana": "plus_jeden",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/benchmark_id",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/counterexample",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/created_at",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/falsification_test",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/hidden_assumptions",
+   "zmiana": "wyczyszczone",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/hidden_assumptions/*",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/recommendation",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/review_id",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/strongest_objection",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/memory_updates",
+   "zmiana": "dodany_element",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/preflight_checks",
+   "zmiana": "powtorzony_element",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/preflight_checks/*",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/preflight_checks/*/check_id",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/preflight_checks/*/checked_at",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/revision",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/title",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/updated_at",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/assumptions",
+   "zmiana": "wyczyszczone",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/assumptions/*",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/assumptions/*",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/claim",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/evidence_against",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/evidence_for",
+   "zmiana": "dodany_element",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/evidence_for/*",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/falsification_condition",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/next_test",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/scope",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/scope",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/number",
+   "zmiana": "plus_jeden",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/reason",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/reason",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "KOLEJKA_DECYZJI.md",
+   "pole": "wiersz 1: # Pełna kolejka decyzji: H = łączna, rząd 3",
+   "zmiana": "dopisek",
+   "widzi": "UWAGA"
+  },
+  {
+   "noc": 8009002,
+   "plik": "KOLEJKA_DECYZJI.md",
+   "pole": "wiersz 2: ",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "KOLEJKA_DECYZJI.md",
+   "pole": "wiersz 3: Czeka 0 decyzji człowieka obejmujących 0 tez (wszy",
+   "zmiana": "powtorzony_wiersz",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "KOLEJKA_DECYZJI.md",
+   "pole": "wiersz 5: ",
+   "zmiana": "dopisek",
+   "widzi": "UWAGA"
+  },
+  {
+   "noc": 8009002,
+   "plik": "KOLEJKA_DECYZJI.md",
+   "pole": "wiersz 6: ",
+   "zmiana": "usuniete",
+   "widzi": "nic"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results",
+   "zmiana": "wyczyszczone",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/artifact_version",
+   "zmiana": "plus_jeden",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/baseline",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/created_at",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/existing_solution_search",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/result",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/sources/*",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/benchmark_results/*/sources/*",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/created_at",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*",
+   "zmiana": "dodany_klucz",
+   "widzi": "UWAGA"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/approval/channel",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/approval/confirmed_at",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/approval/operator_id",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/decided_at",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/decision",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/publication_target",
+   "zmiana": "zaprzeczenie",
+   "widzi": "nic"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/rationale",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/recommendation_seen",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/review_date",
+   "zmiana": "zaprzeczenie",
+   "widzi": "UWAGA"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/decision_memos/*/review_id",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events",
+   "zmiana": "wyczyszczone",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*",
+   "zmiana": "dodany_klucz",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/artifact_id",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/created_at",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/created_at",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/event_id",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/kind",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/kind",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload",
+   "zmiana": "dodany_klucz",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/artifact_version",
+   "zmiana": "plus_jeden",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/benchmark_id",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/check_id",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/decision",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/decision_id",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/from",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/passed",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/to",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/events/*/payload/to",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/artifact_version",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/confidence",
+   "zmiana": "plus_jeden",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/counterexample",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/existing_solution_search",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/falsification_test",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/hidden_assumptions",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/minimum_evidence_required",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/recommendation",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/hostile_reviews/*/review_id",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/id",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/memory_updates",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/preflight_checks",
+   "zmiana": "wyczyszczone",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/preflight_checks/*/artifact_version",
+   "zmiana": "plus_jeden",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/preflight_checks/*/check_id",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/preflight_checks/*/issues",
+   "zmiana": "dodany_element",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/state",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/title",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/updated_at",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*",
+   "zmiana": "dodany_klucz",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact",
+   "zmiana": "dodany_klucz",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/assumptions",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/assumptions/*",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/assumptions/*",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/claim",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/evidence_for",
+   "zmiana": "powtorzony_element",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/evidence_for",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/exploration_cost",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/falsification_condition",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/next_test",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/artifact/scope",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/created_at",
+   "zmiana": "dopisek",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/number",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/reason",
+   "zmiana": "pusty",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "praxis.sqlite3",
+   "pole": "record/versions/*/reason",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "KOLEJKA_DECYZJI.md",
+   "pole": "wiersz 1: # Pełna kolejka decyzji: H = łączna, rząd 3",
+   "zmiana": "usuniete",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "KOLEJKA_DECYZJI.md",
+   "pole": "wiersz 2: ",
+   "zmiana": "powtorzony_wiersz",
+   "widzi": "WETO"
+  },
+  {
+   "noc": 8009002,
+   "plik": "KOLEJKA_DECYZJI.md",
+   "pole": "wiersz 4: Propozycje, nie decyzje. Decyzję podejmuje człowie",
+   "zmiana": "dopisek",
+   "widzi": "UWAGA"
+  },
+  {
+   "noc": 8009002,
+   "plik": "KOLEJKA_DECYZJI.md",
+   "pole": "wiersz 5: ",
+   "zmiana": "usuniete",
+   "widzi": "nic"
+  },
+  {
+   "noc": 8009002,
+   "plik": "KOLEJKA_DECYZJI.md",
+   "pole": "wiersz 6: ",
+   "zmiana": "powtorzony_wiersz",
+   "widzi": "nic"
+  }
+ ]
+}
