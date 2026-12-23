@@ -146,9 +146,13 @@ class Kronikarz:
         wpisy = [json.loads(x) for x in wersje[-1].splitlines()] if wersje else []
         if len(wpisy) < int(m[1]) or not wpisy[int(m[1]) - 1]["hash"].startswith(m[2]):
             self.alarm("KRO-08", f"dziennik kota nie zawiera zakotwiczonego wpisu {m[1]}")
-        for w in wpisy[int(m[1]):]:                         # wpisy „w imieniu człowieka” sprawdza się u źródła
-            if w["rodzaj"] in ("zdjecie", "dowod"):
-                self.alarm("KRO-09", f"nowy wpis {w['nr']} ({w['rodzaj']}) powołuje się na człowieka: "
-                           f"{w.get('dowod') or ', '.join(w.get('potwierdzone', []))}; sprawdź w wątku", UWAGA)
+        for w in wpisy[int(m[1]):]:                         # dziennik dopisuje tylko patrol, a on po zapisie ustawia nową kotwicę
+            self.alarm("KRO-09", f"wpis {w['nr']} ({w['rodzaj']}) dopisał do dziennika ktoś inny niż patrol")
+        do = next((w["do"] for w in reversed(wpisy[:int(m[1])]) if w["rodzaj"] == "patrol"), None)
+        for l in git(self.stan, "log", "--first-parent", "--reverse", "--format=%H", f"{do}..{self.galaz}" if do else self.galaz).split():
+            zm = [p for p in git(self.stan, "diff-tree", "-r", "--root", "--no-commit-id", "--name-only", "-m", "--first-parent", l).splitlines()
+                  if not p.startswith("sesje/")]
+            if zm:
+                self.alarm("KRO-11", f"zmienione pliki poza sesjami (mogą je czytać następne sesje i ludzie): {', '.join(zm[:5])}", UWAGA, l)
         if not drzewo_kota(self.lab).startswith(m[3]):
             self.alarm("KRO-10", "kod, polityka albo szablony kota są inne niż zakotwiczone")

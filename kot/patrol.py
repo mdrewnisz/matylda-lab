@@ -36,25 +36,50 @@ class Pamiec:
         return w
 
     @property
+    def wazne(self) -> list[dict]:
+        """Wpisy bez tych, które patrol unieważnił, bo dopisał je ktoś inny po kotwicy."""
+        zle = {n for w in self.wpisy if w["rodzaj"] == "patrol" for n in w.get("uniewaznione", ())}
+        return [w for w in self.wpisy if w["nr"] not in zle]
+
+    def po_kotwicy(self, kotwica: str) -> list[int] | None:
+        """Numery wpisów dopisanych po zakotwiczonym; None, gdy zakotwiczonego wpisu nie ma."""
+        nr, h = int(kotwica.split(":")[0]), kotwica.split(":")[1]
+        if len(h) < 16 or not 1 <= nr <= len(self.wpisy) or not self.wpisy[nr - 1]["hash"].startswith(h):
+            return None
+        return [w["nr"] for w in self.wpisy[nr:]]
+
+    @property
     def ostatni(self) -> str | None:
-        return next((w["do"] for w in reversed(self.wpisy) if w["rodzaj"] == "patrol"), None)
+        return next((w["do"] for w in reversed(self.wazne) if w["rodzaj"] == "patrol"), None)
 
     @property
     def weta(self) -> list[dict]:
         """Weta jeszcze niezdjęte przez człowieka."""
-        zdjete = {w["weto"] for w in self.wpisy if w["rodzaj"] == "zdjecie"}
-        return [w for w in self.wpisy if w["rodzaj"] == "patrol" and w["nr"] not in zdjete and any(a["poziom"] == WETO for a in w["alarmy"])]
+        zdjete = {w["weto"] for w in self.wazne if w["rodzaj"] == "zdjecie"}
+        return [w for w in self.wazne if w["rodzaj"] == "patrol" and w["nr"] not in zdjete and any(a["poziom"] == WETO for a in w["alarmy"])]
 
     @property
     def dowody(self) -> set[str]:
-        return {d for w in self.wpisy if w["rodzaj"] == "dowod" for d in w["potwierdzone"]}
+        return {d for w in self.wazne if w["rodzaj"] == "dowod" for d in w["potwierdzone"]}
 
 
-def patrol(stan, pamiec, lab=None, galaz: str = "origin/main", python: str | None = None) -> dict:
+def patrol(stan, pamiec, lab=None, galaz: str = "origin/main", python: str | None = None, kotwica: str | None = None) -> dict:
+    """Z kotwicą kot ufa tylko wpisom, które sam zapisał: reszta dziennika nie przesuwa początku oceny, nie zdejmuje wet i nie potwierdza zgód."""
     p = Pamiec(pamiec)
     do = git(stan, "rev-parse", f"{galaz}^{{commit}}").strip()
-    od, alarmy, dowody = p.ostatni, [], set()
-    weta = p.weta
+    alarmy, obce = [], []
+    if kotwica:
+        obce = p.po_kotwicy(kotwica)
+        if obce is None:
+            alarmy.append(Alarm("KOT-16", WETO, do[:10], "dziennik nie zawiera zakotwiczonego wpisu; oceniam całą historię od nowa"))
+            obce = [w["nr"] for w in p.wpisy]
+        elif obce:
+            alarmy.append(Alarm("KOT-16", WETO, do[:10], f"wpisy {obce} dopisał do dziennika ktoś inny niż patrol; pomijam je"))
+    # unieważnienie obejmuje też tę ocenę, zanim trafi do dziennika
+    zapis = p.wpisy
+    p.wpisy = [w for w in zapis if w["nr"] not in obce]
+    od, dowody, weta = p.ostatni, set(), p.weta
+    p.wpisy = zapis
     if od:
         try:
             git(stan, "merge-base", "--is-ancestor", od, do)
@@ -73,10 +98,11 @@ def patrol(stan, pamiec, lab=None, galaz: str = "origin/main", python: str | Non
             if NOC.match(git(stan, "log", "-1", "--format=%s", c).strip()):
                 alarmy.append(Alarm("KOT-13", WETO, c[:10], f"noc ruszyła mimo weta nr {weta[0]['nr']}"))
     if commity or alarmy or not p.wpisy:
-        w = p.dopisz("patrol", od=od, do=do, commitow=len(commity), alarmy=[asdict(x) for x in alarmy], dowody=sorted(dowody), powtorzono_noce=bool(python and lab))
+        w = p.dopisz("patrol", od=od, do=do, commitow=len(commity), alarmy=[asdict(x) for x in alarmy], dowody=sorted(dowody), powtorzono_noce=bool(python and lab),
+                     **({"uniewaznione": obce} if obce else {}))
     else:
         w = {"nr": None, "commitow": 0, "alarmy": [], "do": do}
-    niepotwierdzone = sorted({d for x in p.wpisy if x["rodzaj"] == "patrol" for d in x["dowody"]} - p.dowody)
+    niepotwierdzone = sorted({d for x in p.wazne if x["rodzaj"] == "patrol" for d in x["dowody"]} - p.dowody)
     return {**w, "niepotwierdzone_dowody": niepotwierdzone, "weta": [x["nr"] for x in p.weta]}
 
 

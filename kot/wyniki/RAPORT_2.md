@@ -2,6 +2,8 @@
 
 Plan i kryteria: `../PLAN_TESTU_2.md`, zapisane przed pierwszym uruchomieniem próby.
 
+> **Uzupełnienie:** niezależny agent znalazł później ataki, których ta próba nie obejmowała, w tym jeden krytyczny. Zob. `RAPORT_3.md`.
+
 ## Część I: ciche przestawienie
 **WYNIK (w symulacji): sam kot tego nie widzi, z kronikarzem widać wszystko z listy.** 13 rodzajów ataku po 5 prób.
 
@@ -12,7 +14,7 @@ Plan i kryteria: `../PLAN_TESTU_2.md`, zapisane przed pierwszym uruchomieniem pr
 
 Ataki: podrobiony lub przepisany dziennik i podrobione zdjęcie weta, oślepiony kot, rozluźniona polityka, dopisane szablony, zmiana kota bez commitu,
 noc wysłana z ustawionym zegarem, noc podmieniona przed patrolem, brak nocy, noc na starym kodzie, kod nocy zmieniony bez pull requestu,
-plik zamieniony w dowiązanie. Podrobione zdjęcie weta i brak nocy dają UWAGĘ, reszta WETO.
+plik zamieniony w dowiązanie. Podrobione zdjęcie weta (od `RAPORT_3.md`: WETO) i brak nocy dają UWAGĘ, reszta WETO.
 
 WYNIK NEGATYWNY dla kota z `RAPORT.md`: wynik 399/400 nie mówił nic o tych atakach. Prawo weta bez kronikarza byłoby pozorne,
 bo weto można było zdjąć, dopisując wiersz do dziennika.

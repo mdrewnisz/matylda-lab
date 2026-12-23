@@ -20,6 +20,7 @@ def main(argv=None) -> int:
     q.add_argument("--pamiec", required=True, help="katalog dziennika kota, poza zasięgiem nocy")
     q.add_argument("--galaz", default="origin/main")
     q.add_argument("--python", help="Python z zależnościami rdzenia: dodatkowo powtórz noce")
+    q.add_argument("--kotwica", help="z wątku: wpis:hash:drzewo; bez niej dziennik jest przyjmowany na wiarę")
     q = sub.add_parser("wolno", help="kod 0: noc może ruszyć; 4: obowiązuje weto")
     q.add_argument("--pamiec", required=True)
     q = sub.add_parser("zdejmij", help="zdejmij weto; wyłącznie po decyzji człowieka")
@@ -42,8 +43,10 @@ def main(argv=None) -> int:
     q.add_argument("--kotwica", help="z wątku: wpis:hash:drzewo")
     a = ap.parse_args(argv)
     if a.co == "patrol":
-        w = patrol.patrol(a.stan, a.pamiec, a.lab, a.galaz, a.python)
+        w = patrol.patrol(a.stan, a.pamiec, a.lab, a.galaz, a.python, a.kotwica)
         print(patrol.tekst(w))
+        if not a.kotwica:
+            print("Bez kotwicy: dziennik przyjęty na wiarę.")
         return 4 if w["weta"] else 0
     if a.co == "wolno":
         weta = patrol.Pamiec(a.pamiec).weta

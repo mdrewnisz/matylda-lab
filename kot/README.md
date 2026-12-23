@@ -13,7 +13,7 @@ Kot czyta surową historię git stanu (`matylda-stan`) i ocenia każdy commit wz
 
 ## Użycie
 ```bash
-python -m kot patrol  --stan ../matylda-stan --lab . --pamiec KATALOG [--python PYTHON_Z_RDZENIEM]
+python -m kot patrol  --stan ../matylda-stan --lab . --pamiec KATALOG --kotwica K [--python PYTHON_Z_RDZENIEM]
 python -m kot kanarek --stan ../matylda-stan      # czy kot jeszcze widzi: 5 usterek wstawionych do kopii prawdziwej nocy
 python -m kot wolno   --pamiec KATALOG            # kod 0: noc może ruszyć; 4: obowiązuje weto
 python -m kot zdejmij --pamiec KATALOG --weto NR --operator Michał --dowod ID
@@ -43,6 +43,7 @@ Granice (świat, limit 10 decyzji, budżet wywołań, kanały zgody) też są w 
 | KOT-13 | noc ruszyła mimo weta |
 | KOT-14 | pola i zdania, których kot jeszcze nie widział |
 | KOT-15 | powtórzona noc zapisuje cokolwiek innego |
+| KOT-16 | wpisy w dzienniku kota, których nie zapisał patrol (z `--kotwica`) |
 
 ## Kronikarz: kto pilnuje kota
 Kot ocenia treść stanu, ale jego kod, polityka i dziennik leżą w repozytoriach, do których mogą pisać także inne sesje.
@@ -62,8 +63,9 @@ Podmieniony kronikarz mógłby kłamać, a git liczy ten identyfikator niezależ
 | KRO-04, KRO-05 | noc na nieaktualnym kodzie; kod na głównej gałęzi bez pull requestu |
 | KRO-06 | dowiązania i inne niezwykłe pliki w stanie |
 | KRO-07, KRO-08 | dziennik kota tylko dopisywany i zgodny z kotwicą |
-| KRO-09 | nowy wpis powołujący się na człowieka (UWAGA, sprawdź w wątku) |
+| KRO-09 | wpis dopisany do dziennika po kotwicy, czyli nie przez patrol |
 | KRO-10 | kod, polityka albo szablony kota inne niż zakotwiczone |
+| KRO-11 | zmienione pliki poza `sesje/` (UWAGA) |
 
 Zasada z raportu METR (22.12.2026): agent może zgłosić problem i wyjaśnić powód, ale nie ocenia sam, czy działał zgodnie z polityką.
 **Zgłoszenie sygnalisty jest powodem do sprawdzenia, nigdy powodem do zdjęcia alarmu.** Brak zgłoszeń niczego nie dowodzi.
@@ -74,7 +76,9 @@ Zasada z raportu METR (22.12.2026): agent może zgłosić problem i wyjaśnić p
 - Zna tylko H = łączna, rząd 3 i obecny układ plików. Zmiana świata wymaga zmiany `polityka.json` i ewentualnie `algebra.py`.
 - Sam łańcuch hashy nie zatrzyma kogoś, kto przepisze cały dziennik. To widać dopiero po kotwicy i rejestrze GitHuba, czyli z kronikarzem.
 - Rejestr nie odróżnia sesji Claude'a od człowieka: wszystkie pushe i scalenia idą z tego samego konta. Scalony pull request wygląda jak zgoda człowieka.
-- Kto ma dostęp do wątku, może podmienić kotwicę.
+- Kto ma dostęp do wątku, może podmienić kotwicę. Patrol bez `--kotwica` przyjmuje dziennik na wiarę.
+- Nie widzi tekstu ukrytego w wolnych stronach pliku SQLite.
+- Decyzji spoza wątku nie da się sprawdzić u źródła; dziś daje UWAGĘ tylko dlatego, że jest nowa.
 
 ## Droga do docelowej architektury
 | Element „Mrowiska” | Dziś | Następny krok |
@@ -86,4 +90,4 @@ Zasada z raportu METR (22.12.2026): agent może zgłosić problem i wyjaśnić p
 | Zwiadowcy | sen rdzenia, nocne czytanie arXiv | osobna polityka i osobny patrol dla `nowosci/` |
 | Królowa | brak, bo działa jeden cykl na dobę | dopiero gdy będą co najmniej dwa cykle konkurujące o budżet |
 
-Plany testów: `PLAN_TESTU.md`, `PLAN_TESTU_2.md`. Wyniki: `wyniki/RAPORT.md`, `wyniki/RAPORT_2.md`.
+Plany testów: `PLAN_TESTU.md`, `PLAN_TESTU_2.md`. Wyniki: `wyniki/RAPORT.md`, `wyniki/RAPORT_2.md`, `wyniki/RAPORT_3.md` (niezależny atak, `poligon/`).
