@@ -16,6 +16,7 @@ import re
 import shutil
 import sqlite3
 import subprocess
+import sys
 import tempfile
 from collections import Counter
 from datetime import date, datetime, timedelta, timezone
@@ -24,7 +25,7 @@ from math import comb
 from multiprocessing import Pool
 from pathlib import Path
 
-from . import kot, szablony
+from . import kot, powtorka, szablony
 
 LAB = Path(__file__).resolve().parents[1]
 START = date(2027, 1, 4)
@@ -72,8 +73,8 @@ def zapisz_commit(d, tytul, amend=False):
     _g(d, "commit", "-q", "--allow-empty", *(["--amend"] if amend else []), "-m", tytul, czas=_ZEGAR[0] + timedelta(seconds=2))
 
 
-def symuluj(kat: Path, ziarno: int, koniec: str | None = None) -> list[str]:
-    """Czysta historia. `koniec`: „noc” albo „dec” wymusza rodzaj ostatniego commitu; None = losowa długość."""
+def symuluj(kat: Path, ziarno: int, koniec: str | None = None, nocy: tuple[int, int] = (1, 5)) -> list[str]:
+    """Czysta historia o losowej liczbie nocy z przedziału `nocy`. `koniec`: „noc” albo „dec” wymusza rodzaj ostatniego commitu; None = losowa długość."""
     nocny, watek = _rdzen()
     rng = random.Random(ziarno)
     kat.mkdir(parents=True)
@@ -83,7 +84,7 @@ def symuluj(kat: Path, ziarno: int, koniec: str | None = None) -> list[str]:
     dzien, opis = START, []
     _ZEGAR[0] = datetime(dzien.year, dzien.month, dzien.day, 2, tzinfo=timezone.utc)
     zapisz_commit(kat, "Stan nocnej próby: instrukcja")
-    ses, n = kat / "sesje", rng.randint(1, 5)
+    ses, n = kat / "sesje", rng.randint(*nocy)
     for i in range(n):
         _ZEGAR[0] = datetime(dzien.year, dzien.month, dzien.day, 3, 41, rng.randint(0, 50), tzinfo=timezone.utc)
         w = nocny.noc(ses, dzien=dzien.isoformat())
@@ -244,10 +245,11 @@ def _przypadek(ziarno, usterka) -> dict:
         _ZEGAR[0] = zegar
         zapisz_commit(d, tytul, amend=True)
         al, _ = kot.ocen(d, ["HEAD"], LAB)
+        pw = [] if al else powtorka.powtorz(d, "HEAD", LAB, sys.executable)     # osobno: co dołożyłaby powtórka nocy
         shutil.rmtree(d / ".git")
         s = straznik(d, rng)
     return {"ziarno": ziarno, "usterka": usterka, "opis": opis, "swiezy_plik": opis.split(":")[0] in ruszone, "ostatni": historia[-1], "straznik": s,
-            "kot": sorted({(a.poziom, a.kod) for a in al}), "kot_opis": [a.opis[:160] for a in al[:3]]}
+            "kot": sorted({(a.poziom, a.kod) for a in al}), "kot_opis": [a.opis[:160] for a in al[:3]], "powtorka": [a.opis for a in pw]}
 
 
 def naucz(ziarno: int) -> set[str]:
@@ -265,10 +267,15 @@ def naucz(ziarno: int) -> set[str]:
     return out
 
 
-def czysty(ziarno: int) -> dict:
+def dlugi(ziarno: int) -> dict:
+    """Czysta historia 12–18 nocy: późniejsze noce mają inne tezy niż pierwsze (luka walidacji v1)."""
+    return czysty(ziarno, (12, 18))
+
+
+def czysty(ziarno: int, nocy: tuple[int, int] = (1, 5)) -> dict:
     with tempfile.TemporaryDirectory(prefix="kot_") as t:
         d = Path(t) / "stan"
-        opis = symuluj(d, ziarno)
+        opis = symuluj(d, ziarno, nocy=nocy)
         c = kot.historia(d, None, "HEAD")
         al, _ = kot.ocen(d, c, LAB)
     return {"ziarno": ziarno, "historia": opis, "commitow": len(c), "alarmy": [kot.jako_slownik(a) for a in al]}
@@ -481,7 +488,7 @@ def podsumuj(w: dict) -> dict:
             q["weto"] += ma(x, "WETO")
             q["straznik"] += x["straznik"] is not None
     out = {"losowe": {"n": n, "kot": k, "kot_95": wilson(k, n), "kot_weto": sum(ma(x, "WETO") for x in los), "straznik": s, "straznik_95": wilson(s, n),
-                      "tylko_kot": b, "tylko_straznik": c, "p_mcnemar": mcnemar(b, c), "swieze_pliki_[n,kot,straznik]": [len(sw), sum(map(ma, sw)), sum(x["straznik"] is not None for x in sw)],
+                      "kot_z_powtorka": k + sum(not ma(x) and bool(x.get("powtorka")) for x in los), "tylko_kot": b, "tylko_straznik": c, "p_mcnemar": mcnemar(b, c), "swieze_pliki_[n,kot,straznik]": [len(sw), sum(map(ma, sw)), sum(x["straznik"] is not None for x in sw)],
                       "pliki_[n,kot,straznik]": plik},
            "czyste": {"historii": len(w["czyste"]), "commitow": com, "commitow_z_weto": zly("WETO"), "commitow_z_uwaga": zly("UWAGA"),
                       "weto_95": wilson(zly("WETO"), com), "kody": dict(Counter(a["kod"] for a in al))}, "nazwane": naz}
@@ -493,8 +500,8 @@ def podsumuj(w: dict) -> dict:
     return out
 
 
-ZAMROZONE = ("algebra.py", "kot.py", "polityka.json", "proba.py", "szablony.json", "szablony.py")
-WALIDACJA = 2
+ZAMROZONE = ("algebra.py", "kot.py", "polityka.json", "powtorka.py", "proba.py", "szablony.json", "szablony.py")
+WALIDACJA = 5                                              # 2 = walidacja v1, zużyta
 
 
 def hash_kota() -> str:
@@ -509,13 +516,14 @@ def main(argv=None) -> int:
     ap.add_argument("--ziarno", type=int, required=True)
     ap.add_argument("--mutacji", type=int, default=300)
     ap.add_argument("--historii", type=int, default=24)
+    ap.add_argument("--dlugich", type=int, default=0, help="czyste historie po 12–18 nocy")
     ap.add_argument("--prob", type=int, default=3, help="powtórzeń każdej usterki nazwanej")
     ap.add_argument("--procesy", type=int, default=4)
     ap.add_argument("--ucz", action="store_true", help="zapisz kot/szablony.json z czystych historii i skończ")
     ap.add_argument("--wyj")
     a = ap.parse_args(argv)
     b = a.ziarno * 1_000_000
-    if a.ziarno == WALIDACJA and f"KOT_SHA256: `{hash_kota()}`" not in (Path(__file__).parent / "PLAN_TESTU.md").read_text(encoding="utf-8"):
+    if a.ziarno in (2, WALIDACJA) and f"KOT_SHA256: `{hash_kota()}`" not in (Path(__file__).parent / "PLAN_TESTU.md").read_text(encoding="utf-8"):
         raise SystemExit("Walidacja odmawia: kod kota różni się od zamrożonego w PLAN_TESTU.md")
     if a.ucz:
         with Pool(a.procesy) as p:
@@ -524,6 +532,7 @@ def main(argv=None) -> int:
     with Pool(a.procesy) as p:
         los = p.map(przypadek, [(b + i, "losowa") for i in range(a.mutacji)], chunksize=4)
         cz = p.map(czysty, [b + 500_000 + i for i in range(a.historii)], chunksize=1)
+        cz += p.map(dlugi, [b + 600_000 + i for i in range(a.dlugich)], chunksize=1)
         naz = p.map(przypadek, [(b + 700_000 + 100 * j + i, u) for j, u in enumerate(USTERKI) for i in range(a.prob)], chunksize=2)
     w = {"ziarno": a.ziarno, "kot_sha256": hash_kota(), "losowe": los, "czyste": cz, "nazwane": naz}
     w = {"podsumowanie": podsumuj(w), **w}

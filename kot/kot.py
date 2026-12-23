@@ -397,8 +397,9 @@ class Ocena:
         s = szablony.slady(dok, rodzaj)
         self.slady |= s
         znane = szablony.wczytaj() if self.znane is None else self.znane
-        self.znane = znane
-        for x in sorted(s - znane)[:3] if znane else ():
+        nowe = sorted(s - znane)[:3] if znane else []
+        self.znane = znane | s                              # o tej samej nowości kot mówi raz na commit
+        for x in nowe:
             self.alarm("KOT-14", f"{nazwa}: czegoś takiego jeszcze nie widziałem: {x.replace(chr(9), ' = ')[:160]}", UWAGA)
 
     @staticmethod

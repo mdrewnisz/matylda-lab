@@ -36,10 +36,18 @@ Oba spełnione = WYNIK „kot pomaga”. Tylko pierwsze = „nieszkodliwy, bez w
 - Losowe mutacje nie są modelem prawdziwych awarii; mierzą zasięg wzroku, nie prawdopodobieństwo wypadku.
 
 ## Odstępstwa
-Brak.
+1. **Walidacja v1 (ziarno 2) przeszła kryteria, ale nie wystarczyła.** Czyste historie miały najwyżej 5 nocy. Sprawdzenie 18 nocy z rzędu
+   pokazało fałszywe UWAGI: kot uznawał zwykłe „śmiałe” tezy późniejszych nocy za nieznane zdania. Kryterium 1 nie objęło więc realnego użycia.
+   Poprawka (v2): oba rodzaje snu i wszystkie stany pamięci są w szablonach równoważne. Wynik v1 zostaje w `wyniki/walidacja_v1.json`.
+2. **Walidacja v2 (ziarno 5)** ma te same kryteria i nowe mutacje, a do zbioru D dochodzą historie po 12–18 nocy.
+3. Dla mutacji, których reguły nie widzą, próba uruchamia powtórkę nocy (`powtorka.py`). Liczona osobno, nie wchodzi do kryteriów.
 
 ## Zamrożenie v1 (przed walidacją)
 KOT_SHA256: `bc31ca63f72b8b7b2d446a3390e0fae9a8bc8df900fd2ec582c646615527223c`
 Obejmuje reguły, politykę, szablony i samą próbę; walidacja (ziarno 2) odmawia startu przy innym hashu.
 Rozmiar walidacji: 400 mutacji losowych, 40 czystych historii, 3 próby każdej usterki nazwanej.
 Dewelopment: v0 wykryła 175/200 mutacji, v1 po poprawkach 200/200 na tych samych mutacjach (liczba dopasowana, nie wynik).
+
+## Zamrożenie v2 (przed walidacją, ziarno 5)
+KOT_SHA256: `93693f443dfaad52e72d60a719508d0b0af0de3db35e3050d69d89f81fae0bec`
+Rozmiar: 400 mutacji, 30 krótkich i 10 długich czystych historii, 2 próby każdej usterki nazwanej.

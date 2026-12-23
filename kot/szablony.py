@@ -26,7 +26,8 @@ def szablon(x) -> str:
     x = re.sub(r"\[\[[\d, \[\]]*\]\]", "TABLICA", x)
     x = re.sub(r"\b[0-9a-f]{64}\b", "HASH", x)
     x = re.sub(r"-?\d+(\.\d+)?", "#", _POJ.sub("P", x))
-    return re.sub(r"\b(NIEOBALONA_W_ZAKRESIE|OBALONA|PUSTO_SPELNIONA)\b", "WERDYKT", x)
+    x = re.sub(r"\bsen:(powtorka|smiale)\b", "SEN", x)       # oba rodzaje snu są zwyczajne, także w nowych połączeniach
+    return re.sub(r"\b(NIEOBALONA_W_ZAKRESIE|OBALONA|PUSTO_SPELNIONA|WYNIKA_Z_WIEDZY|NIEROZSTRZYGNIĘTA)\b", "WERDYKT", x)
 
 
 def slady(dok, s: str = "") -> set[str]:
