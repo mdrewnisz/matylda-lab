@@ -29,7 +29,8 @@ def _uruchom(lab, sha: str, python: str, katalog: Path, sesja: str, dzien: str):
     kod = katalog / "kod"
     kod.mkdir()
     with tarfile.open(fileobj=io.BytesIO(git(lab, "archive", sha, "rdzen", tekst=False))) as t:
-        t.extractall(kod, filter="data")
+        # Python 3.11.0–3.11.3 nie zna argumentu `filter`; bez tego sprawdzenia każda dobra noc dostałaby tam WETO.
+        t.extractall(kod, **({"filter": "data"} if hasattr(tarfile, "data_filter") else {}))
     pol = POLITYKA["sesje"][sesja]
     env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
     r = subprocess.run([python, "-m", "matylda_rdzen.nocny", "--katalog", str(katalog / "sesje"), "--sesja", sesja, "--prawo", pol["prawo"],

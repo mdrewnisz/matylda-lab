@@ -41,6 +41,8 @@ Oba spełnione = WYNIK „kot pomaga”. Tylko pierwsze = „nieszkodliwy, bez w
    Poprawka (v2): oba rodzaje snu i wszystkie stany pamięci są w szablonach równoważne. Wynik v1 zostaje w `wyniki/walidacja_v1.json`.
 2. **Walidacja v2 (ziarno 5)** ma te same kryteria i nowe mutacje, a do zbioru D dochodzą historie po 12–18 nocy.
 3. Dla mutacji, których reguły nie widzą, próba uruchamia powtórkę nocy (`powtorka.py`). Liczona osobno, nie wchodzi do kryteriów.
+4. Po walidacji v2 (uwaga z recenzji Codex w PR 31): `powtorka.py` rozpakowuje kod także w Pythonie 3.11.0–3.11.3.
+   Reguły kota są bez zmian, ale hash v2 obejmuje ten plik, więc nie zgadza się już z bieżącym kodem. Walidacji nie powtarzano.
 
 ## Zamrożenie v1 (przed walidacją)
 KOT_SHA256: `bc31ca63f72b8b7b2d446a3390e0fae9a8bc8df900fd2ec582c646615527223c`

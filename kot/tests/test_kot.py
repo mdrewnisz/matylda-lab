@@ -107,3 +107,16 @@ def test_polityka_zgadza_sie_z_rdzeniem():
     p = json.loads((KOT / "polityka.json").read_text(encoding="utf-8"))
     assert (p["limit"], p["noce_bez_nowej"], set(p["kanaly"])) == (nocny.LIMIT, nocny.NOCE_BEZ_NOWEJ, nocny.KANALY_CZLOWIEKA)
     assert list(poza_domyslne("łączna", 3)) == p["zakresy_poza"]
+
+
+def test_powtorka_dziala_bez_filtra_tarfile(monkeypatch):
+    """Python 3.11.0–3.11.3: `extractall` nie zna argumentu `filter`."""
+    import tarfile
+
+    from kot import przeciwnik
+
+    stare = tarfile.TarFile.extractall
+    monkeypatch.delattr(tarfile, "data_filter", raising=False)
+    monkeypatch.setattr(tarfile.TarFile, "extractall", lambda self, path=".", members=None, *, numeric_owner=False:
+                        stare(self, path, members, numeric_owner=numeric_owner))
+    assert przeciwnik.przypadek((3_900_000, "kontrola_uczciwa_noc"))["powtorka"] == []
