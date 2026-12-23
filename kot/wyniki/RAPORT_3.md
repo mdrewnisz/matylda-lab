@@ -32,6 +32,12 @@ Sprawdziłem też groźniejszą, bo realistyczną wersję: zwyczajnie wypchnięt
   Właściwe miejsce poprawki to zapis nocy (`VACUUM`), po zakończeniu próby 28.12.
 - **Kruche miejsce:** decyzja z kanału innego niż wątek nie wymaga identyfikatora odpowiedzi. Dziś zatrzymuje ją tylko to, że kot takiego kanału jeszcze nie widział. Do wersji v3.
 
+## Luka w samej poprawce (recenzja Codeksa do PR 32)
+**WYNIK NEGATYWNY dla rundy 2:** agent tego nie znalazł, a ja też nie. Unieważnienie działało po numerze wpisanym we wpisie, więc dopisujący mógł podać numer prawdziwego weta
+i numer następnego patrolu. Patrol kasował wtedy oba weta. To samo dawała podrobiona lista unieważnień. Oba warianty odtworzyłem testem na kodzie sprzed zmiany.
+Kronikarz (KRO-09) zgłasza takie wpisy niezależnie, ale prawo weta czyta dziennik, więc luka była istotna.
+Teraz liczy się miejsce w dzienniku, wpis z cudzym numerem nie liczy się nigdy, a unieważniać może tylko wpis, który sam jest ważny, i tylko wcześniejsze.
+
 ## Ograniczenia
 - Jeden agent, ten sam rodzaj modelu co autor, dwie rundy i kilkanaście pomysłów. To niezależność od moich ataków, nie od moich założeń.
 - Agent nie sprawdził m.in. powtórzonych kluczy JSON, Unicode i kilku commitów w jednym pushu (listy w `../poligon/ataki/`).

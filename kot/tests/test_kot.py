@@ -141,6 +141,7 @@ def test_kronikarz_bez_kotwicy_nie_udaje_ze_sprawdzil(tmp_path):
 
 def test_wpis_po_kotwicy_nie_przesuwa_oceny_nie_zdejmuje_weta_i_nie_potwierdza_zgody(tmp_path):
     """Luka znaleziona przez niezależnego agenta: dopisany „patrol” ukrywał commit przed kotem."""
+    pytest.importorskip("matylda_praxis")
     from kot import proba
     from kot.kot import WETO, git
 
@@ -161,3 +162,38 @@ def test_wpis_po_kotwicy_nie_przesuwa_oceny_nie_zdejmuje_weta_i_nie_potwierdza_z
     assert 1 in [x["nr"] for x in p.weta] and p.dowody == set()
     r = patrol.patrol(stan, pam, proba.LAB, "HEAD", kotwica=f"2:{'0' * 16}:-")
     assert r["od"] is None and r["commitow"] >= 2
+
+
+def _cudzy(p, nr, rodzaj, **dane):
+    """Wpis z poprawnym łańcuchem hashy, ale z numerem wybranym przez dopisującego."""
+    w = {"nr": nr, "czas": "2027-01-01T00:00:00+00:00", "rodzaj": rodzaj, **dane, "poprzedni": p.wpisy[-1]["hash"]}
+    w["hash"] = p._hash(w)
+    with p.plik.open("a", encoding="utf-8") as f:
+        f.write(json.dumps(w, ensure_ascii=False) + "\n")
+    p.wpisy.append(w)
+
+
+@pytest.mark.parametrize("z_kotwica", [True, False])
+@pytest.mark.parametrize("sposob", ["cudze_numery", "lista_uniewaznien"])
+def test_dopisany_wpis_nie_uniewaznia_cudzych(tmp_path, sposob, z_kotwica):
+    """Uwaga Codeksa do PR 32: unieważnienie po numerze pozwalało skasować prawdziwe weto i weto następnego patrolu."""
+    if sposob == "lista_uniewaznien" and not z_kotwica:
+        pytest.skip("bez kotwicy dziennik jest przyjmowany na wiarę")
+    pytest.importorskip("matylda_praxis")
+    from kot import proba
+    from kot.kot import WETO, git
+
+    stan, pam = tmp_path / "stan", tmp_path / "pam"
+    proba.symuluj(stan, 6_200_001, "noc", (2, 2))
+    ost = git(stan, "rev-parse", "HEAD").strip()
+    p = patrol.Pamiec(pam)
+    w = p.dopisz("patrol", od=None, do=ost, commitow=1, alarmy=[{"poziom": WETO, "kod": "KOT-09"}], dowody=[], powtorzono_noce=False)
+    if sposob == "cudze_numery":                            # numer prawdziwego weta i numer, który dostanie następny patrol (4)
+        _cudzy(p, 1, "zdjecie", weto=1, operator="Michał", dowod="zmyślony")
+        _cudzy(p, 4, "dowod", potwierdzone=[], jak="zmyślone")
+    else:
+        _cudzy(p, 2, "patrol", od=ost, do=ost, commitow=0, alarmy=[], dowody=[], uniewaznione=[1, 3])
+    kotwica = f"1:{w['hash'][:16]}:-" if z_kotwica else None
+    r = patrol.patrol(stan, pam, proba.LAB, "HEAD", kotwica=kotwica)
+    assert "KOT-16" in {a["kod"] for a in r["alarmy"]} and r["weta"] == [1, r["nr"]]
+    assert [x["nr"] for x in patrol.Pamiec(pam).weta] == [1, r["nr"]]
