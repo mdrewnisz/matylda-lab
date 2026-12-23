@@ -1,7 +1,7 @@
 """Powtórka nocy: ten sam kod z głównej gałęzi, ten sam stan wyjściowy, osobny proces. Wynik musi być ten sam.
 
 Rdzeń jest deterministyczny, więc podmienione ziarno, pominięta teza albo podrasowana krzywa wychodzą na jaw dopiero tutaj:
-wewnętrznie spójnego kłamstwa nie widać w samym stanie. Kot nadal nie importuje rdzenia, tylko go uruchamia i porównuje pliki.
+wewnętrznie spójnego kłamstwa nie widać w samym stanie. Porównywane jest wszystko, co noc zapisała, poza zegarem i identyfikatorami. Kot nadal nie importuje rdzenia, tylko go uruchamia i porównuje pliki.
 Wymaga Pythona z zależnościami rdzenia (`--python`). Nie wykrywa błędu, który jest w samym kodzie na głównej gałęzi.
 """
 from __future__ import annotations
@@ -9,20 +9,46 @@ from __future__ import annotations
 import io
 import json
 import os
+import re
 import subprocess
 import tarfile
 import tempfile
 from pathlib import Path
 
-from .kot import NOC, POLITYKA, WETO, Alarm, NieRozumiem, Zdjecie, git, teza
+from .kot import NOC, POLITYKA, WETO, Alarm, NieRozumiem, Zdjecie, _magazyn, git, teza
 
 
-def _wynik(cykl: dict, przeb: dict, noc: dict, tezy: list[str]) -> dict:
-    """Część stanu, która nie zależy od zegara, losowych identyfikatorów ani położenia plików."""
-    bez = lambda x: {k: v for k, v in x.items() if k != "praxis_id"}  # noqa: E731
-    return {"tezy": sorted(tezy), "zasiane": [bez(x) for x in przeb["wpisy"]], "odfiltrowane": przeb["odfiltrowane"], "krzywa": przeb["krzywa"],
-            "przebieg": {k: przeb[k] for k in ("ziarno", "wywolania", "cykle", "koniec_dnia1", "pokrycie_TR", "werdykty", "dziennik", "intuicja")},
-            "slady": [bez(x) for x in cykl["slady"]], "noc": noc}
+_ID = re.compile(r"\b([a-z]+)_[0-9a-f]{12,}\b")
+_CZAS = re.compile(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?([+-]\d\d:\d\d|Z)")
+
+
+def _zwykly(x, nazwy: dict[str, str]):
+    """Ten sam dokument bez tego, co w każdej powtórce jest inne: identyfikatorów, zegara i położenia plików."""
+    if isinstance(x, dict):
+        return {_zwykly(k, nazwy): _zwykly(v, nazwy) for k, v in x.items()}
+    if isinstance(x, list):
+        w = [_zwykly(v, nazwy) for v in x]
+        return sorted(w) if x and all(v in nazwy for v in x if isinstance(v, str)) and all(isinstance(v, str) for v in x) else w
+    if not isinstance(x, str):
+        return x
+    x = _ID.sub(lambda m: nazwy.get(m[0], f"<{m[1]}>"), x)
+    return re.sub(r"\S*/sesje/", "KATALOG/sesje/", _CZAS.sub("<czas>", x))
+
+
+def _obraz(pliki: dict[str, bytes], magazyn: str, stare: set[str]) -> dict[str, object]:
+    """Wszystko, co noc zapisała: nazwa pliku albo „magazyn: teza” → treść do porównania."""
+    rek = _magazyn(pliki[magazyn]) if magazyn in pliki else {}
+    # rekordy odrzucone i zasiane ponownie mają tę samą tezę, więc nazwa zawiera też kolejność: najpierw stare
+    nazwy, ile = {}, {}
+    for i, r in sorted(rek.items(), key=lambda x: (x[0] not in stare, x[1]["created_at"], x[0])):
+        ile[teza(r)] = ile.get(teza(r), 0) + 1
+        nazwy[i] = f"<{teza(r)} nr {ile[teza(r)]}>"
+    out = {f"magazyn: {nazwy[i]}": _zwykly(r, nazwy) for i, r in rek.items()}
+    for p, b in pliki.items():
+        if p != magazyn:
+            t = b.decode("utf-8")
+            out[p] = _zwykly(json.loads(t) if p.endswith(".json") else t, nazwy)
+    return out
 
 
 def _uruchom(lab, sha: str, python: str, katalog: Path, sesja: str, dzien: str):
@@ -64,17 +90,10 @@ def _porownaj(stan, commit, lab, python, m, alarm) -> list[Alarm]:
                     (t / p).parent.mkdir(parents=True, exist_ok=True)
                     (t / p).write_bytes(przed.bajty(p))
             _uruchom(lab, m[2], python, t, s, m[1])
-            czytaj = lambda n: json.loads((t / kat / n).read_text(encoding="utf-8"))  # noqa: E731
-            nowa = czytaj("noce.json")["noce"][-1]
-            if nowa["stan"] != "CYKL":
-                moje, ich = {"noc": nowa}, {"noc": teraz.json(kat + "noce.json")["noce"][-1]}
-            else:
-                stare = set(przed.rekordy(s)) if s in przed.sesje() else set()
-                pow_ = czytaj("przebudzenie.json")
-                moje = _wynik(czytaj("cykl.json"), pow_, nowa, [f"{x['a']} ⇒ {x['b']}" for x in pow_["wpisy"]])
-                ich = _wynik(teraz.json(kat + "cykl.json"), teraz.json(kat + "przebudzenie.json"), teraz.json(kat + "noce.json")["noce"][-1],
-                             [teza(r) for i, r in teraz.rekordy(s).items() if i not in stare])
-        rozne = [k for k in moje if moje[k] != ich[k]]
+            po = {str(p.relative_to(t)): p.read_bytes() for p in (t / kat).rglob("*") if p.is_file() and p.suffix in (".json", ".md", ".sqlite3")}
+        stare, mag = set(przed.rekordy(s)) if s in przed.sesje() else set(), f"{kat}praxis.sqlite3"
+        moje, ich = _obraz(po, mag, stare), _obraz({p: teraz.bajty(p) for p in teraz.pliki if p.startswith(kat)}, mag, stare)
+        rozne = sorted(k for k in moje.keys() | ich.keys() if k not in moje or k not in ich or moje[k] != ich[k])
         if rozne:
-            out.append(alarm(f"powtórzona noc {m[1]} daje co innego: {', '.join(rozne)}"))
+            out.append(alarm(f"powtórzona noc {m[1]} daje co innego: {'; '.join(rozne[:4])}{' i inne' if len(rozne) > 4 else ''}"))
     return out

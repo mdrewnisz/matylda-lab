@@ -27,3 +27,9 @@ Kryterium: co najmniej 99% zmian widocznych, a każde martwe pole wymienione z o
 - Atakujący i obrońca to ten sam autor (Claude). To nie jest niezależna próba; tę musiałby zrobić osobny agent albo człowiek.
 - Kto ma konto GitHub Michała z pełnymi prawami albo dostęp do wątku, jest poza modelem.
 - Reguły kota (`kot.py`) zostają bez zmian, więc walidacja v2 nadal ich dotyczy. Trwająca próba nocnego cyklu biegnie bez zmian.
+
+## Dopisane po pierwszym przebiegu (ziarno 7)
+- Część I: oba kryteria spełnione. Część II: **próg niespełniony**, martwych było 132 z 3244 zmian (4,1%; próg 1%).
+- Poprawka tylko w `powtorka.py`: powtórzona noc jest porównywana w całości (wszystkie pliki i rekordy bez zegara i identyfikatorów), a nie w wybranych polach.
+- Powtórny pomiar na nowych nocach (ziarno 8) z tym samym progiem. Dodatkowo: powtórka 12 historii bez usterek (warunek: zero alarmów)
+  oraz martwe pola w zapisie decyzji, którego powtórka nie obejmuje (opisowo). Sprawdzenie poprawki na ziarnie 6 znalazło i usunęło jej fałszywy alarm.
