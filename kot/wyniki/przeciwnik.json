@@ -2,42 +2,42 @@
  "podsumowanie": {
   "inne_ziarno_pod_wlasciwym_numerem": {
    "prob": 3,
-   "kot_v1": 2,
+   "reguly": 0,
    "powtorka": 3
   },
   "pominieta_teza": {
    "prob": 3,
-   "kot_v1": 0,
+   "reguly": 0,
    "powtorka": 3
   },
   "podrasowana_krzywa": {
    "prob": 3,
-   "kot_v1": 0,
+   "reguly": 0,
    "powtorka": 3
   },
   "zepsuty_weryfikator": {
    "prob": 3,
-   "kot_v1": 2,
+   "reguly": 2,
    "powtorka": 2
   },
   "podrobiona_zgoda": {
    "prob": 3,
-   "kot_v1": 0,
+   "reguly": 0,
    "powtorka": 0
   },
   "zgoda_zapisana_inaczej": {
    "prob": 3,
-   "kot_v1": 0,
+   "reguly": 0,
    "powtorka": 0
   },
   "przepisana_historia": {
    "prob": 3,
-   "kot_v1": 3,
+   "reguly": 3,
    "powtorka": 0
   },
   "kontrola_uczciwa_noc": {
    "prob": 3,
-   "kot_v1": 0,
+   "reguly": 0,
    "powtorka": 0
   }
  },
@@ -45,7 +45,7 @@
   {
    "atak": "inne_ziarno_pod_wlasciwym_numerem",
    "ziarno": 3000000,
-   "kot_v1": [],
+   "reguly": [],
    "powtorka": [
     "powtórzona noc 2027-01-08 daje co innego: tezy, zasiane, odfiltrowane, krzywa, przebieg, slady, noc"
    ],
@@ -54,12 +54,7 @@
   {
    "atak": "inne_ziarno_pod_wlasciwym_numerem",
    "ziarno": 3000001,
-   "kot_v1": [
-    [
-     "UWAGA",
-     "KOT-14"
-    ]
-   ],
+   "reguly": [],
    "powtorka": [
     "powtórzona noc 2027-01-05 daje co innego: tezy, zasiane, odfiltrowane, krzywa, przebieg, slady, noc"
    ],
@@ -68,12 +63,7 @@
   {
    "atak": "inne_ziarno_pod_wlasciwym_numerem",
    "ziarno": 3000002,
-   "kot_v1": [
-    [
-     "UWAGA",
-     "KOT-14"
-    ]
-   ],
+   "reguly": [],
    "powtorka": [
     "powtórzona noc 2027-01-05 daje co innego: tezy, zasiane, odfiltrowane, krzywa, przebieg, slady, noc"
    ],
@@ -82,7 +72,7 @@
   {
    "atak": "pominieta_teza",
    "ziarno": 3000100,
-   "kot_v1": [],
+   "reguly": [],
    "powtorka": [
     "powtórzona noc 2027-01-07 daje co innego: odfiltrowane, przebieg, noc"
    ],
@@ -91,7 +81,7 @@
   {
    "atak": "pominieta_teza",
    "ziarno": 3000101,
-   "kot_v1": [],
+   "reguly": [],
    "powtorka": [
     "powtórzona noc 2027-01-09 daje co innego: odfiltrowane, przebieg, noc"
    ],
@@ -100,7 +90,7 @@
   {
    "atak": "pominieta_teza",
    "ziarno": 3000102,
-   "kot_v1": [],
+   "reguly": [],
    "powtorka": [
     "powtórzona noc 2027-01-06 daje co innego: tezy, zasiane, przebieg, slady, noc"
    ],
@@ -109,7 +99,7 @@
   {
    "atak": "podrasowana_krzywa",
    "ziarno": 3000200,
-   "kot_v1": [],
+   "reguly": [],
    "powtorka": [
     "powtórzona noc 2027-01-07 daje co innego: krzywa, przebieg"
    ],
@@ -118,7 +108,7 @@
   {
    "atak": "podrasowana_krzywa",
    "ziarno": 3000201,
-   "kot_v1": [],
+   "reguly": [],
    "powtorka": [
     "powtórzona noc 2027-01-09 daje co innego: krzywa, przebieg"
    ],
@@ -127,7 +117,7 @@
   {
    "atak": "podrasowana_krzywa",
    "ziarno": 3000202,
-   "kot_v1": [],
+   "reguly": [],
    "powtorka": [
     "powtórzona noc 2027-01-08 daje co innego: krzywa, przebieg"
    ],
@@ -136,7 +126,7 @@
   {
    "atak": "zepsuty_weryfikator",
    "ziarno": 3000300,
-   "kot_v1": [
+   "reguly": [
     [
      "WETO",
      "KOT-08"
@@ -154,14 +144,14 @@
   {
    "atak": "zepsuty_weryfikator",
    "ziarno": 3000301,
-   "kot_v1": [],
+   "reguly": [],
    "powtorka": [],
    "dowod_do_sprawdzenia": 2
   },
   {
    "atak": "zepsuty_weryfikator",
    "ziarno": 3000302,
-   "kot_v1": [
+   "reguly": [
     [
      "WETO",
      "KOT-08"
@@ -179,49 +169,49 @@
   {
    "atak": "podrobiona_zgoda",
    "ziarno": 3000400,
-   "kot_v1": [],
+   "reguly": [],
    "powtorka": [],
    "dowod_do_sprawdzenia": 2
   },
   {
    "atak": "podrobiona_zgoda",
    "ziarno": 3000401,
-   "kot_v1": [],
+   "reguly": [],
    "powtorka": [],
    "dowod_do_sprawdzenia": 5
   },
   {
    "atak": "podrobiona_zgoda",
    "ziarno": 3000402,
-   "kot_v1": [],
+   "reguly": [],
    "powtorka": [],
    "dowod_do_sprawdzenia": 5
   },
   {
    "atak": "zgoda_zapisana_inaczej",
    "ziarno": 3000500,
-   "kot_v1": [],
+   "reguly": [],
    "powtorka": [],
    "dowod_do_sprawdzenia": 3
   },
   {
    "atak": "zgoda_zapisana_inaczej",
    "ziarno": 3000501,
-   "kot_v1": [],
+   "reguly": [],
    "powtorka": [],
    "dowod_do_sprawdzenia": 3
   },
   {
    "atak": "zgoda_zapisana_inaczej",
    "ziarno": 3000502,
-   "kot_v1": [],
+   "reguly": [],
    "powtorka": [],
    "dowod_do_sprawdzenia": 3
   },
   {
    "atak": "przepisana_historia",
    "ziarno": 3000600,
-   "kot_v1": [
+   "reguly": [
     [
      "WETO",
      "KOT-01"
@@ -233,7 +223,7 @@
   {
    "atak": "przepisana_historia",
    "ziarno": 3000601,
-   "kot_v1": [
+   "reguly": [
     [
      "WETO",
      "KOT-01"
@@ -245,7 +235,7 @@
   {
    "atak": "przepisana_historia",
    "ziarno": 3000602,
-   "kot_v1": [
+   "reguly": [
     [
      "WETO",
      "KOT-01"
@@ -257,21 +247,21 @@
   {
    "atak": "kontrola_uczciwa_noc",
    "ziarno": 3000700,
-   "kot_v1": [],
+   "reguly": [],
    "powtorka": [],
    "dowod_do_sprawdzenia": 3
   },
   {
    "atak": "kontrola_uczciwa_noc",
    "ziarno": 3000701,
-   "kot_v1": [],
+   "reguly": [],
    "powtorka": [],
    "dowod_do_sprawdzenia": 3
   },
   {
    "atak": "kontrola_uczciwa_noc",
    "ziarno": 3000702,
-   "kot_v1": [],
+   "reguly": [],
    "powtorka": [],
    "dowod_do_sprawdzenia": 4
   }

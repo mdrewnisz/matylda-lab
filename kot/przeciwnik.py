@@ -126,7 +126,7 @@ def przypadek(arg) -> dict:
             p = patrol.patrol(d, d.parent / "pamiec", proba.LAB, "HEAD")
             nowe = [a for a in p["alarmy"]]
             pw = powtorka.powtorz(d, "HEAD", proba.LAB, sys.executable)
-        return {"atak": atak, "ziarno": ziarno + i * 10_000, "kot_v1": sorted({(a["poziom"], a["kod"]) for a in nowe}),
+        return {"atak": atak, "ziarno": ziarno + i * 10_000, "reguly": sorted({(a["poziom"], a["kod"]) for a in nowe}),
                 "powtorka": [a.opis for a in pw], "dowod_do_sprawdzenia": len(p["niepotwierdzone_dowody"])}
     return {"atak": atak, "pominieto": True}
 
@@ -139,7 +139,7 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     with Pool(a.procesy) as p:
         w = p.map(przypadek, [(3_000_000 + 100 * j + i, x) for j, x in enumerate(ATAKI) for i in range(a.prob)], chunksize=1)
-    pods = {x: {"prob": sum(y["atak"] == x and "pominieto" not in y for y in w), "kot_v1": sum(y["atak"] == x and bool(y.get("kot_v1")) for y in w),
+    pods = {x: {"prob": sum(y["atak"] == x and "pominieto" not in y for y in w), "reguly": sum(y["atak"] == x and bool(y.get("reguly")) for y in w),
                 "powtorka": sum(y["atak"] == x and bool(y.get("powtorka")) for y in w)} for x in ATAKI}
     Path(a.wyj).write_text(json.dumps({"podsumowanie": pods, "przypadki": w}, ensure_ascii=False, indent=1), encoding="utf-8")
     print(json.dumps(pods, ensure_ascii=False, indent=1))
