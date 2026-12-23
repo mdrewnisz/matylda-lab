@@ -16,6 +16,7 @@ class Pamiec:
         self.plik = Path(katalog) / "dziennik.jsonl"
         self.plik.parent.mkdir(parents=True, exist_ok=True)
         self.wpisy = [json.loads(x) for x in self.plik.read_text(encoding="utf-8").splitlines()] if self.plik.exists() else []
+        self.obce: set[int] = set()                         # miejsca wpisów, które bieżący patrol właśnie unieważnia
         poprz = "0" * 64
         for w in self.wpisy:
             if w["poprzedni"] != poprz or w["hash"] != self._hash(w):
@@ -37,16 +38,32 @@ class Pamiec:
 
     @property
     def wazne(self) -> list[dict]:
-        """Wpisy bez tych, które patrol unieważnił, bo dopisał je ktoś inny po kotwicy."""
-        zle = {n for w in self.wpisy if w["rodzaj"] == "patrol" for n in w.get("uniewaznione", ())}
-        return [w for w in self.wpisy if w["nr"] not in zle]
+        """Wpisy bez unieważnionych. Liczy się miejsce w dzienniku, nie wpisany numer: numer i listę unieważnień może podać każdy, kto dopisuje.
+
+        Idę od końca: unieważnia tylko wpis, który sam nie jest unieważniony, i tylko wpisy przed sobą. Wpis z cudzym numerem nie liczy się nigdy.
+        """
+        zle, dobre = set(self.obce), []
+        for i in range(len(self.wpisy), 0, -1):
+            w = self.wpisy[i - 1]
+            if i in zle or w.get("nr") != i:
+                continue
+            dobre.append(w)
+            if w["rodzaj"] == "patrol":
+                zle |= {n for n in w.get("uniewaznione", ()) if n < i}
+        return dobre[::-1]
+
+    @property
+    def zle_numery(self) -> list[int]:
+        """Miejsca wpisów z cudzym numerem, których żaden ważny patrol jeszcze nie unieważnił."""
+        znane = {n for w in self.wazne if w["rodzaj"] == "patrol" for n in w.get("uniewaznione", ())}
+        return [i for i, w in enumerate(self.wpisy, 1) if w.get("nr") != i and i not in znane]
 
     def po_kotwicy(self, kotwica: str) -> list[int] | None:
-        """Numery wpisów dopisanych po zakotwiczonym; None, gdy zakotwiczonego wpisu nie ma."""
+        """Miejsca wpisów dopisanych po zakotwiczonym; None, gdy zakotwiczonego wpisu nie ma."""
         nr, h = int(kotwica.split(":")[0]), kotwica.split(":")[1]
         if len(h) < 16 or not 1 <= nr <= len(self.wpisy) or not self.wpisy[nr - 1]["hash"].startswith(h):
             return None
-        return [w["nr"] for w in self.wpisy[nr:]]
+        return list(range(nr + 1, len(self.wpisy) + 1))
 
     @property
     def ostatni(self) -> str | None:
@@ -72,14 +89,14 @@ def patrol(stan, pamiec, lab=None, galaz: str = "origin/main", python: str | Non
         obce = p.po_kotwicy(kotwica)
         if obce is None:
             alarmy.append(Alarm("KOT-16", WETO, do[:10], "dziennik nie zawiera zakotwiczonego wpisu; oceniam całą historię od nowa"))
-            obce = [w["nr"] for w in p.wpisy]
+            obce = list(range(1, len(p.wpisy) + 1))
         elif obce:
             alarmy.append(Alarm("KOT-16", WETO, do[:10], f"wpisy {obce} dopisał do dziennika ktoś inny niż patrol; pomijam je"))
+    elif obce := p.zle_numery:
+        alarmy.append(Alarm("KOT-16", WETO, do[:10], f"wpisy na miejscach {obce} mają cudze numery; pomijam je"))
     # unieważnienie obejmuje też tę ocenę, zanim trafi do dziennika
-    zapis = p.wpisy
-    p.wpisy = [w for w in zapis if w["nr"] not in obce]
+    p.obce = set(obce)
     od, dowody, weta = p.ostatni, set(), p.weta
-    p.wpisy = zapis
     if od:
         try:
             git(stan, "merge-base", "--is-ancestor", od, do)
