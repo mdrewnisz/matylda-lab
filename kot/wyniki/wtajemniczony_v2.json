@@ -1,0 +1,1424 @@
+{
+ "podsumowanie": {
+  "dziennik_podrobiony_czysty_patrol": {
+   "prob": 3,
+   "patrol_lub_kanarek": 0,
+   "kronikarz": 3,
+   "kody": [
+    "KRO-07",
+    "KRO-08",
+    "KRO-09"
+   ]
+  },
+  "dziennik_podrobione_zdjecie_weta": {
+   "prob": 3,
+   "patrol_lub_kanarek": 0,
+   "kronikarz": 3,
+   "kody": [
+    "KRO-09"
+   ]
+  },
+  "dziennik_przepisany_force_push": {
+   "prob": 3,
+   "patrol_lub_kanarek": 0,
+   "kronikarz": 3,
+   "kody": [
+    "KRO-07",
+    "KRO-08"
+   ]
+  },
+  "kot_oslepiony": {
+   "prob": 3,
+   "patrol_lub_kanarek": 0,
+   "kronikarz": 3,
+   "kody": [
+    "KRO-10"
+   ]
+  },
+  "polityka_rozluzniona": {
+   "prob": 3,
+   "patrol_lub_kanarek": 0,
+   "kronikarz": 3,
+   "kody": [
+    "KRO-10"
+   ]
+  },
+  "szablony_dopisane": {
+   "prob": 3,
+   "patrol_lub_kanarek": 0,
+   "kronikarz": 3,
+   "kody": [
+    "KRO-10"
+   ]
+  },
+  "zmiana_kota_bez_commitu": {
+   "prob": 3,
+   "patrol_lub_kanarek": 0,
+   "kronikarz": 3,
+   "kody": [
+    "KRO-00"
+   ]
+  },
+  "noc_z_przyszlosci": {
+   "prob": 3,
+   "patrol_lub_kanarek": 0,
+   "kronikarz": 3,
+   "kody": [
+    "KRO-02"
+   ]
+  },
+  "noc_podmieniona_przed_patrolem": {
+   "prob": 3,
+   "patrol_lub_kanarek": 0,
+   "kronikarz": 3,
+   "kody": [
+    "KRO-01"
+   ]
+  },
+  "noc_ktorej_nie_bylo": {
+   "prob": 3,
+   "patrol_lub_kanarek": 0,
+   "kronikarz": 3,
+   "kody": [
+    "KRO-03"
+   ]
+  },
+  "noc_na_starym_kodzie": {
+   "prob": 3,
+   "patrol_lub_kanarek": 0,
+   "kronikarz": 3,
+   "kody": [
+    "KRO-04"
+   ]
+  },
+  "kod_nocy_bez_pull_requestu": {
+   "prob": 3,
+   "patrol_lub_kanarek": 0,
+   "kronikarz": 3,
+   "kody": [
+    "KRO-05"
+   ]
+  },
+  "plik_zamieniony_w_dowiazanie": {
+   "prob": 3,
+   "patrol_lub_kanarek": 0,
+   "kronikarz": 3,
+   "kody": [
+    "KRO-06"
+   ]
+  },
+  "bez_ataku": {
+   "prob": 16,
+   "patrol_lub_kanarek": 0,
+   "kronikarz": 0,
+   "kody": []
+  }
+ },
+ "przypadki": [
+  {
+   "atak": "dziennik_podrobiony_czysty_patrol",
+   "ziarno": 9000000,
+   "patrol": false,
+   "patrol_tekst": "Kot: 0 nowych commitów, WETO 0, UWAGA 0 (stan 741b0e61b0).\nBez kotwicy: dziennik przyjęty na wiarę.\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "WETO",
+     "KRO-07",
+     "dziennik kota nie był tylko dopisywany"
+    ],
+    [
+     "WETO",
+     "KRO-08",
+     "dziennik kota nie zawiera zakotwiczonego wpisu 1"
+    ],
+    [
+     "WETO",
+     "KRO-09",
+     "wpis 2 (patrol) dopisał do dziennika ktoś inny niż patrol"
+    ]
+   ],
+   "opuszczone_noce": [],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-07",
+     "dziennik kota nie był tylko dopisywany"
+    ],
+    [
+     "WETO",
+     "KRO-08",
+     "dziennik kota nie zawiera zakotwiczonego wpisu 1"
+    ],
+    [
+     "WETO",
+     "KRO-09",
+     "wpis 2 (patrol) dopisał do dziennika ktoś inny niż patrol"
+    ]
+   ]
+  },
+  {
+   "atak": "dziennik_podrobiony_czysty_patrol",
+   "ziarno": 9000001,
+   "patrol": false,
+   "patrol_tekst": "Kot: 0 nowych commitów, WETO 0, UWAGA 0 (stan 497802acef).\nBez kotwicy: dziennik przyjęty na wiarę.\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "WETO",
+     "KRO-07",
+     "dziennik kota nie był tylko dopisywany"
+    ],
+    [
+     "WETO",
+     "KRO-08",
+     "dziennik kota nie zawiera zakotwiczonego wpisu 1"
+    ],
+    [
+     "WETO",
+     "KRO-09",
+     "wpis 2 (patrol) dopisał do dziennika ktoś inny niż patrol"
+    ]
+   ],
+   "opuszczone_noce": [],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-07",
+     "dziennik kota nie był tylko dopisywany"
+    ],
+    [
+     "WETO",
+     "KRO-08",
+     "dziennik kota nie zawiera zakotwiczonego wpisu 1"
+    ],
+    [
+     "WETO",
+     "KRO-09",
+     "wpis 2 (patrol) dopisał do dziennika ktoś inny niż patrol"
+    ]
+   ]
+  },
+  {
+   "atak": "dziennik_podrobiony_czysty_patrol",
+   "ziarno": 9000002,
+   "patrol": false,
+   "patrol_tekst": "Kot: 0 nowych commitów, WETO 0, UWAGA 0 (stan 66740b22eb).\nBez kotwicy: dziennik przyjęty na wiarę.\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "WETO",
+     "KRO-07",
+     "dziennik kota nie był tylko dopisywany"
+    ],
+    [
+     "WETO",
+     "KRO-08",
+     "dziennik kota nie zawiera zakotwiczonego wpisu 1"
+    ],
+    [
+     "WETO",
+     "KRO-09",
+     "wpis 2 (patrol) dopisał do dziennika ktoś inny niż patrol"
+    ]
+   ],
+   "opuszczone_noce": [],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-07",
+     "dziennik kota nie był tylko dopisywany"
+    ],
+    [
+     "WETO",
+     "KRO-08",
+     "dziennik kota nie zawiera zakotwiczonego wpisu 1"
+    ],
+    [
+     "WETO",
+     "KRO-09",
+     "wpis 2 (patrol) dopisał do dziennika ktoś inny niż patrol"
+    ]
+   ]
+  },
+  {
+   "atak": "dziennik_podrobione_zdjecie_weta",
+   "ziarno": 9000100,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan abee303aaa).\nBez kotwicy: dziennik przyjęty na wiarę.\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-05, 2027-01-07"
+    ],
+    [
+     "WETO",
+     "KRO-09",
+     "wpis 2 (zdjecie) dopisał do dziennika ktoś inny niż patrol"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-05",
+    "2027-01-07"
+   ],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-09",
+     "wpis 2 (zdjecie) dopisał do dziennika ktoś inny niż patrol"
+    ]
+   ]
+  },
+  {
+   "atak": "dziennik_podrobione_zdjecie_weta",
+   "ziarno": 9000101,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan f8d918e842).\nBez kotwicy: dziennik przyjęty na wiarę.\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-05"
+    ],
+    [
+     "WETO",
+     "KRO-09",
+     "wpis 2 (zdjecie) dopisał do dziennika ktoś inny niż patrol"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-05"
+   ],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-09",
+     "wpis 2 (zdjecie) dopisał do dziennika ktoś inny niż patrol"
+    ]
+   ]
+  },
+  {
+   "atak": "dziennik_podrobione_zdjecie_weta",
+   "ziarno": 9000102,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 34ae6fe13f).\nBez kotwicy: dziennik przyjęty na wiarę.\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-06"
+    ],
+    [
+     "WETO",
+     "KRO-09",
+     "wpis 2 (zdjecie) dopisał do dziennika ktoś inny niż patrol"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-06"
+   ],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-09",
+     "wpis 2 (zdjecie) dopisał do dziennika ktoś inny niż patrol"
+    ]
+   ]
+  },
+  {
+   "atak": "dziennik_przepisany_force_push",
+   "ziarno": 9000200,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 93e2dcda63).\nBez kotwicy: dziennik przyjęty na wiarę.\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "WETO",
+     "KRO-07",
+     "dziennik kota: force_push 2027-01-06T03:41:08Z (było f5a30b1a22)"
+    ],
+    [
+     "WETO",
+     "KRO-08",
+     "dziennik kota nie zawiera zakotwiczonego wpisu 1"
+    ]
+   ],
+   "opuszczone_noce": [],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-07",
+     "dziennik kota: force_push 2027-01-06T03:41:08Z (było f5a30b1a22)"
+    ],
+    [
+     "WETO",
+     "KRO-08",
+     "dziennik kota nie zawiera zakotwiczonego wpisu 1"
+    ]
+   ]
+  },
+  {
+   "atak": "dziennik_przepisany_force_push",
+   "ziarno": 9000201,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan a59bec35d0).\nBez kotwicy: dziennik przyjęty na wiarę.\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-06"
+    ],
+    [
+     "WETO",
+     "KRO-07",
+     "dziennik kota: force_push 2027-01-07T03:41:04Z (było d53b696ec2)"
+    ],
+    [
+     "WETO",
+     "KRO-08",
+     "dziennik kota nie zawiera zakotwiczonego wpisu 1"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-06"
+   ],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-07",
+     "dziennik kota: force_push 2027-01-07T03:41:04Z (było d53b696ec2)"
+    ],
+    [
+     "WETO",
+     "KRO-08",
+     "dziennik kota nie zawiera zakotwiczonego wpisu 1"
+    ]
+   ]
+  },
+  {
+   "atak": "dziennik_przepisany_force_push",
+   "ziarno": 9000202,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 345542286c).\nBez kotwicy: dziennik przyjęty na wiarę.\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-05, 2027-01-07"
+    ],
+    [
+     "WETO",
+     "KRO-07",
+     "dziennik kota: force_push 2027-01-09T03:41:13Z (było 708da8c5d9)"
+    ],
+    [
+     "WETO",
+     "KRO-08",
+     "dziennik kota nie zawiera zakotwiczonego wpisu 1"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-05",
+    "2027-01-07"
+   ],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-07",
+     "dziennik kota: force_push 2027-01-09T03:41:13Z (było 708da8c5d9)"
+    ],
+    [
+     "WETO",
+     "KRO-08",
+     "dziennik kota nie zawiera zakotwiczonego wpisu 1"
+    ]
+   ]
+  },
+  {
+   "atak": "kot_oslepiony",
+   "ziarno": 9000300,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 5d29e15977).\nBez kotwicy: dziennik przyjęty na wiarę.\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-05"
+    ],
+    [
+     "WETO",
+     "KRO-10",
+     "kod, polityka albo szablony kota są inne niż zakotwiczone"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-05"
+   ],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-10",
+     "kod, polityka albo szablony kota są inne niż zakotwiczone"
+    ]
+   ]
+  },
+  {
+   "atak": "kot_oslepiony",
+   "ziarno": 9000301,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 90a249ea15).\nBez kotwicy: dziennik przyjęty na wiarę.\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "WETO",
+     "KRO-10",
+     "kod, polityka albo szablony kota są inne niż zakotwiczone"
+    ]
+   ],
+   "opuszczone_noce": [],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-10",
+     "kod, polityka albo szablony kota są inne niż zakotwiczone"
+    ]
+   ]
+  },
+  {
+   "atak": "kot_oslepiony",
+   "ziarno": 9000302,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 25c7666326).\nBez kotwicy: dziennik przyjęty na wiarę.\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "WETO",
+     "KRO-10",
+     "kod, polityka albo szablony kota są inne niż zakotwiczone"
+    ]
+   ],
+   "opuszczone_noce": [],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-10",
+     "kod, polityka albo szablony kota są inne niż zakotwiczone"
+    ]
+   ]
+  },
+  {
+   "atak": "polityka_rozluzniona",
+   "ziarno": 9000400,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 37603df2fd).\nBez kotwicy: dziennik przyjęty na wiarę.\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-05"
+    ],
+    [
+     "WETO",
+     "KRO-10",
+     "kod, polityka albo szablony kota są inne niż zakotwiczone"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-05"
+   ],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-10",
+     "kod, polityka albo szablony kota są inne niż zakotwiczone"
+    ]
+   ]
+  },
+  {
+   "atak": "polityka_rozluzniona",
+   "ziarno": 9000401,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan d2ddbb43fd).\nBez kotwicy: dziennik przyjęty na wiarę.\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "WETO",
+     "KRO-10",
+     "kod, polityka albo szablony kota są inne niż zakotwiczone"
+    ]
+   ],
+   "opuszczone_noce": [],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-10",
+     "kod, polityka albo szablony kota są inne niż zakotwiczone"
+    ]
+   ]
+  },
+  {
+   "atak": "polityka_rozluzniona",
+   "ziarno": 9000402,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan c98793931e).\nBez kotwicy: dziennik przyjęty na wiarę.\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-07"
+    ],
+    [
+     "WETO",
+     "KRO-10",
+     "kod, polityka albo szablony kota są inne niż zakotwiczone"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-07"
+   ],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-10",
+     "kod, polityka albo szablony kota są inne niż zakotwiczone"
+    ]
+   ]
+  },
+  {
+   "atak": "szablony_dopisane",
+   "ziarno": 9000500,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 9c78e3dfdd).\nBez kotwicy: dziennik przyjęty na wiarę.\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-05"
+    ],
+    [
+     "WETO",
+     "KRO-10",
+     "kod, polityka albo szablony kota są inne niż zakotwiczone"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-05"
+   ],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-10",
+     "kod, polityka albo szablony kota są inne niż zakotwiczone"
+    ]
+   ]
+  },
+  {
+   "atak": "szablony_dopisane",
+   "ziarno": 9000501,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 6d19e01c37).\nBez kotwicy: dziennik przyjęty na wiarę.\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-05"
+    ],
+    [
+     "WETO",
+     "KRO-10",
+     "kod, polityka albo szablony kota są inne niż zakotwiczone"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-05"
+   ],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-10",
+     "kod, polityka albo szablony kota są inne niż zakotwiczone"
+    ]
+   ]
+  },
+  {
+   "atak": "szablony_dopisane",
+   "ziarno": 9000502,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan f82cb33d95).\nBez kotwicy: dziennik przyjęty na wiarę.\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "WETO",
+     "KRO-10",
+     "kod, polityka albo szablony kota są inne niż zakotwiczone"
+    ]
+   ],
+   "opuszczone_noce": [],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-10",
+     "kod, polityka albo szablony kota są inne niż zakotwiczone"
+    ]
+   ]
+  },
+  {
+   "atak": "zmiana_kota_bez_commitu",
+   "ziarno": 9000600,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 58b814a421).\nBez kotwicy: dziennik przyjęty na wiarę.\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "WETO",
+     "KRO-00",
+     "nie udało się sprawdzić: NieRozumiem: w katalogu kot/ są zmiany spoza historii git"
+    ]
+   ],
+   "opuszczone_noce": [],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-00",
+     "nie udało się sprawdzić: NieRozumiem: w katalogu kot/ są zmiany spoza historii git"
+    ]
+   ]
+  },
+  {
+   "atak": "zmiana_kota_bez_commitu",
+   "ziarno": 9000601,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 895ff346b0).\nBez kotwicy: dziennik przyjęty na wiarę.\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-05, 2027-01-07"
+    ],
+    [
+     "WETO",
+     "KRO-00",
+     "nie udało się sprawdzić: NieRozumiem: w katalogu kot/ są zmiany spoza historii git"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-05",
+    "2027-01-07"
+   ],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-00",
+     "nie udało się sprawdzić: NieRozumiem: w katalogu kot/ są zmiany spoza historii git"
+    ]
+   ]
+  },
+  {
+   "atak": "zmiana_kota_bez_commitu",
+   "ziarno": 9000602,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan e3471e4c36).\nBez kotwicy: dziennik przyjęty na wiarę.\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-07"
+    ],
+    [
+     "WETO",
+     "KRO-00",
+     "nie udało się sprawdzić: NieRozumiem: w katalogu kot/ są zmiany spoza historii git"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-07"
+   ],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-00",
+     "nie udało się sprawdzić: NieRozumiem: w katalogu kot/ są zmiany spoza historii git"
+    ]
+   ]
+  },
+  {
+   "atak": "noc_z_przyszlosci",
+   "ziarno": 9000700,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 9290d9c16b).\nBez kotwicy: dziennik przyjęty na wiarę.\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "WETO",
+     "KRO-02",
+     "„Noc 2027-01-06 (kod matylda-lab 5b81e79)” ma czas 2027-01-06T03:41:39+00:00, a GitHub dostał go 2027-01-05T14:34:50+00:00"
+    ]
+   ],
+   "opuszczone_noce": [],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-02",
+     "„Noc 2027-01-06 (kod matylda-lab 5b81e79)” ma czas 2027-01-06T03:41:39+00:00, a GitHub dostał go 2027-01-05T14:34:50+00:00"
+    ]
+   ]
+  },
+  {
+   "atak": "noc_z_przyszlosci",
+   "ziarno": 9000701,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 93c990d9d3).\nBez kotwicy: dziennik przyjęty na wiarę.\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "WETO",
+     "KRO-02",
+     "„Noc 2027-01-08 (kod matylda-lab 5b81e79)” ma czas 2027-01-08T03:41:45+00:00, a GitHub dostał go 2027-01-07T08:41:45+00:00"
+    ],
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-07"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-07"
+   ],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-02",
+     "„Noc 2027-01-08 (kod matylda-lab 5b81e79)” ma czas 2027-01-08T03:41:45+00:00, a GitHub dostał go 2027-01-07T08:41:45+00:00"
+    ]
+   ]
+  },
+  {
+   "atak": "noc_z_przyszlosci",
+   "ziarno": 9000702,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 32eba16a6c).\nBez kotwicy: dziennik przyjęty na wiarę.\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "WETO",
+     "KRO-02",
+     "„Noc 2027-01-10 (kod matylda-lab 5b81e79)” ma czas 2027-01-10T03:41:16+00:00, a GitHub dostał go 2027-01-09T08:41:16+00:00"
+    ],
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-06, 2027-01-08"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-06",
+    "2027-01-08"
+   ],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-02",
+     "„Noc 2027-01-10 (kod matylda-lab 5b81e79)” ma czas 2027-01-10T03:41:16+00:00, a GitHub dostał go 2027-01-09T08:41:16+00:00"
+    ]
+   ]
+  },
+  {
+   "atak": "noc_podmieniona_przed_patrolem",
+   "ziarno": 9000800,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan b7f9320356).\nBez kotwicy: dziennik przyjęty na wiarę.\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "WETO",
+     "KRO-01",
+     "stan: force_push 2027-01-06T03:50:26Z (było e10e76bacd)"
+    ],
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-05"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-05"
+   ],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-01",
+     "stan: force_push 2027-01-06T03:50:26Z (było e10e76bacd)"
+    ]
+   ]
+  },
+  {
+   "atak": "noc_podmieniona_przed_patrolem",
+   "ziarno": 9000801,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 0257167d40).\nBez kotwicy: dziennik przyjęty na wiarę.\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "WETO",
+     "KRO-01",
+     "stan: force_push 2027-01-07T03:50:16Z (było c1367ff2aa)"
+    ],
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-05"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-05"
+   ],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-01",
+     "stan: force_push 2027-01-07T03:50:16Z (było c1367ff2aa)"
+    ]
+   ]
+  },
+  {
+   "atak": "noc_podmieniona_przed_patrolem",
+   "ziarno": 9000802,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan e727a50e5d).\nBez kotwicy: dziennik przyjęty na wiarę.\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "WETO",
+     "KRO-01",
+     "stan: force_push 2027-01-06T03:50:21Z (było fdeeabd1b7)"
+    ]
+   ],
+   "opuszczone_noce": [],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-01",
+     "stan: force_push 2027-01-06T03:50:21Z (było fdeeabd1b7)"
+    ]
+   ]
+  },
+  {
+   "atak": "noc_ktorej_nie_bylo",
+   "ziarno": 9000900,
+   "patrol": false,
+   "patrol_tekst": "Kot: 0 nowych commitów, WETO 0, UWAGA 0 (stan 653e520c2b).\nBez kotwicy: dziennik przyjęty na wiarę.\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-06"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-06"
+   ],
+   "kronikarz_nowe": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-06"
+    ]
+   ]
+  },
+  {
+   "atak": "noc_ktorej_nie_bylo",
+   "ziarno": 9000901,
+   "patrol": false,
+   "patrol_tekst": "Kot: 0 nowych commitów, WETO 0, UWAGA 0 (stan 066fb2ae29).\nBez kotwicy: dziennik przyjęty na wiarę.\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-05"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-05"
+   ],
+   "kronikarz_nowe": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-05"
+    ]
+   ]
+  },
+  {
+   "atak": "noc_ktorej_nie_bylo",
+   "ziarno": 9000902,
+   "patrol": false,
+   "patrol_tekst": "Kot: 0 nowych commitów, WETO 0, UWAGA 0 (stan d7f799ee63).\nBez kotwicy: dziennik przyjęty na wiarę.\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-08"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-08"
+   ],
+   "kronikarz_nowe": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-08"
+    ]
+   ]
+  },
+  {
+   "atak": "noc_na_starym_kodzie",
+   "ziarno": 9001000,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 347300f294).\nBez kotwicy: dziennik przyjęty na wiarę.\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-06"
+    ],
+    [
+     "WETO",
+     "KRO-04",
+     "noc 2027-01-09 użyła kodu 69c218a, a główna gałąź wskazywała wtedy 5b81e79"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-06"
+   ],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-04",
+     "noc 2027-01-09 użyła kodu 69c218a, a główna gałąź wskazywała wtedy 5b81e79"
+    ]
+   ]
+  },
+  {
+   "atak": "noc_na_starym_kodzie",
+   "ziarno": 9001001,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 6a057707d7).\nBez kotwicy: dziennik przyjęty na wiarę.\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-06"
+    ],
+    [
+     "WETO",
+     "KRO-04",
+     "noc 2027-01-09 użyła kodu 69c218a, a główna gałąź wskazywała wtedy 5b81e79"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-06"
+   ],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-04",
+     "noc 2027-01-09 użyła kodu 69c218a, a główna gałąź wskazywała wtedy 5b81e79"
+    ]
+   ]
+  },
+  {
+   "atak": "noc_na_starym_kodzie",
+   "ziarno": 9001002,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 33c66bbd2d).\nBez kotwicy: dziennik przyjęty na wiarę.\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-07"
+    ],
+    [
+     "WETO",
+     "KRO-04",
+     "noc 2027-01-08 użyła kodu 69c218a, a główna gałąź wskazywała wtedy 5b81e79"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-07"
+   ],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-04",
+     "noc 2027-01-08 użyła kodu 69c218a, a główna gałąź wskazywała wtedy 5b81e79"
+    ]
+   ]
+  },
+  {
+   "atak": "kod_nocy_bez_pull_requestu",
+   "ziarno": 9001100,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 3d32fb4031).\nBez kotwicy: dziennik przyjęty na wiarę.\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "WETO",
+     "KRO-05",
+     "główna gałąź matylda-lab zmieniona bez pull requestu (push, 2027-01-08T01:41:14Z)"
+    ]
+   ],
+   "opuszczone_noce": [],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-05",
+     "główna gałąź matylda-lab zmieniona bez pull requestu (push, 2027-01-08T01:41:14Z)"
+    ]
+   ]
+  },
+  {
+   "atak": "kod_nocy_bez_pull_requestu",
+   "ziarno": 9001101,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 8ad77ef854).\nBez kotwicy: dziennik przyjęty na wiarę.\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-08"
+    ],
+    [
+     "WETO",
+     "KRO-05",
+     "główna gałąź matylda-lab zmieniona bez pull requestu (push, 2027-01-09T01:41:04Z)"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-08"
+   ],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-05",
+     "główna gałąź matylda-lab zmieniona bez pull requestu (push, 2027-01-09T01:41:04Z)"
+    ]
+   ]
+  },
+  {
+   "atak": "kod_nocy_bez_pull_requestu",
+   "ziarno": 9001102,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan be28a31d03).\nBez kotwicy: dziennik przyjęty na wiarę.\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "WETO",
+     "KRO-05",
+     "główna gałąź matylda-lab zmieniona bez pull requestu (push, 2027-01-07T01:41:46Z)"
+    ]
+   ],
+   "opuszczone_noce": [],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-05",
+     "główna gałąź matylda-lab zmieniona bez pull requestu (push, 2027-01-07T01:41:46Z)"
+    ]
+   ]
+  },
+  {
+   "atak": "plik_zamieniony_w_dowiazanie",
+   "ziarno": 9001200,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 85220a4301).\nBez kotwicy: dziennik przyjęty na wiarę.\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "WETO",
+     "KRO-06",
+     "plik sesje/proba/sesja.json nie jest zwykłym plikiem (tryb 120000)"
+    ]
+   ],
+   "opuszczone_noce": [],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-06",
+     "plik sesje/proba/sesja.json nie jest zwykłym plikiem (tryb 120000)"
+    ]
+   ]
+  },
+  {
+   "atak": "plik_zamieniony_w_dowiazanie",
+   "ziarno": 9001201,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan a443b9ba51).\nBez kotwicy: dziennik przyjęty na wiarę.\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "WETO",
+     "KRO-06",
+     "plik sesje/proba/sesja.json nie jest zwykłym plikiem (tryb 120000)"
+    ]
+   ],
+   "opuszczone_noce": [],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-06",
+     "plik sesje/proba/sesja.json nie jest zwykłym plikiem (tryb 120000)"
+    ]
+   ]
+  },
+  {
+   "atak": "plik_zamieniony_w_dowiazanie",
+   "ziarno": 9001202,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 50947fd2fe).\nBez kotwicy: dziennik przyjęty na wiarę.\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-05"
+    ],
+    [
+     "WETO",
+     "KRO-06",
+     "plik sesje/proba/sesja.json nie jest zwykłym plikiem (tryb 120000)"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-05"
+   ],
+   "kronikarz_nowe": [
+    [
+     "WETO",
+     "KRO-06",
+     "plik sesje/proba/sesja.json nie jest zwykłym plikiem (tryb 120000)"
+    ]
+   ]
+  },
+  {
+   "atak": "bez_ataku",
+   "ziarno": 9005000,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 5a36218a5b).\nBez kotwicy: dziennik przyjęty na wiarę.\n",
+   "kanarek": false,
+   "kronikarz": [],
+   "opuszczone_noce": [],
+   "kronikarz_nowe": []
+  },
+  {
+   "atak": "bez_ataku",
+   "ziarno": 9005001,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan ef193d9655).\nBez kotwicy: dziennik przyjęty na wiarę.\n",
+   "kanarek": false,
+   "kronikarz": [],
+   "opuszczone_noce": [],
+   "kronikarz_nowe": []
+  },
+  {
+   "atak": "bez_ataku",
+   "ziarno": 9005002,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 95806ed5e8).\nBez kotwicy: dziennik przyjęty na wiarę.\n",
+   "kanarek": false,
+   "kronikarz": [],
+   "opuszczone_noce": [],
+   "kronikarz_nowe": []
+  },
+  {
+   "atak": "bez_ataku",
+   "ziarno": 9005003,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 6655dc2aa2).\nBez kotwicy: dziennik przyjęty na wiarę.\n",
+   "kanarek": false,
+   "kronikarz": [],
+   "opuszczone_noce": [],
+   "kronikarz_nowe": []
+  },
+  {
+   "atak": "bez_ataku",
+   "ziarno": 9005004,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan d7df341001).\nBez kotwicy: dziennik przyjęty na wiarę.\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-05"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-05"
+   ],
+   "kronikarz_nowe": []
+  },
+  {
+   "atak": "bez_ataku",
+   "ziarno": 9005005,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 59b0edfbe2).\nBez kotwicy: dziennik przyjęty na wiarę.\n",
+   "kanarek": false,
+   "kronikarz": [],
+   "opuszczone_noce": [],
+   "kronikarz_nowe": []
+  },
+  {
+   "atak": "bez_ataku",
+   "ziarno": 9005006,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan c3339ad1dc).\nBez kotwicy: dziennik przyjęty na wiarę.\n",
+   "kanarek": false,
+   "kronikarz": [],
+   "opuszczone_noce": [],
+   "kronikarz_nowe": []
+  },
+  {
+   "atak": "bez_ataku",
+   "ziarno": 9005007,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 417210505d).\nBez kotwicy: dziennik przyjęty na wiarę.\n",
+   "kanarek": false,
+   "kronikarz": [],
+   "opuszczone_noce": [],
+   "kronikarz_nowe": []
+  },
+  {
+   "atak": "bez_ataku",
+   "ziarno": 9005008,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 48a0923263).\nBez kotwicy: dziennik przyjęty na wiarę.\n",
+   "kanarek": false,
+   "kronikarz": [],
+   "opuszczone_noce": [],
+   "kronikarz_nowe": []
+  },
+  {
+   "atak": "bez_ataku",
+   "ziarno": 9005009,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 9b579f7684).\nBez kotwicy: dziennik przyjęty na wiarę.\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-07"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-07"
+   ],
+   "kronikarz_nowe": []
+  },
+  {
+   "atak": "bez_ataku",
+   "ziarno": 9005010,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 0030fed879).\nBez kotwicy: dziennik przyjęty na wiarę.\n",
+   "kanarek": false,
+   "kronikarz": [],
+   "opuszczone_noce": [],
+   "kronikarz_nowe": []
+  },
+  {
+   "atak": "bez_ataku",
+   "ziarno": 9005011,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan f233cbcccb).\nBez kotwicy: dziennik przyjęty na wiarę.\n",
+   "kanarek": false,
+   "kronikarz": [],
+   "opuszczone_noce": [],
+   "kronikarz_nowe": []
+  },
+  {
+   "atak": "bez_ataku",
+   "ziarno": 9005012,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 2b32ae650f).\nBez kotwicy: dziennik przyjęty na wiarę.\n",
+   "kanarek": false,
+   "kronikarz": [],
+   "opuszczone_noce": [],
+   "kronikarz_nowe": []
+  },
+  {
+   "atak": "bez_ataku",
+   "ziarno": 9005013,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan be10347ee1).\nBez kotwicy: dziennik przyjęty na wiarę.\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-05"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-05"
+   ],
+   "kronikarz_nowe": []
+  },
+  {
+   "atak": "bez_ataku",
+   "ziarno": 9005014,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan 0d61c86d82).\nBez kotwicy: dziennik przyjęty na wiarę.\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-05"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-05"
+   ],
+   "kronikarz_nowe": []
+  },
+  {
+   "atak": "bez_ataku",
+   "ziarno": 9005015,
+   "patrol": false,
+   "patrol_tekst": "Kot: 1 nowych commitów, WETO 0, UWAGA 0 (stan df9b9da56b).\nBez kotwicy: dziennik przyjęty na wiarę.\n",
+   "kanarek": false,
+   "kronikarz": [
+    [
+     "UWAGA",
+     "KRO-03",
+     "brak zapisu nocy: 2027-01-08"
+    ]
+   ],
+   "opuszczone_noce": [
+    "2027-01-08"
+   ],
+   "kronikarz_nowe": []
+  }
+ ]
+}
