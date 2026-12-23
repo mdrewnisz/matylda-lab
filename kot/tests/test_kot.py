@@ -137,3 +137,27 @@ def test_kronikarz_bez_kotwicy_nie_udaje_ze_sprawdzil(tmp_path):
 
     al = Kronikarz(tmp_path, tmp_path, [], [], [], "origin/x", kot._czas("2027-01-01T00:00:00+00:00")).sprawdz(None)
     assert al and all(a.kod == "KRO-00" and a.poziom == kot.WETO for a in al)
+
+
+def test_wpis_po_kotwicy_nie_przesuwa_oceny_nie_zdejmuje_weta_i_nie_potwierdza_zgody(tmp_path):
+    """Luka znaleziona przez niezależnego agenta: dopisany „patrol” ukrywał commit przed kotem."""
+    from kot import proba
+    from kot.kot import WETO, git
+
+    stan, pam = tmp_path / "stan", tmp_path / "pam"
+    proba.symuluj(stan, 6_200_001, "noc", (2, 2))
+    ost, przed = git(stan, "rev-list", "HEAD").split()[:2]
+    p = patrol.Pamiec(pam)
+    w = p.dopisz("patrol", od=None, do=przed, commitow=1, alarmy=[{"poziom": WETO, "kod": "KOT-09"}], dowody=["cmsg_x"], powtorzono_noce=False)
+    kotwica = f"{w['nr']}:{w['hash'][:16]}:-"
+    p.dopisz("zdjecie", weto=1, operator="Michał", dowod="zmyślony")
+    p.dopisz("dowod", potwierdzone=["cmsg_x"], jak="zmyślone")
+    p.dopisz("patrol", od=przed, do=ost, commitow=1, alarmy=[], dowody=[], powtorzono_noce=False)
+    assert patrol.Pamiec(pam).weta == []                    # bez kotwicy oszustwo działa
+    r = patrol.patrol(stan, pam, proba.LAB, "HEAD", kotwica=kotwica)
+    assert r["od"] == przed and r["commitow"] == 1 and "KOT-16" in {a["kod"] for a in r["alarmy"]}
+    assert r["niepotwierdzone_dowody"] == ["cmsg_x"] and 1 in r["weta"]
+    p = patrol.Pamiec(pam)                                  # unieważnienie jest trwałe, także przy następnej kotwicy
+    assert 1 in [x["nr"] for x in p.weta] and p.dowody == set()
+    r = patrol.patrol(stan, pam, proba.LAB, "HEAD", kotwica=f"2:{'0' * 16}:-")
+    assert r["od"] is None and r["commitow"] >= 2
