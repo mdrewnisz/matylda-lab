@@ -85,7 +85,9 @@ def _drzewo(w: str, klasa: str):
             [spr(v) for v in x.values]
         elif isinstance(x, ast.Compare) and all(type(o) in _POR for o in x.ops):
             [spr(v) for v in [x.left, *x.comparators]]
-        elif isinstance(x, ast.Call) and isinstance(x.func, ast.Name) and x.func.id in _FUN and x.args and not x.keywords:
+        elif isinstance(x, ast.Call) and isinstance(x.func, ast.Name) and x.func.id in _FUN and not x.keywords:
+            if len(x.args) != 1 if x.func.id == "abs" else len(x.args) < 2:
+                raise ZlaTeza(f"zła liczba argumentów {x.func.id} w {w!r}")
             [spr(v) for v in x.args]
         else:
             raise ZlaTeza(f"niedozwolony element w {w!r}")
