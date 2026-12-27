@@ -19,8 +19,8 @@ PRZEJSCIA = {
 
 
 class PamiecProgramu:
-    def __init__(self, program: str, plik: Path):
-        self.program, self.log = program, Lancuch(plik)
+    def __init__(self, program: str, plik: Path, ile: int | None = None):
+        self.program, self.log = program, Lancuch(plik, ile)
         self.tezy: dict[str, dict] = {}
         self.referencje: list[dict] = []
         self.notatki: dict = {}

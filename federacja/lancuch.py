@@ -37,22 +37,23 @@ def teraz() -> str:
 
 
 class Lancuch:
-    def __init__(self, plik: str | Path):
+    def __init__(self, plik: str | Path, ile: int | None = None):
+        """`ile` = czytaj tylko tyle pierwszych wpisów; ogon po ostatniej kotwicy może być urwany."""
         self.plik = Path(plik)
         self.wpisy: list[dict] = []
         if self.plik.exists():
-            self.wpisy = self._wczytaj()
+            self.wpisy = self._wczytaj(ile)
 
     @property
     def glowa(self) -> str:
         return self.wpisy[-1]["hash"] if self.wpisy else "0" * 64
 
-    def _wczytaj(self) -> list[dict]:
+    def _wczytaj(self, ile) -> list[dict]:
         w, poprz = [], "0" * 64
         dane = self.plik.read_bytes()
-        if dane and not dane.endswith(b"\n"):
+        if ile is None and dane and not dane.endswith(b"\n"):
             raise LancuchUszkodzony(f"{self.plik.name}: urwany ostatni wpis")
-        for nr, wiersz in enumerate(dane.split(b"\n")[:-1], 1):
+        for nr, wiersz in enumerate(dane.split(b"\n")[:-1][:ile], 1):
             try:
                 x = json.loads(wiersz)
                 tresc = {k: v for k, v in x.items() if k != "hash"}
