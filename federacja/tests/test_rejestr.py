@@ -177,3 +177,12 @@ def test_niedostepne_zdalne_ma_wlasny_blad(tmp_path):
         pass
     with pytest.raises(RejestrNiedostepny):
         Rejestr(tmp_path / "nie-ma").sprawdz(tmp_path / "s", "x")
+
+
+@pytest.mark.parametrize("zly", [("nie-ma.git", "main"), ("zdalne.git", "nie-ma")])
+def test_zly_adres_nie_wiaze_federacji(tmp_path, zdalne, zly):
+    """Wpis o rejestrze jest nieodwołalny, więc literówka nie może go utworzyć."""
+    with pytest.raises(rada.FederacjaZatrzymana, match="nie został włączony"):
+        rada.Federacja(tmp_path / "s", rejestr=Rejestr(tmp_path / zly[0], zly[1]))
+    with rada.Federacja(tmp_path / "s", rejestr=Rejestr(zdalne)) as f:
+        assert f.runda()["kotwica"]["niezakotwiczone"] == 0

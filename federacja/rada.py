@@ -103,6 +103,10 @@ class Federacja:
             self.decyzja_czlowieka("karta", "APPROVE_CHARTER", *zatwierdzenie)
         self._sprawdz_karte()
         if self.rejestr and self._wpis_rejestru() is None:
+            try:                                                       # wpis jest nieodwołalny, więc adres z literówką nie może do niego trafić
+                self.rejestr.przyjmuje()
+            except RejestrNiedostepny as e:
+                raise FederacjaZatrzymana(f"rejestr nie przyjmuje kotwic, nie został włączony: {e}") from e
             self._zapisz("rejestr", **self.rejestr.opis())
         if self.izolacja:
             try:

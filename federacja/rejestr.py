@@ -52,6 +52,12 @@ class Rejestr:
         _git("init", "-q", "--bare", kat)
         _git("-C", kat, "fetch", "-q", "--no-tags", "--", self.adres, f"refs/heads/{self.galaz}:refs/heads/r")
 
+    def przyjmuje(self) -> None:
+        """Czy gałąź istnieje i to konto może do niej pisać (`push` na sucho, bez zmian). Inaczej wyjątek."""
+        with tempfile.TemporaryDirectory() as t:
+            self._pobierz(t)
+            _git("-C", t, "push", "-q", "--dry-run", "--", self.adres, f"r:refs/heads/{self.galaz}")
+
     @staticmethod
     def _plik(fid: str) -> str:
         return f"kotwice/{fid}.jsonl"
