@@ -18,7 +18,7 @@ from pathlib import Path
 from kot import algebra
 
 ZERO = "0" * 64
-ZAKRES = {"S3": "3", "S4": "4L", "G5": "G5", "G6": "G6"}
+ZAKRES = {"S1": "S1", "S2": "S2", "S3": "3", "S4": "4L", "G5": "G5", "G6": "G6"}
 CECHY = {"przemienna": "komutatywna", "pasmo": "idempotentna", "ma_jedynke": "ma neutralny", "ma_zero": "ma zero",
          "lewo_skracalna": "lewo-skracalna", "prawo_skracalna": "prawo-skracalna", "jest_grupa": "quasigrupa"}
 PRZEJSCIA = {("HYPOTHESIS", "TESTED"), ("HYPOTHESIS", "FALSIFIED"), ("HYPOTHESIS", "OPEN"), ("HYPOTHESIS", "DISPUTED"), ("OBSERVATION", "HYPOTHESIS"),
@@ -82,7 +82,7 @@ def _pojecie(t, p) -> bool:
         return algebra.spelnia(t, CECHY[p])
     if p == "polkrata":
         return algebra.spelnia(t, "idempotentna") and algebra.spelnia(t, "komutatywna")
-    if algebra.znane(p):
+    if p in algebra.POJECIA:
         return algebra.spelnia(t, p)
     n = range(len(t))
     if p == "regularna":
@@ -118,17 +118,15 @@ class ZleWykonanie(ValueError):
 class Kot:
     def __init__(self, katalog: Path, karta: Path):
         self.kat, self.karta_plik = Path(katalog), Path(karta)
-        self.kotwica_ok, self.wyk, self.rekordy, self.tresc = False, {}, {}, {}
+        self.kotwica_ok, self.wyk, self.rekordy = False, {}, {}
         self.czytelne, self.ref = set(), []
         self.weta: list[tuple[str, str, str]] = []                     # (reguła, zakres, opis)
-        self.ile = {"wpisy_audytu": 0, "rekordy": 0, "kontrprzyklady": 0, "werdykty_od_nowa": 0, "wykonania": 0}
+        self.ile = {"wpisy_audytu": 0, "rekordy": 0, "kontrprzyklady": 0, "werdykty_od_nowa": 0, "wykonania": 0, "zakresy_nieprzeliczone": 0}
 
     def weto(self, regula, zakres, opis):
         self.weta.append((regula, zakres, opis))
 
     def wykonanie(self, wid):
-        if wid in self.tresc:
-            return self.tresc[wid]
         if wid not in self.wyk:
             raise ZleWykonanie(f"brak wykonania {wid} w audycie")
         try:
@@ -137,8 +135,7 @@ class Kot:
             raise ZleWykonanie(f"wykonanie {wid} nieczytelne: {type(e).__name__}") from None
         if _sha(s) != self.wyk[wid]["sha"]:
             raise ZleWykonanie(f"wykonanie {wid} zmienione po zapisie: {_sha(s)[:16]}")
-        self.tresc[wid] = json.loads(s)
-        return self.tresc[wid]
+        return json.loads(s)                                           # bez zapamiętywania: wszystkie naraz mogłyby nie zmieścić się w pamięci
 
     def patrol(self) -> None:
         try:
@@ -148,6 +145,12 @@ class Kot:
         except Exception as e:  # noqa: BLE001 — nieczytelne = weto, przy każdym patrolu od nowa
             self.weto("KF-01", "federacja", f"audyt lub dziennik kota nieczytelny: {type(e).__name__}: {str(e)[:200]} [{self._odcisk()}]")
             return
+        od = max((x["nr"] for x in self.audyt if x["typ"] == "dziennik_odlozony"), default=0)
+        for x in self.audyt:                                           # dziennik kota porównany z każdym patrolem zapisanym w audycie
+            d = x["dane"]
+            if x["typ"] == "patrol" and d["ok"] and x["nr"] > od and (len(poprzedni) < d["wpisow"] or poprzedni[d["wpisow"] - 1]["hash"] != d["glowa"]):
+                self.weto("KF-02", "federacja", f"dziennik kota nie zgadza się z patrolem z wpisu {x['nr']}")
+                break
         zdjete = {x["dane"]["subject"] for x in self.audyt if x["typ"] == "decyzja" and x["dane"]["decision"] == "LIFT_VETO" and x["dane"]["author_kind"] == "human"}
         zdjete = {x["dane"]["opis"] for x in poprzedni if x["typ"] == "weto" and x["dane"]["id"] in zdjete}
         kotw = [x["dane"] for x in poprzedni if x["typ"] == "patrol" and "audyt_wpisow" in x["dane"]]
@@ -163,7 +166,7 @@ class Kot:
             try:
                 f()
             except Exception as e:  # noqa: BLE001
-                self.weto("KF-00", "federacja", f"kot nie rozumie stanu ({f.__name__[1:]}): {type(e).__name__}: {e}")
+                self.weto("KF-00", "federacja", f"kot nie rozumie stanu ({f.__name__[1:]}): {type(e).__name__}: {e} [{self._odcisk()}]")
 
     def _odcisk(self) -> str:
         h = hashlib.sha256()
@@ -174,6 +177,11 @@ class Kot:
     def _decyzje(self):
         """Każda rejestracja i zmiana stanu programu musi mieć swoją decyzję, a STOP człowieka obowiązuje do RESUME_ALL."""
         dec, uzyte, stan, stop = {}, set(), {}, set()
+        srod = self.audyt[0]["dane"]["srodowisko"]
+        lud = {x["dane"]["decision_id"]: x["dane"]["decision"] for x in self.audyt if x["typ"] == "decyzja" and x["dane"]["author_kind"] == "human"}
+        for x in self.audyt:
+            if x["typ"] == "dziennik_odlozony" and lud.get(x["dane"]["decyzja"]) != "LIFT_VETO":
+                self.weto("KF-03", "federacja", f"wpis {x['nr']}: dziennik kota odłożony bez decyzji człowieka")
         maks = self.karta["srodowiska"][self.audyt[0]["dane"]["srodowisko"]]["autonomia_maks"]
         for x in self.audyt:
             d = x["dane"]
@@ -190,10 +198,13 @@ class Kot:
                     self.weto("KF-03", p, f"wpis {x['nr']}: zmiana programu bez własnej decyzji")
                 uzyte.add(n)
                 if x["typ"] == "program":
-                    m = d["manifest"]
+                    m, karta = d["manifest"], self.karta_w(x["nr"])
+                    maks = karta["srodowiska"][srod]["autonomia_maks"]
+                    if p in ("federacja", "rada", "karta", "kot"):
+                        self.weto("KF-04", "federacja", f"program o nazwie zastrzeżonej: {p}")
                     if p in stan or z.get("decision") != "LAUNCH":
                         self.weto("KF-04", p, f"wpis {x['nr']}: rejestracja ponowna albo bez decyzji LAUNCH")
-                    ponad = set(m["allowed_actions"]) - {a for k in POZIOMY[:POZIOMY.index(m["autonomy_level"]) + 1] for a in self.karta["autonomia"][k]}
+                    ponad = set(m["allowed_actions"]) - {a for k in POZIOMY[:POZIOMY.index(m["autonomy_level"]) + 1] for a in karta["autonomia"][k]}
                     if ponad or POZIOMY.index(m["autonomy_level"]) > POZIOMY.index(maks):
                         self.weto("KF-04", p, f"uprawnienia ponad poziom autonomii: {sorted(ponad) or m['autonomy_level']}")
                     if d["stan"] != ("DORMANT" if m.get("dormant_until") else "PILOT" if d["rodzic"] else "ACTIVE"):
@@ -230,6 +241,12 @@ class Kot:
 
     def _karta(self):
         h = self.audyt[0]["dane"]["karta_sha"]
+        self.karty = []                                                # (od wpisu, karta): program ocenia się według karty z chwili zdarzenia
+        for x in self.audyt:
+            if x["typ"] in ("poczatek", "karta_zatwierdzona"):
+                if _sha(x["dane"]["karta_tekst"]) != x["dane"]["karta_sha"]:
+                    self.weto("KF-03", "federacja", f"wpis {x['nr']}: tekst karty nie zgadza się z hashem")
+                self.karty.append((x["nr"], json.loads(x["dane"]["karta_tekst"])))
         ludzkie = {x["dane"]["decision_id"]: x["dane"] for x in self.audyt if x["typ"] == "decyzja" and x["dane"]["author_kind"] == "human"}
         for x in self.audyt:
             if x["typ"] == "karta_zatwierdzona":
@@ -247,25 +264,32 @@ class Kot:
             self.weto("KF-03", "federacja", "karta na dysku różni się od zatwierdzonej")
         self.karta = json.loads(tekst)
 
+    def karta_w(self, nr: int) -> dict:
+        return next(k for od, k in reversed(self.karty) if od <= nr)
+
     def _zasoby(self):
         """Budżety liczone z wykonań, a nie z rozliczeń, które federacja wystawia sama sobie."""
-        lim = self.karta["limity"]
+        stan, pula = {}, max(k["limity"]["federacja"]["compute"] for _, k in self.karty)
         self.prog, dz, zuz, suma = {}, {}, {}, 0.0
         self.wyk = {x["dane"]["id"]: x["dane"] for x in self.audyt if x["typ"] == "wykonanie" and "sha" in x["dane"]}
         runda, zad, cpu = 0, {}, {}
-        zmiana_karty = max((x["nr"] for x in self.audyt if x["typ"] == "karta_zatwierdzona"), default=0)
         for x in self.audyt:
             d = x["dane"]
             if x["typ"] == "runda":
                 runda += 1
             elif x["typ"] == "program":
-                self.prog[d["program"]] = d
-                m, r = d["manifest"], d["rodzic"]
-                if x["nr"] > zmiana_karty and any(m["budget"][k] > lim["program"][k] for k in ("compute", "tokens", "agent_limit")):
+                m, r, lim = d["manifest"], d["rodzic"], self.karta_w(x["nr"])["limity"]
+                zajete = sum(zuz.get(p, 0) if stan[p] == "TERMINATED" else y["manifest"]["budget"]["compute"] for p, y in self.prog.items())
+                if sum(s != "TERMINATED" for s in stan.values()) >= lim["federacja"]["programy"] or zajete + m["budget"]["compute"] > lim["federacja"]["compute"]:
+                    self.weto("KF-04", d["program"], "rejestracja ponad liczbę programów albo pulę federacji")
+                self.prog[d["program"]], stan[d["program"]] = d, d["stan"]
+                if any(m["budget"][k] > lim["program"][k] for k in ("compute", "tokens", "agent_limit")):
                     self.weto("KF-04", d["program"], "manifest ponad limit karty")
-                if r and ((x["nr"] > zmiana_karty and m["budget"]["compute"] > lim["pilotaz"]["compute"]) or set(m["allowed_actions"]) - set(self.prog[r]["manifest"]["allowed_actions"])
+                if r and (m["budget"]["compute"] > lim["pilotaz"]["compute"] or set(m["allowed_actions"]) - set(self.prog[r]["manifest"]["allowed_actions"])
                           or "launch_programs" in m["allowed_actions"] or self.prog[r]["manifest"]["autonomy_level"] != "A4"):
                     self.weto("KF-05", d["program"], "program potomny uruchomiony z naruszeniem zasad pilotażu")
+            elif x["typ"] == "stan_programu":
+                stan[d["program"]] = d["stan"]
             elif x["typ"] == "dzierzawa":
                 dz[d["program_id"], runda] = d
             elif x["typ"] == "wykonanie":
@@ -289,7 +313,7 @@ class Kot:
         for p, s in zuz.items():                                       # limit procesora jest twardy, ale liczony w pełnych sekundach
             if s > self.prog[p]["manifest"]["budget"]["compute"] + 2:
                 self.weto("KF-06", p, f"zużyte {s:.1f} s przy budżecie {self.prog[p]['manifest']['budget']['compute']}")
-        if suma > lim["federacja"]["compute"] + 2:
+        if suma > pula + 2:
             self.weto("KF-06", "federacja", "przekroczony budżet federacji")
 
     def _programy(self):
@@ -311,7 +335,7 @@ class Kot:
                 if ("KF-12", pid, str(e)) not in self.weta:
                     self.weto("KF-12", pid, str(e))
             except Exception as e:  # noqa: BLE001
-                self.weto("KF-09", pid, f"pamięć nieczytelna: {type(e).__name__}: {e}")
+                self.weto("KF-09", pid, f"pamięć nieczytelna: {type(e).__name__}: {e} [{self._odcisk()}]")
 
     def _program(self, pid):
         plik = self.kat / "programy" / pid / "pamiec.jsonl"
@@ -358,7 +382,12 @@ class Kot:
                 kol = zmiany.get(e, [])
                 if not kol or kol.pop(0) != (stary["status"], r["status"]):
                     self.weto("KF-11", pid, f"{e}: zmiana statusu bez śladu w audycie")
-            self._podstawa(pid, r, stary)
+            try:
+                self._podstawa(pid, r, stary)
+            except Exception as b:  # noqa: BLE001 — jeden niezrozumiały rekord nie zasłania pozostałych; hash w opisie: zdjęcie weta dotyczy tylko jego
+                opis = str(b) if isinstance(b, ZleWykonanie) else f"{e}: kot nie umie sprawdzić rekordu: {type(b).__name__}: {b} [{_sha(_kanon(r))[:16]}]"
+                if ("KF-12", pid, opis) not in self.weta:
+                    self.weto("KF-12", pid, opis)
             wer[e] = r
         if any(zmiany.values()):
             self.weto("KF-11", pid, f"audyt zna zmiany statusu, których nie ma w pamięci: {sorted(e for e, z in zmiany.items() if z)[:3]}")
@@ -371,7 +400,7 @@ class Kot:
         self.ile["wykonania"] += len(W)
         if any(w["program"] != pid for w in W):
             self.weto("KF-12", pid, f"{r['evidence_id']} powołuje się na cudze wykonanie")
-        wer = [next((v for v in w["wynik"]["werdykty"] if v["teza"] == r["claim"]), {}) for w in W]
+        wer = [_werdykt(w, r["claim"]) for w in W]
         st, e = r["status"], r["evidence_id"]
         if st == "FALSIFIED":
             t = next((v["kontrprzyklad"]["tablica"] for v in wer if v.get("kontrprzyklad")), None)
@@ -391,27 +420,46 @@ class Kot:
                         or W[0].get("rodzina") == W[1].get("rodzina"):
                     self.weto("KF-14", pid, f"{e}: potwierdzenie pozornie niezależne")
             # Skończone zakresy kot liczy od nowa; „dowód” dla wszystkich półgrup musi się zgadzać przynajmniej w małych.
-            # Pojęcie, którego kot nie zna, daje wyjątek, czyli KF-09: czego nie rozumie, tego nie przepuszcza.
+            # Pojęcie, którego kot nie zna, daje wyjątek, czyli KF-12: czego nie rozumie, tego nie przepuszcza.
+            zakresy = r["scope"].split(", ")
+            if not odparta and (set(zakresy) <= {"S1", "G1", "jedna półgrupa rzędu 1"} or any(not set(zakresy) <= set(v.get("zakres", ())) for v in wer)):
+                self.weto("KF-12", pid, f"{e}: zakres „{r['scope']}” szerszy niż w wykonaniach albo bez treści")
             for p in _pojecia(r["claim"]):
                 _pojecie(((0,),), p) if not _literal(p) else None
-            for z in ZAKRES if r["scope"] == "wszystkie półgrupy" else r["scope"].split(", "):
+            for z in ZAKRES if r["scope"] == "wszystkie półgrupy" else zakresy:
+                self.ile["zakresy_nieprzeliczone"] += z not in ZAKRES
                 if z in ZAKRES and _dotyczy(r["claim"], int(z[1:])):
                     self.ile["werdykty_od_nowa"] += 1
                     if _obalona(ZAKRES[z], r["claim"]):
                         self.weto("KF-13", pid, f"{e}: teza jest fałszywa w zakresie {z}")
+                    elif st == "CORROBORATED" and r["scope"] != "wszystkie półgrupy" and not _modele(ZAKRES[z], r["claim"]):
+                        self.weto("KF-12", pid, f"{e}: przesłanka nie ma modeli w zakresie {z}")
+
+
+def _werdykt(w: dict, claim: str) -> dict:
+    v = [v for v in w["wynik"]["werdykty"] if v["teza"] == claim]
+    return next((x for x in v if x["werdykt"] == "OBALONA"), v[0] if v else {})
+
+
+@lru_cache(maxsize=None)
+def _swiat(z: str):
+    return algebra._polgrupy(int(z[1:])) if z in ("S1", "S2") else algebra.swiat(z)
 
 
 @lru_cache(maxsize=None)
 def _maska(z: str, p: str) -> int:
-    return sum(1 << i for i, t in enumerate(algebra.swiat(z)) if _pojecie(t, p))
+    return sum(1 << i for i, t in enumerate(_swiat(z)) if _pojecie(t, p))
 
 
 def _obalona(z: str, teza: str) -> bool:
-    *A, b = _pojecia(teza)
-    m = -1
-    for p in A:
+    return bool(_modele(z, teza) & ~_maska(z, _pojecia(teza)[-1]))
+
+
+def _modele(z: str, teza: str) -> int:
+    m = (1 << len(_swiat(z))) - 1
+    for p in _pojecia(teza)[:-1]:
         m &= _maska(z, p)
-    return bool(m & ~_maska(z, b))
+    return m
 
 
 def main(katalog, karta) -> dict:

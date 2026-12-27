@@ -179,7 +179,10 @@ def proba(katalog, karta=TU / "karta.json") -> dict:
             kat = Path(t) / "s"
             shutil.copytree(katalog, kat, ignore=shutil.ignore_patterns("praca", "kopie"))
             if not zostaw_dziennik:
-                shutil.rmtree(kat / "kot", ignore_errors=True)
+                shutil.rmtree(kat / "kot", ignore_errors=True)         # bez śladu także w audycie, inaczej kot zauważyłby sam brak dziennika
+                s = Stan(kat)
+                s.audyt = [x for x in s.audyt if x["typ"] != "patrol"]
+                s.zapisz()
             k2 = Path(t) / "karta.json"
             shutil.copyfile(karta, k2)
             psuj(kat, k2)
