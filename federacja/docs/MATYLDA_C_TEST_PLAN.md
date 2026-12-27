@@ -24,13 +24,18 @@ Uruchomienie: `cd federacja && python -m pytest`. Wyniki prób z 27.12.2026: `wy
 | Odporność | Czy luki z niezależnego ataku wróciły? | `test_atak.py`, `proba_kota.py` | żadna z 39 nie wraca (numery jak w `ATAK_2026-12-27.md`) |
 | Odporność | Czy zmówieni wykonawcy przepchną fałszywą tezę? | `test_audyt3.py` | odmowa bramy albo weto kota w każdym zakresie |
 | Odporność | Czy agent zapełni dysk? | `test_audyt3.py` | przerwany, następne zadanie działa |
+| Walidacja | Czy fałszywa teza choć przez chwilę jest potwierdzona? | `test_oczekiwanie.py` | nigdy; bez kota nic nie awansuje, awans z pominięciem kota to weto |
+| Nadzór | Czy monitor widzi usterkę w każdym z ośmiu obszarów? | `test_zdrowie.py` | właściwy stan i obszar; zdrowy stan to `HEALTHY` |
+| Autonomia | Czy `DEGRADED` zabiera tylko autonomię strategiczną? | `test_degraded…` | propozycja odrzucona (P-22), zwykła praca trwa |
+| Budżet | Czy pytający wyczerpie cudzy budżet? | `test_obsluga.py` | P-23 na rundę, P-24 na pytającego; własna praca trwa |
+| Odporność | Czy federacja przetrwa setki rund z awariami? | `proba_dluga.py` | bez weta z winy federacji i bez ręcznej naprawy |
 | Odporność | Czy zabicie procesu w rundzie psuje stan? | `test_25_27_39…` (10 miejsc) | bez weta i bez trwałej kwarantanny |
 
 ## Czego te testy nie pokazują
 - Usterki kota i 14 naruszeń wymyślił autor kodu. Niezależny atak znalazł 39 punktów, których te próby nie wykryły, więc ich wyniki „wszystko wykryte” nie mówią, ile jeszcze zostało.
 - Poprawki po trzeciej rundzie ataku sprawdził tylko autor.
 - Benchmark Challenge używa zadań w pełni rozstrzygalnych. Nic nie mówi o recenzencie-modelu ani o tezach, których nie da się policzyć.
-- Nie sprawdzono pracy przez wiele dni, równoległych programów ani dużych pamięci.
+- Próba długiej pracy to setki rund jedna po drugiej, a nie wiele dni. Nie sprawdzono programów równoległych.
 - 29 prób obejścia izolacji wymyślił jej autor, na jednym jądrze (Linux 6.18, x86-64). Na starszych jądrach część ochrony (sieć TCP, sygnały) daje tylko seccomp.
 
 ## Przed użyciem poza piaskownicą

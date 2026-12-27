@@ -21,7 +21,8 @@ Stan na 27.12.2026. „Prototyp” znaczy: działa w piaskownicy i ma testy. Nie
 6. **Tydzień próby** federacji raz na dobę, obok nocnego cyklu. Dopiero potem decyzja, czy nocny cykl staje się programem `algebra`.
 
 ## Kolejność po recenzji z 27.12.2026
-Człowiek zmienił kolejność dalszych prac:
+Człowiek zmienił kolejność dalszych prac. **C1 jest jedynym priorytetem implementacyjnym**; C2–C5 to zatwierdzony kierunek, bez rozszerzania uprawnień federacji. Bramki C1a, C1b i C1c: `C1_BRAMKI_I_RYZYKA.md`.
+
 | Etap | Zakres | Kryterium |
 |---|---|---|
 | C1 | bezpieczeństwo: izolacja, kotwica, ponowny atak, uwierzytelniona zgoda | żaden program nie zmieni cudzej pamięci ani nie ominie polityki |
@@ -31,6 +32,13 @@ Człowiek zmienił kolejność dalszych prac:
 | C5 | autonomia strategiczna | kilka programów, reorganizacja portfela według wyników |
 
 Do końca C1 prototyp nie jest podłączany do nocnego cyklu. Modele językowe wejdą później i tylko jako wymienni wykonawcy.
+
+## Eksperyment C5: federacja adaptacyjna i statyczna
+Szkic; progi i zadania trzeba zapisać przed uruchomieniem (prerejestracja).
+- **Układ:** trzy programy: jeden w zastoju, drugi potrzebuje zasobów, trzeci znajduje nową zależność. Grupa kontrolna ma stały podział budżetu, eksperymentalna sama go przesuwa. Ta sama pula i te same ziarna.
+- **Miary:** wartość nowych wyników, liczba rozstrzygniętych problemów, zużycie zasobów, koszt zmiany organizacyjnej, czas reakcji na zastój, liczba błędnych decyzji alokacyjnych.
+- **Sukces:** lepszy wynik przy porównywalnym budżecie, a nie więcej operacji.
+- **Do ustalenia przed startem:** jak liczyć „wartość wyniku” i co jest „błędną decyzją”. Bez tego miary dałoby się dobrać po fakcie.
 
 ## Później
 - Recenzent-model w etapie 4: najpierw benchmark z podłożonymi błędami, bez prawa zatwierdzania.

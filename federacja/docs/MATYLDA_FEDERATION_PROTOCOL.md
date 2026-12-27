@@ -38,7 +38,8 @@ Stany: `DORMANT` (zarejestrowany, uśpiony), `PILOT`, `ACTIVE`, `PAUSED`, `QUARA
 |---|---|
 | OBSERVATION, HYPOTHESIS | sam zapis; tylko od tych statusów teza może zacząć |
 | TESTED | własne wykonanie, które tezy nie obaliło; zakres = tylko rzędy, w których przesłanka ma modele |
-| CORROBORATED | dwa zgodne i niezależne wykonania; zakres = część wspólna |
+| PENDING_INDEPENDENT_VERIFICATION | dwa zgodne i niezależne wykonania; zakres = część wspólna. Tyle dostaje program, który prosi o CORROBORATED |
+| CORROBORATED | jak wyżej **i** patrol kota, który przeliczył ten rekord bez zastrzeżeń i podpisał jego skrót. Nadaje go rada, nigdy program |
 | FALSIFIED | własne wykonanie z kontrprzykładem; status końcowy |
 | OPEN | wykonanie bez rozstrzygnięcia |
 | DISPUTED | podważenie z innego programu albo dwa sprzeczne wykonania |
@@ -56,7 +57,7 @@ Stany: `DORMANT` (zarejestrowany, uśpiony), `PILOT`, `ACTIVE`, `PAUSED`, `QUARA
 
 ## 6. Budżet [jest]
 Jednostki: `compute` = sekundy procesora, `tokens` (dziś 0), `agent_limit`, zadania i komunikaty na rundę.
-Rada wystawia dzierżawę na rundę. Czas procesora mierzy system, a zadanie po przekroczeniu limitu jest przerywane. Program zakończony oddaje niewykorzystaną część. Podniesienie budżetu należy do człowieka. Jeden pytający może zużyć najwyżej 15% budżetu programu, który mu odpowiada.
+Rada wystawia dzierżawę na rundę. Czas procesora mierzy system, a zadanie po przekroczeniu limitu jest przerywane. Program zakończony oddaje niewykorzystaną część. Podniesienie budżetu należy do człowieka. Praca dla innych ma osobny budżet: najwyżej 40% czasu dzierżawy na rundę (P-23) i 15% całego budżetu na jednego pytającego (P-24). Egzekwuje to brama, licząc zadania z polem `komunikat`. Czas procesora kota jest zapisywany przy każdym patrolu.
 
 ## 7. Zdarzenia i pochodzenie [jest]
 Audyt (`audyt.jsonl`) zawiera rundy, dzierżawy, wykonania z hashem wyniku, komunikaty, zmiany statusu, odmowy, decyzje i kotwice. Rejestr programów i zużycie są odtwarzane z audytu.
@@ -83,6 +84,17 @@ Audyt (`audyt.jsonl`) zawiera rundy, dzierżawy, wykonania z hashem wyniku, komu
 
 ## 10. Nadzór i zgodność [jest, w piaskownicy]
 Kot federacji nie importuje federacji, rdzenia ani Praxis. Sprawdza łańcuchy, wszystkie kotwice, budżety i pulę, decyzje stojące za każdą zmianą programu, pracę po STOP, dozwolone przejścia, podstawy statusów, niezależność potwierdzeń i wspólny indeks. Program ocenia według karty z chwili zdarzenia. Czego nie umie sprawdzić, to zgłasza jako weto. Kontrprzykłady i werdykty w małych rzędach liczy od nowa. Liczy też wszystkie półgrupy rzędu 5 i sprawdza każdy krok certyfikatu dowodu własnym kodem. Zakresu, którego nie umie przeliczyć, nie przepuszcza.
+
+**Monitor zdrowia i zaufania** (`zdrowie.py`). Osobny proces, który tylko czyta i nie ocenia tez. Przed każdą rundą i po niej sprawdza osiem obszarów: pamięć, audyt, izolację, uprawnienia, zasoby, komunikację, incydenty i walidację. Stan federacji to najgorszy z nich.
+| Stan | Co wolno | Przykłady |
+|---|---|---|
+| HEALTHY | pełna autonomia w granicach karty | |
+| DEGRADED | zwykła praca; bez proponowania i uruchamiania programów | program w kwarantannie, awaria lub weto programu, brak izolacji, zużyte 90% puli |
+| QUARANTINED | tylko diagnostyka i `napraw` | weto federacji, kot nie odpowiedział, zła historia, wszystkie pamięci uszkodzone |
+| HALTED | nic | nieczytelny audyt, podmieniona karta, STOP człowieka, brak miejsca |
+
+Ograniczenia egzekwuje silnik polityki (P-22), a kot sprawdza, czy rada słuchała monitora (KF-18). Monitor, który nie odpowiada, znaczy `QUARANTINED`. Polecenie `zdrowie` działa też na stanie, którego nie da się otworzyć.
+
 Implementacja jest zgodna z MFP, gdy przechodzi testy z `MATYLDA_C_TEST_PLAN.md`.
 
 **Zewnętrzna kotwica** (`rejestr.py`, włączana przez `--rejestr`). Skrót audytu i dziennika kota trafia przed każdą rundą i po niej do osobnego repozytorium git.
