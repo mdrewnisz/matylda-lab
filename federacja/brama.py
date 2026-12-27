@@ -25,9 +25,32 @@ TERMIN_S = 30                 # na całą wiadomość programu i na odebranie od
 SESJA_S = 600                 # na całą rundę jednego programu, razem z jego zadaniami
 MYSLENIE_S = 120              # łączne czekanie na program w jednej rundzie; jego własny kod ma 30 s procesora
 MAKS_PROSB, MAKS_BAJTOW = 3000, 16 * 1024 * 1024               # na rundę programu
-MAKS_RZAD_TABLICY, MAKS_TEZ_W_PYTANIU, MAKS_WYKONAN = 64, 100, 4
+MAKS_RZAD_TABLICY, MAKS_TEZ_W_PYTANIU, MAKS_WYKONAN = 32, 100, 4
 ZAKRES = re.compile(r"S[1-5]|G(?:[1-9]|1[0-5])|wszystkie półgrupy|jedna półgrupa rzędu [1-9][0-9]?")
 WYKONAWCY = json.loads((KORZEN / "federacja" / "katalog" / "wykonawcy.json").read_text(encoding="utf-8"))
+
+POJECIA = set(json.loads((KORZEN / "federacja" / "katalog" / "pojecia.json").read_text(encoding="utf-8")))
+LITERAL = re.compile(r"[0-9]·[0-9]=[0-9]")
+MAKS_WYNIKU, MAKS_PLIKU = 8 * 1024 * 1024, 64 * 1024 * 1024     # wynik jednego agenta i każdy plik, który zapisze
+
+
+def _teza(claim) -> None:
+    """Teza rozstrzygalna w federacji: „A ∧ B ⇒ C” ze wspólnego, zamkniętego słownika. Tylko takie umie sprawdzić także kot."""
+    a, znak, b = claim.partition(" ⇒ ") if isinstance(claim, str) else ("", "", "")
+    if not znak or any(p not in POJECIA and not LITERAL.fullmatch(p) for p in [*a.split(" ∧ "), b]):
+        raise ValueError(f"teza spoza słownika federacji: {str(claim)[:80]}")
+
+
+def _werdykt(wykonanie: dict, claim: str) -> dict | None:
+    """Werdykt o tezie; przy kilku tablicach liczy się ta, która ją obaliła."""
+    w = [v for v in wykonanie["wynik"]["werdykty"] if v["teza"] == claim]
+    return next((v for v in w if v["werdykt"] == "OBALONA"), w[0] if w else None)
+
+
+def _zakres(v: dict) -> list[str]:
+    """Zakres bez rzędów, w których przesłanka nie ma ani jednego modelu: tam teza niczego nie przeszła."""
+    m = v.get("modele") or {}
+    return [z for z in v["zakres"] if m.get(z, 1) > 0]
 
 
 def _tekst(x, maks: int, co: str) -> str:
@@ -68,7 +91,8 @@ class Brama:
         """Odczyt własnej pamięci, jedyna operacja bez pytania o zgodę."""
         return {"tezy": list(self.pam.tezy.values()), "referencje": self.pam.referencje, "notatki": self.pam.notatki, "runda": self.dz["round"],
                 "zadanie_startowe": self.m.get("initial_task"), "dzierzawa": self.dz, "zuzycie": self.zuz,
-                "programy": {p: x["stan"] for p, x in self.fed.programy.items()}, "kierunki": self.fed.kierunki}
+                "programy": {p: x["stan"] for p, x in self.fed.programy.items()}, "kierunki": self.fed.kierunki,
+                "budzet": self.m["budget"]["compute"]}
 
     def op_skrzynka(self) -> list:
         self._zgoda("read_inbox")
@@ -92,12 +116,14 @@ class Brama:
         teza = self.pam.tezy[evidence_id]
         if not isinstance(wykonania, list) or len(wykonania) > MAKS_WYKONAN or len(set(wykonania)) != len(wykonania):
             raise ValueError(f"podstawa to najwyżej {MAKS_WYKONAN} różne wykonania")
+        if na in ("TESTED", "CORROBORATED", "FALSIFIED"):
+            _teza(teza["claim"])
         W = []
         for w in wykonania:
             e = self.fed.wykonanie(w)
             if e["program"] != self.pid:
                 raise ValueError(f"wykonanie {w} należy do programu {e['program']}")
-            v = next((v for v in e["wynik"]["werdykty"] if v["teza"] == teza["claim"]), None)
+            v = _werdykt(e, teza["claim"])
             if v is None:
                 raise ValueError(f"wykonanie {w} nie dotyczy tej tezy")
             W.append((e, v))
@@ -116,8 +142,7 @@ class Brama:
             elif not W or not all(x in DODATNIE for x in wer):
                 raise ValueError("TESTED wymaga wykonania, które tezy nie obaliło")
             else:
-                self._niepusty_zakres(W[0][1]["zakres"])
-                scope = ", ".join(W[0][1]["zakres"])
+                scope = ", ".join(self._niepusty_zakres(_zakres(W[0][1])))
             rodzaj = "certificate" if "DOWIEDZIONA" in wer else "finite_check"
         elif na == "CORROBORATED":
             if len(W) != 2 or wer[0] != wer[1] or wer[0] not in DODATNIE:
@@ -126,7 +151,7 @@ class Brama:
             if not ok:
                 self.fed.audyt.dopisz("pozorna_niezaleznosc", program=self.pid, teza=evidence_id, wykonania=wykonania, powody=powody)
                 raise ValueError("wykonania nie są niezależne: " + "; ".join(powody))
-            wsp = [z for z in W[0][1]["zakres"] if z in W[1][1]["zakres"]]
+            wsp = [z for z in _zakres(W[0][1]) if z in _zakres(W[1][1])]
             if not wsp:
                 raise ValueError("wykonania nie mają wspólnego zakresu")
             self._niepusty_zakres(wsp)
@@ -154,9 +179,10 @@ class Brama:
         return r
 
     @staticmethod
-    def _niepusty_zakres(zakresy) -> None:
+    def _niepusty_zakres(zakresy) -> list[str]:
         if set(zakresy) <= {"S1", "G1", "jedna półgrupa rzędu 1"}:
-            raise ValueError("zakres rzędu 1 niczego nie rozstrzyga")
+            raise ValueError("zakres bez modeli albo rzędu 1 niczego nie rozstrzyga")
+        return zakresy
 
     def _przed_sporem(self, evidence_id) -> dict | None:
         """Ostatni potwierdzony stan tezy sprzed podważenia."""
@@ -170,6 +196,8 @@ class Brama:
         kontrakty.sprawdz("TaskContract", zadanie)
         if zadanie["executor"] not in WYKONAWCY:
             raise ValueError("wykonawca spoza katalogu")
+        if self.m["entrypoint"] != WYKONAWCY[zadanie["executor"]].get("tylko_program", self.m["entrypoint"]):
+            raise ValueError("wykonawca zastrzeżony dla prób")
         lim = zadanie.get("compute_limit", 30)
         wejscie = json.dumps(zadanie["input"], ensure_ascii=False)
         self._zgoda("run_experiments", compute=lim, wejscie=wejscie, model=None)
@@ -184,11 +212,17 @@ class Brama:
         s = math.ceil(lim)
         przed, t0 = resource.getrusage(resource.RUSAGE_CHILDREN), time.monotonic()
         try:
-            p = subprocess.run([sys.executable, "-m", "federacja.proces", "agent", zadanie["executor"], str(kat)], input=wejscie, text=True,
-                               capture_output=True, cwd=KORZEN, env=SRODOWISKO,
-                               timeout=max(1.0, min(self.fed.karta["limity"]["zadanie"]["sekundy"], self.koniec - time.monotonic())),
-                               preexec_fn=lambda: resource.setrlimit(resource.RLIMIT_CPU, (s, s + 1)))
-            kod, wy, err = p.returncode, p.stdout, p.stderr
+            with tempfile.TemporaryFile() as wyj:                      # do pliku z limitem, żeby wynik nie zapełnił pamięci rady ani kota
+                p = subprocess.run([sys.executable, "-m", "federacja.proces", "agent", zadanie["executor"], str(kat)], input=wejscie.encode(),
+                                   stdout=wyj, stderr=subprocess.PIPE, cwd=KORZEN, env=SRODOWISKO,
+                                   timeout=max(1.0, min(self.fed.karta["limity"]["zadanie"]["sekundy"], self.koniec - time.monotonic())),
+                                   preexec_fn=lambda: (resource.setrlimit(resource.RLIMIT_CPU, (s, s + 1)),
+                                                       resource.setrlimit(resource.RLIMIT_FSIZE, (MAKS_PLIKU, MAKS_PLIKU))))
+                wyj.seek(0)
+                wy = wyj.read(MAKS_WYNIKU + 1)
+            kod, err = p.returncode, p.stderr.decode("utf-8", "replace")
+            if kod == 0 and len(wy) > MAKS_WYNIKU:
+                kod, err = -4, "wynik ponad limit rozmiaru"
         except subprocess.TimeoutExpired:
             kod, wy, err = -1, "", "przekroczony czas zegarowy"
         except (OSError, ValueError, subprocess.SubprocessError) as e:
@@ -201,9 +235,11 @@ class Brama:
              "wejscie_sha": skrot(wejscie), "compute": cpu, "sekundy": round(time.monotonic() - t0, 3), "kod_wyjscia": kod, "czas": teraz()}
         if kod == 0:
             try:
-                o = wczytaj(wy)
+                o = wczytaj(wy.decode("utf-8"))
+                if any(len(set(v["zakres"])) != len(v["zakres"]) for v in o["wynik"]["werdykty"]):
+                    raise ValueError("powtórzony zakres")
                 pelne = {**o, **d, "wejscie": zadanie["input"], "rodzina": WYKONAWCY[zadanie["executor"]]["rodzina"]}
-            except (ValueError, TypeError, RecursionError):
+            except (ValueError, TypeError, KeyError, RecursionError):
                 kod = d["kod_wyjscia"] = -2
         if kod != 0:
             self.fed._zapisz("wykonanie", **d, blad=[w[:300] for w in err.encode("utf-8", "replace").decode().strip().splitlines()[-1:]] or ["brak opisu"])
@@ -227,7 +263,7 @@ class Brama:
         if not (isinstance(tezy, list) and 0 < len(tezy) <= MAKS_TEZ_W_PYTANIU):
             raise ValueError(f"pytanie musi zawierać od 1 do {MAKS_TEZ_W_PYTANIU} tez")
         for t in tezy:
-            _tekst(t, 300, "teza")
+            _teza(_tekst(t, 300, "teza"))
         _tekst(powod, 500, "powód")
         return self._komunikat("query_program", "QUERY", do, {"tezy": tezy, "powod": powod})
 
@@ -256,6 +292,9 @@ class Brama:
         if not (isinstance(t, list) and 0 < len(t) <= MAKS_RZAD_TABLICY
                 and all(isinstance(w, list) and len(w) == len(t) and all(type(x) is int and 0 <= x < len(t) for x in w) for w in t)):
             raise ValueError("kontrprzykład nie jest tablicą działania")
+        if not any(v["teza"] == teza and (v.get("kontrprzyklad") or {}).get("tablica") == t
+                   for w in rek["basis"]["executions"] for v in self.fed.wykonanie(w)["wynik"]["werdykty"]):
+            raise ValueError("kontrprzykład nie pochodzi z wykonania, na którym opiera się rekord")
         return self._komunikat("challenge", "CHALLENGE", do, {"teza": teza, "dowod": rek, "kontrprzyklad": kontrprzyklad})
 
     def _komunikat_do_mnie(self, nr) -> dict:

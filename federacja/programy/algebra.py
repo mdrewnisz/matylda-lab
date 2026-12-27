@@ -5,6 +5,8 @@ propozycja nowego programu. Decyzji o tezach w Praxis program nie podejmuje: rek
 """
 from __future__ import annotations
 
+from ..proces import Odmowa
+
 ZAKRESY = ["S3", "S4", "G5", "G6"]
 MALO_MODELI = 2               # tyle (albo mniej) modeli przesłanki w nowym zakresie = zakres prawie nic nie mówi
 MIN_WYCZERPANYCH = 5          # od tylu takich tez opłaca się szukać innej metody niż większy zakres
@@ -21,7 +23,7 @@ def cykl(b):
     zapytane = set(not_.get("zapytane", []))
 
     # 1. Skrzynka: cudza wiedza staje się referencją, a podważenie sprawdzamy sami.
-    podwazone = []
+    podwazone = [tuple(p) for p in not_.get("podwazenia", [])]        # nierozstrzygnięte w poprzedniej rundzie
     for k in b.skrzynka():
         if k["rodzaj"] == "ANSWER":
             for r in k["tresc"]["dowody"]:
@@ -33,13 +35,21 @@ def cykl(b):
             podwazone.append((k["tresc"]["teza"], k["tresc"]["kontrprzyklad"]["tablica"], k["tresc"]["dowod"]["evidence_id"]))
     b.zapamietaj(klucz="wyczerpane", wartosc=wyczerpane)
     wg = {t["claim"]: t for t in b.stan()["tezy"]}
-    podwazone = [p for p in podwazone if p[0] in wg and wg[p[0]]["status"] in ("TESTED", "CORROBORATED")]
+    podwazone = [p for p in podwazone if p[0] in wg and wg[p[0]]["status"] in ("TESTED", "CORROBORATED", "DISPUTED")]
     if podwazone:
         for teza in dict.fromkeys(t for t, _, _ in podwazone):           # jedna decyzja na tezę, także przy kilku podważeniach
+            if wg[teza]["status"] == "DISPUTED":
+                continue
             b.zmien_status(evidence_id=wg[teza]["evidence_id"], na="DISPUTED", wykonania=[], note="Podważona przez inny program.",
                            links=[{"type": "contradicts", "ref": z} for t, _, z in podwazone if t == teza])
-        w = b.zlec(zadanie=_zadanie("validator", "wlasne", {"tablice": [{"teza": t, "tablica": x} for t, x, _ in podwazone]},
-                                    "kontrprzykład przeliczony własnym kodem programu"))
+        try:
+            w = b.zlec(zadanie=_zadanie("validator", "wlasne", {"tablice": [{"teza": t, "tablica": x} for t, x, _ in podwazone]},
+                                        "kontrprzykład przeliczony własnym kodem programu"))
+        except Odmowa:                                                 # teza zostaje DISPUTED, a sprawdzenie wraca w następnej rundzie
+            w = None
+    if podwazone or not_.get("podwazenia"):
+        b.zapamietaj(klucz="podwazenia", wartosc=podwazone[-20:] if podwazone and w is None else [])
+    if podwazone and w is not None:
         obalone = {v["teza"] for v in w["wynik"]["werdykty"] if v["werdykt"] == "OBALONA"}
         for teza in dict.fromkeys(t for t, _, _ in podwazone):
             stara = wg[teza]
@@ -81,6 +91,7 @@ def cykl(b):
     s = b.stan()
     zywe = [t["claim"] for t in s["tezy"] if t["status"] == "CORROBORATED"]
     pytania = [c for c in zywe if "·" not in c and c not in zapytane]
+    pytania = pytania[:100]                                           # limit jednego pytania; reszta w następnej rundzie
     if pytania and s["programy"].get("polgrupy") in ("ACTIVE", "PILOT"):
         b.zapytaj(do="polgrupy", tezy=pytania, powod="czy tezy przeżywają w półgrupach rzędu 5")
         zapytane |= set(pytania)
@@ -89,7 +100,7 @@ def cykl(b):
     do_dowodu = [c for c in zywe if c in wyczerpane or "·" in c]       # te tezy uzasadniają nowy program
     if s["programy"].get("dowody") in ("ACTIVE", "PILOT"):             # gdy już działa, pytamy o wszystkie: dowód mówi więcej niż zakres
         juz = set(not_.get("do_dowodu", []))
-        nowe_d = [c for c in zywe if c not in juz and c not in rozstrzygniete]
+        nowe_d = [c for c in zywe if c not in juz and c not in rozstrzygniete][:100]
         if nowe_d:
             b.zapytaj(do="dowody", tezy=nowe_d, powod="kolejne zakresy skończone nic już nie mówią")
             b.zapamietaj(klucz="do_dowodu", wartosc=sorted(juz | set(nowe_d)))

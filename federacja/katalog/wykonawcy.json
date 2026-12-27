@@ -4,5 +4,5 @@
  "wlasne": {"rodzina": "wlasne", "opis": "własne wyliczenie, tylko biblioteka standardowa"},
  "dowodnik": {"rodzina": "dowodnik", "opis": "dowody i skończone kontrprzykłady"},
  "kontroler_dowodu": {"rodzina": "kontroler", "opis": "sprawdza cudze certyfikaty; używa kodu z wlasne"},
- "_wadliwy": {"rodzina": "probny", "opis": "umyślnie zepsuty, tylko do prób"}
+ "_wadliwy": {"rodzina": "probny", "tylko_program": "_proba", "opis": "umyślnie zepsuty, tylko do prób"}
 }

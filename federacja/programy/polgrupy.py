@@ -8,7 +8,6 @@ from __future__ import annotations
 from . import _pytania
 
 PROBY = [["S5"], [f"G{n}" for n in range(6, 16)]]     # coraz szersze próby obalenia, jedna na rundę
-KWOTA = 40                    # sekundy procesora, które może zużyć pytaniami jeden program
 
 
 def _zadanie(rola, wejscie, kryterium, wykonawca="polgrupy_swiat", limit=40):
@@ -16,8 +15,8 @@ def _zadanie(rola, wejscie, kryterium, wykonawca="polgrupy_swiat", limit=40):
 
 
 def _odpowiedz_na_pytania(b):
-    def odpowiedz(od, nr, tezy):
-        r = b.zlec(zadanie=_zadanie("execution", {"tryb": "pojecia", "tezy": tezy, "zakresy": ["S5"]}, "każda teza ma werdykt i liczbę modeli", limit=10))
+    def odpowiedz(od, nr, tezy, limit):
+        r = b.zlec(zadanie=_zadanie("execution", {"tryb": "pojecia", "tezy": tezy, "zakresy": ["S5"]}, "każda teza ma werdykt i liczbę modeli", limit=min(10, limit)))
         dowody = []
         for v in r["wynik"]["werdykty"]:
             t = b.zapisz_teze(claim=v["teza"], scope="półgrupy rzędu 5", data_source="wszystkie 1915 półgrup rzędu 5",
@@ -27,7 +26,7 @@ def _odpowiedz_na_pytania(b):
                 b.zmien_status(evidence_id=t["evidence_id"], na=na, wykonania=[r["id"]], note=t["note"])
             dowody.append(t["evidence_id"])
         b.odpowiedz(do=od, odpowiedz_na=nr, dowody=dowody)
-    _pytania.obsluz(b, odpowiedz, KWOTA)
+    _pytania.obsluz(b, odpowiedz)
 
 
 def cykl(b):
