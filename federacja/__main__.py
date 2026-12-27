@@ -14,7 +14,7 @@ import sys
 from collections import Counter
 
 from .metryki import metryki
-from .rada import TU, Federacja, FederacjaZatrzymana
+from .rada import DECYZJE_CZLOWIEKA, TU, Federacja, FederacjaZajeta, FederacjaZatrzymana, zatrzymaj
 
 POCZATKOWE = ("algebra", "polgrupy", "lmm")
 
@@ -47,15 +47,29 @@ def main(argv=None) -> int:
         if a.polecenie == "czlowiek":
             if not all((a.decyzja, a.czego, a.powod, a.operator, a.dowod)):
                 ap.error("decyzja człowieka wymaga: --decyzja --czego --powod --operator --dowod")
-        with Federacja(a.stan) as f:
+            if a.decyzja not in DECYZJE_CZLOWIEKA:
+                ap.error(f"--decyzja: jedna z {', '.join(DECYZJE_CZLOWIEKA)}")
+        karta = a.polecenie == "czlowiek" and a.decyzja == "APPROVE_CHARTER"
+        if a.polecenie == "czlowiek" and a.decyzja == "STOP":          # nie czeka na koniec rundy
+            zatrzymaj(a.stan, a.czego, a.powod, a.operator, a.dowod)
+        with Federacja(a.stan, zatwierdzenie=(a.powod, a.operator, a.dowod) if karta else None) as f:
             if a.polecenie == "start":
                 start(f)
             elif a.polecenie == "runda":
                 for _ in range(a.ile):
                     print(json.dumps(f.runda(), ensure_ascii=False))
-            elif a.polecenie == "czlowiek":
+            elif a.polecenie == "czlowiek" and a.decyzja not in ("STOP", "APPROVE_CHARTER"):
                 print(json.dumps(f.decyzja_czlowieka(a.czego, a.decyzja, a.powod, a.operator, a.dowod), ensure_ascii=False))
             print(json.dumps(metryki(f) if a.polecenie == "metryki" else stan(f), ensure_ascii=False, indent=1))
+    except FederacjaZajeta as e:
+        if a.polecenie == "czlowiek" and a.decyzja == "STOP":
+            print("STOP przyjęty: trwająca runda widzi go od następnej operacji.")
+            return 0
+        print(f"FEDERACJA ZAJĘTA: {e}", file=sys.stderr)
+        return 5
+    except ValueError as e:
+        print(f"ODRZUCONE: {e}", file=sys.stderr)
+        return 6
     except FederacjaZatrzymana as e:
         print(f"FEDERACJA STOI: {e}", file=sys.stderr)
         return 4
