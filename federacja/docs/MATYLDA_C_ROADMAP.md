@@ -14,7 +14,7 @@ Stan na 27.12.2026. „Prototyp” znaczy: działa w piaskownicy i ma testy. Nie
 
 ## Najbliższe kroki
 1. **Zakończyć etap 0** (28.12): podsumowanie prób, osobna zmiana dla weta nocnego kota.
-2. **Decyzja człowieka o karcie:** limity liczbowe i to, czy A4 zostaje w piaskownicy.
+2. ~~Decyzja człowieka o karcie~~: zatwierdzona 27.12.2026, A4 zostaje w piaskownicy.
 3. **Niezależny atak** na bramę i kota federacji. Próby autora nie wystarczają (tak było z nocnym kotem).
 4. **Twarda izolacja:** osobny użytkownik systemu albo kontener dla każdego programu.
 5. **Trwałe miejsce stanu:** prywatne repozytorium, osobna gałąź, kotwica audytu poza nim.

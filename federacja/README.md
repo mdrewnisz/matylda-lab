@@ -3,7 +3,7 @@
 Federacja autonomicznych programów badawczych: każdy ma własną pamięć, budżet i cykl pracy, a wspólne są tylko mechanizmy (polityka, audyt, wymiana dowodów, nadzór).
 Obecny rdzeń z protokołem Praxis działa tu bez zmian jako pierwszy program. **Nocna próba (`matylda-stan`) nie jest dotykana.**
 
-Stan: prototyp w piaskownicy. Bez modeli językowych i bez sieci. Wartości liczbowe w `karta.json` są propozycją i czekają na decyzję człowieka.
+Stan: prototyp w piaskownicy. Bez modeli językowych i bez sieci. Kartę (`karta.json`) zatwierdził człowiek 27.12.2026.
 
 ## Uruchomienie
 ```bash
@@ -11,7 +11,7 @@ Stan: prototyp w piaskownicy. Bez modeli językowych i bez sieci. Wartości licz
 python -m federacja start --stan /tmp/fed
 python -m federacja runda --stan /tmp/fed --ile 5  # ok. 50 s; w rundzie 2 powstaje trzeci program
 python -m federacja stan  --stan /tmp/fed
-cd federacja && python -m pytest                   # ok. minuty i pół
+cd federacja && python -m pytest                   # ok. dwóch minut
 ```
 
 ## Części
@@ -20,7 +20,7 @@ cd federacja && python -m pytest                   # ok. minuty i pół
 | `karta.json` | Lab Charter: zasady, poziomy autonomii, limity, czynności tylko dla człowieka |
 | `polityka.py` | silnik polityki w osobnym procesie; brak odpowiedzi = odmowa |
 | `rada.py` | rejestr programów, budżety, rundy, przeglądy, kwarantanna, uruchamianie nowych programów |
-| `brama.py`, `proces.py` | jedyna droga programu do świata; programy i agenci w osobnych procesach |
+| `brama.py`, `kanal.py`, `proces.py` | jedyna droga programu do świata; programy i agenci w osobnych procesach |
 | `pamiec.py`, `lancuch.py` | pamięć programu jako łańcuch zdarzeń; stan zawsze liczony z historii |
 | `tozsamosc.py` | mierzona niezależność dwóch wykonań (kod, dane, model) |
 | `kontrakty.py`, `schematy/` | pięć kontraktów ze schematami JSON |

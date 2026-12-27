@@ -1,7 +1,7 @@
 {
  "nazwa": "Lab Charter",
- "wersja": "1.0-projekt",
- "stan_zatwierdzenia": "PROJEKT: zasady przyjął Michał 27.12.2026, wartości liczbowe są propozycją i czekają na decyzję",
+ "wersja": "1.0",
+ "stan_zatwierdzenia": "ZATWIERDZONA: zasady i wartości liczbowe zatwierdził Michał 27.12.2026 (decyzja na karcie w wątku projektu)",
  "zmienia": "tylko człowiek",
  "zasady": [
   "Żaden program ani agent nie zmienia karty; może tylko zaproponować zmianę.",
