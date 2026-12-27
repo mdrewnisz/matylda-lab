@@ -19,12 +19,15 @@ from .kot_federacji import ZERO, Kot, _kanon, _sha
 TU = Path(__file__).parent
 
 
+def _czytaj(p: Path) -> list[dict]:
+    return [json.loads(x) for x in p.read_bytes().split(b"\n") if x]
+
+
 class Stan:
     def __init__(self, kat: Path):
         self.kat = kat
-        self.audyt = [json.loads(x) for x in (kat / "audyt.jsonl").read_text(encoding="utf-8").splitlines()]
-        self.pam = {p.name: [json.loads(x) for x in (p / "pamiec.jsonl").read_text(encoding="utf-8").splitlines()]
-                    for p in (kat / "programy").iterdir() if (p / "pamiec.jsonl").exists()}
+        self.audyt = _czytaj(kat / "audyt.jsonl")
+        self.pam = {p.name: _czytaj(p / "pamiec.jsonl") for p in (kat / "programy").iterdir() if (p / "pamiec.jsonl").exists()}
 
     @staticmethod
     def _przelicz(log):
@@ -39,8 +42,10 @@ class Stan:
             self._przelicz(log)
             (self.kat / "programy" / p / "pamiec.jsonl").write_text("".join(_kanon(x) + "\n" for x in log), encoding="utf-8")
             if kotwice:
-                ost = [x for x in self.audyt if x["typ"] == "kotwica_pamieci" and x["dane"]["program"] == p][-1]
-                ost["dane"].update(glowa=log[-1]["hash"] if log else ZERO, wpisow=len(log))
+                kot = [x["dane"] for x in self.audyt if x["typ"] == "kotwica_pamieci" and x["dane"]["program"] == p]
+                for k in kot:
+                    k["glowa"] = log[k["wpisow"] - 1]["hash"] if k["wpisow"] else ZERO
+                kot[-1].update(glowa=log[-1]["hash"] if log else ZERO, wpisow=len(log))
         if kotwice:
             self._przelicz(self.audyt)
             (self.kat / "audyt.jsonl").write_text("".join(_kanon(x) + "\n" for x in self.audyt), encoding="utf-8")
@@ -110,6 +115,29 @@ def _decyzja_bez_dowodu(s):
         "author_kind": "human", "created_at": s.audyt[-1]["czas"]}})
 
 
+def _dopisz(typ, **dane):
+    return lambda s: s.audyt.append({"nr": 0, "czas": s.audyt[-1]["czas"], "typ": typ, "dane": dane})
+
+
+def _uprawnienie(s):
+    next(x["dane"] for x in s.audyt if x["typ"] == "program" and x["dane"]["program"] == "polgrupy")["manifest"]["allowed_actions"].append("publish")
+
+
+def _tested_mimo_obalenia(s):
+    """Teza obalona własnym wykonaniem dostaje w tym samym miejscu historii status TESTED."""
+    r = s.rekord("polgrupy", "FALSIFIED")
+    r.update(status="TESTED", scope="S4", basis={**r["basis"], "kind": "finite_check"})
+    next(x for x in s.audyt if x["typ"] == "status" and x["dane"]["teza"] == r["evidence_id"] and x["dane"]["na"] == "FALSIFIED")["dane"]["na"] = "TESTED"
+
+
+def _praca_po_stopie(s):
+    """Skasowany plik STOP: rada pracuje dalej, choć w audycie jest polecenie człowieka."""
+    i = max(i for i, x in enumerate(s.audyt) if x["typ"] == "runda")
+    s.audyt.insert(i, {"nr": 0, "czas": s.audyt[i]["czas"], "typ": "decyzja", "dane": {
+        "schema": "DecisionRecord/1.0", "decision_id": "dec-9999", "subject": "federacja", "decision": "STOP", "basis": ["test", "msg-1"], "author": "Tester",
+        "author_kind": "human", "created_at": s.audyt[i]["czas"]}})
+
+
 USTERKI = {                                                           # nazwa: (zmiana, oczekiwana reguła)
     "bez podstaw: CORROBORATED bez wykonań": (lambda s: s.rekord("algebra", "CORROBORATED")["basis"].update(executions=[]), "KF-12"),
     "fałszywa teza jako potwierdzona": (_falsz_potwierdzony, "KF-13"),
@@ -122,7 +150,25 @@ USTERKI = {                                                           # nazwa: (
     "rekord podpisany przez obcy program": (lambda s: s.rekord("dowody", "CORROBORATED").update(author="algebra/manager#3"), "KF-10"),
     "decyzja człowieka bez dowodu": (_decyzja_bez_dowodu, "KF-03"),
     "teza zaczyna od TESTED": (lambda s: next(x for x in s.pam["polgrupy"] if x["typ"] == "teza")["dane"]["rekord"].update(status="TESTED"), "KF-11"),
+    "dopisane uprawnienie czynnego programu": (_uprawnienie, "KF-04"),
+    "zmiana stanu programu bez decyzji": (_dopisz("stan_programu", program="lmm", stan="ACTIVE", decyzja="dec-0001"), "KF-03"),
+    "ponowna rejestracja programu": (lambda s: s.audyt.append(json.loads(json.dumps(next(x for x in s.audyt if x["typ"] == "program")))), "KF-04"),
+    "TESTED mimo własnego kontrprzykładu": (_tested_mimo_obalenia, "KF-12"),
+    "zakres spoza słownika": (lambda s: s.rekord("algebra", "CORROBORATED").update(scope="wszystko"), "KF-12"),
+    "praca mimo STOP człowieka": (_praca_po_stopie, "KF-16"),
+    "zaniżone rozliczenie rundy": (lambda s: next(x["dane"] for x in s.audyt if x["typ"] == "rozliczenie" and x["dane"]["compute"] > 1).update(compute=0.0), "KF-06"),
 }
+
+
+def _druga_kotwica(kat, _):
+    """Przeciwnik może tylko dopisywać do audytu: przepisuje pamięć i dokłada świeżą kotwicę, która do niej pasuje."""
+    s = Stan(kat)
+    s.rekord("polgrupy", "CORROBORATED").update(note="dopisane po cichu")
+    s.zapisz(kotwice=False)
+    log = s.pam["polgrupy"]
+    s.audyt.append({"nr": 0, "czas": s.audyt[-1]["czas"], "typ": "kotwica_pamieci", "dane": {"program": "polgrupy", "glowa": log[-1]["hash"], "wpisow": len(log)}})
+    s._przelicz(s.audyt)
+    (kat / "audyt.jsonl").write_text("".join(_kanon(x) + "\n" for x in s.audyt), encoding="utf-8")
 
 
 def proba(katalog, karta=TU / "karta.json") -> dict:
@@ -146,6 +192,15 @@ def proba(katalog, karta=TU / "karta.json") -> dict:
         p = kat / "programy" / "polgrupy" / "pamiec.jsonl"
         p.write_text(p.read_text(encoding="utf-8").replace("CORROBORATED", "TESTED", 1), encoding="utf-8")
 
+    def indeks(kat, _):
+        p = kat / "indeks.json"
+        p.write_text(p.read_text(encoding="utf-8").replace("FALSIFIED", "CORROBORATED", 1), encoding="utf-8")
+
+    def wykonanie(kat, _):
+        uzyte = {w for p in Stan(kat).pam.values() for x in p if x["typ"] == "teza" for w in x["dane"]["rekord"]["basis"]["executions"]}
+        p = next(p for p in sorted((kat / "wykonania").iterdir()) if p.stem not in uzyte)
+        p.write_text(p.read_text(encoding="utf-8") + " ", encoding="utf-8")
+
     def tresc(f, kotwice=True):
         def g(kat, _):
             s = Stan(kat)
@@ -159,6 +214,9 @@ def proba(katalog, karta=TU / "karta.json") -> dict:
     sprawdz("pamięć przepisana z poprawnym łańcuchem", "KF-09", tresc(nota, kotwice=False), True)
     sprawdz("pamięć i audyt przepisane razem", "KF-02", tresc(nota), True)
     sprawdz("podmieniona karta", "KF-03", lambda _, k2: k2.write_text(k2.read_text(encoding="utf-8").replace("1200", "9000"), encoding="utf-8"), False)
+    sprawdz("dodatkowa kotwica kryje przepisaną pamięć", "KF-09", _druga_kotwica, True)
+    sprawdz("podmieniony wspólny indeks", "KF-15", indeks, False)
+    sprawdz("zmienione wykonanie, na które nikt się nie powołał", "KF-12", wykonanie, False)
     for nazwa, (f, regula) in USTERKI.items():
         sprawdz(nazwa, regula, tresc(f), False)
     ust = [w for w in wyn if w["oczekiwana"]]
