@@ -26,6 +26,7 @@ from .rejestr import Rejestr, RejestrNiedostepny, RejestrNiezgodny
 
 TU = Path(__file__).parent
 CZYNNE = ("ACTIVE", "PILOT")
+STANY_ZDROWIA = ("HEALTHY", "DEGRADED", "QUARANTINED", "HALTED")
 WOLNE_MIEJSCE = 512 * 1024 * 1024                                      # przed rundą; więcej niż jeden program może zająć w całości
 ZASTRZEZONE = {"federacja", "rada", "karta", "kot"}                    # nazwy, które w decyzjach i wetach znaczą coś innego niż program
 
@@ -78,7 +79,7 @@ class Federacja:
         except OSError as e:
             self._blokada.close()
             raise FederacjaZajeta("katalog jest używany przez inny proces (trwa runda?)") from e
-        self.polityka = None
+        self.polityka, self.zdrowie = None, "HEALTHY"                  # przed pierwszą rundą nie ma czego oceniać; każda runda ocenia od nowa
         try:
             self._otworz(srodowisko, zatwierdzenie)
         except BaseException:
@@ -279,7 +280,7 @@ class Federacja:
         if pid in self.programy or any(p["manifest"]["memory_namespace"] == manifest["memory_namespace"] for p in self.programy.values()):
             raise ValueError(f"program albo przestrzeń {pid} już istnieje")
         o = self.polityka.zapytaj(akcja="register_program", manifest=manifest, srodowisko=self.srodowisko, przydzielone=self.przydzielone(),
-                                  programow=sum(p["stan"] != "TERMINATED" for p in self.programy.values()), stop=self.zatrzymane(pid),
+                                  programow=sum(p["stan"] != "TERMINATED" for p in self.programy.values()), stop=self.zatrzymane(pid), zdrowie=self.zdrowie,
                                   rodzic=self.programy[rodzic]["manifest"] if rodzic else None)
         if o["zgoda"] is not True:
             self.decyzja(pid, "REFUSE", [f"{o['regula']}: {o['powod']}", *basis], "rada", "council")
@@ -420,6 +421,43 @@ class Federacja:
                 self._zapisz("status", program=pid, teza=t["evidence_id"], z=CZEKA, na="CORROBORATED", wykonania=b["executions"])
             self._zakotwicz(pid)
 
+    # ---------- zdrowie federacji ----------
+    def ocen_zdrowie(self) -> dict:
+        """Ocena osobnego procesu, który tylko czyta. Brak czytelnej odpowiedzi to QUARANTINED. Bez kota (tylko w próbach) monitor nie ma czego oceniać."""
+        if not self.kot_czynny:
+            return {"stan": "HEALTHY", "powody": [], "uwagi": ["próba bez kota i monitora"], "obszary": {}}
+        try:
+            r = subprocess.run([sys.executable, "-m", "federacja.zdrowie", str(self.katalog), str(self.plik_karty)], cwd=KORZEN, env=SRODOWISKO,
+                               capture_output=True, text=True, timeout=60,
+                               preexec_fn=izolacja.zakladka(czytaj=[self.katalog, self.plik_karty]) if self.izolacja else None)
+            o = json.loads(r.stdout)
+            if r.returncode or o["stan"] not in STANY_ZDROWIA:
+                raise ValueError("ocena niedokończona")
+            return o
+        except (subprocess.SubprocessError, OSError, ValueError, KeyError, TypeError) as e:
+            return {"stan": "QUARANTINED", "powody": [{"obszar": "walidacja", "stan": "QUARANTINED", "opis": f"monitor nie odpowiedział: {type(e).__name__}"}], "uwagi": [], "obszary": {}}
+
+    def napraw(self) -> dict:
+        """Jedyna praca dozwolona w QUARANTINED: odtworzenie pamięci z kopii i nowy patrol. Nie zdejmuje weta i nie uruchamia programów."""
+        self._sprawdz_karte()
+        self._kotwica_zewnetrzna(zapisz=True)
+        if self.zatrzymane("federacja"):
+            raise FederacjaZatrzymana("obowiązuje zatrzymanie awaryjne federacji")
+        o = {}
+        for pid, p in self.programy.items():
+            zle = None if p["stan"] == "QUARANTINED" else self._pamiec_zdrowa(pid)
+            if zle:
+                self._zmien_stan(pid, "QUARANTINED", "QUARANTINE", [zle])
+            if p["stan"] == "QUARANTINED":
+                try:
+                    o[pid] = f"odtworzona w {self.odtworz(pid)} s"
+                except (LancuchUszkodzony, OSError) as e:
+                    o[pid] = f"nieodtworzona: {e}"
+        patrol = self._patrol()
+        self.indeks()
+        self._kotwica_zewnetrzna(zapisz=True)
+        return {"odtworzone": o, "patrol": patrol, "zdrowie": self.ocen_zdrowie()}
+
     # ---------- runda ----------
     def runda(self) -> dict:
         self._sprawdz_karte()
@@ -438,6 +476,13 @@ class Federacja:
             raise FederacjaZatrzymana(f"weto kota: {next(w['opis'] for w in weta if w['zakres'] == 'federacja')}")
         if shutil.disk_usage(self.katalog).free < WOLNE_MIEJSCE:
             raise FederacjaZatrzymana(f"mniej niż {WOLNE_MIEJSCE >> 20} MB wolnego miejsca: audyt mógłby się urwać")
+        z = self.ocen_zdrowie()
+        if z["obszary"].get("pamiec") == "QUARANTINED":                # w tym stanie wolno odtwarzać, więc rada próbuje raz i pyta monitor od nowa
+            z = self.napraw()["zdrowie"]
+        self.zdrowie = z["stan"]
+        if z["stan"] not in ("HEALTHY", "DEGRADED"):
+            raise FederacjaZatrzymana(f"monitor: {z['stan']}: " + "; ".join(p["opis"] for p in z["powody"] if p["stan"] == z["stan"]))
+        self._zapisz("zdrowie", stan=z["stan"], powody=z["powody"])
         nr = self.runda_nr + 1
         poczatek = self._zapisz("runda", nr=nr, izolacja=self.izolacja)["nr"]
         lim, pozostalo, t0 = self.karta["limity"], self.karta["limity"]["federacja"]["runda_compute"], time.monotonic()
@@ -493,7 +538,7 @@ class Federacja:
         self._przeglad(nr)                                             # po patrolu: liczą się tezy, które kot już potwierdził
         self.indeks()
         kotwica = self._kotwica_zewnetrzna(zapisz=True)
-        return {"runda": nr, "programy": przebieg, "patrol": patrol, **({"kotwica": kotwica} if kotwica else {}), "sekundy": round(time.monotonic() - t0, 2)}
+        return {"runda": nr, "zdrowie": {"przed": z["stan"], "po": self.ocen_zdrowie()["stan"]}, "programy": przebieg, "patrol": patrol, **({"kotwica": kotwica} if kotwica else {}), "sekundy": round(time.monotonic() - t0, 2)}
 
     def _rozpatrz(self, x: dict) -> None:
         d, pid = x["dane"], x["dane"]["manifest"]["program_id"]

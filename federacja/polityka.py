@@ -17,6 +17,7 @@ from .kanal import Kanal
 from .lancuch import skrot
 
 POZIOMY = ("A0", "A1", "A2", "A3", "A4")
+WYLACZONE_W_DEGRADED = ("propose_programs", "launch_programs")          # autonomia strategiczna, czyli poziomy A3 i A4
 KORZEN = Path(__file__).resolve().parent.parent
 
 
@@ -45,6 +46,11 @@ def ocen(karta: dict, q: dict) -> tuple[bool, str, str]:
         return False, "P-01", "obowiązuje zatrzymanie awaryjne"
     if a in karta["tylko_czlowiek"]:
         return False, "P-02", f"„{a}” należy wyłącznie do człowieka"
+    zdrowie = q.get("zdrowie")                                         # brak oceny monitora = brak zgody
+    if zdrowie not in ("HEALTHY", "DEGRADED"):
+        return False, "P-22", f"stan federacji: {zdrowie}; dozwolona tylko diagnostyka i odtwarzanie"
+    if zdrowie == "DEGRADED" and (a in WYLACZONE_W_DEGRADED or a == "register_program" and q.get("rodzic")):
+        return False, "P-22", "stan federacji DEGRADED: bez propozycji i uruchamiania nowych programów"
     maks = karta["srodowiska"].get(q.get("srodowisko"), {}).get("autonomia_maks")
     if maks is None:
         return False, "P-03", "nieznane środowisko"

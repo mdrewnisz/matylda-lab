@@ -55,7 +55,13 @@ def test_falszywa_teza_ani_przez_chwile_nie_jest_potwierdzona(otworz, monkeypatc
 
 def test_bez_odpowiedzi_kota_nic_nie_awansuje(uczciwy, monkeypatch):
     f = uczciwy()
-    monkeypatch.setattr(rada.subprocess, "run", lambda *a, **k: (_ for _ in ()).throw(OSError()))
+    prawdziwe = rada.subprocess.run
+
+    def bez_kota(p, *a, **k):
+        if "federacja.kot_federacji" in p:
+            raise OSError
+        return prawdziwe(p, *a, **k)
+    monkeypatch.setattr(rada.subprocess, "run", bez_kota)
     f.runda()
     assert historia(f, "a1")[-1] == CZEKA and not wpisy(f, "awans")
 

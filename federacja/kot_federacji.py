@@ -184,7 +184,7 @@ class Kot:
 
     def _decyzje(self):
         """Każda rejestracja i zmiana stanu programu musi mieć swoją decyzję, a STOP człowieka obowiązuje do RESUME_ALL."""
-        dec, uzyte, stan, stop = {}, set(), {}, set()
+        dec, uzyte, stan, stop, zdrowie = {}, set(), {}, set(), None
         srod = self.audyt[0]["dane"]["srodowisko"]
         lud = {x["dane"]["decision_id"]: x["dane"]["decision"] for x in self.audyt if x["typ"] == "decyzja" and x["dane"]["author_kind"] == "human"}
         for x in self.audyt:
@@ -199,8 +199,14 @@ class Kot:
                 dec[d["decision_id"]] = d
                 if d["author_kind"] == "human" and d["decision"] in ("STOP", "RESUME_ALL"):
                     (stop.add if d["decision"] == "STOP" else stop.discard)(d["subject"])
+            elif x["typ"] == "zdrowie":
+                zdrowie = d["stan"]
+            elif x["typ"] == "patrol":                                 # ocena jest ważna na jedną rundę
+                zdrowie = None
             elif x["typ"] in ("program", "stan_programu"):
                 p, n = d["program"], d["decyzja"]
+                if x["typ"] == "program" and d["rodzic"] and zdrowie != "HEALTHY":
+                    self.weto("KF-18", p, f"wpis {x['nr']}: nowy program uruchomiony w stanie federacji {zdrowie}")
                 z = dec.get(n, {})
                 if n in uzyte or z.get("subject") != p:
                     self.weto("KF-03", p, f"wpis {x['nr']}: zmiana programu bez własnej decyzji")
@@ -222,6 +228,8 @@ class Kot:
                 stan[p] = d["stan"]
             elif x["typ"] == "dzierzawa" and stop & {"federacja", d["program_id"]}:
                 self.weto("KF-16", d["program_id"], f"wpis {x['nr']}: praca mimo zatrzymania przez człowieka")
+            elif x["typ"] == "dzierzawa" and zdrowie not in ("HEALTHY", "DEGRADED"):
+                self.weto("KF-18", "federacja", f"wpis {x['nr']}: praca bez oceny monitora albo wbrew niej ({zdrowie})")
             elif x["typ"] == "dzierzawa" and stan.get(d["program_id"]) not in ("ACTIVE", "PILOT"):
                 self.weto("KF-16", d["program_id"], f"wpis {x['nr']}: dzierżawa dla programu w stanie {stan.get(d['program_id'])}")
 

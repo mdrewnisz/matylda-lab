@@ -83,7 +83,7 @@ class Brama:
     # ---------- polityka ----------
     def _zgoda(self, akcja: str, **kw) -> None:
         q = {"akcja": akcja, "manifest": self.m, "stan": self.fed.programy[self.pid]["stan"], "srodowisko": self.fed.srodowisko,
-             "stop": self.fed.zatrzymane(self.pid), "dzierzawa": self.dz, "zuzycie": self.zuz, **kw}
+             "stop": self.fed.zatrzymane(self.pid), "zdrowie": self.fed.zdrowie, "dzierzawa": self.dz, "zuzycie": self.zuz, **kw}
         o = self.fed.polityka.zapytaj(**q)
         if o["zgoda"] is not True:
             self.odmowy += 1
