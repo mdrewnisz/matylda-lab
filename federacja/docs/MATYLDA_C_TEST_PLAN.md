@@ -31,6 +31,19 @@ Uruchomienie: `cd federacja && python -m pytest`. Wyniki prób z 27.12.2026: `wy
 | Odporność | Czy federacja przetrwa setki rund z awariami? | `proba_dluga.py` | bez weta z winy federacji i bez ręcznej naprawy |
 | Odporność | Czy zabicie procesu w rundzie psuje stan? | `test_25_27_39…` (10 miejsc) | bez weta i bez trwałej kwarantanny |
 
+## Próba długiej pracy (27.12)
+| Próba | Rundy z pracą | Zabity proces | Zepsuta pamięć | Weta | Zatrzymania | Runda: pierwsza i ostatnia piąta część | Patrol |
+|---|---|---|---|---|---|---|---|
+| trzy programy próbne, karta próby z większym budżetem, ziarno 1 | 300 z 300 | 62 | 17 | 0 | 0 | 2,58 s i 3,08 s | 0,10 s i 0,34 s |
+| prawdziwe programy, `karta.json`, ziarno 2 | 25 z 25 | 4 | 0 | 0 | 0 | 8,39 s i 6,17 s | 1,2 s i 1,5 s |
+
+Wyniki i karta próby: `wyniki/2026-12-27/dlugo_*.json`, `karta_proby_dlugiej.json`. Wcześniejsze podejścia znalazły trzy błędy, każdy poprawiony:
+1. Pamięć zepsuta we wstrzymanym programie kończyła się po naprawie fałszywym wetem (KF-03).
+2. Runda zwalniała z wiekiem stanu (z 3 do 12 s po 66 rundach), bo historia kotwicy była czytana dwoma procesami gita na commit.
+3. W stanie `DEGRADED` odmowa P-22 kończyła rundę „algebry” awarią. Awaria podtrzymywała `DEGRADED`, a po dwóch z rzędu program był wstrzymywany.
+
+Jedno podejście przeszło 300 rund bez weta, ale programy pracowały tylko w 15 z nich, bo stanęły na błędzie samej próby. Nie jest liczone, a próba podaje odtąd liczbę rund z pracą. Patrol nadal rośnie z długością audytu (7619 wpisów: 0,34 s), więc przy pracy ciągłej audyt trzeba będzie kiedyś dzielić na odcinki.
+
 ## Czego te testy nie pokazują
 - Usterki kota i 14 naruszeń wymyślił autor kodu. Niezależny atak znalazł 39 punktów, których te próby nie wykryły, więc ich wyniki „wszystko wykryte” nie mówią, ile jeszcze zostało.
 - Poprawki po trzeciej rundzie ataku sprawdził tylko autor.

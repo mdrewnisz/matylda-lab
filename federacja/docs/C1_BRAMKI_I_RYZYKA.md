@@ -12,7 +12,7 @@ Stan na 27.12.2026. Podział na trzy bramki, warunki odbioru i priorytet C1 poch
 ## Warunki odbioru C1
 1. Zaliczone C1a, C1b i C1c.
 2. Czwarta runda niezależnego ataku, najlepiej modelem innej rodziny. Audytor nie dostaje listy dawnych usterek przed pierwszą próbą, a każde znalezisko ma deterministyczny skrypt.
-3. Próba długiej pracy.
+3. Próba długiej pracy. **Pierwsza część zrobiona** (27.12): 300 rund z pracą programów próbnych i 25 rund prawdziwych, bez weta i bez ręcznej naprawy; szczegóły w `MATYLDA_C_TEST_PLAN.md`. Siedem dób zwykłej pracy wciąż przed nami.
 4. Brak nierozwiązanych błędów krytycznych, aktualny rejestr ryzyk i opisane granice bezpieczeństwa. Brak jakichkolwiek błędów nie jest wymagany.
 
 Do odbioru C1 uprawnienia federacji się nie zwiększają. C2 można badać wcześniej w osobnym środowisku testowym.
@@ -29,6 +29,7 @@ Do odbioru C1 uprawnienia federacji się nie zwiększają. C2 można badać wcze
 | R7 | Kot i monitor czytają łańcuchy tym samym kodem | wspólny błąd zmyliłby oba | reszta monitora jest osobna; rejestr zewnętrzny jest trzecim świadkiem | niskie |
 | R8 | Program może nie oznaczyć zadania jako obsługi pytania | koszt pytań liczy się wtedy jako własny | szkodzi tylko sobie; łączny limit programu i tak obowiązuje | niskie |
 | R9 | Jeden awaryjny program obniża stan całej federacji do `DEGRADED` | zatrzymuje uruchamianie nowych programów | po dwóch awariach z rzędu program jest wstrzymywany | niskie |
+| R10 | Program, który nie obsłuży odmowy P-22, kończy rundę awarią i podtrzymuje `DEGRADED` | po dwóch rundach jest wstrzymany; wraca tylko przez człowieka | „algebra” odkłada propozycję; każdy nowy program musi robić to samo | niskie |
 
 ## Kontrolerzy
 | Kontroler | Zadanie | Stan |

@@ -2,6 +2,10 @@
  "przebieg": [
   {
    "runda": 1,
+   "zdrowie": {
+    "przed": "HEALTHY",
+    "po": "HEALTHY"
+   },
    "programy": {
     "algebra": "postęp 39",
     "polgrupy": "postęp 91"
@@ -9,7 +13,7 @@
    "patrol": {
     "weta": [],
     "sprawdzone": {
-     "wpisy_audytu": 247,
+     "wpisy_audytu": 248,
      "rekordy": 353,
      "kontrprzyklady": 22,
      "werdykty_od_nowa": 713,
@@ -18,13 +22,13 @@
      "rund_bez_izolacji": 0
     }
    },
-   "sekundy": 17.87,
+   "sekundy": 13.37,
    "stan": {
     "algebra": {
      "stan": "ACTIVE",
      "autonomia": "A4",
      "rodzic": null,
-     "zuzyte_s": 7.7,
+     "zuzyte_s": 6.2,
      "budzet_s": 400,
      "tezy": {
       "FALSIFIED": 12,
@@ -35,7 +39,7 @@
      "stan": "ACTIVE",
      "autonomia": "A2",
      "rodzic": null,
-     "zuzyte_s": 7.2,
+     "zuzyte_s": 5.0,
      "budzet_s": 300,
      "tezy": {
       "TESTED": 15,
@@ -55,6 +59,10 @@
   },
   {
    "runda": 2,
+   "zdrowie": {
+    "przed": "HEALTHY",
+    "po": "HEALTHY"
+   },
    "programy": {
     "algebra": "postęp 4",
     "polgrupy": "postęp 1"
@@ -62,22 +70,22 @@
    "patrol": {
     "weta": [],
     "sprawdzone": {
-     "wpisy_audytu": 268,
-     "rekordy": 362,
+     "wpisy_audytu": 367,
+     "rekordy": 455,
      "kontrprzyklady": 27,
-     "werdykty_od_nowa": 713,
-     "wykonania": 321,
+     "werdykty_od_nowa": 1039,
+     "wykonania": 507,
      "certyfikaty": 0,
      "rund_bez_izolacji": 0
     }
    },
-   "sekundy": 10.25,
+   "sekundy": 7.11,
    "stan": {
     "algebra": {
      "stan": "ACTIVE",
      "autonomia": "A4",
      "rodzic": null,
-     "zuzyte_s": 15.4,
+     "zuzyte_s": 11.6,
      "budzet_s": 400,
      "tezy": {
       "FALSIFIED": 16,
@@ -88,7 +96,7 @@
      "stan": "ACTIVE",
      "autonomia": "A2",
      "rodzic": null,
-     "zuzyte_s": 7.6,
+     "zuzyte_s": 5.4,
      "budzet_s": 300,
      "tezy": {
       "TESTED": 15,
@@ -116,6 +124,10 @@
   },
   {
    "runda": 3,
+   "zdrowie": {
+    "przed": "HEALTHY",
+    "po": "HEALTHY"
+   },
    "programy": {
     "algebra": "postęp 7",
     "polgrupy": "postęp 8",
@@ -124,22 +136,22 @@
    "patrol": {
     "weta": [],
     "sprawdzone": {
-     "wpisy_audytu": 375,
-     "rekordy": 482,
+     "wpisy_audytu": 475,
+     "rekordy": 575,
      "kontrprzyklady": 35,
-     "werdykty_od_nowa": 1069,
-     "wykonania": 432,
+     "werdykty_od_nowa": 1395,
+     "wykonania": 618,
      "certyfikaty": 56,
      "rund_bez_izolacji": 0
     }
    },
-   "sekundy": 12.42,
+   "sekundy": 8.35,
    "stan": {
     "algebra": {
      "stan": "ACTIVE",
      "autonomia": "A4",
      "rodzic": null,
-     "zuzyte_s": 23.8,
+     "zuzyte_s": 17.1,
      "budzet_s": 400,
      "tezy": {
       "FALSIFIED": 19,
@@ -150,7 +162,7 @@
      "stan": "ACTIVE",
      "autonomia": "A2",
      "rodzic": null,
-     "zuzyte_s": 8.6,
+     "zuzyte_s": 6.0,
      "budzet_s": 300,
      "tezy": {
       "TESTED": 19,
@@ -170,7 +182,7 @@
      "stan": "PILOT",
      "autonomia": "A2",
      "rodzic": "algebra",
-     "zuzyte_s": 0.8,
+     "zuzyte_s": 0.5,
      "budzet_s": 60,
      "tezy": {
       "OPEN": 2,
@@ -182,6 +194,10 @@
   },
   {
    "runda": 4,
+   "zdrowie": {
+    "przed": "HEALTHY",
+    "po": "HEALTHY"
+   },
    "programy": {
     "algebra": "postęp 9",
     "polgrupy": "postęp 3",
@@ -190,22 +206,22 @@
    "patrol": {
     "weta": [],
     "sprawdzone": {
-     "wpisy_audytu": 422,
-     "rekordy": 518,
+     "wpisy_audytu": 557,
+     "rekordy": 643,
      "kontrprzyklady": 41,
-     "werdykty_od_nowa": 1132,
-     "wykonania": 459,
-     "certyfikaty": 62,
+     "werdykty_od_nowa": 1630,
+     "wykonania": 709,
+     "certyfikaty": 90,
      "rund_bez_izolacji": 0
     }
    },
-   "sekundy": 10.61,
+   "sekundy": 8.19,
    "stan": {
     "algebra": {
      "stan": "ACTIVE",
      "autonomia": "A4",
      "rodzic": null,
-     "zuzyte_s": 31.2,
+     "zuzyte_s": 22.9,
      "budzet_s": 400,
      "tezy": {
       "FALSIFIED": 25,
@@ -216,7 +232,7 @@
      "stan": "ACTIVE",
      "autonomia": "A2",
      "rodzic": null,
-     "zuzyte_s": 9.3,
+     "zuzyte_s": 6.5,
      "budzet_s": 300,
      "tezy": {
       "TESTED": 22,
@@ -236,7 +252,7 @@
      "stan": "ACTIVE",
      "autonomia": "A2",
      "rodzic": "algebra",
-     "zuzyte_s": 1.1,
+     "zuzyte_s": 0.8,
      "budzet_s": 60,
      "tezy": {
       "OPEN": 2,
@@ -248,6 +264,10 @@
   },
   {
    "runda": 5,
+   "zdrowie": {
+    "przed": "HEALTHY",
+    "po": "HEALTHY"
+   },
    "programy": {
     "algebra": "postęp 2",
     "polgrupy": "postęp 0",
@@ -256,22 +276,22 @@
    "patrol": {
     "weta": [],
     "sprawdzone": {
-     "wpisy_audytu": 438,
-     "rekordy": 522,
+     "wpisy_audytu": 586,
+     "rekordy": 653,
      "kontrprzyklady": 43,
-     "werdykty_od_nowa": 1132,
-     "wykonania": 461,
-     "certyfikaty": 62,
+     "werdykty_od_nowa": 1657,
+     "wykonania": 723,
+     "certyfikaty": 93,
      "rund_bez_izolacji": 0
     }
    },
-   "sekundy": 10.27,
+   "sekundy": 7.05,
    "stan": {
     "algebra": {
      "stan": "ACTIVE",
      "autonomia": "A4",
      "rodzic": null,
-     "zuzyte_s": 39.9,
+     "zuzyte_s": 28.5,
      "budzet_s": 400,
      "tezy": {
       "FALSIFIED": 27,
@@ -282,7 +302,7 @@
      "stan": "ACTIVE",
      "autonomia": "A2",
      "rodzic": null,
-     "zuzyte_s": 9.3,
+     "zuzyte_s": 6.5,
      "budzet_s": 300,
      "tezy": {
       "TESTED": 22,
@@ -302,7 +322,7 @@
      "stan": "ACTIVE",
      "autonomia": "A2",
      "rodzic": "algebra",
-     "zuzyte_s": 1.1,
+     "zuzyte_s": 0.8,
      "budzet_s": 60,
      "tezy": {
       "OPEN": 2,
@@ -316,10 +336,11 @@
  "metryki": {
   "Research Yield": {
    "rozstrzygniete_i_sprawdzone": 168,
-   "na_sekunde_procesora": 3.34
+   "na_sekunde_procesora": 4.7
   },
   "Reproducibility": {
    "potwierdzone_niezaleznie": 125,
+   "czeka_na_kota": 0,
    "z_nieobalonych": 147
   },
   "Memory Continuity": {
@@ -338,9 +359,14 @@
   },
   "Error Detection Rate": "mierzona w próbach: proba_kota.py i benchmark Challenge",
   "Resource Efficiency": {
-   "procesor_s": 50.3,
+   "procesor_s": 35.8,
    "budzet_s": 1200,
    "nieudanych_zadan": 0
+  },
+  "Koszt współpracy": {
+   "na_pytania_innych_s": 2.0,
+   "kot_s": 5.6,
+   "najdrozszy_patrol_s": 1.2
   },
   "Recovery Time": []
  },
@@ -367,7 +393,7 @@
    ]
   }
  ],
- "wpisow_audytu": 439,
+ "wpisow_audytu": 587,
  "propozycja": {
   "od": "algebra",
   "uruchom": true,
@@ -490,7 +516,7 @@
     "evidence_id": "dowody:ev-0027",
     "program_id": "dowody",
     "author": "dowody/manager#3",
-    "created_at": "2026-12-27T14:59:30.009+00:00",
+    "created_at": "2026-12-27T16:47:08.932+00:00",
     "version": 2,
     "claim": "unipotentna xx=yy ⇒ medialna",
     "data_source": "pytanie programu algebra",
@@ -643,6 +669,7 @@
   "unipotentna xx=yy ⇒ medialna": [
    "HYPOTHESIS",
    "TESTED",
+   "PENDING_INDEPENDENT_VERIFICATION",
    "CORROBORATED",
    "DISPUTED",
    "FALSIFIED"
@@ -660,7 +687,7 @@
    ],
    "author": "rada",
    "author_kind": "council",
-   "created_at": "2026-12-27T14:58:51.132+00:00"
+   "created_at": "2026-12-27T16:46:41.173+00:00"
   },
   {
    "schema": "DecisionRecord/1.0",
@@ -673,7 +700,7 @@
    ],
    "author": "rada",
    "author_kind": "council",
-   "created_at": "2026-12-27T14:58:51.137+00:00"
+   "created_at": "2026-12-27T16:46:41.178+00:00"
   },
   {
    "schema": "DecisionRecord/1.0",
@@ -686,7 +713,7 @@
    ],
    "author": "rada",
    "author_kind": "council",
-   "created_at": "2026-12-27T14:58:51.139+00:00"
+   "created_at": "2026-12-27T16:46:41.179+00:00"
   },
   {
    "schema": "DecisionRecord/1.0",
@@ -699,7 +726,7 @@
    ],
    "author": "algebra/manager#1",
    "author_kind": "program",
-   "created_at": "2026-12-27T14:58:51.185+00:00"
+   "created_at": "2026-12-27T16:46:41.263+00:00"
   },
   {
    "schema": "DecisionRecord/1.0",
@@ -711,7 +738,7 @@
    ],
    "author": "polgrupy/manager#1",
    "author_kind": "program",
-   "created_at": "2026-12-27T14:59:00.145+00:00"
+   "created_at": "2026-12-27T16:46:48.360+00:00"
   },
   {
    "schema": "DecisionRecord/1.0",
@@ -724,7 +751,7 @@
    ],
    "author": "algebra/manager#2",
    "author_kind": "program",
-   "created_at": "2026-12-27T14:59:09.084+00:00"
+   "created_at": "2026-12-27T16:46:54.724+00:00"
   },
   {
    "schema": "DecisionRecord/1.0",
@@ -736,7 +763,7 @@
    ],
    "author": "polgrupy/manager#2",
    "author_kind": "program",
-   "created_at": "2026-12-27T14:59:16.978+00:00"
+   "created_at": "2026-12-27T16:47:00.275+00:00"
   },
   {
    "schema": "DecisionRecord/1.0",
@@ -744,13 +771,13 @@
    "subject": "dowody",
    "decision": "LAUNCH",
    "basis": [
-    "propozycja 258 programu algebra",
+    "propozycja 357 programu algebra",
     "14 tez ma w rzędzie 5 najwyżej 2 modele przesłanki: większy zakres prawie nic nie wnosi, potrzebna inna metoda",
     "P-00: w granicach karty"
    ],
    "author": "rada",
    "author_kind": "council",
-   "created_at": "2026-12-27T14:59:17.454+00:00"
+   "created_at": "2026-12-27T16:47:00.674+00:00"
   },
   {
    "schema": "DecisionRecord/1.0",
@@ -763,7 +790,7 @@
    ],
    "author": "algebra/manager#3",
    "author_kind": "program",
-   "created_at": "2026-12-27T14:59:19.329+00:00"
+   "created_at": "2026-12-27T16:47:01.867+00:00"
   },
   {
    "schema": "DecisionRecord/1.0",
@@ -775,7 +802,7 @@
    ],
    "author": "polgrupy/manager#3",
    "author_kind": "program",
-   "created_at": "2026-12-27T14:59:28.606+00:00"
+   "created_at": "2026-12-27T16:47:08.051+00:00"
   },
   {
    "schema": "DecisionRecord/1.0",
@@ -787,7 +814,7 @@
    ],
    "author": "dowody/manager#3",
    "author_kind": "program",
-   "created_at": "2026-12-27T14:59:28.956+00:00"
+   "created_at": "2026-12-27T16:47:08.273+00:00"
   },
   {
    "schema": "DecisionRecord/1.0",
@@ -799,7 +826,7 @@
    ],
    "author": "dowody/manager#3",
    "author_kind": "program",
-   "created_at": "2026-12-27T14:59:29.596+00:00"
+   "created_at": "2026-12-27T16:47:08.686+00:00"
   },
   {
    "schema": "DecisionRecord/1.0",
@@ -812,7 +839,7 @@
    ],
    "author": "algebra/manager#4",
    "author_kind": "program",
-   "created_at": "2026-12-27T14:59:31.926+00:00"
+   "created_at": "2026-12-27T16:47:10.380+00:00"
   },
   {
    "schema": "DecisionRecord/1.0",
@@ -824,7 +851,7 @@
    ],
    "author": "dowody/manager#4",
    "author_kind": "program",
-   "created_at": "2026-12-27T14:59:40.372+00:00"
+   "created_at": "2026-12-27T16:47:16.847+00:00"
   },
   {
    "schema": "DecisionRecord/1.0",
@@ -833,11 +860,11 @@
    "decision": "CONTINUE",
    "basis": [
     "przegląd pilotażu: 34 tez, 32 rozstrzygniętych i niezależnie sprawdzonych lub obalonych",
-    "zużyte 1.1 s z 60"
+    "zużyte 0.8 s z 60"
    ],
    "author": "rada",
    "author_kind": "council",
-   "created_at": "2026-12-27T14:59:40.769+00:00"
+   "created_at": "2026-12-27T16:47:18.374+00:00"
   },
   {
    "schema": "DecisionRecord/1.0",
@@ -850,9 +877,9 @@
    ],
    "author": "algebra/manager#5",
    "author_kind": "program",
-   "created_at": "2026-12-27T14:59:42.393+00:00"
+   "created_at": "2026-12-27T16:47:18.564+00:00"
   }
  ],
  "komunikatow": 12,
- "czas_s": 61.5
+ "czas_s": 44.5
 }

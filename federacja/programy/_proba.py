@@ -88,7 +88,7 @@ def _petla(b, z):
 def _dlugo(b, z):
     """Co rundę nowa teza przez cały protokół, do próby długiej pracy."""
     from ..wykonawcy.polgrupy_swiat import CECHY
-    pojecia = [p for p in json.loads((Path(__file__).parent.parent / "katalog" / "pojecia.json").read_text(encoding="utf-8")) if p not in CECHY]
+    pojecia = [p for p in json.loads((Path(__file__).parent.parent / "katalog" / "pojecia.json").read_text(encoding="utf-8")) if p not in (*CECHY, "łączna", "⊤")]
     n = b.stan()["notatki"].get("n", 0)
     b.zapamietaj(klucz="n", wartosc=n + 1)
     t = [f"{x} ⇒ {y}" for x in pojecia for y in pojecia if x != y][n]                    # tylko nazwy znane obu wykonawcom
