@@ -16,6 +16,8 @@ def metryki(f: Federacja) -> dict:
     wyk = [x["dane"] for x in A if x["typ"] == "wykonanie"]
     dodatnie = [t for t in wsz if t["status"] in ("TESTED", CZEKA, "CORROBORATED")]
     ref = [(p, r) for p in tezy for r in f.pamiec(p).referencje]
+    dla = [w for w in wyk if w.get("dla")]
+    patrole = [x["dane"].get("compute", 0) for x in A if x["typ"] == "patrol"]
     zmienione = {(p, t["evidence_id"]) for p, ts in tezy.items() for t in ts if any(link["type"] == "contradicts" for link in t["links"])}
     ludzkie = sum(x["typ"] == "decyzja" and x["dane"]["author_kind"] == "human" for x in A)
     return {
@@ -28,5 +30,7 @@ def metryki(f: Federacja) -> dict:
         "Error Detection Rate": "mierzona w próbach: proba_kota.py i benchmark Challenge",
         "Resource Efficiency": {"procesor_s": round(cpu, 1), "budzet_s": f.karta["limity"]["federacja"]["compute"],
                                 "nieudanych_zadan": sum(w["kod_wyjscia"] != 0 for w in wyk)},
+        "Koszt współpracy": {"na_pytania_innych_s": round(sum(w["compute"] for w in dla), 1),
+                             "kot_s": round(sum(patrole), 1), "najdrozszy_patrol_s": round(max(patrole, default=0), 1)},
         "Recovery Time": [x["dane"]["basis"][0] for x in A if x["typ"] == "decyzja" and x["dane"]["decision"] == "RESTORE"],
     }

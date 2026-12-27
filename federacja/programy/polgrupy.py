@@ -10,13 +10,13 @@ from . import _pytania
 PROBY = [["S5"], [f"G{n}" for n in range(6, 16)]]     # coraz szersze próby obalenia, jedna na rundę
 
 
-def _zadanie(rola, wejscie, kryterium, wykonawca="polgrupy_swiat", limit=40):
-    return {"schema": "TaskContract/1.0", "role": rola, "executor": wykonawca, "input": wejscie, "acceptance": kryterium, "compute_limit": limit}
+def _zadanie(rola, wejscie, kryterium, wykonawca="polgrupy_swiat", limit=40, **kw):
+    return {"schema": "TaskContract/1.0", "role": rola, "executor": wykonawca, "input": wejscie, "acceptance": kryterium, "compute_limit": limit, **kw}
 
 
 def _odpowiedz_na_pytania(b):
     def odpowiedz(od, nr, tezy, limit):
-        r = b.zlec(zadanie=_zadanie("execution", {"tryb": "pojecia", "tezy": tezy, "zakresy": ["S5"]}, "każda teza ma werdykt i liczbę modeli", limit=min(10, limit)))
+        r = b.zlec(zadanie=_zadanie("execution", {"tryb": "pojecia", "tezy": tezy, "zakresy": ["S5"]}, "każda teza ma werdykt i liczbę modeli", limit=min(10, limit), komunikat=nr))
         dowody = []
         for v in r["wynik"]["werdykty"]:
             t = b.zapisz_teze(claim=v["teza"], scope="półgrupy rzędu 5", data_source="wszystkie 1915 półgrup rzędu 5",

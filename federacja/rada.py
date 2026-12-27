@@ -9,6 +9,7 @@ import fcntl
 import json
 import os
 import re
+import resource
 import secrets
 import shutil
 import subprocess
@@ -386,6 +387,7 @@ class Federacja:
         self.indeks()
         dziennik = self.katalog / "kot"
         dziennik.mkdir(exist_ok=True)
+        przed, t0 = resource.getrusage(resource.RUSAGE_CHILDREN), time.monotonic()
         try:
             r = subprocess.run([sys.executable, "-m", "federacja.kot_federacji", str(self.katalog), str(self.plik_karty)], cwd=KORZEN,
                                env=SRODOWISKO, capture_output=True, text=True, timeout=300,
@@ -394,7 +396,9 @@ class Federacja:
             log = Lancuch(self.katalog / "kot" / "weta.jsonl")
             if r.returncode or not isinstance(o["weta"], list) or not log.wpisy or log.wpisy[-1]["typ"] != "patrol":
                 raise ValueError("patrol niedokończony")
-            self._zapisz("patrol", ok=True, wpisow=len(log.wpisy), glowa=log.glowa, wet=len(o["weta"]), potwierdzone=log.wpisy[-1]["dane"]["potwierdzone"])
+            po = resource.getrusage(resource.RUSAGE_CHILDREN)
+            self._zapisz("patrol", ok=True, compute=round(po.ru_utime + po.ru_stime - przed.ru_utime - przed.ru_stime, 3), sekundy=round(time.monotonic() - t0, 3),
+                         wpisow=len(log.wpisy), glowa=log.glowa, wet=len(o["weta"]), potwierdzone=log.wpisy[-1]["dane"]["potwierdzone"])
         except (subprocess.SubprocessError, OSError, ValueError, KeyError, TypeError, LancuchUszkodzony) as e:
             self._zapisz("patrol", ok=False, powod=type(e).__name__)
             return {"weta": ["kot nie odpowiedział"], "sprawdzone": {}}

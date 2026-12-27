@@ -35,6 +35,8 @@ LITERAL = re.compile(r"[0-9]·[0-9]=[0-9]")
 MAKS_PRACY, MAKS_PLIKOW = 256 * 1024 * 1024, 5000            # wszystkie katalogi pracy jednego programu razem
 REZERWA = 256 * 1024 * 1024                                     # tyle dysku zostaje zawsze dla audytu
 PRZELICZALNE = {"S1", "S2", "S3", "S4", "S5", "G5", "G6"}          # zakresy, które kot liczy od nowa; w innych tezę można tylko obalić
+OBSLUGA_NA_RUNDE = 0.4                                          # część czasu dzierżawy, którą program może wydać na cudze pytania
+OBSLUGA_NA_PYTAJACEGO = 0.15                                   # część całego budżetu programu, którą może przez cały czas zużyć jeden pytający
 MAKS_WYNIKU, MAKS_PLIKU = 8 * 1024 * 1024, 64 * 1024 * 1024     # wynik jednego agenta i każdy plik, który zapisze
 
 
@@ -75,6 +77,7 @@ class Brama:
     def __init__(self, fed, pid: str, dzierzawa: dict):
         self.fed, self.pid, self.dz = fed, pid, dzierzawa
         self.m, self.pam = fed.programy[pid]["manifest"], fed.pamiec(pid)
+        self.obsluga = 0.0                                             # czas tej rundy wydany na cudze pytania
         self.zuz = {"compute": 0.0, "zadania": 0, "agenci": 0, "komunikaty": 0}
         self.menedzer = f"{pid}/manager#{dzierzawa['round']}"
         self.odmowy = 0
@@ -86,9 +89,12 @@ class Brama:
              "stop": self.fed.zatrzymane(self.pid), "zdrowie": self.fed.zdrowie, "dzierzawa": self.dz, "zuzycie": self.zuz, **kw}
         o = self.fed.polityka.zapytaj(**q)
         if o["zgoda"] is not True:
-            self.odmowy += 1
-            self.fed.audyt.dopisz("odmowa", program=self.pid, akcja=akcja, regula=o["regula"], powod=o["powod"])
-            raise OdmowaBramy(o["regula"], o["powod"])
+            self._odmow(akcja, o["regula"], o["powod"])
+
+    def _odmow(self, akcja: str, regula: str, powod: str) -> None:
+        self.odmowy += 1
+        self.fed.audyt.dopisz("odmowa", program=self.pid, akcja=akcja, regula=regula, powod=powod)
+        raise OdmowaBramy(regula, powod)
 
     # ---------- własna pamięć ----------
     def op_stan(self) -> dict:
@@ -221,6 +227,7 @@ class Brama:
         self._zgoda("run_experiments", compute=lim, wejscie=wejscie, model=None)
         if time.monotonic() > self.koniec:
             raise ValueError("skończył się czas rundy programu")
+        dla = self._obsluga(zadanie["komunikat"], lim) if "komunikat" in zadanie else None
         self.zuz["zadania"] += 1
         self.zuz["agenci"] += 1
         wid = f"ex-{self.fed.nastepne_wykonanie():05d}"
@@ -267,9 +274,11 @@ class Brama:
         po = resource.getrusage(resource.RUSAGE_CHILDREN)
         cpu = round(po.ru_utime + po.ru_stime - przed.ru_utime - przed.ru_stime, 3)
         self.zuz["compute"] += cpu
+        self.obsluga += cpu if dla else 0
         self.zuz["agenci"] -= 1
         d = {"id": wid, "program": self.pid, "agent": agent, "zlecajacy": self.menedzer, "rola": zadanie["role"], "wykonawca": zadanie["executor"],
-             "wejscie_sha": skrot(wejscie), "compute": cpu, "sekundy": round(time.monotonic() - t0, 3), "kod_wyjscia": kod, "czas": teraz()}
+             "wejscie_sha": skrot(wejscie), "compute": cpu, "sekundy": round(time.monotonic() - t0, 3), "kod_wyjscia": kod, "czas": teraz(),
+             **({"dla": dla} if dla else {})}
         if kod == 0:
             try:
                 o = wczytaj(wy.decode("utf-8"))
@@ -287,6 +296,18 @@ class Brama:
         plik.write_text(tekst, encoding="utf-8")
         self.fed._zapisz("wykonanie", **d, sha=skrot(tekst), model=o["model"], plikow_kodu=len(o["kod"]), zrodla=sorted(o["zrodla"]))
         return {"id": wid, "wynik": o["wynik"], "compute": cpu}
+
+    def _obsluga(self, nr, lim: float) -> str:
+        """Osobny budżet na pracę dla innych. Limit zadania rezerwuje się z góry, a zwraca program, którego pytanie kosztuje."""
+        k = self._komunikat_do_mnie(nr)
+        if k["rodzaj"] != "QUERY":
+            raise ValueError("osobny budżet dotyczy tylko pytań")
+        if self.obsluga + lim > OBSLUGA_NA_RUNDE * self.dz["compute"]:
+            self._odmow("run_experiments", "P-23", "wyczerpany czas tej rundy na cudze pytania")
+        wydane = sum(x["dane"]["compute"] for x in self.fed.audyt.wpisy if x["typ"] == "wykonanie" and x["dane"]["program"] == self.pid and x["dane"].get("dla") == k["od"])
+        if wydane + lim > OBSLUGA_NA_PYTAJACEGO * self.m["budget"]["compute"]:
+            self._odmow("run_experiments", "P-24", f"{k['od']} wyczerpał swój limit kosztu pytań")
+        return k["od"]
 
     @staticmethod
     def _zajete(katalog) -> bool:
