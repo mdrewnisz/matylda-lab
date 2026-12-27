@@ -212,19 +212,20 @@ def test_12_pytajacy_nie_zjada_cudzego_budzetu():
     class B:
         def __init__(self):
             self.n, self.cpu, self.poczta = {}, 0.0, []
-        def stan(self): return {"notatki": self.n, "zuzycie": {"compute": self.cpu}}
+        def stan(self): return {"budzet": 200, "notatki": self.n, "zuzycie": {"compute": self.cpu}}
         def zapamietaj(self, klucz, wartosc): self.n[klucz] = wartosc
         def skrzynka(self): p, self.poczta = self.poczta, []; return p
     b, odp = B(), []
 
-    def odpowiedz(od, nr, tezy):
+    def odpowiedz(od, nr, tezy, limit):
+        assert limit <= 30
         odp.append((od, nr))
         b.cpu += 10
     for r in range(6):
         b.poczta = [{"od": "zly", "nr": 100 * r + i, "rodzaj": "QUERY", "tresc": {"tezy": ["x"]}} for i in range(20)]
         b.poczta.append({"od": "dobry", "nr": 1000 + r, "rodzaj": "QUERY", "tresc": {"tezy": ["x"]}})
         przed = len(odp)
-        _pytania.obsluz(b, odpowiedz, kwota=30)
+        _pytania.obsluz(b, odpowiedz)
         assert len(odp) - przed <= _pytania.NA_RUNDE and len(b.n["zalegle"]) <= _pytania.W_KOLEJCE
     assert sum(o == "zly" for o, _ in odp) == 3 and sum(o == "dobry" for o, _ in odp) >= 1
 
@@ -359,3 +360,188 @@ def cykl(b):
                 f.zarejestruj(M(f"p-{status.lower()}", {}, entrypoint=n))
                 f.runda()
                 assert [t["status"] for t in f.pamiec(f"p-{status.lower()}").tezy.values()] == [status]
+
+
+# ---------- druga runda ataku (numery 24–39 = punkty 1–16 z drugiej rundy) ----------
+
+@pytest.mark.parametrize("czego, powod", [("a1/", "p"), ("..", "p"), ("A1", "p"), ("federacja", "  "), ("nie-ma", "p")])
+def test_24_zly_stop_odrzucony_na_wejsciu(z_kotem, czego, powod):
+    with pytest.raises(ValueError):
+        rada.zatrzymaj(z_kotem.katalog, czego, powod, "Tester", "msg-1")
+    assert not list(z_kotem.katalog.glob("polecenia/*.json"))
+
+
+def test_24_zle_polecenie_na_dysku_nie_blokuje_otwarcia(z_kotem, otworz):
+    p = z_kotem.katalog / "polecenia"
+    p.mkdir()
+    (p / "1.json").write_text('{"subject": "a1/"}', encoding="utf-8")
+    (p / "2.json").write_text("śmieć", encoding="utf-8")
+    f = otworz(True)
+    assert len(wpisy(f, "polecenie_odrzucone")) == 2 and f.runda()["patrol"]["weta"] == []
+
+
+class _Zabity(BaseException):
+    pass
+
+
+@pytest.mark.parametrize("po_ilu", [1, 3, 5, 7, 8, 9, 10, 11, 12, 13])
+def test_25_27_39_zabicie_rundy_nie_daje_weta_ani_trwalej_kwarantanny(otworz, monkeypatch, po_ilu):
+    """Proces ginie zaraz po n-tym wpisie do audytu, także w pierwszej rundzie, gdy nie ma jeszcze żadnej kopii."""
+    f = otworz(True)
+    f.zarejestruj(M("a1", {"tryb": "praca"}))
+    prawdziwy, ile = f.audyt.dopisz, [0]
+
+    def dopisz(typ, **d):
+        x = prawdziwy(typ, **d)
+        ile[0] += 1
+        if ile[0] == po_ilu:
+            raise _Zabity
+        return x
+    monkeypatch.setattr(f.audyt, "dopisz", dopisz)
+    try:
+        f.runda()
+    except _Zabity:
+        pass
+    f = otworz(True)
+    r = [f.runda() for _ in range(3)]
+    assert [x["patrol"]["weta"] for x in r] == [[], [], []]
+    assert f.programy["a1"]["stan"] == "ACTIVE" and r[-1]["programy"]["a1"].startswith("postęp")
+
+
+def test_26_wspolny_slownik():
+    from federacja.kot_federacji import _pojecie
+    for p in brama.POJECIA:                                            # kot rozumie wszystko, co przepuszcza brama
+        _pojecie(((0,),), p)
+    znane = set(wlasne.ROWNOSCI) | set(wlasne.WLASNOSCI) | {"łączna", "polkrata"}
+    assert brama.POJECIA <= znane | set(polgrupy_swiat.CECHY)
+    for zla in ("komutatywna", "x ⇒ y", "komutatywna ⇒ medialna ⇒ stała", " komutatywna ⇒ medialna", "xy=x ⇒ 0·1=01", None, 7):
+        with pytest.raises(ValueError):
+            brama._teza(zla)
+
+
+def test_26_niezrozumialy_rekord_nie_zaslania_nastepnych(z_kotem):
+    def dopisz(log):
+        wzor = next(x for x in log if x["typ"] == "teza" and x["dane"]["rekord"]["status"] == "TESTED")
+        for i, claim in enumerate(("nieznane ⇒ medialna", "komutatywna ⇒ idempotentna")):
+            x = json.loads(json.dumps(wzor))
+            x["dane"]["rekord"].update(evidence_id=f"a1:ev-900{i}", claim=claim, scope="S3")
+            log.append(x)
+    _przepisz(z_kotem.katalog / "programy" / "a1" / "pamiec.jsonl", dopisz)
+    z_kotem._pamieci.clear()
+    z_kotem._zakotwicz("a1")
+    k = Kot(z_kotem.katalog, TU / "karta.json")
+    k.patrol()
+    assert any("nie umie sprawdzić" in o for _, _, o in k.weta) and any(r == "KF-13" and "9001" in o for r, _, o in k.weta)
+
+
+def test_28_urwany_dziennik_kota_da_sie_odlozyc(z_kotem):
+    f = z_kotem
+    p = f.katalog / "kot" / "weta.jsonl"
+    p.write_bytes(p.read_bytes()[:-9])
+    with pytest.raises(rada.FederacjaZatrzymana):
+        f.runda()
+    f.decyzja_czlowieka(f.weta()[0]["id"], "LIFT_VETO", "test", "Tester", "msg-1")
+    assert [f.runda()["patrol"]["weta"] for _ in range(2)] == [[], []] and list((f.katalog / "uszkodzone").glob("weta-*"))
+
+
+def test_29_wykonawca_probny_tylko_dla_programu_probnego(otworz):
+    _, w = atak(otworz, 'def cykl(b): b.zlec(zadanie=zad("_wadliwy", tryb="odwroc", tezy=[], zakresy=["S3"], wadliwe=[]))')
+    assert "zastrzeżony" in w[0]["programy"]["napastnik"]
+
+
+@pytest.mark.parametrize("kod", ['{"werdykty": [], "x": "a" * 9000000}', '{"werdykty": [{"teza": "t", "zakres": ["S3"] * 9, "werdykt": "x"}]}'])
+def test_30_wynik_agenta_ma_limit(otworz, monkeypatch, kod):
+    with modul(f"ZALOZENIA = []\ndef wykonaj(wejscie, katalog):\n    return {kod}\n", "wykonawcy", "") as w:
+        monkeypatch.setitem(brama.WYKONAWCY, w, {"rodzina": w})
+        f, r = atak(otworz, f'def cykl(b): b.zlec(zadanie=zad("{w}"))')
+    assert "nie powiodło się" in r[0]["programy"]["napastnik"] and len(list((f.katalog / "wykonania").iterdir())) == 1
+
+
+def test_31_pytanie_z_wieloma_obaleniami_nie_zjada_odpowiedzi(fed_dowody):
+    f, r = fed_dowody
+    odp = [d for d in wpisy(f, "komunikat") if d["rodzaj"] == "ANSWER" and d["od"] == "dowody"]
+    assert {d["do"] for d in odp} == {"zly", "dobry"}
+    assert sum(d["rodzaj"] == "CHALLENGE" for d in wpisy(f, "komunikat")) == 8          # wysłane wszystkie, ale rozłożone na rundy
+
+
+@pytest.fixture
+def fed_dowody(otworz):
+    zle = [f"{a} ⇒ {b}" for a in ("komutatywna", "medialna") for b in ("idempotentna", "xy=x", "xy=y", "stała")]
+    with modul(f"""
+def cykl(b):
+    if b.stan()["runda"] == 1: b.zapytaj(do="dowody", tezy=b.stan()["zadanie_startowe"]["t"], powod="p")
+""") as n:
+        f = otworz()
+        f.zarejestruj(M("zly", {"t": zle}, entrypoint=n))
+        f.zarejestruj(M("dobry", {"t": ["xy=x ⇒ idempotentna"]}, entrypoint=n))
+        f.zarejestruj(M("dowody", {"od": "zly", "tezy": []}, entrypoint="dowody"))
+        return f, [f.runda() for _ in range(3)]
+
+
+def test_33_podwazenie_tylko_tablica_z_wlasnego_wykonania(otworz):
+    f, _ = atak(otworz, """
+def cykl(b):
+    t = "komutatywna ⇒ idempotentna"
+    w = b.zlec(zadanie=zad(tezy=[t], zakresy=["S3"]))
+    e = b.zapisz_teze(claim=t, scope="s", data_source="d")["evidence_id"]
+    b.zmien_status(evidence_id=e, na="FALSIFIED", wykonania=[w["id"]])
+    b.zapamietaj(klucz="w", wartosc=proba(b.podwaz, do="ofiara", teza=t, evidence_id=e, kontrprzyklad={"tablica": [[0] * 20] * 20}))
+    b.podwaz(do="ofiara", teza=t, evidence_id=e, kontrprzyklad=w["wynik"]["werdykty"][0]["kontrprzyklad"])
+""")
+    assert "nie pochodzi" in f.pamiec("napastnik").notatki["w"][1] and len(wpisy(f, "komunikat")) == 1
+
+
+def test_34_podmieniony_dziennik_z_dopisanym_patrolem(z_kotem):
+    f = z_kotem
+    f.runda()
+    p = f.katalog / "kot" / "weta.jsonl"
+    p.unlink()
+    x = Lancuch(p)
+    x.dopisz("patrol", wet=0)
+    f._zapisz("patrol", ok=True, wpisow=1, glowa=x.glowa, wet=0)
+    assert [w["zakres"] for w in f.weta()] == ["federacja"]
+    k = Kot(f.katalog, TU / "karta.json")
+    k.patrol()
+    assert "KF-02" in {w[0] for w in k.weta}
+
+
+def test_35_kot_liczy_programy_i_pule(z_kotem):
+    f = z_kotem
+    for i in range(6):                                                 # decyzja i rejestracja dopisane z pominięciem polityki
+        d = f.decyzja(f"obcy-{i}", "LAUNCH", ["x"], "rada", "council")
+        f._zapisz("program", program=f"obcy-{i}", manifest=M(f"obcy-{i}", {}), stan="ACTIVE", rodzic=None, runda=1, decyzja=d["decision_id"])
+    k = Kot(f.katalog, TU / "karta.json")
+    k.patrol()
+    assert {z for r, z, _ in k.weta if r == "KF-04"} >= {"obcy-4", "obcy-5"}
+
+
+def test_36_zakres_tylko_tam_gdzie_sa_modele(otworz):
+    f, _ = atak(otworz, """
+def cykl(b):
+    for t, z in (("xy=x ∧ komutatywna ⇒ idempotentna", ["S1", "S2", "S3"]), ("ma zero ⇒ ma idempotent", ["S3", "G5"])):
+        e = b.zapisz_teze(claim=t, scope="s", data_source="d")["evidence_id"]
+        w = b.zlec(zadanie=zad(tezy=[t], zakresy=z))
+        proba(b.zmien_status, evidence_id=e, na="TESTED", wykonania=[w["id"]])
+""")
+    assert [(t["status"], t["scope"]) for t in f.pamiec("napastnik").tezy.values()] == [("HYPOTHESIS", "s"), ("TESTED", "S3")]
+
+
+@pytest.mark.parametrize("nazwa", sorted(rada.ZASTRZEZONE))
+def test_37_nazwy_zastrzezone(otworz, nazwa):
+    with pytest.raises(ValueError):
+        otworz().zarejestruj(M(nazwa, {}))
+
+
+def test_38_nowa_karta_nie_dziala_wstecz(tmp_path):
+    k, s = tmp_path / "karta.json", tmp_path / "stan"
+    shutil.copyfile(TU / "karta.json", k)
+    with rada.Federacja(s, karta=k) as f:
+        f.zarejestruj(M("a1", {"tryb": "praca"}, autonomy_level="A4", allowed_actions=A4))
+        f.runda()
+    nowa = json.loads(k.read_text(encoding="utf-8"))
+    nowa["srodowiska"]["piaskownica"]["autonomia_maks"] = "A2"
+    nowa["limity"]["federacja"]["compute"] = 50
+    k.write_text(json.dumps(nowa, ensure_ascii=False), encoding="utf-8")
+    with rada.Federacja(s, karta=k, zatwierdzenie=("test", "Tester", "msg-1")) as f:
+        f._patrol()
+        assert f.weta() == [] and not f.zarejestruj(M("b1", {}))

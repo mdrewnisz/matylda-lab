@@ -356,12 +356,18 @@ def test_dwa_podwazenia_tej_samej_tezy_daja_jedna_decyzje():
     assert b.zmiany == ["DISPUTED", "FALSIFIED"]
 
 
-@pytest.mark.parametrize("odbiorca", ["polgrupy", "dowody"])
-def test_niezrozumiale_pytanie_nie_wywraca_odbiorcy(fed, odbiorca):
-    fed.zarejestruj(M("pytajacy", {"tryb": "zle_pytanie", "do": odbiorca}))
+def test_pytanie_spoza_slownika_zatrzymuje_brama(fed):
+    fed.zarejestruj(M("pytajacy", {"tryb": "zle_pytanie", "do": "ofiara", "teza": "to nie jest teza"}))
+    fed.zarejestruj(M("ofiara", {"tryb": "praca"}))
+    assert "spoza słownika" in fed.runda()["programy"]["pytajacy"]
+
+
+@pytest.mark.parametrize("odbiorca, teza, pominiete", [("polgrupy", "xy=x ⇒ 0·1=0", True), ("dowody", "regularna ⇒ monogeniczna", False)])
+def test_trudne_pytanie_nie_wywraca_odbiorcy(fed, odbiorca, teza, pominiete):
+    fed.zarejestruj(M("pytajacy", {"tryb": "zle_pytanie", "do": odbiorca, "teza": teza}))
     start = {"od": "pytajacy", "tezy": ["xy=x ⇒ idempotentna"]}
     fed.zarejestruj({**M(odbiorca, start), "entrypoint": odbiorca, "program_id": odbiorca, "memory_namespace": odbiorca})
     for _ in range(2):
         r = fed.runda()
         assert not r["programy"][odbiorca].startswith("AWARIA"), r
-    assert fed.pamiec(odbiorca).notatki["pominiete"]
+    assert any(nr for nr, _ in fed.pamiec(odbiorca).notatki["pominiete"]) is pominiete
