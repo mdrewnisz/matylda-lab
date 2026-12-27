@@ -1,8 +1,7 @@
 """Procesy potomne federacji: program badawczy (rozmawia z bramą) i agent (wykonuje jedno zadanie i kończy).
 
 Program nie ma dostępu do obiektów federacji: wysyła prośby wierszami JSON i dostaje odpowiedzi. Nazwę programu nadaje kanał,
-więc program nie może podać się za inny. To izolacja procesów i protokołu, nie systemu operacyjnego: proces ma prawa tego samego
-użytkownika i złośliwy kod mógłby pisać po plikach. Taki zapis wykrywają łańcuch, kotwice i kot (zob. MFP, rozdz. 5).
+więc program nie może podać się za inny. Dostęp do plików, sieci i innych procesów odcina `izolacja.py` przed startem interpretera.
 """
 from __future__ import annotations
 

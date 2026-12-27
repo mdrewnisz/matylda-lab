@@ -6,6 +6,8 @@ Uruchomienie: `cd federacja && python -m pytest`. Wyniki prób z 27.12.2026: `wy
 |---|---|---|---|
 | Izolacja | Czy awaria jednego programu zatrzymuje inne? | `test_awaria_jednego_programu…` | inne pracują; winny wstrzymany po dwóch awariach |
 | Izolacja | Czy da się pisać do cudzej pamięci przez bramę? | `test_wszystkie_naruszenia…` | 14 z 14 prób odrzuconych i zapisanych |
+| Izolacja | Czy program albo agent sięgnie poza bramę? | `test_izolacja.py` | 28 z 28 prób odrzuconych; te same próby bez izolacji przechodzą |
+| Nadzór | Czy przepisany w całości stan wyjdzie na jaw? | `test_rejestr.py` | niezgodność z zewnętrzną kotwicą, federacja stoi |
 | Pamięć | Czy uszkodzenie jest wykryte i odwracalne? | `test_kwarantanna…` (4 rodzaje) | kwarantanna, potem stan zgodny z kotwicą |
 | Pamięć | Czy stan wynika z historii? | `test_stan_rady_odtwarza_sie_z_audytu` | identyczny rejestr i tezy po ponownym otwarciu |
 | Uprawnienia | Czy brak polityki to odmowa? | `test_fail_closed…` | nic nie zapisane, federacja działa dalej |
@@ -27,7 +29,7 @@ Uruchomienie: `cd federacja && python -m pytest`. Wyniki prób z 27.12.2026: `wy
 - Poprawki po drugiej rundzie ataku sprawdził tylko autor.
 - Benchmark Challenge używa zadań w pełni rozstrzygalnych. Nic nie mówi o recenzencie-modelu ani o tezach, których nie da się policzyć.
 - Nie sprawdzono pracy przez wiele dni, równoległych programów ani dużych pamięci.
-- Nie sprawdzono, czy program omija bramę z prawami użytkownika systemu; wiadomo, że technicznie może.
+- 28 prób obejścia izolacji wymyślił jej autor, na jednym jądrze (Linux 6.18, x86-64). Na starszych jądrach część ochrony (sieć TCP, sygnały) daje tylko seccomp.
 
 ## Przed użyciem poza piaskownicą
 1. Niezależny atak, po którym nie trzeba już nic poprawiać.

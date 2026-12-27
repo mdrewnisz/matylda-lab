@@ -16,9 +16,21 @@ Stan na 27.12.2026. „Prototyp” znaczy: działa w piaskownicy i ma testy. Nie
 1. **Zakończyć etap 0** (28.12): podsumowanie prób, osobna zmiana dla weta nocnego kota.
 2. ~~Decyzja człowieka o karcie~~: zatwierdzona 27.12.2026, A4 zostaje w piaskownicy.
 3. ~~Niezależny atak~~: dwie rundy 27.12.2026, 39 znalezisk, wszystkie poprawione (`ATAK_2026-12-27.md`). Poprawek z drugiej rundy nikt niezależny jeszcze nie sprawdzał.
-4. **Twarda izolacja:** osobny użytkownik systemu albo kontener dla każdego programu.
-5. **Trwałe miejsce stanu:** prywatne repozytorium, osobna gałąź, kotwica audytu poza nim.
+4. ~~Twarda izolacja~~: Landlock i seccomp dla każdego procesu, sprawdzane przy każdym otwarciu. Trzecia runda ataku ma ją dopiero sprawdzić.
+5. **Trwałe miejsce stanu:** zewnętrzna kotwica działa (`--rejestr`); do wyboru zostaje stałe repozytorium i blokada nadpisywania po stronie serwera.
 6. **Tydzień próby** federacji raz na dobę, obok nocnego cyklu. Dopiero potem decyzja, czy nocny cykl staje się programem `algebra`.
+
+## Kolejność po recenzji z 27.12.2026
+Człowiek zmienił kolejność dalszych prac:
+| Etap | Zakres | Kryterium |
+|---|---|---|
+| C1 | bezpieczeństwo: izolacja, kotwica, ponowny atak, uwierzytelniona zgoda | żaden program nie zmieni cudzej pamięci ani nie ominie polityki |
+| C2 | trudniejsze badania | działa tam, gdzie świata nie da się przeliczyć |
+| C3 | praca równoległa | bez utraty spójności |
+| C4 | tworzenie metod | nowa metoda spoza katalogu, sprawdzona przed dopuszczeniem |
+| C5 | autonomia strategiczna | kilka programów, reorganizacja portfela według wyników |
+
+Do końca C1 prototyp nie jest podłączany do nocnego cyklu. Modele językowe wejdą później i tylko jako wymienni wykonawcy.
 
 ## Później
 - Recenzent-model w etapie 4: najpierw benchmark z podłożonymi błędami, bez prawa zatwierdzania.

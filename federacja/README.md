@@ -21,6 +21,8 @@ cd federacja && python -m pytest                   # ok. trzech minut
 | `polityka.py` | silnik polityki w osobnym procesie; brak odpowiedzi = odmowa |
 | `rada.py` | rejestr programów, budżety, rundy, przeglądy, kwarantanna, uruchamianie nowych programów |
 | `brama.py`, `kanal.py`, `proces.py` | jedyna droga programu do świata; programy i agenci w osobnych procesach |
+| `izolacja.py` | bariera systemowa: program nie sięgnie do plików, sieci ani innych procesów |
+| `rejestr.py` | zewnętrzna kotwica audytu w osobnym repozytorium git |
 | `pamiec.py`, `lancuch.py` | pamięć programu jako łańcuch zdarzeń; stan zawsze liczony z historii |
 | `tozsamosc.py` | mierzona niezależność dwóch wykonań (kod, dane, model) |
 | `kontrakty.py`, `schematy/` | pięć kontraktów ze schematami JSON |
@@ -30,7 +32,10 @@ cd federacja && python -m pytest                   # ok. trzech minut
 | `kot_federacji.py` | niezależny audyt i weto, bez importu federacji |
 | `proba.py`, `proba_kota.py` | próby całości; wyniki w `wyniki/` |
 
+Potrzebny Linux x86-64 z Landlockiem (jądro 6.2 lub nowsze); gdzie indziej tylko z `--bez-izolacji`. Katalog stanu musi leżeć poza repozytorium.
+Z `--rejestr REPO --galaz G` stan jest kotwiczony na zewnątrz; `python -m federacja kotwica …` sprawdza zgodność.
+
 Na jednym katalogu stanu pracuje jeden proces. `STOP` można wydać w trakcie rundy (`czlowiek --decyzja STOP`), pozostałe decyzje między rundami.
-Kody wyjścia: 4 = federacja stoi, 5 = katalog zajęty, 6 = polecenie odrzucone.
+Kody wyjścia: 4 = federacja stoi, 5 = katalog zajęty, 6 = polecenie odrzucone, 7 = ktoś nadpisał gałąź rejestru, 8 = nie udało się tego sprawdzić.
 
 Dokumenty: `docs/ATAK_2026-12-27.md` (niezależny atak i co zostało otwarte), `docs/MATYLDA_FEDERATION_PROTOCOL.md`, `docs/MATYLDA_C_ROADMAP.md`, `docs/MATYLDA_C_TEST_PLAN.md`.

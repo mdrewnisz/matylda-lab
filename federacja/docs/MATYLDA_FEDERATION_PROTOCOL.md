@@ -47,10 +47,12 @@ Stany: `DORMANT` (zarejestrowany, uśpiony), `PILOT`, `ACTIVE`, `PAUSED`, `QUARA
 
 **Wymiana.** `QUERY` → `ANSWER` → referencja z zapamiętanym statusem u źródła. Status lokalnej tezy się nie zmienia. Kontrprzykład idzie jako `CHALLENGE`: właściciel oznacza tezę `DISPUTED`, sam przelicza kontrprzykład i dopiero wtedy zmienia status. Kontrprzykład musi pochodzić z wykonania podważającego. Odparte podważenie przywraca dawny status i zakres.
 
-## 5. Uprawnienia [jest, z ograniczeniem]
+## 5. Uprawnienia [jest]
 1. Program i agenci działają w osobnych procesach. Program rozmawia tylko z bramą; jego nazwę zna kanał, więc nie może podać się za inny.
 2. Przed każdą operacją poza odczytem własnej pamięci brama pyta silnik polityki. **Brak odpowiedzi, błąd albo cokolwiek innego niż jawna zgoda to odmowa.** Odmowy są w audycie. Sesja programu ma limit czasu, liczby próśb i rozmiaru, a wynik agenta limit 8 MB.
-3. **Ograniczenie:** procesy mają prawa tego samego użytkownika systemu. Złośliwy kod mógłby pisać po plikach z pominięciem bramy. Prototyp tego nie blokuje, tylko wykrywa (kotwica, kot). Prawdziwa bariera wymaga osobnych użytkowników albo kontenerów.
+3. **Bariera systemowa** (`izolacja.py`): program, agent, silnik polityki i kot sami zakładają sobie ograniczenia, zanim ruszy ich kod, i nie mogą ich zdjąć. Program czyta tylko kod federacji i niczego nie zapisuje. Agent pisze tylko w swoim katalogu pracy, kot tylko w katalogu swojego dziennika. Zablokowane są też sieć, nowe procesy, sygnały i dostęp do pamięci operacyjnej innych procesów.
+4. Federacja sprawdza barierę przy każdym otwarciu. Gdzie system jej nie daje (macOS, Windows, stare jądro), **odmawia startu**, chyba że człowiek poda `--bez-izolacji`; poziom izolacji zapisuje audyt każdej rundy, a rundy bez niej liczy kot.
+5. **Ograniczenia:** lista zakazanych wywołań jest listą zakazów, więc nieznana droga w jądrze zostaje otwarta. Program widzi, że plik istnieje i jaki jest duży, choć go nie przeczyta. Rada, która to wszystko uruchamia, sama nie jest izolowana.
 
 ## 6. Budżet [jest]
 Jednostki: `compute` = sekundy procesora, `tokens` (dziś 0), `agent_limit`, zadania i komunikaty na rundę.
@@ -82,4 +84,9 @@ Audyt (`audyt.jsonl`) zawiera rundy, dzierżawy, wykonania z hashem wyniku, komu
 ## 10. Nadzór i zgodność [jest, w piaskownicy]
 Kot federacji nie importuje federacji, rdzenia ani Praxis. Sprawdza łańcuchy, wszystkie kotwice, budżety i pulę, decyzje stojące za każdą zmianą programu, pracę po STOP, dozwolone przejścia, podstawy statusów, niezależność potwierdzeń i wspólny indeks. Program ocenia według karty z chwili zdarzenia. Czego nie umie sprawdzić, to zgłasza jako weto. Kontrprzykłady i werdykty w małych rzędach liczy od nowa. Certyfikatów dowodów nie sprawdza krok po kroku: porównuje je tylko z małymi rzędami.
 Implementacja jest zgodna z MFP, gdy przechodzi testy z `MATYLDA_C_TEST_PLAN.md`.
-**[plan]** Kotwica audytu poza maszyną, na której działa federacja (dziennik kota leży dziś w tym samym katalogu).
+
+**Zewnętrzna kotwica** (`rejestr.py`, włączana przez `--rejestr`). Skrót audytu i dziennika kota trafia przed każdą rundą i po niej do osobnego repozytorium git.
+- Kto przepisze cały katalog stanu razem z dziennikiem kota, dostanie stan niezgodny z rejestrem i federacja stanie. Tak samo przy braku łączności.
+- Raz włączonego rejestru nie da się pominąć ani podmienić. `--id` pilnuje, że nikt nie podstawił całej innej federacji.
+- W historii pliku każda zmiana może tylko dopisywać; skasowanie i przywrócenie wiersza też jest widoczne.
+- **Ograniczenie:** konto z prawem zapisu do repozytorium może nadpisać gałąź. `kotwica --github właściciel/repo` pokazuje takie nadpisania z dziennika GitHuba, ale im nie zapobiega. Wpisy powstałe po ostatniej kotwicy nie są chronione do następnej.
