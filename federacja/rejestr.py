@@ -12,6 +12,7 @@ import json
 import os
 import subprocess
 import tempfile
+import time
 from pathlib import Path
 
 from .lancuch import Lancuch, LancuchUszkodzony, kanon, teraz
@@ -49,7 +50,7 @@ class Rejestr:
 
     def _pobierz(self, kat: str) -> None:
         _git("init", "-q", "--bare", kat)
-        _git("-C", kat, "fetch", "-q", "--no-tags", self.adres, f"refs/heads/{self.galaz}:refs/heads/r")
+        _git("-C", kat, "fetch", "-q", "--no-tags", "--", self.adres, f"refs/heads/{self.galaz}:refs/heads/r")
 
     @staticmethod
     def _plik(fid: str) -> str:
@@ -63,6 +64,8 @@ class Rejestr:
             if not tekst.startswith(poprz):
                 raise RejestrNiezgodny(f"commit {c[:10]} zmienił wcześniejsze kotwice zamiast dopisać nową")
             poprz = tekst
+        if poprz != (_git("-C", kat, "show", f"r:{p}") if _git("-C", kat, "ls-tree", "r", "--", p) else ""):
+            raise RejestrNiezgodny("obecny plik kotwic nie jest końcem swojej historii")
         return poprz.splitlines()
 
     @staticmethod
@@ -116,6 +119,15 @@ class Rejestr:
 
     def zapisz(self, katalog: str | Path, fid: str, wymagane: bool = False) -> dict:
         """Najpierw sprawdza wszystkie dotychczasowe kotwice, potem dopisuje jedną i wypycha. Bez zmian w audycie nie robi nic."""
+        for proba in range(3):                                         # inna federacja mogła w tej chwili dopisać swoją kotwicę
+            try:
+                return self._zapisz(katalog, fid, wymagane)
+            except RejestrNiedostepny:
+                if proba == 2:
+                    raise
+                time.sleep(0.3 * (proba + 1))
+
+    def _zapisz(self, katalog, fid, wymagane) -> dict:
         audyt, kot = self._lancuchy(Path(katalog))
         with tempfile.TemporaryDirectory() as t:
             self._pobierz(t)
@@ -130,7 +142,7 @@ class Rejestr:
             _git("-C", t, "update-index", "--add", "--cacheinfo", f"100644,{blob},{self._plik(fid)}", **ind)
             kto = {f"GIT_{r}_{c}": v for r in ("AUTHOR", "COMMITTER") for c, v in (("NAME", "federacja"), ("EMAIL", "federacja@localhost"))}
             c = _git("-C", t, "commit-tree", _git("-C", t, "write-tree", **ind).strip(), "-p", "r", "-m", f"kotwica {fid}: runda {x['runda']}, wpis {x['nr']}", **kto).strip()
-            _git("-C", t, "push", "-q", self.adres, f"{c}:refs/heads/{self.galaz}")
+            _git("-C", t, "push", "-q", "--", self.adres, f"{c}:refs/heads/{self.galaz}")
         return {"kotwic": s["kotwic"] + 1, "ostatnia": x["nr"], "niezakotwiczone": 0}
 
 

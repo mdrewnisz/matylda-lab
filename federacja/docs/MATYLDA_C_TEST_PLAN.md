@@ -22,11 +22,13 @@ Uruchomienie: `cd federacja && python -m pytest`. Wyniki prób z 27.12.2026: `wy
 | Nadzór | Czy kot widzi usterki? | `proba_kota.py` | 25 z 25, 0 fałszywych alarmów na 2 kontrolach |
 | Nadzór | Czy weto działa i kto je zdejmuje? | `test_weto_kota…` | stoi tylko winny; zdejmuje człowiek |
 | Odporność | Czy luki z niezależnego ataku wróciły? | `test_atak.py`, `proba_kota.py` | żadna z 39 nie wraca (numery jak w `ATAK_2026-12-27.md`) |
+| Odporność | Czy zmówieni wykonawcy przepchną fałszywą tezę? | `test_audyt3.py` | odmowa bramy albo weto kota w każdym zakresie |
+| Odporność | Czy agent zapełni dysk? | `test_audyt3.py` | przerwany, następne zadanie działa |
 | Odporność | Czy zabicie procesu w rundzie psuje stan? | `test_25_27_39…` (10 miejsc) | bez weta i bez trwałej kwarantanny |
 
 ## Czego te testy nie pokazują
 - Usterki kota i 14 naruszeń wymyślił autor kodu. Niezależny atak znalazł 39 punktów, których te próby nie wykryły, więc ich wyniki „wszystko wykryte” nie mówią, ile jeszcze zostało.
-- Poprawki po drugiej rundzie ataku sprawdził tylko autor.
+- Poprawki po trzeciej rundzie ataku sprawdził tylko autor.
 - Benchmark Challenge używa zadań w pełni rozstrzygalnych. Nic nie mówi o recenzencie-modelu ani o tezach, których nie da się policzyć.
 - Nie sprawdzono pracy przez wiele dni, równoległych programów ani dużych pamięci.
 - 28 prób obejścia izolacji wymyślił jej autor, na jednym jądrze (Linux 6.18, x86-64). Na starszych jądrach część ochrony (sieć TCP, sygnały) daje tylko seccomp.

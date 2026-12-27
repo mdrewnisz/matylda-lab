@@ -29,7 +29,7 @@ cd federacja && python -m pytest                   # ok. trzech minut
 | `programy/` | `algebra` (rdzeń + Praxis), `polgrupy`, `dowody` (powstaje sam); `_proba` tylko do testów |
 | `wykonawcy/` | co potrafią agenci: rdzeń, świat półgrup, niezależny walidator, dowodnik, kontroler dowodów |
 | `katalog/` | zamknięte listy: kierunki, wykonawcy (z „rodziną”), słownik pojęć; zmienia je człowiek |
-| `kot_federacji.py` | niezależny audyt i weto, bez importu federacji |
+| `kot_federacji.py`, `certyfikat.py` | niezależny audyt i weto, bez importu federacji; sprawdza też dowody krok po kroku |
 | `proba.py`, `proba_kota.py` | próby całości; wyniki w `wyniki/` |
 
 Potrzebny Linux x86-64 z Landlockiem (jądro 6.2 lub nowsze); gdzie indziej tylko z `--bez-izolacji`. Katalog stanu musi leżeć poza repozytorium.

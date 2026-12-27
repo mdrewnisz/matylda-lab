@@ -15,8 +15,8 @@ Stan na 27.12.2026. „Prototyp” znaczy: działa w piaskownicy i ma testy. Nie
 ## Najbliższe kroki
 1. **Zakończyć etap 0** (28.12): podsumowanie prób, osobna zmiana dla weta nocnego kota.
 2. ~~Decyzja człowieka o karcie~~: zatwierdzona 27.12.2026, A4 zostaje w piaskownicy.
-3. ~~Niezależny atak~~: dwie rundy 27.12.2026, 39 znalezisk, wszystkie poprawione (`ATAK_2026-12-27.md`). Poprawek z drugiej rundy nikt niezależny jeszcze nie sprawdzał.
-4. ~~Twarda izolacja~~: Landlock i seccomp dla każdego procesu, sprawdzane przy każdym otwarciu. Trzecia runda ataku ma ją dopiero sprawdzić.
+3. ~~Niezależny atak~~: dwie rundy 27.12.2026, 39 znalezisk, wszystkie poprawione (`ATAK_2026-12-27.md`). Trzecia runda objęła izolację i kotwicę: 2 znaleziska, poprawione.
+4. ~~Twarda izolacja~~: Landlock i seccomp dla każdego procesu, sprawdzane przy każdym otwarciu. Trzecia runda ataku jej nie przełamała.
 5. **Trwałe miejsce stanu:** zewnętrzna kotwica działa (`--rejestr`); do wyboru zostaje stałe repozytorium i blokada nadpisywania po stronie serwera.
 6. **Tydzień próby** federacji raz na dobę, obok nocnego cyklu. Dopiero potem decyzja, czy nocny cykl staje się programem `algebra`.
 

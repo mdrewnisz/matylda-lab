@@ -252,7 +252,8 @@ def test_niezaleznosc_wykonan():
 
 def test_wykonawcy_nie_importuja_sie_nawzajem():
     zakaz = {"wykonawcy/wlasne.py": r"matylda_|numpy|kot|dowodnik|polgrupy_swiat", "wykonawcy/kontroler_dowodu.py": r"dowodnik|matylda_|kot\b",
-             "wykonawcy/dowodnik.py": r"wlasne|kontroler|matylda_|kot\b", "kot_federacji.py": r"federacja|matylda_|numpy|\.(?=\w* import)"}
+             "wykonawcy/dowodnik.py": r"wlasne|kontroler|matylda_|kot\b", "kot_federacji.py": r"federacja|matylda_|numpy|\. import (?!certyfikat\b)|\.(?=\w+ import)",
+             "certyfikat.py": r"import (?!re$|annotations$)"}        # część kota: tylko biblioteka standardowa
     for p, wz in zakaz.items():
         for l in (TU / p).read_text(encoding="utf-8").splitlines():
             if re.match(r"\s*(from|import)\s", l):

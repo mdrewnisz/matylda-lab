@@ -12,18 +12,19 @@
      "wpisy_audytu": 247,
      "rekordy": 353,
      "kontrprzyklady": 22,
-     "werdykty_od_nowa": 698,
+     "werdykty_od_nowa": 713,
      "wykonania": 316,
-     "zakresy_nieprzeliczone": 15
+     "certyfikaty": 0,
+     "rund_bez_izolacji": 0
     }
    },
-   "sekundy": 19.19,
+   "sekundy": 17.87,
    "stan": {
     "algebra": {
      "stan": "ACTIVE",
      "autonomia": "A4",
      "rodzic": null,
-     "zuzyte_s": 10.4,
+     "zuzyte_s": 7.7,
      "budzet_s": 400,
      "tezy": {
       "FALSIFIED": 12,
@@ -34,7 +35,7 @@
      "stan": "ACTIVE",
      "autonomia": "A2",
      "rodzic": null,
-     "zuzyte_s": 6.4,
+     "zuzyte_s": 7.2,
      "budzet_s": 300,
      "tezy": {
       "TESTED": 15,
@@ -64,18 +65,19 @@
      "wpisy_audytu": 268,
      "rekordy": 362,
      "kontrprzyklady": 27,
-     "werdykty_od_nowa": 698,
+     "werdykty_od_nowa": 713,
      "wykonania": 321,
-     "zakresy_nieprzeliczone": 15
+     "certyfikaty": 0,
+     "rund_bez_izolacji": 0
     }
    },
-   "sekundy": 8.91,
+   "sekundy": 10.25,
    "stan": {
     "algebra": {
      "stan": "ACTIVE",
      "autonomia": "A4",
      "rodzic": null,
-     "zuzyte_s": 17.5,
+     "zuzyte_s": 15.4,
      "budzet_s": 400,
      "tezy": {
       "FALSIFIED": 16,
@@ -86,7 +88,7 @@
      "stan": "ACTIVE",
      "autonomia": "A2",
      "rodzic": null,
-     "zuzyte_s": 6.8,
+     "zuzyte_s": 7.6,
      "budzet_s": 300,
      "tezy": {
       "TESTED": 15,
@@ -125,18 +127,19 @@
      "wpisy_audytu": 375,
      "rekordy": 482,
      "kontrprzyklady": 35,
-     "werdykty_od_nowa": 1018,
+     "werdykty_od_nowa": 1069,
      "wykonania": 432,
-     "zakresy_nieprzeliczone": 19
+     "certyfikaty": 56,
+     "rund_bez_izolacji": 0
     }
    },
-   "sekundy": 12.21,
+   "sekundy": 12.42,
    "stan": {
     "algebra": {
      "stan": "ACTIVE",
      "autonomia": "A4",
      "rodzic": null,
-     "zuzyte_s": 26.4,
+     "zuzyte_s": 23.8,
      "budzet_s": 400,
      "tezy": {
       "FALSIFIED": 19,
@@ -147,7 +150,7 @@
      "stan": "ACTIVE",
      "autonomia": "A2",
      "rodzic": null,
-     "zuzyte_s": 7.8,
+     "zuzyte_s": 8.6,
      "budzet_s": 300,
      "tezy": {
       "TESTED": 19,
@@ -167,7 +170,7 @@
      "stan": "PILOT",
      "autonomia": "A2",
      "rodzic": "algebra",
-     "zuzyte_s": 0.7,
+     "zuzyte_s": 0.8,
      "budzet_s": 60,
      "tezy": {
       "OPEN": 2,
@@ -190,18 +193,19 @@
      "wpisy_audytu": 422,
      "rekordy": 518,
      "kontrprzyklady": 41,
-     "werdykty_od_nowa": 1072,
+     "werdykty_od_nowa": 1132,
      "wykonania": 459,
-     "zakresy_nieprzeliczone": 22
+     "certyfikaty": 62,
+     "rund_bez_izolacji": 0
     }
    },
-   "sekundy": 12.07,
+   "sekundy": 10.61,
    "stan": {
     "algebra": {
      "stan": "ACTIVE",
      "autonomia": "A4",
      "rodzic": null,
-     "zuzyte_s": 35.9,
+     "zuzyte_s": 31.2,
      "budzet_s": 400,
      "tezy": {
       "FALSIFIED": 25,
@@ -212,7 +216,7 @@
      "stan": "ACTIVE",
      "autonomia": "A2",
      "rodzic": null,
-     "zuzyte_s": 8.5,
+     "zuzyte_s": 9.3,
      "budzet_s": 300,
      "tezy": {
       "TESTED": 22,
@@ -255,18 +259,19 @@
      "wpisy_audytu": 438,
      "rekordy": 522,
      "kontrprzyklady": 43,
-     "werdykty_od_nowa": 1072,
+     "werdykty_od_nowa": 1132,
      "wykonania": 461,
-     "zakresy_nieprzeliczone": 22
+     "certyfikaty": 62,
+     "rund_bez_izolacji": 0
     }
    },
-   "sekundy": 10.34,
+   "sekundy": 10.27,
    "stan": {
     "algebra": {
      "stan": "ACTIVE",
      "autonomia": "A4",
      "rodzic": null,
-     "zuzyte_s": 44.9,
+     "zuzyte_s": 39.9,
      "budzet_s": 400,
      "tezy": {
       "FALSIFIED": 27,
@@ -277,7 +282,7 @@
      "stan": "ACTIVE",
      "autonomia": "A2",
      "rodzic": null,
-     "zuzyte_s": 8.5,
+     "zuzyte_s": 9.3,
      "budzet_s": 300,
      "tezy": {
       "TESTED": 22,
@@ -311,7 +316,7 @@
  "metryki": {
   "Research Yield": {
    "rozstrzygniete_i_sprawdzone": 168,
-   "na_sekunde_procesora": 3.08
+   "na_sekunde_procesora": 3.34
   },
   "Reproducibility": {
    "potwierdzone_niezaleznie": 125,
@@ -333,7 +338,7 @@
   },
   "Error Detection Rate": "mierzona w próbach: proba_kota.py i benchmark Challenge",
   "Resource Efficiency": {
-   "procesor_s": 54.6,
+   "procesor_s": 50.3,
    "budzet_s": 1200,
    "nieudanych_zadan": 0
   },
@@ -485,7 +490,7 @@
     "evidence_id": "dowody:ev-0027",
     "program_id": "dowody",
     "author": "dowody/manager#3",
-    "created_at": "2026-12-27T13:15:03.536+00:00",
+    "created_at": "2026-12-27T14:59:30.009+00:00",
     "version": 2,
     "claim": "unipotentna xx=yy ⇒ medialna",
     "data_source": "pytanie programu algebra",
@@ -655,7 +660,7 @@
    ],
    "author": "rada",
    "author_kind": "council",
-   "created_at": "2026-12-27T13:14:24.354+00:00"
+   "created_at": "2026-12-27T14:58:51.132+00:00"
   },
   {
    "schema": "DecisionRecord/1.0",
@@ -668,7 +673,7 @@
    ],
    "author": "rada",
    "author_kind": "council",
-   "created_at": "2026-12-27T13:14:24.362+00:00"
+   "created_at": "2026-12-27T14:58:51.137+00:00"
   },
   {
    "schema": "DecisionRecord/1.0",
@@ -681,7 +686,7 @@
    ],
    "author": "rada",
    "author_kind": "council",
-   "created_at": "2026-12-27T13:14:24.365+00:00"
+   "created_at": "2026-12-27T14:58:51.139+00:00"
   },
   {
    "schema": "DecisionRecord/1.0",
@@ -694,7 +699,7 @@
    ],
    "author": "algebra/manager#1",
    "author_kind": "program",
-   "created_at": "2026-12-27T13:14:24.405+00:00"
+   "created_at": "2026-12-27T14:58:51.185+00:00"
   },
   {
    "schema": "DecisionRecord/1.0",
@@ -706,7 +711,7 @@
    ],
    "author": "polgrupy/manager#1",
    "author_kind": "program",
-   "created_at": "2026-12-27T13:14:36.031+00:00"
+   "created_at": "2026-12-27T14:59:00.145+00:00"
   },
   {
    "schema": "DecisionRecord/1.0",
@@ -719,7 +724,7 @@
    ],
    "author": "algebra/manager#2",
    "author_kind": "program",
-   "created_at": "2026-12-27T13:14:43.624+00:00"
+   "created_at": "2026-12-27T14:59:09.084+00:00"
   },
   {
    "schema": "DecisionRecord/1.0",
@@ -731,7 +736,7 @@
    ],
    "author": "polgrupy/manager#2",
    "author_kind": "program",
-   "created_at": "2026-12-27T13:14:50.900+00:00"
+   "created_at": "2026-12-27T14:59:16.978+00:00"
   },
   {
    "schema": "DecisionRecord/1.0",
@@ -745,7 +750,7 @@
    ],
    "author": "rada",
    "author_kind": "council",
-   "created_at": "2026-12-27T13:14:51.363+00:00"
+   "created_at": "2026-12-27T14:59:17.454+00:00"
   },
   {
    "schema": "DecisionRecord/1.0",
@@ -758,7 +763,7 @@
    ],
    "author": "algebra/manager#3",
    "author_kind": "program",
-   "created_at": "2026-12-27T13:14:52.528+00:00"
+   "created_at": "2026-12-27T14:59:19.329+00:00"
   },
   {
    "schema": "DecisionRecord/1.0",
@@ -770,7 +775,7 @@
    ],
    "author": "polgrupy/manager#3",
    "author_kind": "program",
-   "created_at": "2026-12-27T13:15:02.351+00:00"
+   "created_at": "2026-12-27T14:59:28.606+00:00"
   },
   {
    "schema": "DecisionRecord/1.0",
@@ -782,7 +787,7 @@
    ],
    "author": "dowody/manager#3",
    "author_kind": "program",
-   "created_at": "2026-12-27T13:15:02.673+00:00"
+   "created_at": "2026-12-27T14:59:28.956+00:00"
   },
   {
    "schema": "DecisionRecord/1.0",
@@ -794,7 +799,7 @@
    ],
    "author": "dowody/manager#3",
    "author_kind": "program",
-   "created_at": "2026-12-27T13:15:03.218+00:00"
+   "created_at": "2026-12-27T14:59:29.596+00:00"
   },
   {
    "schema": "DecisionRecord/1.0",
@@ -807,7 +812,7 @@
    ],
    "author": "algebra/manager#4",
    "author_kind": "program",
-   "created_at": "2026-12-27T13:15:04.886+00:00"
+   "created_at": "2026-12-27T14:59:31.926+00:00"
   },
   {
    "schema": "DecisionRecord/1.0",
@@ -819,7 +824,7 @@
    ],
    "author": "dowody/manager#4",
    "author_kind": "program",
-   "created_at": "2026-12-27T13:15:15.314+00:00"
+   "created_at": "2026-12-27T14:59:40.372+00:00"
   },
   {
    "schema": "DecisionRecord/1.0",
@@ -832,7 +837,7 @@
    ],
    "author": "rada",
    "author_kind": "council",
-   "created_at": "2026-12-27T13:15:15.797+00:00"
+   "created_at": "2026-12-27T14:59:40.769+00:00"
   },
   {
    "schema": "DecisionRecord/1.0",
@@ -845,9 +850,9 @@
    ],
    "author": "algebra/manager#5",
    "author_kind": "program",
-   "created_at": "2026-12-27T13:15:16.858+00:00"
+   "created_at": "2026-12-27T14:59:42.393+00:00"
   }
  ],
  "komunikatow": 12,
- "czas_s": 62.8
+ "czas_s": 61.5
 }

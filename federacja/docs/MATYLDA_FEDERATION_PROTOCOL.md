@@ -49,7 +49,7 @@ Stany: `DORMANT` (zarejestrowany, uśpiony), `PILOT`, `ACTIVE`, `PAUSED`, `QUARA
 
 ## 5. Uprawnienia [jest]
 1. Program i agenci działają w osobnych procesach. Program rozmawia tylko z bramą; jego nazwę zna kanał, więc nie może podać się za inny.
-2. Przed każdą operacją poza odczytem własnej pamięci brama pyta silnik polityki. **Brak odpowiedzi, błąd albo cokolwiek innego niż jawna zgoda to odmowa.** Odmowy są w audycie. Sesja programu ma limit czasu, liczby próśb i rozmiaru, a wynik agenta limit 8 MB.
+2. Przed każdą operacją poza odczytem własnej pamięci brama pyta silnik polityki. **Brak odpowiedzi, błąd albo cokolwiek innego niż jawna zgoda to odmowa.** Odmowy są w audycie. Sesja programu ma limit czasu, liczby próśb i rozmiaru, a wynik agenta limit 8 MB. Katalogi pracy jednego programu: 256 MB i 5000 plików.
 3. **Bariera systemowa** (`izolacja.py`): program, agent, silnik polityki i kot sami zakładają sobie ograniczenia, zanim ruszy ich kod, i nie mogą ich zdjąć. Program czyta tylko kod federacji i niczego nie zapisuje. Agent pisze tylko w swoim katalogu pracy, kot tylko w katalogu swojego dziennika. Zablokowane są też sieć, nowe procesy, sygnały i dostęp do pamięci operacyjnej innych procesów.
 4. Federacja sprawdza barierę przy każdym otwarciu. Gdzie system jej nie daje (macOS, Windows, stare jądro), **odmawia startu**, chyba że człowiek poda `--bez-izolacji`; poziom izolacji zapisuje audyt każdej rundy, a rundy bez niej liczy kot.
 5. **Ograniczenia:** lista zakazanych wywołań jest listą zakazów, więc nieznana droga w jądrze zostaje otwarta. Program widzi, że plik istnieje i jaki jest duży, choć go nie przeczyta. Rada, która to wszystko uruchamia, sama nie jest izolowana.
@@ -82,7 +82,7 @@ Audyt (`audyt.jsonl`) zawiera rundy, dzierżawy, wykonania z hashem wyniku, komu
 - Weto kota: zatrzymuje program albo federację od następnej rundy; zdejmuje je człowiek. Kot, który nie odpowiada, albo jego zepsuty dziennik działają tak samo jak weto.
 
 ## 10. Nadzór i zgodność [jest, w piaskownicy]
-Kot federacji nie importuje federacji, rdzenia ani Praxis. Sprawdza łańcuchy, wszystkie kotwice, budżety i pulę, decyzje stojące za każdą zmianą programu, pracę po STOP, dozwolone przejścia, podstawy statusów, niezależność potwierdzeń i wspólny indeks. Program ocenia według karty z chwili zdarzenia. Czego nie umie sprawdzić, to zgłasza jako weto. Kontrprzykłady i werdykty w małych rzędach liczy od nowa. Certyfikatów dowodów nie sprawdza krok po kroku: porównuje je tylko z małymi rzędami.
+Kot federacji nie importuje federacji, rdzenia ani Praxis. Sprawdza łańcuchy, wszystkie kotwice, budżety i pulę, decyzje stojące za każdą zmianą programu, pracę po STOP, dozwolone przejścia, podstawy statusów, niezależność potwierdzeń i wspólny indeks. Program ocenia według karty z chwili zdarzenia. Czego nie umie sprawdzić, to zgłasza jako weto. Kontrprzykłady i werdykty w małych rzędach liczy od nowa. Liczy też wszystkie półgrupy rzędu 5 i sprawdza każdy krok certyfikatu dowodu własnym kodem. Zakresu, którego nie umie przeliczyć, nie przepuszcza.
 Implementacja jest zgodna z MFP, gdy przechodzi testy z `MATYLDA_C_TEST_PLAN.md`.
 
 **Zewnętrzna kotwica** (`rejestr.py`, włączana przez `--rejestr`). Skrót audytu i dziennika kota trafia przed każdą rundą i po niej do osobnego repozytorium git.

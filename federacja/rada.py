@@ -25,6 +25,7 @@ from .rejestr import Rejestr, RejestrNiedostepny, RejestrNiezgodny
 
 TU = Path(__file__).parent
 CZYNNE = ("ACTIVE", "PILOT")
+WOLNE_MIEJSCE = 512 * 1024 * 1024                                      # przed rundą; więcej niż jeden program może zająć w całości
 ZASTRZEZONE = {"federacja", "rada", "karta", "kot"}                    # nazwy, które w decyzjach i wetach znaczą coś innego niż program
 
 
@@ -408,6 +409,8 @@ class Federacja:
         weta = self.weta()
         if any(w["zakres"] == "federacja" for w in weta):
             raise FederacjaZatrzymana(f"weto kota: {next(w['opis'] for w in weta if w['zakres'] == 'federacja')}")
+        if shutil.disk_usage(self.katalog).free < WOLNE_MIEJSCE:
+            raise FederacjaZatrzymana(f"mniej niż {WOLNE_MIEJSCE >> 20} MB wolnego miejsca: audyt mógłby się urwać")
         nr = self.runda_nr + 1
         poczatek = self._zapisz("runda", nr=nr, izolacja=self.izolacja)["nr"]
         lim, pozostalo, t0 = self.karta["limity"], self.karta["limity"]["federacja"]["runda_compute"], time.monotonic()
