@@ -1,0 +1,3 @@
+# Federacja: walidacja kontraktów + zależności rdzenia (pierwszy program badawczy).
+jsonschema>=4.26
+-r ../rdzen/requirements.txt

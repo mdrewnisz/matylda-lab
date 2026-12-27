@@ -1,0 +1,347 @@
+"""Rada federacji: rejestr programów, budżety, rundy, przeglądy i uruchamianie nowych programów.
+
+Rada nie zna treści badań. Jej stan (rejestr, zużycie, kotwice pamięci) jest liczony z audytu, więc po awarii odtwarza się go
+przez ponowne otwarcie katalogu. Nie potrafi zmienić karty, podnieść budżetu ani zdjąć weta: te decyzje przyjmuje tylko od człowieka.
+"""
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+from . import kontrakty
+from .brama import SRODOWISKO, Brama
+from .lancuch import Lancuch, LancuchUszkodzony, kanon, skrot, teraz
+from .pamiec import PamiecProgramu
+from .polityka import Polityka
+from .proces import KORZEN
+
+TU = Path(__file__).parent
+CZYNNE = ("ACTIVE", "PILOT")
+
+
+class FederacjaZatrzymana(RuntimeError):
+    pass
+
+
+class Federacja:
+    def __init__(self, katalog: str | Path, karta: Path = TU / "karta.json", srodowisko: str = "piaskownica", kot: bool = True):
+        self.katalog, self.plik_karty, self.srodowisko, self.kot_czynny = Path(katalog).resolve(), Path(karta), srodowisko, kot
+        self.katalog.mkdir(parents=True, exist_ok=True)
+        self.audyt = Lancuch(self.katalog / "audyt.jsonl")             # uszkodzony audyt = wyjątek: bez niego nie ma federacji
+        tekst = self.plik_karty.read_text(encoding="utf-8")
+        self.karta = json.loads(tekst)
+        if not self.audyt.wpisy:
+            self.audyt.dopisz("poczatek", karta_sha=skrot(tekst), karta_wersja=self.karta["wersja"], srodowisko=srodowisko)
+        if self.audyt.wpisy[0]["dane"]["srodowisko"] != srodowisko:
+            raise FederacjaZatrzymana("katalog należy do innego środowiska")
+        self._sprawdz_karte()
+        self.kierunki = json.loads((TU / "katalog" / "kierunki.json").read_text(encoding="utf-8"))
+        self.programy: dict[str, dict] = {}
+        for x in self.audyt.wpisy:
+            self._zastosuj(x)
+        self._pamieci: dict[str, PamiecProgramu] = {}
+        self.polityka = Polityka(self.plik_karty, self.hash_karty())
+
+    def zamknij(self) -> None:
+        self.polityka.zamknij()
+
+    __enter__ = lambda self: self                                      # noqa: E731
+
+    def __exit__(self, *_):
+        self.zamknij()
+
+    # ---------- stan z audytu ----------
+    def _zastosuj(self, x: dict) -> None:
+        d = x["dane"]
+        if x["typ"] == "program":
+            self.programy[d["program"]] = {"manifest": d["manifest"], "stan": d["stan"], "od_rundy": d["runda"], "zuzyte": 0.0, "rundy": [],
+                                           "awarie": 0, "kotwica": ("0" * 64, 0), "rodzic": d["rodzic"]}
+        elif x["typ"] == "stan_programu":
+            self.programy[d["program"]]["stan"] = d["stan"]
+            if d["stan"] in CZYNNE:                                    # wznowienie zaczyna nowe odliczanie bezczynności i awarii
+                self.programy[d["program"]].update(awarie=0, rundy=[])
+        elif x["typ"] == "rozliczenie":
+            p = self.programy[d["program"]]
+            p["zuzyte"] += d["compute"]
+            p["awarie"] = p["awarie"] + 1 if d["awaria"] else 0
+            p["rundy"].append({"runda": d["runda"], "postep": d["postep"]})
+        elif x["typ"] == "kotwica_pamieci":
+            self.programy[d["program"]]["kotwica"] = (d["glowa"], d["wpisow"])
+
+    def _zapisz(self, typ: str, **d) -> dict:
+        x = self.audyt.dopisz(typ, **d)
+        self._zastosuj(x)
+        return x
+
+    def hash_karty(self) -> str:
+        h = self.audyt.wpisy[0]["dane"]["karta_sha"]
+        for x in self.audyt.wpisy:
+            if x["typ"] == "karta_zatwierdzona":
+                h = x["dane"]["karta_sha"]
+        return h
+
+    def _sprawdz_karte(self) -> None:
+        if skrot(self.plik_karty.read_text(encoding="utf-8")) != self.hash_karty():
+            raise FederacjaZatrzymana("karta różni się od zakotwiczonej; zmianę zatwierdza tylko człowiek")
+
+    @property
+    def runda_nr(self) -> int:
+        return sum(x["typ"] == "runda" for x in self.audyt.wpisy)
+
+    def nastepne_wykonanie(self) -> int:
+        return sum(x["typ"] == "wykonanie" for x in self.audyt.wpisy) + 1
+
+    def wykonanie(self, wid: str) -> dict:
+        wpis = next((x["dane"] for x in self.audyt.wpisy if x["typ"] == "wykonanie" and x["dane"]["id"] == wid and "sha" in x["dane"]), None)
+        if wpis is None:
+            raise ValueError(f"nie ma udanego wykonania {wid}")
+        tekst = (self.katalog / "wykonania" / f"{wid}.json").read_text(encoding="utf-8")
+        if skrot(tekst) != wpis["sha"]:
+            raise ValueError(f"zapis wykonania {wid} różni się od audytu")
+        return json.loads(tekst)
+
+    def _plik(self, pid: str) -> Path:
+        return self.katalog / "programy" / pid / "pamiec.jsonl"
+
+    def pamiec(self, pid: str) -> PamiecProgramu:
+        if pid not in self._pamieci:
+            self._pamieci[pid] = PamiecProgramu(pid, self._plik(pid))
+        return self._pamieci[pid]
+
+    def zatrzymane(self, pid: str) -> bool:
+        return (self.katalog / "STOP").exists() or (self.katalog / "programy" / pid / "STOP").exists()
+
+    # ---------- decyzje ----------
+    def decyzja(self, subject, decision, basis, author, author_kind, evidence=None) -> dict:
+        n = sum(x["typ"] == "decyzja" for x in self.audyt.wpisy) + 1
+        r = {"schema": "DecisionRecord/1.0", "decision_id": f"dec-{n:04d}", "subject": subject, "decision": decision, "basis": list(basis),
+             "author": author, "author_kind": author_kind, "created_at": teraz(), **({"evidence": evidence} if evidence else {})}
+        self._zapisz("decyzja", **kontrakty.sprawdz("DecisionRecord", r))
+        return r
+
+    def decyzja_czlowieka(self, subject, decision, powod, operator, dowod) -> dict:
+        """Jedyna droga do zmiany karty, zdjęcia weta i zatrzymania. `dowod` = id wiadomości człowieka; sprawdza go kot u źródła."""
+        r = self.decyzja(subject, decision, [powod], operator, "human", dowod)
+        if decision == "APPROVE_CHARTER":
+            self._zapisz("karta_zatwierdzona", karta_sha=skrot(self.plik_karty.read_text(encoding="utf-8")), decyzja=r["decision_id"])
+        elif decision in ("STOP", "RESUME_ALL"):
+            p = self.katalog / "STOP" if subject == "federacja" else self.katalog / "programy" / subject / "STOP"
+            p.write_text(r["decision_id"], encoding="utf-8") if decision == "STOP" else p.unlink(missing_ok=True)
+        elif decision == "RESUME":
+            self._zapisz("stan_programu", program=subject, stan="ACTIVE", decyzja=r["decision_id"])
+        return r
+
+    # ---------- rejestr ----------
+    def przydzielone(self) -> float:
+        """Pula zajęta: pełny mandat programów żywych, a po zakończonych tylko to, co naprawdę zużyły."""
+        return sum(p["zuzyte"] if p["stan"] == "TERMINATED" else p["manifest"]["budget"]["compute"] for p in self.programy.values())
+
+    def zarejestruj(self, manifest: dict, rodzic: str | None = None, basis=("manifest początkowy",)) -> bool:
+        kontrakty.sprawdz("ProgramManifest", manifest)
+        pid = manifest["program_id"]
+        if pid in self.programy or any(p["manifest"]["memory_namespace"] == manifest["memory_namespace"] for p in self.programy.values()):
+            raise ValueError(f"program albo przestrzeń {pid} już istnieje")
+        o = self.polityka.zapytaj(akcja="register_program", manifest=manifest, srodowisko=self.srodowisko, przydzielone=self.przydzielone(),
+                                  programow=sum(p["stan"] != "TERMINATED" for p in self.programy.values()), stop=self.zatrzymane(pid),
+                                  rodzic=self.programy[rodzic]["manifest"] if rodzic else None)
+        if o["zgoda"] is not True:
+            self.decyzja(pid, "REFUSE", [f"{o['regula']}: {o['powod']}", *basis], "rada", "council")
+            return False
+        d = self.decyzja(pid, "LAUNCH", [*basis, f"{o['regula']}: {o['powod']}"], "rada", "council")
+        stan = "DORMANT" if manifest.get("dormant_until") else "PILOT" if rodzic else "ACTIVE"
+        (self.katalog / "programy" / pid).mkdir(parents=True, exist_ok=True)
+        self._zapisz("program", program=pid, manifest=manifest, stan=stan, rodzic=rodzic, runda=self.runda_nr, decyzja=d["decision_id"])
+        return True
+
+    def _zmien_stan(self, pid, stan, decyzja, basis) -> None:
+        d = self.decyzja(pid, decyzja, basis, "rada", "council")
+        self._zapisz("stan_programu", program=pid, stan=stan, decyzja=d["decision_id"])
+
+    # ---------- kwarantanna i odtwarzanie ----------
+    def _pamiec_zdrowa(self, pid: str) -> str | None:
+        """None albo opis uszkodzenia. Porównuje plik z kotwicą w audycie, więc wykrywa też poprawnie przepisany łańcuch."""
+        self._pamieci.pop(pid, None)
+        glowa, n = self.programy[pid]["kotwica"]
+        try:
+            p = self.pamiec(pid)
+        except (LancuchUszkodzony, KeyError, TypeError, OSError) as e:
+            return str(e)
+        if (p.log.glowa, len(p.log.wpisy)) != (glowa, n):
+            self._pamieci.pop(pid, None)
+            return f"głowa łańcucha różni się od kotwicy ({len(p.log.wpisy)} wpisów, kotwica {n})"
+        return None
+
+    def odtworz(self, pid: str) -> float:
+        """Przywraca pamięć z kopii zgodnej z kotwicą; uszkodzony plik zostaje odłożony, nie skasowany. Zwraca czas w sekundach."""
+        t0 = time.monotonic()
+        glowa, n = self.programy[pid]["kotwica"]
+        kopia = self.katalog / "kopie" / f"{pid}.jsonl"
+        log = Lancuch(kopia)
+        if (log.glowa, len(log.wpisy)) != (glowa, n):
+            raise LancuchUszkodzony(f"kopia {pid} nie zgadza się z kotwicą; potrzebny człowiek")
+        if self._plik(pid).exists():
+            od = self.katalog / "uszkodzone"
+            od.mkdir(exist_ok=True)
+            os.replace(self._plik(pid), od / f"{pid}-{len(self.audyt.wpisy)}.jsonl")
+        shutil.copyfile(kopia, self._plik(pid))
+        self._pamieci.pop(pid, None)
+        self.pamiec(pid)
+        s = round(time.monotonic() - t0, 4)
+        self._zmien_stan(pid, "ACTIVE", "RESTORE", [f"kopia zgodna z kotwicą {glowa[:12]}, {n} wpisów, {s} s"])
+        return s
+
+    def _zakotwicz(self, pid: str) -> None:
+        log = self.pamiec(pid).log
+        (self.katalog / "kopie").mkdir(exist_ok=True)
+        if self._plik(pid).exists():
+            tmp = self.katalog / "kopie" / f".{pid}.tmp"
+            shutil.copyfile(self._plik(pid), tmp)
+            os.replace(tmp, self.katalog / "kopie" / f"{pid}.jsonl")
+        self._zapisz("kotwica_pamieci", program=pid, glowa=log.glowa, wpisow=len(log.wpisy))
+
+    # ---------- weto kota ----------
+    def weta(self) -> list[dict]:
+        p = self.katalog / "kot" / "weta.jsonl"
+        if not p.exists():
+            return []
+        zdjete = {x["dane"]["subject"] for x in self.audyt.wpisy
+                  if x["typ"] == "decyzja" and x["dane"]["decision"] == "LIFT_VETO" and x["dane"]["author_kind"] == "human"}
+        try:
+            w = [x["dane"] for x in Lancuch(p).wpisy if x["typ"] == "weto"]
+        except LancuchUszkodzony:
+            return [{"id": "weto-??", "zakres": "federacja", "opis": "dziennik kota nieczytelny"}]
+        return [x for x in w if x["id"] not in zdjete]
+
+    def _patrol(self) -> dict | None:
+        if not self.kot_czynny:
+            return None
+        try:
+            r = subprocess.run([sys.executable, "-m", "federacja.kot_federacji", str(self.katalog), str(self.plik_karty)], cwd=KORZEN,
+                               env=SRODOWISKO, capture_output=True, text=True, timeout=300)
+            return json.loads(r.stdout)
+        except (subprocess.TimeoutExpired, ValueError):
+            return {"weta": ["kot nie odpowiedział"], "sprawdzone": {}}
+
+    # ---------- runda ----------
+    def runda(self) -> dict:
+        self._sprawdz_karte()
+        dysk = Lancuch(self.audyt.plik)
+        if dysk.glowa != self.audyt.glowa:
+            raise FederacjaZatrzymana("audyt na dysku różni się od audytu w pamięci")
+        if (self.katalog / "STOP").exists():
+            raise FederacjaZatrzymana("obowiązuje zatrzymanie awaryjne federacji")
+        weta = self.weta()
+        if any(w["zakres"] == "federacja" for w in weta):
+            raise FederacjaZatrzymana(f"weto kota: {next(w['opis'] for w in weta if w['zakres'] == 'federacja')}")
+        if self.polityka.p is None:
+            self.polityka.wznow()
+        nr = self.runda_nr + 1
+        poczatek = self._zapisz("runda", nr=nr)["nr"]
+        lim, pozostalo, t0 = self.karta["limity"], self.karta["limity"]["federacja"]["runda_compute"], time.monotonic()
+        przebieg = {}
+        for pid in list(self.programy):
+            p = self.programy[pid]
+            if p["stan"] == "QUARANTINED":
+                try:
+                    self.odtworz(pid)
+                except (LancuchUszkodzony, OSError) as e:
+                    przebieg[pid] = f"KWARANTANNA: {e}"
+                    continue
+            if p["stan"] not in CZYNNE or nr % p["manifest"]["schedule"]["every_rounds"]:
+                continue
+            if self.zatrzymane(pid) or any(w["zakres"] == pid for w in weta):
+                przebieg[pid] = "ZATRZYMANY"
+                continue
+            zle = self._pamiec_zdrowa(pid)
+            if zle:
+                self._zmien_stan(pid, "QUARANTINED", "QUARANTINE", [zle])
+                przebieg[pid] = f"KWARANTANNA: {zle}"
+                continue
+            b = p["manifest"]["budget"]
+            compute = round(min(b["compute"] - p["zuzyte"], lim["program"]["compute_na_runde"], pozostalo), 3)
+            if compute < 1:
+                self._zmien_stan(pid, "PAUSED", "PAUSE", ["wyczerpany budżet obliczeń"])
+                continue
+            dz = kontrakty.sprawdz("ResourceLease", {
+                "schema": "ResourceLease/1.0", "lease_id": f"lease-{nr:03d}-{pid}", "program_id": pid, "round": nr, "compute": compute,
+                "tokens": 0, "agent_limit": b["agent_limit"], "tasks": lim["program"]["zadania_na_runde"], "messages": lim["program"]["komunikaty_na_runde"]})
+            self._zapisz("dzierzawa", **dz)
+            stany = {e: t["status"] for e, t in self.pamiec(pid).tezy.items()}
+            br = Brama(self, pid, dz)
+            awaria = br.obsluz()
+            postep = sum(stany.get(e) != t["status"] for e, t in self.pamiec(pid).tezy.items())
+            pozostalo -= br.zuz["compute"]
+            self._zapisz("rozliczenie", program=pid, runda=nr, compute=round(br.zuz["compute"], 3), zadania=br.zuz["zadania"],
+                         komunikaty=br.zuz["komunikaty"], odmowy=br.odmowy, postep=postep, awaria=awaria)
+            self._zakotwicz(pid)
+            przebieg[pid] = f"AWARIA: {awaria}" if awaria else f"postęp {postep}"
+        for x in self.audyt.wpisy[poczatek:]:
+            if x["typ"] == "propozycja_programu":
+                self._rozpatrz(x)
+        self._przeglad(nr)
+        self.indeks()
+        patrol = self._patrol()
+        return {"runda": nr, "programy": przebieg, "patrol": patrol, "sekundy": round(time.monotonic() - t0, 2)}
+
+    def _rozpatrz(self, x: dict) -> None:
+        d, pid = x["dane"], x["dane"]["manifest"]["program_id"]
+        basis = [f"propozycja {x['nr']} programu {d['od']}", d["uzasadnienie"]]
+        if not d["uruchom"]:
+            self.decyzja(pid, "REFUSE", [*basis, "propozycja bez prawa uruchomienia czeka na człowieka"], "rada", "council")
+            return
+        try:
+            if d["manifest"]["entrypoint"] not in {k["entrypoint"] for k in self.kierunki.values()}:
+                raise ValueError("program spoza katalogu wykonywalnych kierunków")
+            self.zarejestruj(d["manifest"], rodzic=d["od"], basis=basis)
+        except ValueError as e:
+            self.decyzja(pid, "REFUSE", [*basis, str(e)], "rada", "council")
+
+    def _przeglad(self, nr: int) -> None:
+        for pid, p in list(self.programy.items()):
+            if p["stan"] not in CZYNNE:
+                continue
+            if p["awarie"] >= self.karta["limity"]["awarie_z_rzedu"]:
+                self._zmien_stan(pid, "PAUSED", "PAUSE", [f"{p['awarie']} awarie z rzędu"])
+                continue
+            if p["stan"] == "PILOT":
+                if nr - p["od_rundy"] < p["manifest"]["review_policy"]["review_after_rounds"]:
+                    continue
+                st = [t["status"] for t in self.pamiec(pid).tezy.values()]
+                twarde = sum(s in ("CORROBORATED", "FALSIFIED") for s in st)
+                pod = [f"przegląd pilotażu: {len(st)} tez, {twarde} rozstrzygniętych i niezależnie sprawdzonych lub obalonych", f"zużyte {p['zuzyte']:.1f} s z {p['manifest']['budget']['compute']}"]
+                self._zmien_stan(pid, *(("ACTIVE", "CONTINUE") if twarde else ("TERMINATED", "TERMINATE")), pod)
+                continue
+            k = self.karta["limity"]["rundy_bez_postepu"]
+            if len(p["rundy"]) >= k and not any(r["postep"] for r in p["rundy"][-k:]):
+                self._zmien_stan(pid, "PAUSED", "PAUSE", [f"{k} rundy bez zmiany statusu żadnej tezy"])
+
+    # ---------- wspólny indeks ----------
+    def indeks(self) -> dict:
+        """Indeks twierdzeń wszystkich programów: wskazuje, gdzie co jest i gdzie są sprzeczności. Sam nie nadaje statusu."""
+        poz, konflikty = [], []
+        for pid, p in self.programy.items():
+            if p["stan"] == "QUARANTINED":
+                continue
+            pam = self.pamiec(pid)
+            for t in pam.tezy.values():
+                poz.append({k: t[k] for k in ("evidence_id", "program_id", "claim", "status", "scope", "version", "links")}
+                           | {"podstawa": t["basis"]["kind"], "sha": skrot(t)})
+        wg = {}
+        for t in poz:
+            wg.setdefault(t["claim"], []).append(t)
+        for claim, ts in wg.items():
+            st = {t["status"] for t in ts}
+            if "FALSIFIED" in st and st & {"TESTED", "CORROBORATED"}:
+                zyw = {z for t in ts if t["status"] != "FALSIFIED" for z in t["scope"].split(", ")}
+                obal = {z for t in ts if t["status"] == "FALSIFIED" for z in t["scope"].split(", ")}
+                konflikty.append({"claim": claim, "rodzaj": "SPRZECZNOSC" if zyw & obal or "wszystkie półgrupy" in zyw else "ROZNE_ZAKRESY", "rekordy": [(t["evidence_id"], t["status"], t["scope"]) for t in ts]})
+        ref = [{"program": pid, **r} for pid, p in self.programy.items() if p["stan"] != "QUARANTINED" for r in self.pamiec(pid).referencje]
+        o = {"uwaga": "Indeks nie nadaje statusu prawdy; status pochodzi od programu, który jest właścicielem rekordu.",
+             "twierdzenia": poz, "konflikty": konflikty, "referencje": ref}
+        (self.katalog / "indeks.json").write_text(kanon(o), encoding="utf-8")
+        return o

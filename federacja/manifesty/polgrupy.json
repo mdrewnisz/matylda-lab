@@ -1,0 +1,41 @@
+{
+ "schema": "ProgramManifest/1.0",
+ "version": "1.0",
+ "owner": "program_manager",
+ "program_id": "polgrupy",
+ "autonomy_level": "A2",
+ "memory_namespace": "polgrupy",
+ "goal": "Własne tezy o cechach półgrup skończonych do rzędu 5 i grup do rzędu 15; odpowiedzi na pytania innych programów",
+ "success_criteria": [
+  "tezy znalezione w rzędach 1–3 sprawdzone w rzędzie 4 i 5",
+  "kontrprzykłady zapisane z tablicą",
+  "każde pytanie innego programu ma odpowiedź"
+ ],
+ "allowed_actions": [
+  "read_inbox",
+  "record_evidence",
+  "change_status",
+  "answer_query",
+  "run_experiments",
+  "create_tasks",
+  "query_program",
+  "add_reference",
+  "challenge",
+  "record_decision",
+  "propose_charter_change",
+  "spawn_agents"
+ ],
+ "budget": {
+  "compute": 300,
+  "tokens": 0,
+  "agent_limit": 4
+ },
+ "schedule": {
+  "every_rounds": 1
+ },
+ "review_policy": {
+  "human_review": "strategic_changes",
+  "automatic_review": "budget_and_policy"
+ },
+ "entrypoint": "polgrupy"
+}

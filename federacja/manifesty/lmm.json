@@ -1,0 +1,27 @@
+{
+ "schema": "ProgramManifest/1.0",
+ "version": "1.0",
+ "owner": "program_manager",
+ "program_id": "lmm",
+ "autonomy_level": "A0",
+ "memory_namespace": "lmm",
+ "goal": "Intuicja oparta na modelu LMM",
+ "success_criteria": [
+  "warunek C zatwierdzony i kryteria S-1 spełnione"
+ ],
+ "allowed_actions": [],
+ "budget": {
+  "compute": 0,
+  "tokens": 0,
+  "agent_limit": 0
+ },
+ "schedule": {
+  "every_rounds": 1
+ },
+ "review_policy": {
+  "human_review": "strategic_changes",
+  "automatic_review": "budget_and_policy"
+ },
+ "entrypoint": "brak",
+ "dormant_until": "decyzja człowieka o wznowieniu LMM (odłożony 24.11)"
+}

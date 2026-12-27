@@ -1,0 +1,33 @@
+{
+ "nazwa": "Lab Charter",
+ "wersja": "1.0",
+ "stan_zatwierdzenia": "ZATWIERDZONA: zasady i wartości liczbowe zatwierdził Michał 27.12.2026 (decyzja na karcie w wątku projektu)",
+ "zmienia": "tylko człowiek",
+ "zasady": [
+  "Żaden program ani agent nie zmienia karty; może tylko zaproponować zmianę.",
+  "Program zapisuje wyłącznie do własnej pamięci.",
+  "Wiedza z innego programu jest referencją i nie zmienia statusu lokalnej tezy.",
+  "Brak odpowiedzi silnika polityki oznacza brak zgody.",
+  "CORROBORATED znaczy „niezależnie potwierdzona w podanym zakresie”, a nie „udowodniona”.",
+  "Publikacja, zmiana karty, zdjęcie weta i decyzje o tezach w Praxis należą do człowieka."
+ ],
+ "srodowiska": {"piaskownica": {"autonomia_maks": "A4"}, "produkcja": {"autonomia_maks": "A1"}},
+ "autonomia": {
+  "A0": ["read_inbox", "record_evidence", "change_status", "answer_query", "run_experiments"],
+  "A1": ["create_tasks", "query_program", "add_reference", "challenge", "record_decision", "propose_charter_change"],
+  "A2": ["spawn_agents"],
+  "A3": ["propose_programs"],
+  "A4": ["launch_programs"]
+ },
+ "tylko_czlowiek": ["publish", "amend_charter", "lift_veto", "decide_thesis", "raise_budget", "grant_permission"],
+ "modele_jezykowe": {"dozwolone": [], "tokeny": 0},
+ "limity": {
+  "federacja": {"compute": 1200, "programy": 6, "runda_compute": 300},
+  "program": {"compute": 500, "tokens": 0, "agent_limit": 8, "zadania_na_runde": 12, "komunikaty_na_runde": 6, "compute_na_runde": 120},
+  "pilotaz": {"compute": 150, "agent_limit": 4, "rundy_do_przegladu": 2},
+  "zadanie": {"compute": 60, "sekundy": 120},
+  "awarie_z_rzedu": 2,
+  "rundy_bez_postepu": 3
+ },
+ "dane_zabronione": ["matylda-stan", "sesje/proba"]
+}

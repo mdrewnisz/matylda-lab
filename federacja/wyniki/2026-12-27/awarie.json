@@ -1,0 +1,19 @@
+{
+ "po_uszkodzeniu": {
+  "algebra": "postęp 2",
+  "polgrupy": "KWARANTANNA: pamiec.jsonl: urwany ostatni wpis",
+  "dowody": "postęp 0"
+ },
+ "po_odtworzeniu": {
+  "algebra": "postęp 20",
+  "polgrupy": "postęp 0",
+  "dowody": "postęp 5"
+ },
+ "odtworzenie": "kopia zgodna z kotwicą 41c1818df2d7, 273 wpisów, 0.0133 s",
+ "wpisow": 273,
+ "weta": [
+  [],
+  []
+ ],
+ "czas_s": 21.4
+}

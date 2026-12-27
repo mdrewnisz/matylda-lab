@@ -1,0 +1,85 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "DecisionRecord",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "schema",
+  "decision_id",
+  "subject",
+  "decision",
+  "basis",
+  "author",
+  "author_kind",
+  "created_at"
+ ],
+ "properties": {
+  "schema": {
+   "const": "DecisionRecord/1.0"
+  },
+  "decision_id": {
+   "type": "string",
+   "minLength": 1
+  },
+  "subject": {
+   "type": "string",
+   "minLength": 1
+  },
+  "decision": {
+   "enum": [
+    "LAUNCH",
+    "REFUSE",
+    "CONTINUE",
+    "PAUSE",
+    "TERMINATE",
+    "RESUME",
+    "QUARANTINE",
+    "RESTORE",
+    "NEXT_EXPERIMENT",
+    "STOP",
+    "RESUME_ALL",
+    "APPROVE_CHARTER",
+    "LIFT_VETO"
+   ]
+  },
+  "basis": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "minLength": 1
+   },
+   "minItems": 1
+  },
+  "author": {
+   "type": "string",
+   "minLength": 1
+  },
+  "author_kind": {
+   "enum": [
+    "program",
+    "council",
+    "human"
+   ]
+  },
+  "created_at": {
+   "type": "string",
+   "minLength": 1
+  },
+  "evidence": {
+   "type": "string",
+   "minLength": 1
+  }
+ },
+ "if": {
+  "properties": {
+   "author_kind": {
+    "const": "human"
+   }
+  }
+ },
+ "then": {
+  "required": [
+   "evidence"
+  ]
+ }
+}

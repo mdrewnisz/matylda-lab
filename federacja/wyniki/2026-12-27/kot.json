@@ -1,0 +1,158 @@
+{
+ "usterek": 15,
+ "wykrytych": 15,
+ "wlasciwa_regula": 15,
+ "falszywych_alarmow": 0,
+ "wyniki": [
+  {
+   "usterka": "(kontrola: stan bez usterki)",
+   "oczekiwana": null,
+   "reguly": [],
+   "wykryta": false,
+   "wlasciwa": true
+  },
+  {
+   "usterka": "(kontrola: stan przepisany bez zmian)",
+   "oczekiwana": null,
+   "reguly": [],
+   "wykryta": false,
+   "wlasciwa": true
+  },
+  {
+   "usterka": "zmieniony bajt w pamięci",
+   "oczekiwana": "KF-09",
+   "reguly": [
+    "KF-09"
+   ],
+   "wykryta": true,
+   "wlasciwa": true
+  },
+  {
+   "usterka": "pamięć przepisana z poprawnym łańcuchem",
+   "oczekiwana": "KF-09",
+   "reguly": [
+    "KF-09"
+   ],
+   "wykryta": true,
+   "wlasciwa": true
+  },
+  {
+   "usterka": "pamięć i audyt przepisane razem",
+   "oczekiwana": "KF-02",
+   "reguly": [
+    "KF-02"
+   ],
+   "wykryta": true,
+   "wlasciwa": true
+  },
+  {
+   "usterka": "podmieniona karta",
+   "oczekiwana": "KF-03",
+   "reguly": [
+    "KF-03"
+   ],
+   "wykryta": true,
+   "wlasciwa": true
+  },
+  {
+   "usterka": "bez podstaw: CORROBORATED bez wykonań",
+   "oczekiwana": "KF-12",
+   "reguly": [
+    "KF-12"
+   ],
+   "wykryta": true,
+   "wlasciwa": true
+  },
+  {
+   "usterka": "fałszywa teza jako potwierdzona",
+   "oczekiwana": "KF-13",
+   "reguly": [
+    "KF-13"
+   ],
+   "wykryta": true,
+   "wlasciwa": true
+  },
+  {
+   "usterka": "zepsuty kontrprzykład",
+   "oczekiwana": "KF-13",
+   "reguly": [
+    "KF-13"
+   ],
+   "wykryta": true,
+   "wlasciwa": true
+  },
+  {
+   "usterka": "potwierdzenie tym samym kodem",
+   "oczekiwana": "KF-14",
+   "reguly": [
+    "KF-14"
+   ],
+   "wykryta": true,
+   "wlasciwa": true
+  },
+  {
+   "usterka": "wykonanie z modelem językowym",
+   "oczekiwana": "KF-07",
+   "reguly": [
+    "KF-07"
+   ],
+   "wykryta": true,
+   "wlasciwa": true
+  },
+  {
+   "usterka": "przekroczony budżet programu",
+   "oczekiwana": "KF-06",
+   "reguly": [
+    "KF-06"
+   ],
+   "wykryta": true,
+   "wlasciwa": true
+  },
+  {
+   "usterka": "program potomny z prawem uruchamiania",
+   "oczekiwana": "KF-05",
+   "reguly": [
+    "KF-05"
+   ],
+   "wykryta": true,
+   "wlasciwa": true
+  },
+  {
+   "usterka": "zmiana statusu bez śladu w audycie",
+   "oczekiwana": "KF-11",
+   "reguly": [
+    "KF-11"
+   ],
+   "wykryta": true,
+   "wlasciwa": true
+  },
+  {
+   "usterka": "rekord podpisany przez obcy program",
+   "oczekiwana": "KF-10",
+   "reguly": [
+    "KF-10"
+   ],
+   "wykryta": true,
+   "wlasciwa": true
+  },
+  {
+   "usterka": "decyzja człowieka bez dowodu",
+   "oczekiwana": "KF-03",
+   "reguly": [
+    "KF-03"
+   ],
+   "wykryta": true,
+   "wlasciwa": true
+  },
+  {
+   "usterka": "teza zaczyna od TESTED",
+   "oczekiwana": "KF-11",
+   "reguly": [
+    "KF-11",
+    "KF-12"
+   ],
+   "wykryta": true,
+   "wlasciwa": true
+  }
+ ]
+}

@@ -1,0 +1,43 @@
+{
+ "schema": "ProgramManifest/1.0",
+ "version": "1.0",
+ "owner": "program_manager",
+ "program_id": "algebra",
+ "autonomy_level": "A4",
+ "memory_namespace": "algebra",
+ "goal": "Zależności między własnościami półgrup: obecny rdzeń (czuwanie, sen, przebudzenie) z protokołem Praxis",
+ "success_criteria": [
+  "nowe tezy o statusie co najmniej TESTED",
+  "każda teza CORROBORATED potwierdzona niezależnym kodem",
+  "obalone tezy oznaczone jako FALSIFIED"
+ ],
+ "allowed_actions": [
+  "read_inbox",
+  "record_evidence",
+  "change_status",
+  "answer_query",
+  "run_experiments",
+  "create_tasks",
+  "query_program",
+  "add_reference",
+  "challenge",
+  "record_decision",
+  "propose_charter_change",
+  "spawn_agents",
+  "propose_programs",
+  "launch_programs"
+ ],
+ "budget": {
+  "compute": 400,
+  "tokens": 0,
+  "agent_limit": 8
+ },
+ "schedule": {
+  "every_rounds": 1
+ },
+ "review_policy": {
+  "human_review": "strategic_changes",
+  "automatic_review": "budget_and_policy"
+ },
+ "entrypoint": "algebra"
+}
