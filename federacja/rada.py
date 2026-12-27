@@ -21,6 +21,7 @@ from .lancuch import Lancuch, LancuchUszkodzony, kanon, skrot, teraz
 from .pamiec import PamiecProgramu
 from .polityka import Polityka
 from .proces import KORZEN
+from .rejestr import Rejestr, RejestrNiedostepny, RejestrNiezgodny
 
 TU = Path(__file__).parent
 CZYNNE = ("ACTIVE", "PILOT")
@@ -57,8 +58,11 @@ def zatrzymaj(katalog: str | Path, subject: str, powod: str, operator: str, dowo
 
 class Federacja:
     def __init__(self, katalog: str | Path, karta: Path = TU / "karta.json", srodowisko: str = "piaskownica", kot: bool = True,
-                 zatwierdzenie: tuple[str, str, str] | None = None, izoluj: bool = True):
-        """`zatwierdzenie` = (powód, operator, dowód): decyzja człowieka przyjmująca zmienioną kartę. `izoluj=False` tylko na wyraźne życzenie."""
+                 zatwierdzenie: tuple[str, str, str] | None = None, izoluj: bool = True,
+                 rejestr: Rejestr | None = None, oczekiwane_id: str | None = None):
+        """`zatwierdzenie` = (powód, operator, dowód): decyzja człowieka przyjmująca zmienioną kartę. `izoluj=False` tylko na wyraźne życzenie.
+        `rejestr` = zewnętrzna kotwica; raz włączonej nie da się pominąć przy następnych rundach."""
+        self.rejestr, self.oczekiwane_id = rejestr, oczekiwane_id
         self.izolacja = izolacja.poziom() if izoluj else None
         if izoluj and not self.izolacja:
             raise FederacjaZatrzymana("ten system nie daje izolacji programów (potrzebny Linux x86-64 z Landlockiem)")
@@ -85,6 +89,8 @@ class Federacja:
         self.karta = json.loads(tekst)
         if not self.audyt.wpisy:
             self.audyt.dopisz("poczatek", karta_sha=skrot(tekst), karta_tekst=tekst, karta_wersja=self.karta["wersja"], srodowisko=srodowisko)
+        if self.oczekiwane_id and self.id != self.oczekiwane_id:       # podmiana całego katalogu na inną, spójną federację
+            raise FederacjaZatrzymana(f"to inna federacja: {self.id} zamiast {self.oczekiwane_id}")
         if self.audyt.wpisy[0]["dane"]["srodowisko"] != srodowisko:
             raise FederacjaZatrzymana("katalog należy do innego środowiska")
         self.programy: dict[str, dict] = {}
@@ -95,6 +101,8 @@ class Federacja:
         if zatwierdzenie:
             self.decyzja_czlowieka("karta", "APPROVE_CHARTER", *zatwierdzenie)
         self._sprawdz_karte()
+        if self.rejestr and self._wpis_rejestru() is None:
+            self._zapisz("rejestr", **self.rejestr.opis())
         if self.izolacja:
             try:
                 izolacja.potwierdz(self.audyt.plik)
@@ -156,6 +164,30 @@ class Federacja:
     def _sprawdz_karte(self) -> None:
         if skrot(self.plik_karty.read_text(encoding="utf-8")) != self.hash_karty():
             raise FederacjaZatrzymana("karta różni się od zakotwiczonej; zmianę zatwierdza tylko człowiek")
+
+    # ---------- zewnętrzna kotwica ----------
+    @property
+    def id(self) -> str:
+        return self.audyt.wpisy[0]["hash"][:16]
+
+    def _wpis_rejestru(self) -> dict | None:
+        return next((x["dane"] for x in self.audyt.wpisy if x["typ"] == "rejestr"), None)
+
+    def _kotwica_zewnetrzna(self, zapisz: bool) -> dict | None:
+        """Bez zgodności z rejestrem nie ma rundy. Brak łączności też ją zatrzymuje: nie wiadomo wtedy, czy stan jest prawdziwy."""
+        w = self._wpis_rejestru()
+        if w is None:
+            return None
+        if self.rejestr is None or self.rejestr.opis() != w:
+            raise FederacjaZatrzymana(f"ten stan jest kotwiczony w {w['adres']} ({w['galaz']}); podaj ten rejestr")
+        try:
+            typy = [x["typ"] for x in self.audyt.wpisy]                # każda runda po włączeniu rejestru zostawia w nim kotwicę
+            wymagane = "runda" in typy[typy.index("rejestr"):]
+            return (self.rejestr.zapisz if zapisz else self.rejestr.sprawdz)(self.katalog, self.id, wymagane)
+        except RejestrNiezgodny as e:
+            raise FederacjaZatrzymana(f"STAN NIEZGODNY Z ZEWNĘTRZNĄ KOTWICĄ: {e}") from e
+        except RejestrNiedostepny as e:
+            raise FederacjaZatrzymana(f"zewnętrzny rejestr niedostępny: {e}") from e
 
     @property
     def runda_nr(self) -> int:
@@ -366,6 +398,7 @@ class Federacja:
         dysk = Lancuch(self.audyt.plik)
         if dysk.glowa != self.audyt.glowa:
             raise FederacjaZatrzymana("audyt na dysku różni się od audytu w pamięci")
+        self._kotwica_zewnetrzna(zapisz=True)                          # sprawdza dawne kotwice i dogania wpisy między rundami
         self._wciagnij_polecenia()
         if self.zatrzymane("federacja"):
             raise FederacjaZatrzymana("obowiązuje zatrzymanie awaryjne federacji")
@@ -429,7 +462,8 @@ class Federacja:
         self._wciagnij_polecenia()
         self.indeks()
         patrol = self._patrol()
-        return {"runda": nr, "programy": przebieg, "patrol": patrol, "sekundy": round(time.monotonic() - t0, 2)}
+        kotwica = self._kotwica_zewnetrzna(zapisz=True)
+        return {"runda": nr, "programy": przebieg, "patrol": patrol, **({"kotwica": kotwica} if kotwica else {}), "sekundy": round(time.monotonic() - t0, 2)}
 
     def _rozpatrz(self, x: dict) -> None:
         d, pid = x["dane"], x["dane"]["manifest"]["program_id"]
