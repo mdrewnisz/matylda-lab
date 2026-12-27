@@ -5,19 +5,23 @@ import json
 import math
 import os
 import resource
-import select
 import subprocess
 import sys
+import tempfile
 import time
 
 from . import kontrakty
+from .kanal import Kanal
 from .lancuch import kanon, skrot, teraz
 from .pamiec import DODATNIE
 from .proces import KORZEN
 from .tozsamosc import niezalezne, wspolne_zalozenia
 
 SRODOWISKO = {"PATH": os.environ.get("PATH", ""), "PYTHONPATH": str(KORZEN), "OPENBLAS_NUM_THREADS": "1", "PYTHONHASHSEED": "0", "LANG": "C.UTF-8"}
-POPRAWNE_BLEDY = (kontrakty.NaruszenieKontraktu, ValueError, KeyError, TypeError)
+# Zły kształt argumentów to odmowa dla programu, nigdy awaria federacji.
+POPRAWNE_BLEDY = (kontrakty.NaruszenieKontraktu, ValueError, LookupError, TypeError, AttributeError, StopIteration, RecursionError)
+TERMIN_S = 30                 # na całą wiadomość programu i na odebranie odpowiedzi
+MAKS_RZAD_TABLICY = 64
 
 
 class OdmowaBramy(RuntimeError):
@@ -176,6 +180,8 @@ class Brama:
         return self.fed.audyt.dopisz("komunikat", od=self.pid, do=do, rodzaj=rodzaj, tresc=tresc, odpowiedz_na=odpowiedz_na)["nr"]
 
     def op_zapytaj(self, do, tezy, powod) -> int:
+        if not (isinstance(tezy, list) and tezy and all(isinstance(t, str) for t in tezy)):
+            raise ValueError("pytanie musi zawierać listę tez")
         return self._komunikat("query_program", "QUERY", do, {"tezy": tezy, "powod": powod})
 
     def op_odpowiedz(self, do, odpowiedz_na, dowody) -> int:
@@ -184,10 +190,19 @@ class Brama:
         return self._komunikat("answer_query", "ANSWER", do, {"dowody": rek}, odpowiedz_na)
 
     def op_podwaz(self, do, teza, evidence_id, kontrprzyklad) -> int:
-        return self._komunikat("challenge", "CHALLENGE", do, {"teza": teza, "dowod": self.pam.tezy[evidence_id], "kontrprzyklad": kontrprzyklad})
+        """Podważyć można tylko własną obaloną tezą i tablicą, którą odbiorca da radę przeliczyć."""
+        rek, t = self.pam.tezy[evidence_id], kontrprzyklad["tablica"]
+        if rek["claim"] != teza or rek["status"] != "FALSIFIED":
+            raise ValueError("podważenie wymaga własnego rekordu FALSIFIED tej samej tezy")
+        if not (isinstance(t, list) and 0 < len(t) <= MAKS_RZAD_TABLICY
+                and all(isinstance(w, list) and len(w) == len(t) and all(type(x) is int and 0 <= x < len(t) for x in w) for w in t)):
+            raise ValueError("kontrprzykład nie jest tablicą działania")
+        return self._komunikat("challenge", "CHALLENGE", do, {"teza": teza, "dowod": rek, "kontrprzyklad": kontrprzyklad})
 
     def op_dodaj_referencje(self, komunikat_nr, evidence_id, dotyczy=None) -> None:
         self._zgoda("add_reference")
+        if type(komunikat_nr) is not int or komunikat_nr < 1:
+            raise ValueError("zły numer komunikatu")
         k = self.fed.audyt.wpisy[komunikat_nr - 1]
         if k["typ"] != "komunikat" or k["dane"]["do"] != self.pid:
             raise ValueError("referencja tylko z komunikatu do tego programu")
@@ -225,45 +240,50 @@ class Brama:
     # ---------- pętla ----------
     def obsluz(self) -> str | None:
         """Prowadzi proces programu do końca. Zwraca None albo opis awarii."""
-        p = subprocess.Popen([sys.executable, "-m", "federacja.proces", "program", self.m["entrypoint"]], cwd=KORZEN, env=SRODOWISKO, text=True,
-                             bufsize=1, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                             preexec_fn=lambda: resource.setrlimit(resource.RLIMIT_CPU, (30, 31)))
-        try:
-            while True:
-                if not select.select([p.stdout], [], [], 30)[0]:
-                    return "program milczy ponad 30 s"
-                w = p.stdout.readline()
-                if not w:
-                    p.wait()
-                    return f"proces zakończony kodem {p.returncode}: {(p.stderr.read().strip().splitlines() or ['brak opisu'])[-1]}"
-                try:
-                    q = json.loads(w)
-                    op, arg = q["op"], q["arg"]
-                except (ValueError, KeyError, TypeError):
-                    return "wiadomość niezgodna z protokołem"
-                if op == "koniec":
-                    return None
-                f = getattr(self, f"op_{op}", None) if isinstance(op, str) else None
-                try:
-                    if f is None:
-                        self.odmowy += 1
-                        self.fed.audyt.dopisz("odmowa", program=self.pid, akcja=str(op)[:60], regula="P-97", powod="operacja spoza protokołu")
-                        raise OdmowaBramy("P-97", "operacja spoza protokołu")
-                    odp = {"wynik": f(**arg)}
-                except OdmowaBramy as e:
-                    odp = {"odmowa": [e.regula, e.powod]}
-                except POPRAWNE_BLEDY as e:
-                    odp = {"odmowa": ["K-01", str(e)]}
-                    self.fed.audyt.dopisz("odrzucone", program=self.pid, operacja=op, powod=str(e)[:300])
-                p.stdin.write(json.dumps(odp, ensure_ascii=False) + "\n")
-                p.stdin.flush()
-        except BrokenPipeError:
-            return "proces przerwał połączenie"
-        finally:
-            p.kill()
-            p.wait()
-            for s in (p.stdin, p.stdout, p.stderr):
-                try:
-                    s.close()
-                except BrokenPipeError:
-                    pass
+        with tempfile.TemporaryFile() as err:                         # plik, a nie potok: gadatliwy program nie zablokuje się na stderr
+            p = subprocess.Popen([sys.executable, "-m", "federacja.proces", "program", self.m["entrypoint"]], cwd=KORZEN, env=SRODOWISKO,
+                                 stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=err, bufsize=0,
+                                 preexec_fn=lambda: resource.setrlimit(resource.RLIMIT_CPU, (30, 31)))
+            try:
+                return self._rozmowa(p, Kanal(p.stdout, p.stdin), err)
+            except TimeoutError:
+                return f"program nie dokończył wymiany w {TERMIN_S} s"
+            except BrokenPipeError:
+                return "proces przerwał połączenie"
+            finally:
+                p.kill()
+                p.wait()
+                p.stdin.close()
+                p.stdout.close()
+
+    def _rozmowa(self, p, kanal: Kanal, err) -> str | None:
+        while True:
+            try:
+                w = kanal.czytaj(TERMIN_S)
+                if w is None:
+                    try:
+                        p.wait(TERMIN_S)
+                    except subprocess.TimeoutExpired:
+                        return "program zamknął kanał, ale nie zakończył pracy"
+                    err.seek(0)
+                    opis = err.read().decode("utf-8", "replace").strip().splitlines()
+                    return f"proces zakończony kodem {p.returncode}: {(opis or ['brak opisu'])[-1]}"
+                q = json.loads(w)
+                op, arg = q["op"], q["arg"]
+            except (ValueError, KeyError, TypeError, RecursionError):
+                return "wiadomość niezgodna z protokołem"
+            if op == "koniec":
+                return None
+            f = getattr(self, f"op_{op}", None) if isinstance(op, str) else None
+            try:
+                if f is None:
+                    self.odmowy += 1
+                    self.fed.audyt.dopisz("odmowa", program=self.pid, akcja=str(op)[:60], regula="P-97", powod="operacja spoza protokołu")
+                    raise OdmowaBramy("P-97", "operacja spoza protokołu")
+                odp = {"wynik": f(**arg)}
+            except OdmowaBramy as e:
+                odp = {"odmowa": [e.regula, e.powod]}
+            except POPRAWNE_BLEDY as e:
+                odp = {"odmowa": ["K-01", str(e)]}
+                self.fed.audyt.dopisz("odrzucone", program=self.pid, operacja=op, powod=str(e)[:300])
+            kanal.pisz(json.dumps(odp, ensure_ascii=False), TERMIN_S)

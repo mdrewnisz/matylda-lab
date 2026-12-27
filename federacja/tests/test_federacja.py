@@ -2,11 +2,14 @@
 import json
 import re
 import shutil
+import sys
+import time
 from pathlib import Path
 
 import pytest
 
-from federacja import kontrakty, polityka, proba, rada
+from federacja import brama, kontrakty, polityka, proba, rada
+from federacja.programy import algebra
 from federacja.lancuch import Lancuch, LancuchUszkodzony, skrot
 from federacja.tozsamosc import niezalezne
 
@@ -280,3 +283,83 @@ def test_weto_kota_zatrzymuje_tylko_winnego_i_zdejmuje_je_czlowiek(tmp_path):
         assert f.weta()                                                # zdjęcie nie przez człowieka nie działa
         f.decyzja_czlowieka("weto-01", "LIFT_VETO", "test", "Tester", "msg-1")
         assert not f.weta()
+
+
+# ---------- wrogie lub zepsute rozmowy (recenzja PR 34) ----------
+
+@pytest.mark.parametrize("tryb", ["urwany_wiersz", "gluchy", "zamyka_wyjscie", "zagniezdzony"])
+def test_zepsuty_kanal_konczy_program_w_terminie(fed, monkeypatch, tryb):
+    monkeypatch.setattr(brama, "TERMIN_S", 2)
+    fed.zarejestruj(M("zly", {"tryb": tryb}))
+    fed.zarejestruj(M("dobry", {"tryb": "praca"}))
+    t0 = time.monotonic()
+    r = fed.runda()
+    assert time.monotonic() - t0 < 20
+    assert r["programy"]["zly"].startswith("AWARIA") and len(fed.pamiec("dobry").tezy) == 1
+
+
+def test_dwie_wiadomosci_naraz_nie_gina_w_buforze(fed, monkeypatch):
+    monkeypatch.setattr(brama, "TERMIN_S", 2)
+    fed.zarejestruj(M("a1", {"tryb": "dwie_naraz"}))
+    assert not fed.runda()["programy"]["a1"].startswith("AWARIA")
+
+
+def test_silnik_polityki_z_urwana_odpowiedzia_to_odmowa(fed):
+    p = polityka.Polityka(TU / "karta.json", "x", limit_s=1)
+    p.zamknij()
+    p._start([sys.executable, "-c", "import sys,time; sys.stdout.write('{'); sys.stdout.flush(); time.sleep(60)"])
+    t0 = time.monotonic()
+    o = p.zapytaj(akcja="publish")
+    p.zamknij()
+    assert o["zgoda"] is False and o["regula"] == "P-98" and time.monotonic() - t0 < 10
+
+
+def test_bledne_argumenty_sa_odmowa_a_nie_awaria_federacji(fed):
+    fed.zarejestruj(M("odbiorca", {"tryb": "praca"}))
+    fed.zarejestruj(M("a1", {"tryb": "zle_argumenty", "do": "odbiorca"}))
+    fed.runda()
+    wyn = fed.pamiec("a1").notatki["zle"]
+    assert len(wyn) == 10 and all(x[1] == "K-01" for x in wyn), wyn
+    assert not any(x["typ"] == "komunikat" for x in fed.audyt.wpisy)
+
+
+class _Podwojne:
+    """Zastępcza brama: podaje dwa podważenia tej samej tezy i zapisuje, o co prosi program."""
+
+    def __init__(self):
+        self.zmiany = []
+
+    def stan(self):
+        return {"notatki": {}, "tezy": [{"claim": "T", "status": "CORROBORATED", "evidence_id": "algebra:ev-0001"}]}
+
+    def skrzynka(self):
+        return [{"nr": n, "od": "x", "rodzaj": "CHALLENGE", "tresc": {"teza": "T", "kontrprzyklad": {"tablica": [[n]]}, "dowod": {"evidence_id": f"x:ev-{n:04d}"}}} for n in (1, 2)]
+
+    def zlec(self, zadanie):
+        if zadanie["executor"] != "wlasne":
+            raise StopIteration
+        return {"id": "ex-1", "wynik": {"werdykty": [{"teza": "T", "werdykt": w} for w in ("KONTRPRZYKLAD_ODRZUCONY", "OBALONA")]}}
+
+    def zmien_status(self, na, **_):
+        self.zmiany.append(na)
+
+    def __getattr__(self, _):
+        return lambda **kw: None
+
+
+def test_dwa_podwazenia_tej_samej_tezy_daja_jedna_decyzje():
+    b = _Podwojne()
+    with pytest.raises(StopIteration):
+        algebra.cykl(b)
+    assert b.zmiany == ["DISPUTED", "FALSIFIED"]
+
+
+@pytest.mark.parametrize("odbiorca", ["polgrupy", "dowody"])
+def test_niezrozumiale_pytanie_nie_wywraca_odbiorcy(fed, odbiorca):
+    fed.zarejestruj(M("pytajacy", {"tryb": "zle_pytanie", "do": odbiorca}))
+    start = {"od": "pytajacy", "tezy": ["xy=x ⇒ idempotentna"]}
+    fed.zarejestruj({**M(odbiorca, start), "entrypoint": odbiorca, "program_id": odbiorca, "memory_namespace": odbiorca})
+    for _ in range(2):
+        r = fed.runda()
+        assert not r["programy"][odbiorca].startswith("AWARIA"), r
+    assert fed.pamiec(odbiorca).notatki["pominiete"]

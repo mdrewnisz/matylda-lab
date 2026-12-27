@@ -6,11 +6,11 @@ to odmowa. Silnik sam wczytuje kartę i sam sprawdza jej hash; nie ma operacji, 
 from __future__ import annotations
 
 import json
-import select
 import subprocess
 import sys
 from pathlib import Path
 
+from .kanal import Kanal
 from .lancuch import skrot
 
 POZIOMY = ("A0", "A1", "A2", "A3", "A4")
@@ -105,8 +105,11 @@ class Polityka:
 
     def wznow(self) -> None:
         self.zamknij()
-        self.p = subprocess.Popen([sys.executable, "-m", "federacja.polityka", str(self.karta), self.hash], cwd=KORZEN,
-                                  stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, bufsize=1)
+        self._start([sys.executable, "-m", "federacja.polityka", str(self.karta), self.hash])
+
+    def _start(self, polecenie: list[str]) -> None:
+        self.p = subprocess.Popen(polecenie, cwd=KORZEN, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, bufsize=0)
+        self.kanal = Kanal(self.p.stdout, self.p.stdin)
 
     def zamknij(self) -> None:
         if self.p:
@@ -122,11 +125,8 @@ class Polityka:
     def zapytaj(self, **q) -> dict:
         self.nr += 1
         try:
-            self.p.stdin.write(json.dumps({**q, "nr": self.nr}, ensure_ascii=False) + "\n")
-            self.p.stdin.flush()
-            if not select.select([self.p.stdout], [], [], self.limit_s)[0]:
-                raise TimeoutError("brak odpowiedzi w terminie")
-            o = json.loads(self.p.stdout.readline())
+            self.kanal.pisz(json.dumps({**q, "nr": self.nr}, ensure_ascii=False), self.limit_s)
+            o = json.loads(self.kanal.czytaj(self.limit_s))
             if o["nr"] != self.nr or not isinstance(o["zgoda"], bool):
                 raise ValueError("odpowiedź nie dotyczy tego pytania")
             return o

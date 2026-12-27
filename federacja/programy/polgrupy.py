@@ -5,6 +5,8 @@ w rzędzie 5, a potem w grupach rzędu 6–15. Nie wie, czym zajmują się inni;
 """
 from __future__ import annotations
 
+from ..proces import Odmowa
+
 PROBY = [["S5"], [f"G{n}" for n in range(6, 16)]]     # coraz szersze próby obalenia, jedna na rundę
 
 
@@ -16,7 +18,11 @@ def _odpowiedz_na_pytania(b):
     for k in b.skrzynka():
         if k["rodzaj"] != "QUERY":
             continue
-        r = b.zlec(zadanie=_zadanie("execution", {"tryb": "pojecia", "tezy": k["tresc"]["tezy"], "zakresy": ["S5"]}, "każda teza ma werdykt i liczbę modeli"))
+        try:
+            r = b.zlec(zadanie=_zadanie("execution", {"tryb": "pojecia", "tezy": k["tresc"]["tezy"], "zakresy": ["S5"]}, "każda teza ma werdykt i liczbę modeli"))
+        except Odmowa as e:                                            # cudze niezrozumiałe pytanie nie może wywrócić programu
+            b.zapamietaj(klucz="pominiete", wartosc=[*b.stan()["notatki"].get("pominiete", []), [k["nr"], e.powod]])
+            continue
         dowody = []
         for v in r["wynik"]["werdykty"]:
             t = b.zapisz_teze(claim=v["teza"], scope="półgrupy rzędu 5", data_source="wszystkie 1915 półgrup rzędu 5",

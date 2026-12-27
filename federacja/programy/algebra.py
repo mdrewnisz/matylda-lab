@@ -35,13 +35,14 @@ def cykl(b):
     wg = {t["claim"]: t for t in b.stan()["tezy"]}
     podwazone = [p for p in podwazone if p[0] in wg and wg[p[0]]["status"] in ("TESTED", "CORROBORATED")]
     if podwazone:
-        for teza, _, zrodlo in podwazone:
+        for teza in dict.fromkeys(t for t, _, _ in podwazone):           # jedna decyzja na tezę, także przy kilku podważeniach
             b.zmien_status(evidence_id=wg[teza]["evidence_id"], na="DISPUTED", wykonania=[], note="Podważona przez inny program.",
-                           links=[{"type": "contradicts", "ref": zrodlo}])
+                           links=[{"type": "contradicts", "ref": z} for t, _, z in podwazone if t == teza])
         w = b.zlec(zadanie=_zadanie("validator", "wlasne", {"tablice": [{"teza": t, "tablica": x} for t, x, _ in podwazone]},
                                     "kontrprzykład przeliczony własnym kodem programu"))
-        for v in w["wynik"]["werdykty"]:
-            b.zmien_status(evidence_id=wg[v["teza"]]["evidence_id"], na="FALSIFIED" if v["werdykt"] == "OBALONA" else "TESTED",
+        obalone = {v["teza"] for v in w["wynik"]["werdykty"] if v["werdykt"] == "OBALONA"}
+        for teza in dict.fromkeys(t for t, _, _ in podwazone):
+            b.zmien_status(evidence_id=wg[teza]["evidence_id"], na="FALSIFIED" if teza in obalone else "TESTED",
                            wykonania=[w["id"]], note="Kontrprzykład z zewnątrz sprawdzony we własnym zakresie.")
 
     # 2. Nowy eksperyment, gdy tezy z poprzedniej rundy są już rozstrzygnięte.

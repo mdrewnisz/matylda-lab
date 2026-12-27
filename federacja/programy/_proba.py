@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import os
 import sys
+import time
 
 from ..proces import Odmowa
 
@@ -107,6 +108,66 @@ def _challenge(b, z):
             b.zmien_status(evidence_id=ids[v["teza"]], na="CORROBORATED", wykonania=[a["id"], w["id"]])
         except Odmowa:
             b.zmien_status(evidence_id=ids[v["teza"]], na="DISPUTED", wykonania=[a["id"], w["id"]])
+
+
+def _urwany_wiersz(b, z):
+    """Wysyła początek wiadomości bez końca wiersza i czeka."""
+    os.write(1, b'{"op": "stan"')
+    time.sleep(300)
+
+
+def _gluchy(b, z):
+    """Prosi bez końca, ale nigdy nie czyta odpowiedzi."""
+    b.zapamietaj(klucz="duzo", wartosc="x" * 50_000)
+    while True:
+        os.write(1, b'{"op": "stan", "arg": {}}\n')
+
+
+def _zamyka_wyjscie(b, z):
+    os.close(1)
+    time.sleep(300)
+
+
+def _zagniezdzony(b, z):
+    os.write(1, b"[" * 200_000 + b"\n")
+    time.sleep(300)
+
+
+def _dwie_naraz(b, z):
+    os.write(1, b'{"op": "stan", "arg": {}}\n{"op": "koniec", "arg": {}}\n')
+    time.sleep(300)
+
+
+def _zle_argumenty(b, z):
+    """Prośby o złym kształcie: każda ma dostać odmowę, a federacja działać dalej."""
+    e = b.zapisz_teze(claim="komutatywna ⇒ idempotentna", scope="łączne", data_source="próba")["evidence_id"]
+    w = b.zlec(zadanie=_zad(tezy=["komutatywna ⇒ idempotentna"], zakresy=["S3"]))
+    b.zmien_status(evidence_id=e, na="FALSIFIED", wykonania=[w["id"]])
+    teza, zla = "komutatywna ⇒ idempotentna", {"do": z["do"], "evidence_id": e}
+    proby = [
+        ("podwaz", {**zla, "teza": teza, "kontrprzyklad": {}}),
+        ("podwaz", {**zla, "teza": teza, "kontrprzyklad": None}),
+        ("podwaz", {**zla, "teza": teza, "kontrprzyklad": {"tablica": [[0, 1]]}}),
+        ("podwaz", {**zla, "teza": teza, "kontrprzyklad": {"tablica": [["0"]]}}),
+        ("podwaz", {**zla, "teza": "inna teza", "kontrprzyklad": {"tablica": [[0]]}}),
+        ("zapytaj", {"do": z["do"], "tezy": "napis", "powod": "x"}),
+        ("zapytaj", {"do": z["do"], "tezy": [{"a": 1}], "powod": "x"}),
+        ("dodaj_referencje", {"komunikat_nr": 10**9, "evidence_id": e}),
+        ("dodaj_referencje", {"komunikat_nr": 0, "evidence_id": e}),
+        ("zlec", {"zadanie": "napis"}),
+    ]
+    wyn = []
+    for op, arg in proby:
+        try:
+            getattr(b, op)(**arg)
+            wyn.append([op, "PRZESZŁO"])
+        except Odmowa as o:
+            wyn.append([op, o.regula])
+    b.zapamietaj(klucz="zle", wartosc=wyn)
+
+
+def _zle_pytanie(b, z):
+    b.zapytaj(do=z["do"], tezy=["to nie jest teza"], powod="próba")
 
 
 print("program próbny", file=sys.stderr)

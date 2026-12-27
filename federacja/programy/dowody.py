@@ -4,6 +4,8 @@ Nie startuje z manifestu początkowego: uruchamia go federacja na wniosek innego
 """
 from __future__ import annotations
 
+from ..proces import Odmowa
+
 
 def _zadanie(rola, wykonawca, wejscie, kryterium, limit=30):
     return {"schema": "TaskContract/1.0", "role": rola, "executor": wykonawca, "input": wejscie, "acceptance": kryterium, "compute_limit": limit}
@@ -21,17 +23,27 @@ def cykl(b):
     for od, nr, tezy in pytania:
         nowe = [t for t in tezy if t not in znane]
         if nowe:
-            _rozstrzygnij(b, nowe, od)
+            try:
+                d = _licz(b, nowe, od)
+            except Odmowa as e:                                        # cudze niezrozumiałe pytanie nie może wywrócić programu
+                b.zapamietaj(klucz="pominiete", wartosc=[*b.stan()["notatki"].get("pominiete", []), [nr, e.powod]])
+                continue
+            _zapisz(b, *d, od)
             znane |= set(nowe)
         ids = [t["evidence_id"] for t in b.stan()["tezy"] if t["claim"] in tezy]
         b.odpowiedz(do=od, odpowiedz_na=nr, dowody=ids)
 
 
-def _rozstrzygnij(b, tezy, od):
+def _licz(b, tezy, od):
     b.decyzja(subject="dowody", decision="NEXT_EXPERIMENT", basis=[f"{len(tezy)} tez od programu {od}"])
     d = b.zlec(zadanie=_zadanie("execution", "dowodnik", {"tezy": tezy}, "dowód z certyfikatem, kontrprzykład albo jawne „nie wiem”"))
     wyniki = d["wynik"]["werdykty"]
     k = b.zlec(zadanie=_zadanie("challenge", "kontroler_dowodu", {"wyniki": wyniki}, "każdy krok certyfikatu i każda tablica przeliczone innym kodem"))
+    return d, k
+
+
+def _zapisz(b, d, k, od):
+    wyniki = d["wynik"]["werdykty"]
     drugi = {v["teza"]: v["werdykt"] for v in k["wynik"]["werdykty"]}
     for v in wyniki:
         e = b.zapisz_teze(claim=v["teza"], scope="wszystkie półgrupy", data_source=f"pytanie programu {od}")["evidence_id"]
