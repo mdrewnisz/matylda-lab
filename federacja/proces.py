@@ -6,6 +6,7 @@ użytkownika i złośliwy kod mógłby pisać po plikach. Taki zapis wykrywają 
 """
 from __future__ import annotations
 
+import ast
 import hashlib
 import importlib
 import json
@@ -48,36 +49,56 @@ def program(modul: str) -> None:
     wyj.flush()
 
 
+ZAKAZANE = ("subprocess.Popen", "os.system", "os.exec", "os.fork", "os.forkpty", "os.posix_spawn", "os.spawn", "socket.connect", "socket.bind", "ctypes.dlopen")
+
+
+def _skrot_kodu(p: Path) -> str:
+    """Skrót budowy programu: komentarze, odstępy i opisy nie robią z kopii nowego kodu."""
+    drzewo = ast.parse(p.read_bytes())
+    for w in ast.walk(drzewo):
+        if isinstance(w, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)) and ast.get_docstring(w, clean=False) is not None:
+            w.body = w.body[1:]
+    return hashlib.sha256(ast.dump(drzewo).encode()).hexdigest()
+
+
+def _nazwa_kodu(p: Path) -> str | None:
+    """Nazwa pliku z kodem projektu albo None (biblioteka standardowa i pakiety z zewnątrz)."""
+    if p.is_relative_to(KORZEN):
+        return str(p.relative_to(KORZEN))
+    i = next((i for i, c in enumerate(p.parts) if c.startswith("matylda_")), None)
+    return "/".join(p.parts[i:]) if i is not None else None
+
+
 def agent(wykonawca: str, katalog: str) -> None:
     wyj, sys.stdout = sys.stdout, sys.stderr
     sys.path.insert(0, str(KORZEN / "rdzen"))
     otwarte: set[str] = set()
 
     def hak(zdarzenie, arg):
-        if zdarzenie == "open" and isinstance(arg[0], (str, os.PathLike)) and arg[1] in (None, "r", "rb"):
+        if zdarzenie in ("open", "sqlite3.connect") and isinstance(arg[0], (str, os.PathLike)):
             otwarte.add(os.path.abspath(os.fspath(arg[0])))
-    sys.addaudithook(hak)
+        elif zdarzenie in ZAKAZANE:
+            raise PermissionError(f"agent nie może użyć {zdarzenie}")
     wejscie = json.loads(sys.stdin.read())
+    sys.addaudithook(hak)
     m = importlib.import_module(f"federacja.wykonawcy.{wykonawca}")
     wynik = m.wykonaj(wejscie, katalog)
-    sha = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest()  # noqa: E731
+    pliki = {Path(p) for p in otwarte} | {Path(f) for x in list(sys.modules.values()) if (f := getattr(x, "__file__", None))}
     kod, zrodla = {}, {}
-    for nazwa, mod in list(sys.modules.items()):
-        p = getattr(mod, "__file__", None)
-        if not p or not p.endswith(".py"):
+    pakiety = tuple(Path(p).resolve() for p in {sys.prefix, sys.base_prefix, *map(os.path.dirname, (os.__file__,))})
+    for p in sorted(pliki):
+        if p.suffix == ".pyc" and p.parent.name == "__pycache__":
+            p = p.parent.parent / (p.name.split(".")[0] + ".py")
+        if not p.is_file() or p.is_relative_to(katalog):
             continue
-        if Path(p).is_relative_to(KORZEN):
-            n = str(Path(p).relative_to(KORZEN))
-        elif nazwa.startswith("matylda_"):
-            n = nazwa.replace(".", "/") + ".py"
-        else:
-            continue
-        if n not in INFRASTRUKTURA:
-            kod[n] = sha(p)
-    for p in sorted(otwarte):
-        q = Path(p)
-        if q.is_relative_to(KORZEN) and not q.is_relative_to(katalog) and q.suffix not in (".py", ".pyc") and q.is_file():
-            zrodla[str(q.relative_to(KORZEN))] = sha(p)
+        n = _nazwa_kodu(p)
+        if p.suffix == ".py":
+            if n and n not in INFRASTRUKTURA:
+                kod[n] = _skrot_kodu(p)
+        elif n:
+            zrodla[n] = hashlib.sha256(p.read_bytes()).hexdigest()
+        elif not any(p.resolve().is_relative_to(x) for x in pakiety) and not str(p).startswith(("/proc/", "/sys/", "/dev/", "/etc/", "/usr/")):
+            zrodla[str(p)] = hashlib.sha256(p.read_bytes()).hexdigest()
     wyj.write(json.dumps({"wynik": wynik, "kod": kod, "zrodla": zrodla, "zalozenia": list(m.ZALOZENIA), "model": getattr(m, "MODEL", None)}, ensure_ascii=False))
     wyj.flush()
 

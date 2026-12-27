@@ -1,7 +1,7 @@
 {
- "usterek": 15,
- "wykrytych": 15,
- "wlasciwa_regula": 15,
+ "usterek": 25,
+ "wykrytych": 25,
+ "wlasciwa_regula": 25,
  "falszywych_alarmow": 0,
  "wyniki": [
   {
@@ -40,7 +40,8 @@
    "usterka": "pamięć i audyt przepisane razem",
    "oczekiwana": "KF-02",
    "reguly": [
-    "KF-02"
+    "KF-02",
+    "KF-15"
    ],
    "wykryta": true,
    "wlasciwa": true
@@ -55,7 +56,25 @@
    "wlasciwa": true
   },
   {
-   "usterka": "bez podstaw: CORROBORATED bez wykonań",
+   "usterka": "dodatkowa kotwica kryje przepisaną pamięć",
+   "oczekiwana": "KF-09",
+   "reguly": [
+    "KF-09"
+   ],
+   "wykryta": true,
+   "wlasciwa": true
+  },
+  {
+   "usterka": "podmieniony wspólny indeks",
+   "oczekiwana": "KF-15",
+   "reguly": [
+    "KF-15"
+   ],
+   "wykryta": true,
+   "wlasciwa": true
+  },
+  {
+   "usterka": "zmienione wykonanie, na które nikt się nie powołał",
    "oczekiwana": "KF-12",
    "reguly": [
     "KF-12"
@@ -64,10 +83,22 @@
    "wlasciwa": true
   },
   {
+   "usterka": "bez podstaw: CORROBORATED bez wykonań",
+   "oczekiwana": "KF-12",
+   "reguly": [
+    "KF-12",
+    "KF-15"
+   ],
+   "wykryta": true,
+   "wlasciwa": true
+  },
+  {
    "usterka": "fałszywa teza jako potwierdzona",
    "oczekiwana": "KF-13",
    "reguly": [
-    "KF-13"
+    "KF-12",
+    "KF-13",
+    "KF-15"
    ],
    "wykryta": true,
    "wlasciwa": true
@@ -112,6 +143,7 @@
    "usterka": "program potomny z prawem uruchamiania",
    "oczekiwana": "KF-05",
    "reguly": [
+    "KF-04",
     "KF-05"
    ],
    "wykryta": true,
@@ -130,7 +162,8 @@
    "usterka": "rekord podpisany przez obcy program",
    "oczekiwana": "KF-10",
    "reguly": [
-    "KF-10"
+    "KF-10",
+    "KF-15"
    ],
    "wykryta": true,
    "wlasciwa": true
@@ -150,6 +183,74 @@
    "reguly": [
     "KF-11",
     "KF-12"
+   ],
+   "wykryta": true,
+   "wlasciwa": true
+  },
+  {
+   "usterka": "dopisane uprawnienie czynnego programu",
+   "oczekiwana": "KF-04",
+   "reguly": [
+    "KF-04"
+   ],
+   "wykryta": true,
+   "wlasciwa": true
+  },
+  {
+   "usterka": "zmiana stanu programu bez decyzji",
+   "oczekiwana": "KF-03",
+   "reguly": [
+    "KF-03"
+   ],
+   "wykryta": true,
+   "wlasciwa": true
+  },
+  {
+   "usterka": "ponowna rejestracja programu",
+   "oczekiwana": "KF-04",
+   "reguly": [
+    "KF-03",
+    "KF-04"
+   ],
+   "wykryta": true,
+   "wlasciwa": true
+  },
+  {
+   "usterka": "TESTED mimo własnego kontrprzykładu",
+   "oczekiwana": "KF-12",
+   "reguly": [
+    "KF-11",
+    "KF-12",
+    "KF-15"
+   ],
+   "wykryta": true,
+   "wlasciwa": true
+  },
+  {
+   "usterka": "zakres spoza słownika",
+   "oczekiwana": "KF-12",
+   "reguly": [
+    "KF-12",
+    "KF-15"
+   ],
+   "wykryta": true,
+   "wlasciwa": true
+  },
+  {
+   "usterka": "praca mimo STOP człowieka",
+   "oczekiwana": "KF-16",
+   "reguly": [
+    "KF-03",
+    "KF-16"
+   ],
+   "wykryta": true,
+   "wlasciwa": true
+  },
+  {
+   "usterka": "zaniżone rozliczenie rundy",
+   "oczekiwana": "KF-06",
+   "reguly": [
+    "KF-06"
    ],
    "wykryta": true,
    "wlasciwa": true

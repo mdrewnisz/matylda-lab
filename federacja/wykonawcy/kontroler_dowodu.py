@@ -5,7 +5,7 @@ muszą być stronami B. Kontrprzykład jest przeliczany wprost z tablicy.
 """
 from __future__ import annotations
 
-from .wlasne import ROWNOSCI, rozbierz, slowo, sprawdz_tablice
+from .wlasne import LITERAL, ROWNOSCI, rozbierz, slowo, sprawdz_tablice
 
 LITERY = dict(zip("xyzw", "abcd"))
 
@@ -61,6 +61,8 @@ def certyfikat_ok(teza: str, c: dict) -> bool:
         l, r = ("".join(LITERY[z] for z in s) for s in strony(b))
         return len(dow) == 1 and droga_ok(dow[0], l, r, a)
     if "·" in b:
+        if not LITERAL.fullmatch(b):
+            return False
         pq, w = b.split("=")
         return len(dow) == 1 and droga_ok(dow[0], pq.replace("·", ""), w, a)
     e = c.get("swiadek")

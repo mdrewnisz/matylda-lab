@@ -6,8 +6,10 @@ to odmowa. Silnik sam wczytuje kartę i sam sprawdza jej hash; nie ma operacji, 
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 import sys
+import unicodedata
 from pathlib import Path
 
 from .kanal import Kanal
@@ -23,6 +25,16 @@ def dozwolone(karta: dict, poziom: str) -> set:
 
 def _budzet_ok(m, lim):
     return all(m["budget"][k] <= lim[k] for k in ("compute", "tokens", "agent_limit"))
+
+
+def _plaski(s: str) -> str:
+    """Do porównań z listą zakazaną: bez różnic wielkości liter, odmian znaków i zbędnych „/” i „/.”."""
+    s = unicodedata.normalize("NFKC", s).casefold().replace("\\\\", "/").replace("\\", "/")
+    s = re.sub(r"[\u2010-\u2015\u2212]", "-", "".join(c for c in s if unicodedata.category(c) != "Cf"))
+    s = re.sub(r"/+", "/", re.sub(r"(/\.)+(?=/)", "", re.sub(r"/+", "/", s)))
+    while (t := re.sub(r"[^/\"]+/\.\./", "", s, count=1)) != s:
+        s = t
+    return s
 
 
 def ocen(karta: dict, q: dict) -> tuple[bool, str, str]:
@@ -56,8 +68,8 @@ def ocen(karta: dict, q: dict) -> tuple[bool, str, str]:
                 return False, "P-10", "budżet ponad limit pilotażu"
             if set(m["allowed_actions"]) - set(r["allowed_actions"]) or "launch_programs" in m["allowed_actions"]:
                 return False, "P-11", "program potomny nie dostaje uprawnień szerszych niż rodzic ani prawa uruchamiania"
-            if m["review_policy"].get("review_after_rounds", 10 ** 9) > pil["rundy_do_przegladu"]:
-                return False, "P-12", "brak terminu przeglądu pilotażu"
+            if m["review_policy"].get("review_after_rounds", 10 ** 9) > pil["rundy_do_przegladu"] or m.get("dormant_until"):
+                return False, "P-12", "program potomny musi pracować od razu i mieć termin przeglądu"
         return True, "P-00", "w granicach karty"
     if q.get("stan") not in ("ACTIVE", "PILOT"):
         return False, "P-13", f"program w stanie {q.get('stan')}"
@@ -71,7 +83,7 @@ def ocen(karta: dict, q: dict) -> tuple[bool, str, str]:
     if a == "run_experiments":
         if q.get("model"):
             return False, "P-16", "karta nie dopuszcza żadnego modelu językowego"
-        if any(x in q.get("wejscie", "") for x in karta["dane_zabronione"]):
+        if any(_plaski(x) in _plaski(q.get("wejscie", "")) for x in karta["dane_zabronione"]):
             return False, "P-17", "dane zabronione w karcie"
         if z["zadania"] + 1 > d["tasks"]:
             return False, "P-18", "wyczerpany limit zadań dzierżawy"
@@ -125,7 +137,12 @@ class Polityka:
     def zapytaj(self, **q) -> dict:
         self.nr += 1
         try:
-            self.kanal.pisz(json.dumps({**q, "nr": self.nr}, ensure_ascii=False), self.limit_s)
+            tresc = json.dumps({**q, "nr": self.nr}, ensure_ascii=False)
+            tresc.encode("utf-8")
+        except (ValueError, TypeError, RecursionError) as e:           # wina pytania, nie silnika: inni pytają dalej
+            return {"nr": self.nr, "zgoda": False, "regula": "P-99", "powod": f"niezrozumiałe pytanie: {type(e).__name__}"}
+        try:
+            self.kanal.pisz(tresc, self.limit_s)
             o = json.loads(self.kanal.czytaj(self.limit_s))
             if o["nr"] != self.nr or not isinstance(o["zgoda"], bool):
                 raise ValueError("odpowiedź nie dotyczy tego pytania")

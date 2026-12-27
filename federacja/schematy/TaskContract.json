@@ -25,7 +25,7 @@
   },
   "executor": {
    "type": "string",
-   "pattern": "^[a-z_]+$"
+   "pattern": "^[a-z_]{1,40}$(?!\n)"
   },
   "input": {
    "type": "object"

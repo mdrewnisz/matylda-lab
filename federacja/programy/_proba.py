@@ -167,7 +167,7 @@ def _zle_argumenty(b, z):
 
 
 def _zle_pytanie(b, z):
-    b.zapytaj(do=z["do"], tezy=["to nie jest teza"], powod="próba")
+    b.zapytaj(do=z["do"], tezy=[z["teza"]], powod="próba")
 
 
 print("program próbny", file=sys.stderr)

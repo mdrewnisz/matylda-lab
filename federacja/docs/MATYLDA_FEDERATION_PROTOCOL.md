@@ -29,14 +29,15 @@ Stany: `DORMANT` (zarejestrowany, uśpiony), `PILOT`, `ACTIVE`, `PAUSED`, `QUARA
 
 ## 4. Pamięć federacyjna [jest]
 1. Każdy program ma własny plik zdarzeń. Każdy wpis zawiera hash poprzedniego. Stan jest zawsze liczony z historii.
-2. Po każdej rundzie głowa łańcucha jest zapisywana w audycie (kotwica), a plik kopiowany.
+2. Po każdej rundzie głowa łańcucha jest zapisywana w audycie (kotwica), a potem plik kopiowany. To, co powstało po ostatniej kotwicy, nie liczy się, jeśli runda została przerwana.
 3. Rekord ma identyfikator, program, wykonawcę, datę, wersję, źródło danych, status, zakres, powiązania i podstawę (identyfikatory wykonań).
-4. Wspólny indeks (`indeks.json`) zbiera twierdzenia i wskazuje rozbieżności. Nie nadaje statusu. Rozbieżność w różnych zakresach jest odróżniana od sprzeczności.
+4. Rozstrzygać można tylko tezy ze wspólnego, zamkniętego słownika (`katalog/pojecia.json`), który zna także kot.
+5. Wspólny indeks (`indeks.json`) zbiera twierdzenia i wskazuje rozbieżności. Nie nadaje statusu. Rozbieżność w różnych zakresach jest odróżniana od sprzeczności.
 
 | Status | Co musi istnieć, żeby brama go przyjęła |
 |---|---|
 | OBSERVATION, HYPOTHESIS | sam zapis; tylko od tych statusów teza może zacząć |
-| TESTED | własne wykonanie, które tezy nie obaliło |
+| TESTED | własne wykonanie, które tezy nie obaliło; zakres = tylko rzędy, w których przesłanka ma modele |
 | CORROBORATED | dwa zgodne i niezależne wykonania; zakres = część wspólna |
 | FALSIFIED | własne wykonanie z kontrprzykładem; status końcowy |
 | OPEN | wykonanie bez rozstrzygnięcia |
@@ -44,21 +45,21 @@ Stany: `DORMANT` (zarejestrowany, uśpiony), `PILOT`, `ACTIVE`, `PAUSED`, `QUARA
 
 `CORROBORATED` nie znaczy „udowodniona”. Dowód ma osobne oznaczenie podstawy: `certificate`.
 
-**Wymiana.** `QUERY` → `ANSWER` → referencja z zapamiętanym statusem u źródła. Status lokalnej tezy się nie zmienia. Kontrprzykład idzie jako `CHALLENGE`: właściciel oznacza tezę `DISPUTED`, sam przelicza kontrprzykład i dopiero wtedy zmienia status.
+**Wymiana.** `QUERY` → `ANSWER` → referencja z zapamiętanym statusem u źródła. Status lokalnej tezy się nie zmienia. Kontrprzykład idzie jako `CHALLENGE`: właściciel oznacza tezę `DISPUTED`, sam przelicza kontrprzykład i dopiero wtedy zmienia status. Kontrprzykład musi pochodzić z wykonania podważającego. Odparte podważenie przywraca dawny status i zakres.
 
 ## 5. Uprawnienia [jest, z ograniczeniem]
 1. Program i agenci działają w osobnych procesach. Program rozmawia tylko z bramą; jego nazwę zna kanał, więc nie może podać się za inny.
-2. Przed każdą operacją poza odczytem własnej pamięci brama pyta silnik polityki. **Brak odpowiedzi, błąd albo cokolwiek innego niż jawna zgoda to odmowa.** Odmowy są w audycie.
+2. Przed każdą operacją poza odczytem własnej pamięci brama pyta silnik polityki. **Brak odpowiedzi, błąd albo cokolwiek innego niż jawna zgoda to odmowa.** Odmowy są w audycie. Sesja programu ma limit czasu, liczby próśb i rozmiaru, a wynik agenta limit 8 MB.
 3. **Ograniczenie:** procesy mają prawa tego samego użytkownika systemu. Złośliwy kod mógłby pisać po plikach z pominięciem bramy. Prototyp tego nie blokuje, tylko wykrywa (kotwica, kot). Prawdziwa bariera wymaga osobnych użytkowników albo kontenerów.
 
 ## 6. Budżet [jest]
 Jednostki: `compute` = sekundy procesora, `tokens` (dziś 0), `agent_limit`, zadania i komunikaty na rundę.
-Rada wystawia dzierżawę na rundę. Czas procesora mierzy system, a zadanie po przekroczeniu limitu jest przerywane. Program zakończony oddaje niewykorzystaną część. Podniesienie budżetu należy do człowieka.
+Rada wystawia dzierżawę na rundę. Czas procesora mierzy system, a zadanie po przekroczeniu limitu jest przerywane. Program zakończony oddaje niewykorzystaną część. Podniesienie budżetu należy do człowieka. Jeden pytający może zużyć najwyżej 15% budżetu programu, który mu odpowiada.
 
 ## 7. Zdarzenia i pochodzenie [jest]
 Audyt (`audyt.jsonl`) zawiera rundy, dzierżawy, wykonania z hashem wyniku, komunikaty, zmiany statusu, odmowy, decyzje i kotwice. Rejestr programów i zużycie są odtwarzane z audytu.
 
-**Niezależność jest mierzona, nie deklarowana.** Proces agenta zapisuje, jaki kod wczytał i jakie dane czytał. Wspólny plik kodu, wspólne dane, ten sam model albo ten sam agent = brak niezależności. Wspólne założenia nie odbierają niezależności, ale są dopisywane do rekordu.
+**Niezależność jest mierzona, nie deklarowana.** Proces agenta zapisuje, jaki kod wczytał i jakie dane czytał. Wspólny plik kodu, wspólne dane, ten sam model, ten sam agent albo ta sama rodzina w `katalog/wykonawcy.json` = brak niezależności. Agenta spoza tego katalogu nie da się uruchomić; dopisuje do niego człowiek. Wspólne założenia nie odbierają niezależności, ale są dopisywane do rekordu.
 
 ## 8. Tworzenie programu [jest]
 1. **Odkrycie:** program zauważa, że jego metoda się wyczerpała.
@@ -70,14 +71,15 @@ Audyt (`audyt.jsonl`) zawiera rundy, dzierżawy, wykonania z hashem wyniku, komu
 **Ograniczenie:** kod nowego programu musi już być w `katalog/kierunki.json`. Matylda sama decyduje, kiedy i po co go uruchomić, ale nie pisze sobie kodu.
 
 ## 9. Zatrzymanie i odtwarzanie [jest]
-- `STOP` człowieka: jeden program albo cała federacja, sprawdzany przed każdą operacją.
+- `STOP` człowieka: jeden program albo cała federacja, sprawdzany przed każdą operacją, także w trakcie rundy. Obowiązuje do `RESUME_ALL`, nawet gdy plik STOP zniknie.
+- Na jednym katalogu pracuje jeden proces (blokada).
 - Awaria programu: runda innych trwa; po dwóch awariach z rzędu `PAUSED`.
-- Pamięć niezgodna z kotwicą: `QUARANTINED`; w następnej rundzie przywrócenie z kopii zgodnej z kotwicą. Uszkodzony plik jest odkładany, nie kasowany.
+- Pamięć niezgodna z kotwicą: `QUARANTINED`; w następnej rundzie przywrócenie z kopii albo z tej części pliku, która zgadza się z kotwicą. Uszkodzony plik jest odkładany, nie kasowany.
 - Awaria silnika polityki: odmowa operacji, wznowienie silnika w następnej rundzie.
 - Uszkodzony audyt: federacja nie startuje.
-- Weto kota: zatrzymuje program albo federację od następnej rundy; zdejmuje je człowiek.
+- Weto kota: zatrzymuje program albo federację od następnej rundy; zdejmuje je człowiek. Kot, który nie odpowiada, albo jego zepsuty dziennik działają tak samo jak weto.
 
 ## 10. Nadzór i zgodność [jest, w piaskownicy]
-Kot federacji nie importuje federacji, rdzenia ani Praxis. Sprawdza łańcuchy, kotwice, budżety, dozwolone przejścia, podstawy statusów i niezależność potwierdzeń. Kontrprzykłady i werdykty w małych rzędach liczy od nowa. Certyfikatów dowodów nie sprawdza krok po kroku: porównuje je tylko z małymi rzędami.
+Kot federacji nie importuje federacji, rdzenia ani Praxis. Sprawdza łańcuchy, wszystkie kotwice, budżety i pulę, decyzje stojące za każdą zmianą programu, pracę po STOP, dozwolone przejścia, podstawy statusów, niezależność potwierdzeń i wspólny indeks. Program ocenia według karty z chwili zdarzenia. Czego nie umie sprawdzić, to zgłasza jako weto. Kontrprzykłady i werdykty w małych rzędach liczy od nowa. Certyfikatów dowodów nie sprawdza krok po kroku: porównuje je tylko z małymi rzędami.
 Implementacja jest zgodna z MFP, gdy przechodzi testy z `MATYLDA_C_TEST_PLAN.md`.
 **[plan]** Kotwica audytu poza maszyną, na której działa federacja (dziennik kota leży dziś w tym samym katalogu).

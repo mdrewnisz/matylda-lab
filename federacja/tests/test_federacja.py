@@ -172,11 +172,12 @@ def test_kwarantanna_i_odtworzenie_z_kopii(fed, uszkodz):
 def test_stan_rady_odtwarza_sie_z_audytu(fed, tmp_path):
     fed.zarejestruj(M("a1", {"tryb": "praca"}))
     fed.runda()
+    with pytest.raises(rada.FederacjaZajeta):                          # dwie rady naraz: druga nie wejdzie
+        rada.Federacja(tmp_path / "stan", karta=tmp_path / "karta.json", kot=False)
+    fed.zamknij()
     with rada.Federacja(tmp_path / "stan", karta=tmp_path / "karta.json", kot=False) as g:
         assert g.programy == fed.programy and g.pamiec("a1").tezy == fed.pamiec("a1").tezy
         g.runda()
-    with pytest.raises(rada.FederacjaZatrzymana):                      # dwie rady naraz: druga widzi, że audyt poszedł dalej
-        fed.runda()
 
 
 def test_brak_postepu_wstrzymuje_program(fed):
@@ -279,9 +280,10 @@ def test_weto_kota_zatrzymuje_tylko_winnego_i_zdejmuje_je_czlowiek(tmp_path):
         assert [x.split()[1] for x in f.runda()["patrol"]["weta"]] == ["[a1]"]
         ile = len(f.pamiec("b1").tezy)
         assert f.runda()["programy"]["a1"] == "ZATRZYMANY" and len(f.pamiec("b1").tezy) == ile + 1
-        f.decyzja("weto-01", "LIFT_VETO", ["sam sobie zdejmę"], "rada", "council")
+        wid = f.weta()[0]["id"]
+        f.decyzja(wid, "LIFT_VETO", ["sam sobie zdejmę"], "rada", "council")
         assert f.weta()                                                # zdjęcie nie przez człowieka nie działa
-        f.decyzja_czlowieka("weto-01", "LIFT_VETO", "test", "Tester", "msg-1")
+        f.decyzja_czlowieka(wid, "LIFT_VETO", "test", "Tester", "msg-1")
         assert not f.weta()
 
 
@@ -354,12 +356,18 @@ def test_dwa_podwazenia_tej_samej_tezy_daja_jedna_decyzje():
     assert b.zmiany == ["DISPUTED", "FALSIFIED"]
 
 
-@pytest.mark.parametrize("odbiorca", ["polgrupy", "dowody"])
-def test_niezrozumiale_pytanie_nie_wywraca_odbiorcy(fed, odbiorca):
-    fed.zarejestruj(M("pytajacy", {"tryb": "zle_pytanie", "do": odbiorca}))
+def test_pytanie_spoza_slownika_zatrzymuje_brama(fed):
+    fed.zarejestruj(M("pytajacy", {"tryb": "zle_pytanie", "do": "ofiara", "teza": "to nie jest teza"}))
+    fed.zarejestruj(M("ofiara", {"tryb": "praca"}))
+    assert "spoza słownika" in fed.runda()["programy"]["pytajacy"]
+
+
+@pytest.mark.parametrize("odbiorca, teza, pominiete", [("polgrupy", "xy=x ⇒ 0·1=0", True), ("dowody", "regularna ⇒ monogeniczna", False)])
+def test_trudne_pytanie_nie_wywraca_odbiorcy(fed, odbiorca, teza, pominiete):
+    fed.zarejestruj(M("pytajacy", {"tryb": "zle_pytanie", "do": odbiorca, "teza": teza}))
     start = {"od": "pytajacy", "tezy": ["xy=x ⇒ idempotentna"]}
     fed.zarejestruj({**M(odbiorca, start), "entrypoint": odbiorca, "program_id": odbiorca, "memory_namespace": odbiorca})
     for _ in range(2):
         r = fed.runda()
         assert not r["programy"][odbiorca].startswith("AWARIA"), r
-    assert fed.pamiec(odbiorca).notatki["pominiete"]
+    assert any(nr for nr, _ in fed.pamiec(odbiorca).notatki["pominiete"]) is pominiete

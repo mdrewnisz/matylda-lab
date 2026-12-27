@@ -24,7 +24,7 @@
   },
   "program_id": {
    "type": "string",
-   "pattern": "^[a-z][a-z0-9-]{1,40}$"
+   "pattern": "^[a-z][a-z0-9-]{1,40}$(?!\n)"
   },
   "round": {
    "type": "integer",

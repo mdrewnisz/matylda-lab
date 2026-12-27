@@ -5,9 +5,11 @@ Półgrupy powstają z wierszy tablicy (łączność ⇔ L_x∘L_y = L_xy), praw
 """
 from __future__ import annotations
 
+import re
 from functools import lru_cache
 from itertools import permutations, product
 
+LITERAL = re.compile(r"([0-9])·([0-9])=([0-9])")
 ROWNOSCI = {
     "komutatywna": "x*y = y*x", "idempotentna": "x*x = x", "unipotentna xx=yy": "x*x = y*y", "xy=x": "x*y = x", "xy=y": "x*y = y",
     "stała": "x*y = z*w", "elastyczna x(yx)=(xy)x": "x*(y*x) = (x*y)*x", "lewa alternat. x(xy)=(xx)y": "x*(x*y) = (x*x)*y",
@@ -103,10 +105,26 @@ WLASNOSCI = {
 }
 
 
+def _literal(pojecie: str):
+    """„a·b=c” na trzech konkretnych elementach albo None; każdy inny zapis z „·” to błąd."""
+    if "·" not in pojecie:
+        return None
+    m = LITERAL.fullmatch(pojecie)
+    if not m:
+        raise ValueError(f"niezrozumiały literał {pojecie}")
+    return tuple(map(int, m.groups()))
+
+
+def dotyczy(t, teza: str) -> bool:
+    """Teza o konkretnych elementach nic nie mówi o tablicy, która tych elementów nie ma."""
+    a, b = teza.split(" ⇒ ")
+    return all(max(x) < len(t) for x in map(_literal, [*a.split(" ∧ "), b]) if x)
+
+
 def spelnia(t, pojecie: str) -> bool:
-    if "·" in pojecie:
-        (a, b), c = (map(int, pojecie.split("=")[0].split("·"))), int(pojecie.split("=")[1])
-        return max(a, b, c) < len(t) and t[a][b] == c
+    x = _literal(pojecie)
+    if x:
+        return t[x[0]][x[1]] == x[2]
     return _rownosc(pojecie)(t) if pojecie in ROWNOSCI else WLASNOSCI[pojecie](t)
 
 
@@ -165,6 +183,8 @@ LICZNOSCI = {"S1": 1, "S2": 8, "S3": 113, "S4": 3492, "G5": 30, "G6": 480}   # O
 
 @lru_cache(maxsize=None)
 def swiat(z: str) -> tuple:
+    if z not in LICZNOSCI:
+        raise ValueError(f"nieznany zakres {z}")
     w = (polgrupy if z[0] == "S" else grupy)(int(z[1:]))
     if len(w) != LICZNOSCI[z]:
         raise AssertionError(f"zakres {z}: {len(w)} tablic zamiast {LICZNOSCI[z]}")
@@ -173,6 +193,9 @@ def swiat(z: str) -> tuple:
 
 @lru_cache(maxsize=None)
 def _maska(z: str, pojecie: str) -> tuple:
+    x = _literal(pojecie)
+    if x and max(x) >= int(z[1:]):
+        raise ValueError(f"{pojecie} nie dotyczy zakresu {z}")
     return tuple(spelnia(t, pojecie) for t in swiat(z))
 
 
@@ -197,7 +220,7 @@ def sprawdz_tablice(teza: str, tablica) -> dict:
     """Czy podana tablica naprawdę obala tezę (cudzego kontrprzykładu nie przyjmujemy na wiarę)."""
     a, b = teza.split(" ⇒ ")
     n = len(tablica)
-    ok = (n > 0 and all(len(w) == n and all(type(v) is int and 0 <= v < n for v in w) for w in tablica) and laczna(tablica)
+    ok = (n > 0 and all(len(w) == n and all(type(v) is int and 0 <= v < n for v in w) for w in tablica) and laczna(tablica) and dotyczy(tablica, teza)
           and all(spelnia(tablica, p) for p in a.split(" ∧ ")) and not spelnia(tablica, b))
     return {"teza": teza, "zakres": [f"jedna półgrupa rzędu {n}"], "werdykt": "OBALONA" if ok else "KONTRPRZYKLAD_ODRZUCONY",
             **({"kontrprzyklad": {"tablica": tablica}} if ok else {})}

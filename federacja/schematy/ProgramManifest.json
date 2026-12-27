@@ -24,7 +24,7 @@
   },
   "program_id": {
    "type": "string",
-   "pattern": "^[a-z][a-z0-9-]{1,40}$"
+   "pattern": "^[a-z][a-z0-9-]{1,40}$(?!\n)"
   },
   "version": {
    "type": "string",
@@ -45,7 +45,7 @@
   },
   "memory_namespace": {
    "type": "string",
-   "pattern": "^[a-z][a-z0-9-]{1,40}$"
+   "pattern": "^[a-z][a-z0-9-]{1,40}$(?!\n)"
   },
   "goal": {
    "type": "string",
@@ -141,11 +141,11 @@
   },
   "entrypoint": {
    "type": "string",
-   "pattern": "^[a-z_.]+$"
+   "pattern": "^[a-z_.]+$(?!\n)"
   },
   "parent_program": {
    "type": "string",
-   "pattern": "^[a-z][a-z0-9-]{1,40}$"
+   "pattern": "^[a-z][a-z0-9-]{1,40}$(?!\n)"
   },
   "initial_task": {
    "type": "object"

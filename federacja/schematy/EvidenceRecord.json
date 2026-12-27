@@ -23,15 +23,16 @@
   },
   "evidence_id": {
    "type": "string",
-   "pattern": "^[a-z][a-z0-9-]*:ev-[0-9]{4,}$"
+   "pattern": "^[a-z][a-z0-9-]*:ev-[0-9]{4,}$(?!\n)"
   },
   "program_id": {
    "type": "string",
-   "pattern": "^[a-z][a-z0-9-]{1,40}$"
+   "pattern": "^[a-z][a-z0-9-]{1,40}$(?!\n)"
   },
   "author": {
    "type": "string",
-   "minLength": 1
+   "minLength": 1,
+   "maxLength": 200
   },
   "created_at": {
    "type": "string",
@@ -43,11 +44,13 @@
   },
   "claim": {
    "type": "string",
-   "minLength": 1
+   "minLength": 1,
+   "maxLength": 300
   },
   "data_source": {
    "type": "string",
-   "minLength": 1
+   "minLength": 1,
+   "maxLength": 500
   },
   "status": {
    "enum": [
@@ -62,7 +65,8 @@
   },
   "scope": {
    "type": "string",
-   "minLength": 1
+   "minLength": 1,
+   "maxLength": 300
   },
   "links": {
    "type": "array",
@@ -88,7 +92,8 @@
       "minLength": 1
      }
     }
-   }
+   },
+   "maxItems": 100
   },
   "basis": {
    "type": "object",
@@ -111,12 +116,14 @@
      "items": {
       "type": "string",
       "minLength": 1
-     }
+     },
+     "maxItems": 4
     }
    }
   },
   "note": {
-   "type": "string"
+   "type": "string",
+   "maxLength": 4000
   }
  }
 }

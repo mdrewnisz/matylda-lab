@@ -5,44 +5,50 @@ Nie startuje z manifestu początkowego: uruchamia go federacja na wniosek innego
 from __future__ import annotations
 
 from ..proces import Odmowa
+from . import _pytania
 
 
-def _zadanie(rola, wykonawca, wejscie, kryterium, limit=30):
+def _zadanie(rola, wykonawca, wejscie, kryterium, limit=15):
     return {"schema": "TaskContract/1.0", "role": rola, "executor": wykonawca, "input": wejscie, "acceptance": kryterium, "compute_limit": limit}
 
 
 def cykl(b):
     s = b.stan()
-    znane = {t["claim"] for t in s["tezy"]}
-    pytania = []                                                       # (od kogo, numer komunikatu albo None, tezy)
+    startowe = []
     if not s["notatki"].get("start"):
         z = s["zadanie_startowe"]
-        pytania.append((z["od"], None, z["tezy"]))
+        startowe.append([z["od"], None, z["tezy"]])
         b.zapamietaj(klucz="start", wartosc=True)
-    pytania += [(k["od"], k["nr"], k["tresc"]["tezy"]) for k in b.skrzynka() if k["rodzaj"] == "QUERY"]
-    for od, nr, tezy in pytania:
-        nowe = [t for t in tezy if t not in znane]
+
+    def odpowiedz(od, nr, tezy, limit):
+        znane = {t["claim"] for t in b.stan()["tezy"]}
+        nowe = [t for t in dict.fromkeys(tezy) if t not in znane]
         if nowe:
-            try:
-                d = _licz(b, nowe, od)
-            except Odmowa as e:                                        # cudze niezrozumiałe pytanie nie może wywrócić programu
-                b.zapamietaj(klucz="pominiete", wartosc=[*b.stan()["notatki"].get("pominiete", []), [nr, e.powod]])
-                continue
-            _zapisz(b, *d, od)
-            znane |= set(nowe)
-        ids = [t["evidence_id"] for t in b.stan()["tezy"] if t["claim"] in tezy]
-        b.odpowiedz(do=od, odpowiedz_na=nr, dowody=ids)
+            podwazenia.extend(_zapisz(b, *_licz(b, nowe, od, min(15, limit / 2)), od))
+        b.odpowiedz(do=od, odpowiedz_na=nr, dowody=[t["evidence_id"] for t in b.stan()["tezy"] if t["claim"] in tezy])
+    podwazenia = list(s["notatki"].get("podwazenia", []))              # najpierw odpowiedzi: jedno pytanie nie może zjeść limitu komunikatów
+    _pytania.obsluz(b, odpowiedz, startowe)
+    czekaja = []
+    for p in podwazenia:
+        try:
+            b.podwaz(**p)
+        except Odmowa as e:
+            if e.regula == "P-21":
+                czekaja.append(p)
+    if czekaja or s["notatki"].get("podwazenia"):
+        b.zapamietaj(klucz="podwazenia", wartosc=czekaja[:20])
 
 
-def _licz(b, tezy, od):
+def _licz(b, tezy, od, limit):
     b.decyzja(subject="dowody", decision="NEXT_EXPERIMENT", basis=[f"{len(tezy)} tez od programu {od}"])
-    d = b.zlec(zadanie=_zadanie("execution", "dowodnik", {"tezy": tezy}, "dowód z certyfikatem, kontrprzykład albo jawne „nie wiem”"))
+    d = b.zlec(zadanie=_zadanie("execution", "dowodnik", {"tezy": tezy}, "dowód z certyfikatem, kontrprzykład albo jawne „nie wiem”", limit))
     wyniki = d["wynik"]["werdykty"]
-    k = b.zlec(zadanie=_zadanie("challenge", "kontroler_dowodu", {"wyniki": wyniki}, "każdy krok certyfikatu i każda tablica przeliczone innym kodem"))
+    k = b.zlec(zadanie=_zadanie("challenge", "kontroler_dowodu", {"wyniki": wyniki}, "każdy krok certyfikatu i każda tablica przeliczone innym kodem", limit))
     return d, k
 
 
 def _zapisz(b, d, k, od):
+    podwazenia = []
     wyniki = d["wynik"]["werdykty"]
     drugi = {v["teza"]: v["werdykt"] for v in k["wynik"]["werdykty"]}
     for v in wyniki:
@@ -51,7 +57,7 @@ def _zapisz(b, d, k, od):
             b.zmien_status(evidence_id=e, na="OPEN", wykonania=[d["id"]], note=v["powod"])
         elif v["werdykt"] == "OBALONA" and drugi.get(v["teza"]) == "OBALONA":
             b.zmien_status(evidence_id=e, na="FALSIFIED", wykonania=[k["id"], d["id"]], note=f"Kontrprzykład rzędu {len(v['kontrprzyklad']['tablica'])}.")
-            b.podwaz(do=od, teza=v["teza"], evidence_id=e, kontrprzyklad=v["kontrprzyklad"])
+            podwazenia.append({"do": od, "teza": v["teza"], "evidence_id": e, "kontrprzyklad": v["kontrprzyklad"]})
         elif v["werdykt"] == "DOWIEDZIONA":
             b.zmien_status(evidence_id=e, na="TESTED", wykonania=[d["id"]], note="Dowód znaleziony.")
             if drugi.get(v["teza"]) == "DOWIEDZIONA":
@@ -60,3 +66,4 @@ def _zapisz(b, d, k, od):
                 b.zmien_status(evidence_id=e, na="DISPUTED", wykonania=[d["id"], k["id"]], note="Kontroler odrzucił certyfikat.")
         else:
             b.zmien_status(evidence_id=e, na="DISPUTED", wykonania=[d["id"], k["id"]], note="Kontrprzykład nie przeszedł kontroli.")
+    return podwazenia

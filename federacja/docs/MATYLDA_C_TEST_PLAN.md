@@ -17,16 +17,19 @@ Uruchomienie: `cd federacja && python -m pytest`. Wyniki prób z 27.12.2026: `wy
 | Challenge | Czy kłamiący wykonawca przejdzie? | `test_benchmark_challenge` | 15 z 15 zatrzymanych, 30 z 30 prawdziwych przyjętych |
 | Odtwarzalność | Czy niezależne zapisy dają to samo? | `test_wykonawcy.py` | zgodne pojęcia i cechy |
 | Dowody | Czy zepsuty certyfikat przejdzie? | `test_kontroler…` | wszystkie zepsute odrzucone |
-| Nadzór | Czy kot widzi usterki? | `proba_kota.py` | 15 z 15, 0 fałszywych alarmów na 2 kontrolach |
+| Nadzór | Czy kot widzi usterki? | `proba_kota.py` | 25 z 25, 0 fałszywych alarmów na 2 kontrolach |
 | Nadzór | Czy weto działa i kto je zdejmuje? | `test_weto_kota…` | stoi tylko winny; zdejmuje człowiek |
+| Odporność | Czy luki z niezależnego ataku wróciły? | `test_atak.py`, `proba_kota.py` | żadna z 39 nie wraca (numery jak w `ATAK_2026-12-27.md`) |
+| Odporność | Czy zabicie procesu w rundzie psuje stan? | `test_25_27_39…` (10 miejsc) | bez weta i bez trwałej kwarantanny |
 
 ## Czego te testy nie pokazują
-- Usterki i ataki wymyślił autor kodu. To dolna granica trudności, nie próba przeciwnika. **Niezależny atak: do zrobienia.**
+- Usterki kota i 14 naruszeń wymyślił autor kodu. Niezależny atak znalazł 39 punktów, których te próby nie wykryły, więc ich wyniki „wszystko wykryte” nie mówią, ile jeszcze zostało.
+- Poprawki po drugiej rundzie ataku sprawdził tylko autor.
 - Benchmark Challenge używa zadań w pełni rozstrzygalnych. Nic nie mówi o recenzencie-modelu ani o tezach, których nie da się policzyć.
 - Nie sprawdzono pracy przez wiele dni, równoległych programów ani dużych pamięci.
 - Nie sprawdzono, czy program omija bramę z prawami użytkownika systemu; wiadomo, że technicznie może.
 
 ## Przed użyciem poza piaskownicą
-1. Niezależny atak bez otwartych luk krytycznych.
+1. Niezależny atak, po którym nie trzeba już nic poprawiać.
 2. Siedem dób pracy bez weta z winy federacji i z co najmniej jednym ćwiczeniem odtwarzania.
 3. Karta zatwierdzona przez człowieka, z dowodem.
