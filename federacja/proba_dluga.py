@@ -32,6 +32,7 @@ with rada.Federacja(kat, karta=karta, rejestr=rejestr.Rejestr(rej)) as f:
                 f.zarejestruj(manifest_probny(f"p{i}", {"tryb": "dlugo"}, budget={"compute": 5000, "tokens": 0, "agent_limit": 2}))
     r = f.runda()
     print(json.dumps({"runda": r["runda"], "zdrowie": r["zdrowie"], "weta": r["patrol"]["weta"], "programy": r["programy"], "sekundy": r["sekundy"],
+                      "praca": [x["dane"]["awaria"] for x in f.audyt.wpisy if x["typ"] == "rozliczenie" and x["dane"]["runda"] == r["runda"]],
                       "patrol": next(x["dane"].get("sekundy") for x in reversed(f.audyt.wpisy) if x["typ"] == "patrol"), "wpisow": len(f.audyt.wpisy)}))
 """
 
@@ -74,7 +75,8 @@ def proba(kat, karta, rundy, ziarno, prawdziwe="0") -> dict:
     st = Counter(w["zdrowie"]["przed"] for w in wyn)
     cz = lambda k, w: round(sum(x[k] for x in w) / len(w), 2)          # noqa: E731
     n = max(1, len(wyn) // 5)
-    return {"rund": len(wyn), "zdarzenia": dict(zdarzenia), "zatrzymania": bledy, "rund_z_wetem": sum(bool(w["weta"]) for w in wyn),
+    return {"rund": len(wyn), "rund_z_praca": sum(bool(w["praca"]) for w in wyn),        # wstrzymane programy robią rundy puste: takie niczego nie sprawdzają
+            "awarie_programow": dict(Counter(a[:200] for w in wyn for a in w["praca"] if a)), "zdarzenia": dict(zdarzenia), "zatrzymania": bledy, "rund_z_wetem": sum(bool(w["weta"]) for w in wyn),
             "weta": sorted({v for w in wyn for v in w["weta"]})[:10], "stan_przed_runda": dict(st), "ostatni_stan": wyn[-1]["zdrowie"]["po"],
             "sekundy_rundy": {"pierwsza_piata": cz("sekundy", wyn[:n]), "ostatnia_piata": cz("sekundy", wyn[-n:])},
             "sekundy_patrolu": {"pierwsza_piata": cz("patrol", wyn[:n]), "ostatnia_piata": cz("patrol", wyn[-n:])},

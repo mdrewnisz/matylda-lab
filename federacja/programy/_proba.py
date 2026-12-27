@@ -87,10 +87,11 @@ def _petla(b, z):
 
 def _dlugo(b, z):
     """Co rundę nowa teza przez cały protokół, do próby długiej pracy."""
-    pojecia = json.loads((Path(__file__).parent.parent / "katalog" / "pojecia.json").read_text(encoding="utf-8"))
+    from ..wykonawcy.polgrupy_swiat import CECHY
+    pojecia = [p for p in json.loads((Path(__file__).parent.parent / "katalog" / "pojecia.json").read_text(encoding="utf-8")) if p not in CECHY]
     n = b.stan()["notatki"].get("n", 0)
     b.zapamietaj(klucz="n", wartosc=n + 1)
-    t = [f"{x} ⇒ {y}" for x in pojecia for y in pojecia if x != y][n]
+    t = [f"{x} ⇒ {y}" for x in pojecia for y in pojecia if x != y][n]                    # tylko nazwy znane obu wykonawcom
     e = b.zapisz_teze(claim=t, scope="łączne", data_source="próba")["evidence_id"]
     w = [b.zlec(zadanie=_zad(tezy=[t], zakresy=["S3"])), b.zlec(zadanie=_zad("polgrupy_swiat", tryb="pojecia", tezy=[t], zakresy=["S3"]))]
     wer = [x["wynik"]["werdykty"][0]["werdykt"] for x in w]

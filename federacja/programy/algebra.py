@@ -110,17 +110,21 @@ def cykl(b):
     elif len(wyczerpane) >= MIN_WYCZERPANYCH and "dowody" not in s["programy"]:
         k = s["kierunki"]["dowody"]
         b.zapamietaj(klucz="do_dowodu", wartosc=do_dowodu)
-        b.zaproponuj_program(uruchom=True, propozycja={
-            "uzasadnienie": f"{len(wyczerpane)} tez ma w rzędzie 5 najwyżej {MALO_MODELI} modele przesłanki: większy zakres prawie nic nie wnosi, potrzebna inna metoda",
-            "hipotezy": do_dowodu, "ryzyka": k["ryzyka"],
-            "alternatywy": [f"półgrupy rzędu 5: sprawdzone, najwyżej {MALO_MODELI} modele na tezę", "nic nie robić: tezy zostają potwierdzone tylko w małych rzędach"],
-            "manifest": {"schema": "ProgramManifest/1.0", "program_id": "dowody", "version": "1.0", "owner": "program_manager", "autonomy_level": "A2",
-                         "memory_namespace": "dowody", "goal": k["opis"], "success_criteria": ["dowód z certyfikatem albo kontrprzykład dla większości tez"],
-                         "allowed_actions": ["read_inbox", "record_evidence", "change_status", "answer_query", "run_experiments", "create_tasks",
-                                             "query_program", "add_reference", "challenge", "record_decision", "spawn_agents"],
-                         "budget": {"compute": k["koszt_compute"], "tokens": 0, "agent_limit": 2}, "schedule": {"every_rounds": 1},
-                         "review_policy": {"human_review": "strategic_changes", "automatic_review": "budget_and_policy", "review_after_rounds": 2},
-                         "entrypoint": k["entrypoint"], "parent_program": "algebra", "initial_task": {"tezy": do_dowodu, "od": "algebra"}}})
+        try:
+            b.zaproponuj_program(uruchom=True, propozycja={
+                "uzasadnienie": f"{len(wyczerpane)} tez ma w rzędzie 5 najwyżej {MALO_MODELI} modele przesłanki: większy zakres prawie nic nie wnosi, potrzebna inna metoda",
+                "hipotezy": do_dowodu, "ryzyka": k["ryzyka"],
+                "alternatywy": [f"półgrupy rzędu 5: sprawdzone, najwyżej {MALO_MODELI} modele na tezę", "nic nie robić: tezy zostają potwierdzone tylko w małych rzędach"],
+                "manifest": {"schema": "ProgramManifest/1.0", "program_id": "dowody", "version": "1.0", "owner": "program_manager", "autonomy_level": "A2",
+                             "memory_namespace": "dowody", "goal": k["opis"], "success_criteria": ["dowód z certyfikatem albo kontrprzykład dla większości tez"],
+                             "allowed_actions": ["read_inbox", "record_evidence", "change_status", "answer_query", "run_experiments", "create_tasks",
+                                                 "query_program", "add_reference", "challenge", "record_decision", "spawn_agents"],
+                             "budget": {"compute": k["koszt_compute"], "tokens": 0, "agent_limit": 2}, "schedule": {"every_rounds": 1},
+                             "review_policy": {"human_review": "strategic_changes", "automatic_review": "budget_and_policy", "review_after_rounds": 2},
+                             "entrypoint": k["entrypoint"], "parent_program": "algebra", "initial_task": {"tezy": do_dowodu, "od": "algebra"}}})
+        except Odmowa as e:                                            # federacja chwilowo bez autonomii strategicznej: propozycja wraca w następnej rundzie
+            if e.regula != "P-22":
+                raise
 
 
 def _modele(rekord) -> int:
