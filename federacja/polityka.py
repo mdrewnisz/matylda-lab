@@ -12,6 +12,7 @@ import sys
 import unicodedata
 from pathlib import Path
 
+from . import izolacja
 from .kanal import Kanal
 from .lancuch import skrot
 
@@ -111,7 +112,8 @@ def _serwer(sciezka: str, oczekiwany: str) -> None:
 
 
 class Polityka:
-    def __init__(self, karta: Path, hash_karty: str, limit_s: float = 5.0):
+    def __init__(self, karta: Path, hash_karty: str, limit_s: float = 5.0, izoluj: bool = False):
+        self.izoluj = izoluj
         self.karta, self.hash, self.limit_s, self.nr, self.p = Path(karta), hash_karty, limit_s, 0, None
         self.wznow()
 
@@ -120,7 +122,8 @@ class Polityka:
         self._start([sys.executable, "-m", "federacja.polityka", str(self.karta), self.hash])
 
     def _start(self, polecenie: list[str]) -> None:
-        self.p = subprocess.Popen(polecenie, cwd=KORZEN, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, bufsize=0)
+        self.p = subprocess.Popen(polecenie, cwd=KORZEN, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, bufsize=0,
+                                  preexec_fn=izolacja.zakladka(czytaj=[self.karta]) if self.izoluj else None)
         self.kanal = Kanal(self.p.stdout, self.p.stdin)
 
     def zamknij(self) -> None:

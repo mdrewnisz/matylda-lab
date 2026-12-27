@@ -15,7 +15,7 @@ import sys
 import time
 from pathlib import Path
 
-from . import kontrakty
+from . import izolacja, kontrakty
 from .brama import SRODOWISKO, Brama
 from .lancuch import Lancuch, LancuchUszkodzony, kanon, skrot, teraz
 from .pamiec import PamiecProgramu
@@ -57,9 +57,14 @@ def zatrzymaj(katalog: str | Path, subject: str, powod: str, operator: str, dowo
 
 class Federacja:
     def __init__(self, katalog: str | Path, karta: Path = TU / "karta.json", srodowisko: str = "piaskownica", kot: bool = True,
-                 zatwierdzenie: tuple[str, str, str] | None = None):
-        """`zatwierdzenie` = (powód, operator, dowód): decyzja człowieka przyjmująca zmienioną kartę."""
+                 zatwierdzenie: tuple[str, str, str] | None = None, izoluj: bool = True):
+        """`zatwierdzenie` = (powód, operator, dowód): decyzja człowieka przyjmująca zmienioną kartę. `izoluj=False` tylko na wyraźne życzenie."""
+        self.izolacja = izolacja.poziom() if izoluj else None
+        if izoluj and not self.izolacja:
+            raise FederacjaZatrzymana("ten system nie daje izolacji programów (potrzebny Linux x86-64 z Landlockiem)")
         self.katalog, self.plik_karty, self.srodowisko, self.kot_czynny = Path(katalog).resolve(), Path(karta), srodowisko, kot
+        if self.izolacja and (p := izolacja.odslania(self.katalog)):
+            raise FederacjaZatrzymana(f"katalog stanu leży w {p}, który programy mogą czytać; wybierz inne miejsce")
         self.katalog.mkdir(parents=True, exist_ok=True)
         self._blokada = open(self.katalog / ".blokada", "w")           # jedna federacja na katalog: dwie głowy zniszczyłyby audyt
         try:
@@ -90,9 +95,14 @@ class Federacja:
         if zatwierdzenie:
             self.decyzja_czlowieka("karta", "APPROVE_CHARTER", *zatwierdzenie)
         self._sprawdz_karte()
+        if self.izolacja:
+            try:
+                izolacja.potwierdz(self.audyt.plik)
+            except (OSError, subprocess.SubprocessError) as e:
+                raise FederacjaZatrzymana(str(e)) from e
         self.kierunki = json.loads((TU / "katalog" / "kierunki.json").read_text(encoding="utf-8"))
         self._wciagnij_polecenia()
-        self.polityka = Polityka(self.plik_karty, self.hash_karty())
+        self.polityka = Polityka(self.plik_karty, self.hash_karty(), izoluj=bool(self.izolacja))
 
     def zamknij(self) -> None:
         if self.polityka:
@@ -334,9 +344,12 @@ class Federacja:
         if not self.kot_czynny:
             return None
         self.indeks()
+        dziennik = self.katalog / "kot"
+        dziennik.mkdir(exist_ok=True)
         try:
             r = subprocess.run([sys.executable, "-m", "federacja.kot_federacji", str(self.katalog), str(self.plik_karty)], cwd=KORZEN,
-                               env=SRODOWISKO, capture_output=True, text=True, timeout=300)
+                               env=SRODOWISKO, capture_output=True, text=True, timeout=300,
+                               preexec_fn=izolacja.zakladka(pisz=[dziennik], czytaj=[self.katalog, self.plik_karty]) if self.izolacja else None)
             o = json.loads(r.stdout)
             log = Lancuch(self.katalog / "kot" / "weta.jsonl")
             if r.returncode or not isinstance(o["weta"], list) or not log.wpisy or log.wpisy[-1]["typ"] != "patrol":
@@ -363,7 +376,7 @@ class Federacja:
         if any(w["zakres"] == "federacja" for w in weta):
             raise FederacjaZatrzymana(f"weto kota: {next(w['opis'] for w in weta if w['zakres'] == 'federacja')}")
         nr = self.runda_nr + 1
-        poczatek = self._zapisz("runda", nr=nr)["nr"]
+        poczatek = self._zapisz("runda", nr=nr, izolacja=self.izolacja)["nr"]
         lim, pozostalo, t0 = self.karta["limity"], self.karta["limity"]["federacja"]["runda_compute"], time.monotonic()
         przebieg = {}
         for pid in list(self.programy):

@@ -11,7 +11,7 @@ import sys
 import tempfile
 import time
 
-from . import kontrakty
+from . import izolacja, kontrakty
 from .kanal import Kanal, wczytaj
 from .lancuch import kanon, skrot, teraz
 from .pamiec import DODATNIE
@@ -210,14 +210,20 @@ class Brama:
         kat = self.fed.katalog / "programy" / self.pid / "praca" / zadanie["executor"]      # różni wykonawcy nie mają wspólnego katalogu
         kat.mkdir(parents=True, exist_ok=True)
         s = math.ceil(lim)
+        izoluj = izolacja.zakladka(pisz=[kat]) if self.fed.izolacja else None
+
+        def ogranicz():
+            resource.setrlimit(resource.RLIMIT_CPU, (s, s + 1))
+            resource.setrlimit(resource.RLIMIT_FSIZE, (MAKS_PLIKU, MAKS_PLIKU))
+            if izoluj:
+                izoluj()
         przed, t0 = resource.getrusage(resource.RUSAGE_CHILDREN), time.monotonic()
         try:
             with tempfile.TemporaryFile() as wyj:                      # do pliku z limitem, żeby wynik nie zapełnił pamięci rady ani kota
                 p = subprocess.run([sys.executable, "-m", "federacja.proces", "agent", zadanie["executor"], str(kat)], input=wejscie.encode(),
-                                   stdout=wyj, stderr=subprocess.PIPE, cwd=KORZEN, env=SRODOWISKO,
+                                   stdout=wyj, stderr=subprocess.PIPE, cwd=KORZEN, env={**SRODOWISKO, "TMPDIR": str(kat)},
                                    timeout=max(1.0, min(self.fed.karta["limity"]["zadanie"]["sekundy"], self.koniec - time.monotonic())),
-                                   preexec_fn=lambda: (resource.setrlimit(resource.RLIMIT_CPU, (s, s + 1)),
-                                                       resource.setrlimit(resource.RLIMIT_FSIZE, (MAKS_PLIKU, MAKS_PLIKU))))
+                                   preexec_fn=ogranicz)
                 wyj.seek(0)
                 wy = wyj.read(MAKS_WYNIKU + 1)
             kod, err = p.returncode, p.stderr.decode("utf-8", "replace")
@@ -347,10 +353,17 @@ class Brama:
     # ---------- pętla ----------
     def obsluz(self) -> str | None:
         """Prowadzi proces programu do końca. Zwraca None albo opis awarii."""
+        izoluj = izolacja.zakladka() if self.fed.izolacja else None    # program niczego nie zapisuje sam i nie widzi żadnej pamięci
+
+        def ogranicz():
+            resource.setrlimit(resource.RLIMIT_CPU, (30, 31))
+            resource.setrlimit(resource.RLIMIT_FSIZE, (MAKS_PLIKU, MAKS_PLIKU))
+            if izoluj:
+                izoluj()
         with tempfile.TemporaryFile() as err:                         # plik, a nie potok: gadatliwy program nie zablokuje się na stderr
             p = subprocess.Popen([sys.executable, "-m", "federacja.proces", "program", self.m["entrypoint"]], cwd=KORZEN, env=SRODOWISKO,
                                  stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=err, bufsize=0,
-                                 preexec_fn=lambda: resource.setrlimit(resource.RLIMIT_CPU, (30, 31)))
+                                 preexec_fn=ogranicz)
             try:
                 return self._rozmowa(p, Kanal(p.stdout, p.stdin), err)
             except TimeoutError:

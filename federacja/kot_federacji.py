@@ -277,6 +277,7 @@ class Kot:
             d = x["dane"]
             if x["typ"] == "runda":
                 runda += 1
+                self.ile["rund_bez_izolacji"] = self.ile.get("rund_bez_izolacji", 0) + (not d.get("izolacja"))
             elif x["typ"] == "program":
                 m, r, lim = d["manifest"], d["rodzic"], self.karta_w(x["nr"])["limity"]
                 zajete = sum(zuz.get(p, 0) if stan[p] == "TERMINATED" else y["manifest"]["budget"]["compute"] for p, y in self.prog.items())

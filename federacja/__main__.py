@@ -5,6 +5,8 @@
     python -m federacja stan   --stan KATALOG
     python -m federacja metryki --stan KATALOG
     python -m federacja czlowiek --stan KATALOG --decyzja STOP|RESUME_ALL|RESUME|LIFT_VETO|APPROVE_CHARTER --czego ... --powod ... --operator ... --dowod ID
+
+`--bez-izolacji` tylko tam, gdzie system jej nie daje.
 """
 from __future__ import annotations
 
@@ -40,6 +42,7 @@ def main(argv=None) -> int:
     ap.add_argument("polecenie", choices=("start", "runda", "stan", "metryki", "czlowiek"))
     ap.add_argument("--stan", required=True)
     ap.add_argument("--ile", type=int, default=1)
+    ap.add_argument("--bez-izolacji", action="store_true")
     for a in ("decyzja", "czego", "powod", "operator", "dowod"):
         ap.add_argument(f"--{a}")
     a = ap.parse_args(argv)
@@ -52,7 +55,7 @@ def main(argv=None) -> int:
         karta = a.polecenie == "czlowiek" and a.decyzja == "APPROVE_CHARTER"
         if a.polecenie == "czlowiek" and a.decyzja == "STOP":          # nie czeka na koniec rundy
             zatrzymaj(a.stan, a.czego, a.powod, a.operator, a.dowod)
-        with Federacja(a.stan, zatwierdzenie=(a.powod, a.operator, a.dowod) if karta else None) as f:
+        with Federacja(a.stan, zatwierdzenie=(a.powod, a.operator, a.dowod) if karta else None, izoluj=not a.bez_izolacji) as f:
             if a.polecenie == "start":
                 start(f)
             elif a.polecenie == "runda":
