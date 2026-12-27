@@ -46,7 +46,7 @@ Jedno podejście przeszło 300 rund bez weta, ale programy pracowały tylko w 15
 
 ## Czego te testy nie pokazują
 - Usterki kota i 14 naruszeń wymyślił autor kodu. Niezależny atak znalazł 39 punktów, których te próby nie wykryły, więc ich wyniki „wszystko wykryte” nie mówią, ile jeszcze zostało.
-- Poprawki po trzeciej rundzie ataku sprawdził tylko autor.
+- Poprawkę po czwartej rundzie ataku (punkt 42) sprawdził tylko autor, a wszystkie rundy prowadził model tej samej rodziny.
 - Benchmark Challenge używa zadań w pełni rozstrzygalnych. Nic nie mówi o recenzencie-modelu ani o tezach, których nie da się policzyć.
 - Próba długiej pracy to setki rund jedna po drugiej, a nie wiele dni. Nie sprawdzono programów równoległych.
 - 29 prób obejścia izolacji wymyślił jej autor, na jednym jądrze (Linux 6.18, x86-64). Na starszych jądrach część ochrony (sieć TCP, sygnały) daje tylko seccomp.

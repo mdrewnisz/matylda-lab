@@ -474,6 +474,9 @@ class Federacja:
             raise FederacjaZatrzymana("obowiązuje zatrzymanie awaryjne federacji")
         ost = next((x["typ"] for x in reversed(self.audyt.wpisy) if x["typ"] in ("runda", "patrol")), None)
         if self.kot_czynny and ost == "runda":                         # poprzednia runda przerwana przed patrolem
+            for pid, p in self.programy.items():                       # ta sama awaria mogła urwać pamięć; kot ma zobaczyć kwarantannę, a nie winnego
+                if p["stan"] != "QUARANTINED" and (zle := self._pamiec_zdrowa(pid)):
+                    self._zmien_stan(pid, "QUARANTINED", "QUARANTINE", [zle])
             self._patrol()
         weta = self.weta()
         if any(w["zakres"] == "federacja" for w in weta):
@@ -501,20 +504,14 @@ class Federacja:
                 except (LancuchUszkodzony, OSError) as e:
                     przebieg[pid] = f"KWARANTANNA: {e}"
                     continue
-            if p["stan"] not in CZYNNE:                                # pamięć wstrzymanego też jest dowodem dla innych
-                if zle := self._pamiec_zdrowa(pid):
-                    self._zmien_stan(pid, "QUARANTINED", "QUARANTINE", [zle])
-                    przebieg[pid] = f"KWARANTANNA: {zle}"
+            if zle := self._pamiec_zdrowa(pid):                        # także wstrzymanego i z wetem: jego pamięć jest dowodem dla innych
+                self._zmien_stan(pid, "QUARANTINED", "QUARANTINE", [zle])
+                przebieg[pid] = f"KWARANTANNA: {zle}"
                 continue
-            if nr % p["manifest"]["schedule"]["every_rounds"]:
+            if p["stan"] not in CZYNNE or nr % p["manifest"]["schedule"]["every_rounds"]:
                 continue
             if self.zatrzymane(pid) or any(w["zakres"] == pid for w in weta):
                 przebieg[pid] = "ZATRZYMANY"
-                continue
-            zle = self._pamiec_zdrowa(pid)
-            if zle:
-                self._zmien_stan(pid, "QUARANTINED", "QUARANTINE", [zle])
-                przebieg[pid] = f"KWARANTANNA: {zle}"
                 continue
             b = p["manifest"]["budget"]
             compute = round(min(b["compute"] - p["zuzyte"], lim["program"]["compute_na_runde"], pozostalo), 3)

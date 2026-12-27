@@ -140,3 +140,22 @@ def test_odtworzenie_nie_moze_wznowic_programu(otworz):  # noqa: F811
     for stan_po, d in (("PAUSED", "PAUSE"), ("QUARANTINED", "QUARANTINE"), ("ACTIVE", "RESTORE")):
         f._zmien_stan("a1", stan_po, d, ["próba"])
     assert any("odtworzenie zmieniło stan" in w for w in f._patrol()["weta"])
+
+
+@pytest.mark.parametrize("przed_patrolem", [True, False], ids=["awaria przed patrolem", "program z wetem"])
+def test_weto_nie_blokuje_naprawy_pamieci(tmp_path, przed_patrolem, monkeypatch):
+    """4. runda ataku: pamięć urwana razem z rundą bez patrolu dawała niewinnemu programowi weto, a weto blokowało odtworzenie na zawsze."""
+    with rada.Federacja(tmp_path / "s", kot=not przed_patrolem) as f:
+        for p in ("a1", "a2"):
+            f.zarejestruj(M(p, {"tryb": "praca"}))
+        f.runda()
+        plik = f._plik("a1")
+    if not przed_patrolem:                                             # prawdziwe weto z innego powodu: naprawa działa, a program dalej stoi
+        weto = {"id": "weto-x", "zakres": "a1", "opis": "próba", "regula": "KF-00"}
+        monkeypatch.setattr(rada.Federacja, "weta", lambda self: [weto])
+    plik.write_bytes(plik.read_bytes()[:-80])
+    with rada.Federacja(tmp_path / "s") as f:
+        r = [f.runda() for _ in range(3)]
+        assert f._pamiec_zdrowa("a1") is None and f.programy["a1"]["stan"] == "ACTIVE"
+    assert [x["patrol"]["weta"] for x in r] == [[]] * 3
+    assert r[-1]["programy"]["a1"].startswith("postęp" if przed_patrolem else "ZATRZYMANY")
