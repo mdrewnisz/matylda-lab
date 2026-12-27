@@ -1,0 +1,848 @@
+{
+ "przebieg": [
+  {
+   "runda": 1,
+   "programy": {
+    "algebra": "postęp 39",
+    "polgrupy": "postęp 91"
+   },
+   "patrol": {
+    "weta": [],
+    "sprawdzone": {
+     "wpisy_audytu": 247,
+     "rekordy": 353,
+     "kontrprzyklady": 22,
+     "werdykty_od_nowa": 148,
+     "wykonania": 316
+    }
+   },
+   "sekundy": 14.4,
+   "stan": {
+    "algebra": {
+     "stan": "ACTIVE",
+     "autonomia": "A4",
+     "rodzic": null,
+     "zuzyte_s": 7.4,
+     "budzet_s": 400,
+     "tezy": {
+      "FALSIFIED": 12,
+      "CORROBORATED": 27
+     }
+    },
+    "polgrupy": {
+     "stan": "ACTIVE",
+     "autonomia": "A2",
+     "rodzic": null,
+     "zuzyte_s": 5.3,
+     "budzet_s": 300,
+     "tezy": {
+      "TESTED": 15,
+      "CORROBORATED": 66,
+      "FALSIFIED": 10
+     }
+    },
+    "lmm": {
+     "stan": "DORMANT",
+     "autonomia": "A0",
+     "rodzic": null,
+     "zuzyte_s": 0.0,
+     "budzet_s": 0,
+     "tezy": {}
+    }
+   }
+  },
+  {
+   "runda": 2,
+   "programy": {
+    "algebra": "postęp 4",
+    "polgrupy": "postęp 1"
+   },
+   "patrol": {
+    "weta": [],
+    "sprawdzone": {
+     "wpisy_audytu": 267,
+     "rekordy": 362,
+     "kontrprzyklady": 27,
+     "werdykty_od_nowa": 148,
+     "wykonania": 321
+    }
+   },
+   "sekundy": 8.73,
+   "stan": {
+    "algebra": {
+     "stan": "ACTIVE",
+     "autonomia": "A4",
+     "rodzic": null,
+     "zuzyte_s": 14.5,
+     "budzet_s": 400,
+     "tezy": {
+      "FALSIFIED": 16,
+      "CORROBORATED": 27
+     }
+    },
+    "polgrupy": {
+     "stan": "ACTIVE",
+     "autonomia": "A2",
+     "rodzic": null,
+     "zuzyte_s": 5.6,
+     "budzet_s": 300,
+     "tezy": {
+      "TESTED": 15,
+      "CORROBORATED": 65,
+      "FALSIFIED": 11
+     }
+    },
+    "lmm": {
+     "stan": "DORMANT",
+     "autonomia": "A0",
+     "rodzic": null,
+     "zuzyte_s": 0.0,
+     "budzet_s": 0,
+     "tezy": {}
+    },
+    "dowody": {
+     "stan": "PILOT",
+     "autonomia": "A2",
+     "rodzic": "algebra",
+     "zuzyte_s": 0.0,
+     "budzet_s": 60,
+     "tezy": {}
+    }
+   }
+  },
+  {
+   "runda": 3,
+   "programy": {
+    "algebra": "postęp 7",
+    "polgrupy": "postęp 8",
+    "dowody": "postęp 31"
+   },
+   "patrol": {
+    "weta": [],
+    "sprawdzone": {
+     "wpisy_audytu": 373,
+     "rekordy": 482,
+     "kontrprzyklady": 35,
+     "werdykty_od_nowa": 276,
+     "wykonania": 432
+    }
+   },
+   "sekundy": 9.2,
+   "stan": {
+    "algebra": {
+     "stan": "ACTIVE",
+     "autonomia": "A4",
+     "rodzic": null,
+     "zuzyte_s": 20.8,
+     "budzet_s": 400,
+     "tezy": {
+      "FALSIFIED": 19,
+      "CORROBORATED": 31
+     }
+    },
+    "polgrupy": {
+     "stan": "ACTIVE",
+     "autonomia": "A2",
+     "rodzic": null,
+     "zuzyte_s": 6.2,
+     "budzet_s": 300,
+     "tezy": {
+      "TESTED": 19,
+      "CORROBORATED": 61,
+      "FALSIFIED": 15
+     }
+    },
+    "lmm": {
+     "stan": "DORMANT",
+     "autonomia": "A0",
+     "rodzic": null,
+     "zuzyte_s": 0.0,
+     "budzet_s": 0,
+     "tezy": {}
+    },
+    "dowody": {
+     "stan": "PILOT",
+     "autonomia": "A2",
+     "rodzic": "algebra",
+     "zuzyte_s": 0.6,
+     "budzet_s": 60,
+     "tezy": {
+      "OPEN": 2,
+      "CORROBORATED": 28,
+      "FALSIFIED": 1
+     }
+    }
+   }
+  },
+  {
+   "runda": 4,
+   "programy": {
+    "algebra": "postęp 9",
+    "polgrupy": "postęp 3",
+    "dowody": "postęp 3"
+   },
+   "patrol": {
+    "weta": [],
+    "sprawdzone": {
+     "wpisy_audytu": 419,
+     "rekordy": 518,
+     "kontrprzyklady": 41,
+     "werdykty_od_nowa": 300,
+     "wykonania": 459
+    }
+   },
+   "sekundy": 9.82,
+   "stan": {
+    "algebra": {
+     "stan": "ACTIVE",
+     "autonomia": "A4",
+     "rodzic": null,
+     "zuzyte_s": 28.4,
+     "budzet_s": 400,
+     "tezy": {
+      "FALSIFIED": 25,
+      "CORROBORATED": 33
+     }
+    },
+    "polgrupy": {
+     "stan": "ACTIVE",
+     "autonomia": "A2",
+     "rodzic": null,
+     "zuzyte_s": 6.6,
+     "budzet_s": 300,
+     "tezy": {
+      "TESTED": 22,
+      "CORROBORATED": 61,
+      "FALSIFIED": 15
+     }
+    },
+    "lmm": {
+     "stan": "DORMANT",
+     "autonomia": "A0",
+     "rodzic": null,
+     "zuzyte_s": 0.0,
+     "budzet_s": 0,
+     "tezy": {}
+    },
+    "dowody": {
+     "stan": "ACTIVE",
+     "autonomia": "A2",
+     "rodzic": "algebra",
+     "zuzyte_s": 0.9,
+     "budzet_s": 60,
+     "tezy": {
+      "OPEN": 2,
+      "CORROBORATED": 31,
+      "FALSIFIED": 1
+     }
+    }
+   }
+  },
+  {
+   "runda": 5,
+   "programy": {
+    "algebra": "postęp 2",
+    "polgrupy": "postęp 0",
+    "dowody": "postęp 0"
+   },
+   "patrol": {
+    "weta": [],
+    "sprawdzone": {
+     "wpisy_audytu": 434,
+     "rekordy": 522,
+     "kontrprzyklady": 43,
+     "werdykty_od_nowa": 300,
+     "wykonania": 461
+    }
+   },
+   "sekundy": 7.07,
+   "stan": {
+    "algebra": {
+     "stan": "ACTIVE",
+     "autonomia": "A4",
+     "rodzic": null,
+     "zuzyte_s": 34.4,
+     "budzet_s": 400,
+     "tezy": {
+      "FALSIFIED": 27,
+      "CORROBORATED": 33
+     }
+    },
+    "polgrupy": {
+     "stan": "ACTIVE",
+     "autonomia": "A2",
+     "rodzic": null,
+     "zuzyte_s": 6.6,
+     "budzet_s": 300,
+     "tezy": {
+      "TESTED": 22,
+      "CORROBORATED": 61,
+      "FALSIFIED": 15
+     }
+    },
+    "lmm": {
+     "stan": "DORMANT",
+     "autonomia": "A0",
+     "rodzic": null,
+     "zuzyte_s": 0.0,
+     "budzet_s": 0,
+     "tezy": {}
+    },
+    "dowody": {
+     "stan": "ACTIVE",
+     "autonomia": "A2",
+     "rodzic": "algebra",
+     "zuzyte_s": 0.9,
+     "budzet_s": 60,
+     "tezy": {
+      "OPEN": 2,
+      "CORROBORATED": 31,
+      "FALSIFIED": 1
+     }
+    }
+   }
+  }
+ ],
+ "metryki": {
+  "Research Yield": {
+   "rozstrzygniete_i_sprawdzone": 168,
+   "na_sekunde_procesora": 4.0
+  },
+  "Reproducibility": {
+   "potwierdzone_niezaleznie": 125,
+   "z_nieobalonych": 147
+  },
+  "Memory Continuity": {
+   "algebra": 60,
+   "polgrupy": 98,
+   "lmm": 0,
+   "dowody": 34
+  },
+  "Cross-Program Utility": {
+   "referencji": 57,
+   "tez_zmienionych_przez_inny_program": 1
+  },
+  "Autonomy Efficiency": {
+   "zadan": 25,
+   "decyzji_czlowieka": 0
+  },
+  "Error Detection Rate": "mierzona w próbach: proba_kota.py i benchmark Challenge",
+  "Resource Efficiency": {
+   "procesor_s": 42.0,
+   "budzet_s": 1200,
+   "nieudanych_zadan": 0
+  },
+  "Recovery Time": []
+ },
+ "konflikty": [
+  {
+   "claim": "unipotentna xx=yy ⇒ medialna",
+   "rodzaj": "ROZNE_ZAKRESY",
+   "rekordy": [
+    [
+     "algebra:ev-0007",
+     "FALSIFIED",
+     "jedna półgrupa rzędu 10"
+    ],
+    [
+     "polgrupy:ev-0002",
+     "TESTED",
+     "S5"
+    ],
+    [
+     "dowody:ev-0027",
+     "FALSIFIED",
+     "jedna półgrupa rzędu 10"
+    ]
+   ]
+  }
+ ],
+ "wpisow_audytu": 434,
+ "propozycja": {
+  "od": "algebra",
+  "uruchom": true,
+  "uzasadnienie": "14 tez ma w rzędzie 5 najwyżej 2 modele przesłanki: większy zakres prawie nic nie wnosi, potrzebna inna metoda",
+  "hipotezy": [
+   "quasigrupa ⇒ ma neutralny",
+   "quasigrupa ⇒ lewo-skracalna",
+   "quasigrupa ⇒ prawo-skracalna",
+   "lewo-skracalna ⇒ ma lewy neutralny",
+   "xy=y ⇒ idempotentna",
+   "xy=x ⇒ idempotentna",
+   "xy=y ⇒ lewo-skracalna",
+   "xy=y ⇒ 2·0=0",
+   "xy=x ⇒ lewa samodystr.",
+   "xy=x ⇒ 1·2=1",
+   "xy=y ⇒ 0·1=1",
+   "xy=y ⇒ 2·1=1",
+   "xy=y ⇒ 0·2=2",
+   "xy=y ⇒ 1·2=2",
+   "xy=y ⇒ lewa samodystr.",
+   "xy=y ⇒ prawa samodystr.",
+   "xy=y ⇒ 1·0=0",
+   "xy=x ⇒ prawo-skracalna",
+   "xy=x ⇒ prawa samodystr.",
+   "xy=x ⇒ 0·1=0",
+   "xy=x ⇒ 1·0=1",
+   "xy=x ⇒ 0·2=0",
+   "xy=x ⇒ 2·1=2",
+   "xy=x ⇒ 2·0=2",
+   "xy=y ⇒ x(xy)=y",
+   "xy=x ⇒ (yx)x=y"
+  ],
+  "ryzyka": [
+   "dowodnik nie obsługuje przesłanek, które nie są równościami",
+   "limit słów może zostawić tezę nierozstrzygniętą"
+  ],
+  "alternatywy": [
+   "półgrupy rzędu 5: sprawdzone, najwyżej 2 modele na tezę",
+   "nic nie robić: tezy zostają potwierdzone tylko w małych rzędach"
+  ],
+  "manifest": {
+   "schema": "ProgramManifest/1.0",
+   "program_id": "dowody",
+   "version": "1.0",
+   "owner": "program_manager",
+   "autonomy_level": "A2",
+   "memory_namespace": "dowody",
+   "goal": "Dowody i skończone kontrprzykłady dla tez o wszystkich półgrupach",
+   "success_criteria": [
+    "dowód z certyfikatem albo kontrprzykład dla większości tez"
+   ],
+   "allowed_actions": [
+    "read_inbox",
+    "record_evidence",
+    "change_status",
+    "answer_query",
+    "run_experiments",
+    "create_tasks",
+    "query_program",
+    "add_reference",
+    "challenge",
+    "record_decision",
+    "spawn_agents"
+   ],
+   "budget": {
+    "compute": 60,
+    "tokens": 0,
+    "agent_limit": 2
+   },
+   "schedule": {
+    "every_rounds": 1
+   },
+   "review_policy": {
+    "human_review": "strategic_changes",
+    "automatic_review": "budget_and_policy",
+    "review_after_rounds": 2
+   },
+   "entrypoint": "dowody",
+   "parent_program": "algebra",
+   "initial_task": {
+    "tezy": [
+     "quasigrupa ⇒ ma neutralny",
+     "quasigrupa ⇒ lewo-skracalna",
+     "quasigrupa ⇒ prawo-skracalna",
+     "lewo-skracalna ⇒ ma lewy neutralny",
+     "xy=y ⇒ idempotentna",
+     "xy=x ⇒ idempotentna",
+     "xy=y ⇒ lewo-skracalna",
+     "xy=y ⇒ 2·0=0",
+     "xy=x ⇒ lewa samodystr.",
+     "xy=x ⇒ 1·2=1",
+     "xy=y ⇒ 0·1=1",
+     "xy=y ⇒ 2·1=1",
+     "xy=y ⇒ 0·2=2",
+     "xy=y ⇒ 1·2=2",
+     "xy=y ⇒ lewa samodystr.",
+     "xy=y ⇒ prawa samodystr.",
+     "xy=y ⇒ 1·0=0",
+     "xy=x ⇒ prawo-skracalna",
+     "xy=x ⇒ prawa samodystr.",
+     "xy=x ⇒ 0·1=0",
+     "xy=x ⇒ 1·0=1",
+     "xy=x ⇒ 0·2=0",
+     "xy=x ⇒ 2·1=2",
+     "xy=x ⇒ 2·0=2",
+     "xy=y ⇒ x(xy)=y",
+     "xy=x ⇒ (yx)x=y"
+    ],
+    "od": "algebra"
+   }
+  }
+ },
+ "podwazenia": [
+  {
+   "od": "dowody",
+   "do": "algebra",
+   "teza": "unipotentna xx=yy ⇒ medialna",
+   "dowod": {
+    "schema": "EvidenceRecord/1.0",
+    "evidence_id": "dowody:ev-0027",
+    "program_id": "dowody",
+    "author": "dowody/manager#3",
+    "created_at": "2026-12-27T11:14:49.526+00:00",
+    "version": 2,
+    "claim": "unipotentna xx=yy ⇒ medialna",
+    "data_source": "pytanie programu algebra",
+    "status": "FALSIFIED",
+    "scope": "jedna półgrupa rzędu 10",
+    "links": [],
+    "basis": {
+     "kind": "counterexample",
+     "executions": [
+      "ex-00017",
+      "ex-00016"
+     ]
+    },
+    "note": "Kontrprzykład rzędu 10."
+   },
+   "kontrprzyklad": {
+    "tablica": [
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      4,
+      5,
+      0,
+      0,
+      7,
+      0,
+      9,
+      0
+     ],
+     [
+      0,
+      6,
+      0,
+      0,
+      0,
+      8,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      7,
+      0,
+      0,
+      0,
+      9,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      8,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      9,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    ],
+    "litery": {
+     "a": 1,
+     "b": 2,
+     "c": 3
+    },
+    "lewa": "aabc",
+    "prawa": "abac"
+   }
+  }
+ ],
+ "historie": {
+  "unipotentna xx=yy ⇒ medialna": [
+   "HYPOTHESIS",
+   "TESTED",
+   "CORROBORATED",
+   "DISPUTED",
+   "FALSIFIED"
+  ]
+ },
+ "decyzje": [
+  {
+   "schema": "DecisionRecord/1.0",
+   "decision_id": "dec-0001",
+   "subject": "algebra",
+   "decision": "LAUNCH",
+   "basis": [
+    "manifest początkowy",
+    "P-00: w granicach karty"
+   ],
+   "author": "rada",
+   "author_kind": "council",
+   "created_at": "2026-12-27T11:14:18.407+00:00"
+  },
+  {
+   "schema": "DecisionRecord/1.0",
+   "decision_id": "dec-0002",
+   "subject": "polgrupy",
+   "decision": "LAUNCH",
+   "basis": [
+    "manifest początkowy",
+    "P-00: w granicach karty"
+   ],
+   "author": "rada",
+   "author_kind": "council",
+   "created_at": "2026-12-27T11:14:18.415+00:00"
+  },
+  {
+   "schema": "DecisionRecord/1.0",
+   "decision_id": "dec-0003",
+   "subject": "lmm",
+   "decision": "LAUNCH",
+   "basis": [
+    "manifest początkowy",
+    "P-00: w granicach karty"
+   ],
+   "author": "rada",
+   "author_kind": "council",
+   "created_at": "2026-12-27T11:14:18.417+00:00"
+  },
+  {
+   "schema": "DecisionRecord/1.0",
+   "decision_id": "dec-0004",
+   "subject": "algebra",
+   "decision": "NEXT_EXPERIMENT",
+   "basis": [
+    "cykl rdzenia, ziarno 0",
+    "tez w pamięci: 0"
+   ],
+   "author": "algebra/manager#1",
+   "author_kind": "program",
+   "created_at": "2026-12-27T11:14:18.463+00:00"
+  },
+  {
+   "schema": "DecisionRecord/1.0",
+   "decision_id": "dec-0005",
+   "subject": "polgrupy",
+   "decision": "NEXT_EXPERIMENT",
+   "basis": [
+    "pusta pamięć: szukanie zależności w rzędach 1–3"
+   ],
+   "author": "polgrupy/manager#1",
+   "author_kind": "program",
+   "created_at": "2026-12-27T11:14:26.958+00:00"
+  },
+  {
+   "schema": "DecisionRecord/1.0",
+   "decision_id": "dec-0006",
+   "subject": "algebra",
+   "decision": "NEXT_EXPERIMENT",
+   "basis": [
+    "cykl rdzenia, ziarno 1",
+    "tez w pamięci: 39"
+   ],
+   "author": "algebra/manager#2",
+   "author_kind": "program",
+   "created_at": "2026-12-27T11:14:32.887+00:00"
+  },
+  {
+   "schema": "DecisionRecord/1.0",
+   "decision_id": "dec-0007",
+   "subject": "polgrupy",
+   "decision": "NEXT_EXPERIMENT",
+   "basis": [
+    "próba obalenia 66 tez w zakresie S5"
+   ],
+   "author": "polgrupy/manager#2",
+   "author_kind": "program",
+   "created_at": "2026-12-27T11:14:40.080+00:00"
+  },
+  {
+   "schema": "DecisionRecord/1.0",
+   "decision_id": "dec-0008",
+   "subject": "dowody",
+   "decision": "LAUNCH",
+   "basis": [
+    "propozycja 257 programu algebra",
+    "14 tez ma w rzędzie 5 najwyżej 2 modele przesłanki: większy zakres prawie nic nie wnosi, potrzebna inna metoda",
+    "P-00: w granicach karty"
+   ],
+   "author": "rada",
+   "author_kind": "council",
+   "created_at": "2026-12-27T11:14:40.384+00:00"
+  },
+  {
+   "schema": "DecisionRecord/1.0",
+   "decision_id": "dec-0009",
+   "subject": "algebra",
+   "decision": "NEXT_EXPERIMENT",
+   "basis": [
+    "cykl rdzenia, ziarno 2",
+    "tez w pamięci: 43"
+   ],
+   "author": "algebra/manager#3",
+   "author_kind": "program",
+   "created_at": "2026-12-27T11:14:41.598+00:00"
+  },
+  {
+   "schema": "DecisionRecord/1.0",
+   "decision_id": "dec-0010",
+   "subject": "polgrupy",
+   "decision": "NEXT_EXPERIMENT",
+   "basis": [
+    "próba obalenia 65 tez w zakresie G6, G7, G8, G9, G10, G11, G12, G13, G14, G15"
+   ],
+   "author": "polgrupy/manager#3",
+   "author_kind": "program",
+   "created_at": "2026-12-27T11:14:48.504+00:00"
+  },
+  {
+   "schema": "DecisionRecord/1.0",
+   "decision_id": "dec-0011",
+   "subject": "dowody",
+   "decision": "NEXT_EXPERIMENT",
+   "basis": [
+    "26 tez od programu algebra"
+   ],
+   "author": "dowody/manager#3",
+   "author_kind": "program",
+   "created_at": "2026-12-27T11:14:48.749+00:00"
+  },
+  {
+   "schema": "DecisionRecord/1.0",
+   "decision_id": "dec-0012",
+   "subject": "dowody",
+   "decision": "NEXT_EXPERIMENT",
+   "basis": [
+    "5 tez od programu algebra"
+   ],
+   "author": "dowody/manager#3",
+   "author_kind": "program",
+   "created_at": "2026-12-27T11:14:49.274+00:00"
+  },
+  {
+   "schema": "DecisionRecord/1.0",
+   "decision_id": "dec-0013",
+   "subject": "algebra",
+   "decision": "NEXT_EXPERIMENT",
+   "basis": [
+    "cykl rdzenia, ziarno 3",
+    "tez w pamięci: 50"
+   ],
+   "author": "algebra/manager#4",
+   "author_kind": "program",
+   "created_at": "2026-12-27T11:14:50.898+00:00"
+  },
+  {
+   "schema": "DecisionRecord/1.0",
+   "decision_id": "dec-0014",
+   "subject": "dowody",
+   "decision": "NEXT_EXPERIMENT",
+   "basis": [
+    "3 tez od programu algebra"
+   ],
+   "author": "dowody/manager#4",
+   "author_kind": "program",
+   "created_at": "2026-12-27T11:14:59.103+00:00"
+  },
+  {
+   "schema": "DecisionRecord/1.0",
+   "decision_id": "dec-0015",
+   "subject": "dowody",
+   "decision": "CONTINUE",
+   "basis": [
+    "przegląd pilotażu: 34 tez, 32 rozstrzygniętych i niezależnie sprawdzonych lub obalonych",
+    "zużyte 0.9 s z 60"
+   ],
+   "author": "rada",
+   "author_kind": "council",
+   "created_at": "2026-12-27T11:14:59.422+00:00"
+  },
+  {
+   "schema": "DecisionRecord/1.0",
+   "decision_id": "dec-0016",
+   "subject": "algebra",
+   "decision": "NEXT_EXPERIMENT",
+   "basis": [
+    "cykl rdzenia, ziarno 4",
+    "tez w pamięci: 58"
+   ],
+   "author": "algebra/manager#5",
+   "author_kind": "program",
+   "created_at": "2026-12-27T11:15:00.637+00:00"
+  }
+ ],
+ "komunikatow": 12,
+ "czas_s": 49.3
+}

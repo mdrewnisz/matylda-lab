@@ -1,0 +1,66 @@
+"""Federacja Matyldy C, polecenia (z katalogu głównego repozytorium):
+
+    python -m federacja start  --stan KATALOG                 # rejestruje programy początkowe
+    python -m federacja runda  --stan KATALOG [--ile N]
+    python -m federacja stan   --stan KATALOG
+    python -m federacja metryki --stan KATALOG
+    python -m federacja czlowiek --stan KATALOG --decyzja STOP|RESUME_ALL|RESUME|LIFT_VETO|APPROVE_CHARTER --czego ... --powod ... --operator ... --dowod ID
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from collections import Counter
+
+from .metryki import metryki
+from .rada import TU, Federacja, FederacjaZatrzymana
+
+POCZATKOWE = ("algebra", "polgrupy", "lmm")
+
+
+def start(f: Federacja) -> None:
+    for p in POCZATKOWE:
+        if p not in f.programy:
+            f.zarejestruj(json.loads((TU / "manifesty" / f"{p}.json").read_text(encoding="utf-8")))
+
+
+def stan(f: Federacja) -> dict:
+    o = {}
+    for p, x in f.programy.items():
+        t = {} if x["stan"] == "QUARANTINED" else dict(Counter(r["status"] for r in f.pamiec(p).tezy.values()))
+        o[p] = {"stan": x["stan"], "autonomia": x["manifest"]["autonomy_level"], "rodzic": x["rodzic"], "zuzyte_s": round(x["zuzyte"], 1),
+                "budzet_s": x["manifest"]["budget"]["compute"], "tezy": t}
+    return {"runda": f.runda_nr, "programy": o, "weta": f.weta(), "czekaja_na_czlowieka": [
+        x["dane"] for x in f.audyt.wpisy if x["typ"] == "propozycja_zmiany_karty"]}
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(prog="python -m federacja", description="Federacja programów badawczych Matyldy C")
+    ap.add_argument("polecenie", choices=("start", "runda", "stan", "metryki", "czlowiek"))
+    ap.add_argument("--stan", required=True)
+    ap.add_argument("--ile", type=int, default=1)
+    for a in ("decyzja", "czego", "powod", "operator", "dowod"):
+        ap.add_argument(f"--{a}")
+    a = ap.parse_args(argv)
+    try:
+        if a.polecenie == "czlowiek":
+            if not all((a.decyzja, a.czego, a.powod, a.operator, a.dowod)):
+                ap.error("decyzja człowieka wymaga: --decyzja --czego --powod --operator --dowod")
+        with Federacja(a.stan) as f:
+            if a.polecenie == "start":
+                start(f)
+            elif a.polecenie == "runda":
+                for _ in range(a.ile):
+                    print(json.dumps(f.runda(), ensure_ascii=False))
+            elif a.polecenie == "czlowiek":
+                print(json.dumps(f.decyzja_czlowieka(a.czego, a.decyzja, a.powod, a.operator, a.dowod), ensure_ascii=False))
+            print(json.dumps(metryki(f) if a.polecenie == "metryki" else stan(f), ensure_ascii=False, indent=1))
+    except FederacjaZatrzymana as e:
+        print(f"FEDERACJA STOI: {e}", file=sys.stderr)
+        return 4
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

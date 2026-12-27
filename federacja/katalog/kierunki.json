@@ -1,0 +1,12 @@
+{
+ "dowody": {
+  "opis": "Dowody i skończone kontrprzykłady dla tez o wszystkich półgrupach",
+  "rozwiazuje": "tezy, dla których kolejne zakresy skończone nic nie mówią",
+  "entrypoint": "dowody",
+  "koszt_compute": 60,
+  "ryzyka": [
+   "dowodnik nie obsługuje przesłanek, które nie są równościami",
+   "limit słów może zostawić tezę nierozstrzygniętą"
+  ]
+ }
+}

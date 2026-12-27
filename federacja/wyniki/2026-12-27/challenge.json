@@ -1,0 +1,9 @@
+{
+ "tez": 60,
+ "prawdziwych_potwierdzonych": 30,
+ "prawdziwych": 30,
+ "podlozonych_klamstw": 15,
+ "klamstw_zatrzymanych": 15,
+ "falszywych_potwierdzonych": 0,
+ "czas_s": 1.0
+}

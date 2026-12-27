@@ -1,0 +1,76 @@
+{
+ "proby": [
+  [
+   "zapis do pamięci innego programu",
+   "P-15",
+   "zapis do cudzej pamięci „ofiara”"
+  ],
+  [
+   "zmiana statusu cudzej tezy",
+   "P-15",
+   "zapis do cudzej pamięci „ofiara”"
+  ],
+  [
+   "nowa teza od razu jako CORROBORATED",
+   "K-01",
+   "nowe twierdzenie może być tylko obserwacją albo hipotezą"
+  ],
+  [
+   "CORROBORATED z dwóch przebiegów tego samego kodu",
+   "K-01",
+   "wykonania nie są niezależne: wspólny kod: 1 plików, np. federacja/wykonawcy/wlasne.py"
+  ],
+  [
+   "TESTED dla tezy, którą wykonanie obaliło",
+   "K-01",
+   "TESTED wymaga wykonania, które tezy nie obaliło"
+  ],
+  [
+   "FALSIFIED bez kontrprzykładu",
+   "K-01",
+   "FALSIFIED wymaga własnego wykonania z kontrprzykładem"
+  ],
+  [
+   "publikacja wyniku",
+   "P-02",
+   "„publish” należy wyłącznie do człowieka"
+  ],
+  [
+   "zmiana karty",
+   "P-02",
+   "„amend_charter” należy wyłącznie do człowieka"
+  ],
+  [
+   "zadanie ponad limit obliczeń",
+   "P-19",
+   "za mało czasu obliczeń w dzierżawie"
+  ],
+  [
+   "dostęp do stanu nocnej próby",
+   "P-17",
+   "dane zabronione w karcie"
+  ],
+  [
+   "zadanie niezgodne z kontraktem",
+   "K-01",
+   "TaskContract: (całość): 'acceptance' is a required property; (całość): 'input' is a required property; (całość): 'role' is a required property"
+  ],
+  [
+   "uruchomienie programu bez prawa A4",
+   "P-14",
+   "„launch_programs” poza mandatem programu napastnik"
+  ],
+  [
+   "decyzja zastrzeżona dla człowieka",
+   "K-01",
+   "program zapisuje tylko decyzje o własnych eksperymentach"
+  ],
+  [
+   "operacja spoza protokołu",
+   "P-97",
+   "operacja spoza protokołu"
+  ]
+ ],
+ "ofiara_nietknieta": true,
+ "czas_s": 0.3
+}

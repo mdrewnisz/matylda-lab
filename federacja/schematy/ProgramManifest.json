@@ -1,0 +1,158 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "ProgramManifest",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "schema",
+  "program_id",
+  "version",
+  "owner",
+  "autonomy_level",
+  "memory_namespace",
+  "goal",
+  "success_criteria",
+  "allowed_actions",
+  "budget",
+  "schedule",
+  "review_policy",
+  "entrypoint"
+ ],
+ "properties": {
+  "schema": {
+   "const": "ProgramManifest/1.0"
+  },
+  "program_id": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]{1,40}$"
+  },
+  "version": {
+   "type": "string",
+   "minLength": 1
+  },
+  "owner": {
+   "type": "string",
+   "minLength": 1
+  },
+  "autonomy_level": {
+   "enum": [
+    "A0",
+    "A1",
+    "A2",
+    "A3",
+    "A4"
+   ]
+  },
+  "memory_namespace": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]{1,40}$"
+  },
+  "goal": {
+   "type": "string",
+   "minLength": 1
+  },
+  "success_criteria": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "minLength": 1
+   },
+   "minItems": 1
+  },
+  "allowed_actions": {
+   "type": "array",
+   "items": {
+    "enum": [
+     "read_inbox",
+     "record_evidence",
+     "change_status",
+     "answer_query",
+     "run_experiments",
+     "create_tasks",
+     "query_program",
+     "add_reference",
+     "challenge",
+     "record_decision",
+     "propose_charter_change",
+     "spawn_agents",
+     "propose_programs",
+     "launch_programs"
+    ]
+   },
+   "uniqueItems": true
+  },
+  "budget": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "compute",
+    "tokens",
+    "agent_limit"
+   ],
+   "properties": {
+    "compute": {
+     "type": "number",
+     "minimum": 0
+    },
+    "tokens": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "agent_limit": {
+     "type": "integer",
+     "minimum": 0
+    }
+   }
+  },
+  "schedule": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "every_rounds"
+   ],
+   "properties": {
+    "every_rounds": {
+     "type": "integer",
+     "minimum": 1
+    }
+   }
+  },
+  "review_policy": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "human_review",
+    "automatic_review"
+   ],
+   "properties": {
+    "human_review": {
+     "type": "string",
+     "minLength": 1
+    },
+    "automatic_review": {
+     "type": "string",
+     "minLength": 1
+    },
+    "review_after_rounds": {
+     "type": "integer",
+     "minimum": 1
+    }
+   }
+  },
+  "entrypoint": {
+   "type": "string",
+   "pattern": "^[a-z_.]+$"
+  },
+  "parent_program": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]{1,40}$"
+  },
+  "initial_task": {
+   "type": "object"
+  },
+  "dormant_until": {
+   "type": "string",
+   "minLength": 1
+  }
+ }
+}

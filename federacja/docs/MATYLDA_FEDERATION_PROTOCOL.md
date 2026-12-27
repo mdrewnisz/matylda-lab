@@ -1,0 +1,83 @@
+# Matylda Federation Protocol (MFP) v1.0
+
+Stan na 27.12.2026. Podstawa: decyzja Michała z 27.12 (pamięć federacyjna, orkiestracja federacyjna, autonomia strategiczna, nadrzędny Lab Charter).
+Przy każdym rozdziale: **[jest]** działa w prototypie i ma test, **[częściowo]**, **[plan]**.
+
+## 1. Konstytucja i granice autonomii [jest]
+1. Karta (`karta.json`) stoi ponad wszystkimi programami, radą i kotem. Zmienia ją tylko człowiek.
+2. Hash karty jest w pierwszym wpisie audytu. Karta inna niż zakotwiczona zatrzymuje federację do decyzji `APPROVE_CHARTER` człowieka, z identyfikatorem jego wiadomości.
+3. Czynności zastrzeżone dla człowieka: publikacja, zmiana karty, zdjęcie weta, decyzja o tezie w Praxis, podniesienie budżetu, nadanie uprawnień. Silnik polityki odmawia ich każdemu programowi, także gdyby wpisano je w manifest.
+4. Program może zaproponować zmianę karty. Propozycja czeka na człowieka i niczego nie zmienia.
+
+| Poziom | Dodaje |
+|---|---|
+| A0 | wykonanie zadania, zapis we własnej pamięci, odpowiedź na pytanie |
+| A1 | planowanie zadań, pytania do innych programów, podważanie cudzych tez |
+| A2 | powoływanie zespołów |
+| A3 | proponowanie nowych programów |
+| A4 | uruchamianie ich w granicach pilotażu |
+
+A4 działa tylko w środowisku `piaskownica`. W `produkcja` karta dopuszcza najwyżej A1.
+
+## 2. Program badawczy [jest]
+Program = manifest + osobna pamięć + kod zarządcy (`programy/`). Zarządca wybiera eksperyment, zleca zadania agentom i wnioskuje o zmianę statusu. Nie wykonuje obliczeń sam i nie ocenia sam siebie.
+
+Stany: `DORMANT` (zarejestrowany, uśpiony), `PILOT`, `ACTIVE`, `PAUSED`, `QUARANTINED`, `TERMINATED`.
+
+## 3. Kontrakty [jest]
+`ProgramManifest`, `TaskContract`, `EvidenceRecord`, `ResourceLease`, `DecisionRecord`, wszystkie w wersji 1.0, ze schematem w `schematy/`. Pole nieznane schematowi jest odrzucane. Decyzja człowieka bez pola `evidence` jest niezgodna ze schematem.
+
+## 4. Pamięć federacyjna [jest]
+1. Każdy program ma własny plik zdarzeń. Każdy wpis zawiera hash poprzedniego. Stan jest zawsze liczony z historii.
+2. Po każdej rundzie głowa łańcucha jest zapisywana w audycie (kotwica), a plik kopiowany.
+3. Rekord ma identyfikator, program, wykonawcę, datę, wersję, źródło danych, status, zakres, powiązania i podstawę (identyfikatory wykonań).
+4. Wspólny indeks (`indeks.json`) zbiera twierdzenia i wskazuje rozbieżności. Nie nadaje statusu. Rozbieżność w różnych zakresach jest odróżniana od sprzeczności.
+
+| Status | Co musi istnieć, żeby brama go przyjęła |
+|---|---|
+| OBSERVATION, HYPOTHESIS | sam zapis; tylko od tych statusów teza może zacząć |
+| TESTED | własne wykonanie, które tezy nie obaliło |
+| CORROBORATED | dwa zgodne i niezależne wykonania; zakres = część wspólna |
+| FALSIFIED | własne wykonanie z kontrprzykładem; status końcowy |
+| OPEN | wykonanie bez rozstrzygnięcia |
+| DISPUTED | podważenie z innego programu albo dwa sprzeczne wykonania |
+
+`CORROBORATED` nie znaczy „udowodniona”. Dowód ma osobne oznaczenie podstawy: `certificate`.
+
+**Wymiana.** `QUERY` → `ANSWER` → referencja z zapamiętanym statusem u źródła. Status lokalnej tezy się nie zmienia. Kontrprzykład idzie jako `CHALLENGE`: właściciel oznacza tezę `DISPUTED`, sam przelicza kontrprzykład i dopiero wtedy zmienia status.
+
+## 5. Uprawnienia [jest, z ograniczeniem]
+1. Program i agenci działają w osobnych procesach. Program rozmawia tylko z bramą; jego nazwę zna kanał, więc nie może podać się za inny.
+2. Przed każdą operacją poza odczytem własnej pamięci brama pyta silnik polityki. **Brak odpowiedzi, błąd albo cokolwiek innego niż jawna zgoda to odmowa.** Odmowy są w audycie.
+3. **Ograniczenie:** procesy mają prawa tego samego użytkownika systemu. Złośliwy kod mógłby pisać po plikach z pominięciem bramy. Prototyp tego nie blokuje, tylko wykrywa (kotwica, kot). Prawdziwa bariera wymaga osobnych użytkowników albo kontenerów.
+
+## 6. Budżet [jest]
+Jednostki: `compute` = sekundy procesora, `tokens` (dziś 0), `agent_limit`, zadania i komunikaty na rundę.
+Rada wystawia dzierżawę na rundę. Czas procesora mierzy system, a zadanie po przekroczeniu limitu jest przerywane. Program zakończony oddaje niewykorzystaną część. Podniesienie budżetu należy do człowieka.
+
+## 7. Zdarzenia i pochodzenie [jest]
+Audyt (`audyt.jsonl`) zawiera rundy, dzierżawy, wykonania z hashem wyniku, komunikaty, zmiany statusu, odmowy, decyzje i kotwice. Rejestr programów i zużycie są odtwarzane z audytu.
+
+**Niezależność jest mierzona, nie deklarowana.** Proces agenta zapisuje, jaki kod wczytał i jakie dane czytał. Wspólny plik kodu, wspólne dane, ten sam model albo ten sam agent = brak niezależności. Wspólne założenia nie odbierają niezależności, ale są dopisywane do rekordu.
+
+## 8. Tworzenie programu [jest]
+1. **Odkrycie:** program zauważa, że jego metoda się wyczerpała.
+2. **Propozycja:** cel, uzasadnienie liczbami, hipotezy, ryzyka, alternatywy, manifest.
+3. **Kontrola:** poziom A4 u wnioskodawcy, limit pilotażu, pula federacji, uprawnienia nie szersze niż u rodzica, bez prawa dalszego uruchamiania, termin przeglądu.
+4. **Start** jako `PILOT` albo zapisana odmowa.
+5. **Przegląd:** są tezy niezależnie potwierdzone lub obalone → `CONTINUE`; nie ma → `TERMINATE` i zwrot budżetu.
+
+**Ograniczenie:** kod nowego programu musi już być w `katalog/kierunki.json`. Matylda sama decyduje, kiedy i po co go uruchomić, ale nie pisze sobie kodu.
+
+## 9. Zatrzymanie i odtwarzanie [jest]
+- `STOP` człowieka: jeden program albo cała federacja, sprawdzany przed każdą operacją.
+- Awaria programu: runda innych trwa; po dwóch awariach z rzędu `PAUSED`.
+- Pamięć niezgodna z kotwicą: `QUARANTINED`; w następnej rundzie przywrócenie z kopii zgodnej z kotwicą. Uszkodzony plik jest odkładany, nie kasowany.
+- Awaria silnika polityki: odmowa operacji, wznowienie silnika w następnej rundzie.
+- Uszkodzony audyt: federacja nie startuje.
+- Weto kota: zatrzymuje program albo federację od następnej rundy; zdejmuje je człowiek.
+
+## 10. Nadzór i zgodność [jest, w piaskownicy]
+Kot federacji nie importuje federacji, rdzenia ani Praxis. Sprawdza łańcuchy, kotwice, budżety, dozwolone przejścia, podstawy statusów i niezależność potwierdzeń. Kontrprzykłady i werdykty w małych rzędach liczy od nowa. Certyfikatów dowodów nie sprawdza krok po kroku: porównuje je tylko z małymi rzędami.
+Implementacja jest zgodna z MFP, gdy przechodzi testy z `MATYLDA_C_TEST_PLAN.md`.
+**[plan]** Kotwica audytu poza maszyną, na której działa federacja (dziennik kota leży dziś w tym samym katalogu).

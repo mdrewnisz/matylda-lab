@@ -1,0 +1,54 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "ResourceLease",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "schema",
+  "lease_id",
+  "program_id",
+  "round",
+  "compute",
+  "tokens",
+  "agent_limit",
+  "tasks",
+  "messages"
+ ],
+ "properties": {
+  "schema": {
+   "const": "ResourceLease/1.0"
+  },
+  "lease_id": {
+   "type": "string",
+   "minLength": 1
+  },
+  "program_id": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]{1,40}$"
+  },
+  "round": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "compute": {
+   "type": "number",
+   "minimum": 0
+  },
+  "tokens": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "agent_limit": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "tasks": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "messages": {
+   "type": "integer",
+   "minimum": 0
+  }
+ }
+}

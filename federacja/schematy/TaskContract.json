@@ -1,0 +1,42 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "TaskContract",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "schema",
+  "role",
+  "executor",
+  "input",
+  "acceptance"
+ ],
+ "properties": {
+  "schema": {
+   "const": "TaskContract/1.0"
+  },
+  "role": {
+   "enum": [
+    "research",
+    "execution",
+    "analysis",
+    "challenge",
+    "validator"
+   ]
+  },
+  "executor": {
+   "type": "string",
+   "pattern": "^[a-z_]+$"
+  },
+  "input": {
+   "type": "object"
+  },
+  "acceptance": {
+   "type": "string",
+   "minLength": 1
+  },
+  "compute_limit": {
+   "type": "number",
+   "exclusiveMinimum": 0
+  }
+ }
+}
