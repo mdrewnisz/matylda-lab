@@ -15,7 +15,7 @@ Stan na 27.12.2026. „Prototyp” znaczy: działa w piaskownicy i ma testy. Nie
 ## Najbliższe kroki
 1. **Zakończyć etap 0** (28.12): podsumowanie prób, osobna zmiana dla weta nocnego kota.
 2. ~~Decyzja człowieka o karcie~~: zatwierdzona 27.12.2026, A4 zostaje w piaskownicy.
-3. **Niezależny atak** na bramę i kota federacji. Próby autora nie wystarczają (tak było z nocnym kotem).
+3. ~~Niezależny atak~~: dwie rundy 27.12.2026, 39 znalezisk, wszystkie poprawione (`ATAK_2026-12-27.md`). Poprawek z drugiej rundy nikt niezależny jeszcze nie sprawdzał.
 4. **Twarda izolacja:** osobny użytkownik systemu albo kontener dla każdego programu.
 5. **Trwałe miejsce stanu:** prywatne repozytorium, osobna gałąź, kotwica audytu poza nim.
 6. **Tydzień próby** federacji raz na dobę, obok nocnego cyklu. Dopiero potem decyzja, czy nocny cykl staje się programem `algebra`.
@@ -27,4 +27,4 @@ Stan na 27.12.2026. „Prototyp” znaczy: działa w piaskownicy i ma testy. Nie
 - GSI jako miara zdolności badawczej federacji.
 
 ## Zależności
-Punkty 3 i 4 przed 6. Punkt 5 przed 6. Budżet na tokeny dopiero po benchmarku recenzenta. Każda zmiana osobnym commitem z testem regresji.
+Punkt 4 przed 6. Punkt 5 przed 6. Budżet na tokeny dopiero po benchmarku recenzenta. Każda zmiana osobnym commitem z testem regresji.

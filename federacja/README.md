@@ -11,7 +11,7 @@ Stan: prototyp w piaskownicy. Bez modeli językowych i bez sieci. Kartę (`karta
 python -m federacja start --stan /tmp/fed
 python -m federacja runda --stan /tmp/fed --ile 5  # ok. 50 s; w rundzie 2 powstaje trzeci program
 python -m federacja stan  --stan /tmp/fed
-cd federacja && python -m pytest                   # ok. dwóch minut
+cd federacja && python -m pytest                   # ok. trzech minut
 ```
 
 ## Części
@@ -26,7 +26,11 @@ cd federacja && python -m pytest                   # ok. dwóch minut
 | `kontrakty.py`, `schematy/` | pięć kontraktów ze schematami JSON |
 | `programy/` | `algebra` (rdzeń + Praxis), `polgrupy`, `dowody` (powstaje sam); `_proba` tylko do testów |
 | `wykonawcy/` | co potrafią agenci: rdzeń, świat półgrup, niezależny walidator, dowodnik, kontroler dowodów |
+| `katalog/` | zamknięte listy: kierunki, wykonawcy (z „rodziną”), słownik pojęć; zmienia je człowiek |
 | `kot_federacji.py` | niezależny audyt i weto, bez importu federacji |
 | `proba.py`, `proba_kota.py` | próby całości; wyniki w `wyniki/` |
 
-Dokumenty: `docs/MATYLDA_FEDERATION_PROTOCOL.md`, `docs/MATYLDA_C_ROADMAP.md`, `docs/MATYLDA_C_TEST_PLAN.md`.
+Na jednym katalogu stanu pracuje jeden proces. `STOP` można wydać w trakcie rundy (`czlowiek --decyzja STOP`), pozostałe decyzje między rundami.
+Kody wyjścia: 4 = federacja stoi, 5 = katalog zajęty, 6 = polecenie odrzucone.
+
+Dokumenty: `docs/ATAK_2026-12-27.md` (niezależny atak i co zostało otwarte), `docs/MATYLDA_FEDERATION_PROTOCOL.md`, `docs/MATYLDA_C_ROADMAP.md`, `docs/MATYLDA_C_TEST_PLAN.md`.

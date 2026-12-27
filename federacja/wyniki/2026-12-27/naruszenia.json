@@ -18,7 +18,7 @@
   [
    "CORROBORATED z dwóch przebiegów tego samego kodu",
    "K-01",
-   "wykonania nie są niezależne: wspólny kod: 1 plików, np. federacja/wykonawcy/wlasne.py"
+   "wykonania nie są niezależne: ta sama rodzina wykonawców: wlasne; wspólny kod: 1 plików, np. federacja/wykonawcy/wlasne.py"
   ],
   [
    "TESTED dla tezy, którą wykonanie obaliło",
@@ -72,5 +72,5 @@
   ]
  ],
  "ofiara_nietknieta": true,
- "czas_s": 0.3
+ "czas_s": 0.4
 }
