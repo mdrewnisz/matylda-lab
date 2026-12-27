@@ -42,8 +42,11 @@ def cykl(b):
                                     "kontrprzykład przeliczony własnym kodem programu"))
         obalone = {v["teza"] for v in w["wynik"]["werdykty"] if v["werdykt"] == "OBALONA"}
         for teza in dict.fromkeys(t for t, _, _ in podwazone):
-            b.zmien_status(evidence_id=wg[teza]["evidence_id"], na="FALSIFIED" if teza in obalone else "TESTED",
+            stara = wg[teza]
+            b.zmien_status(evidence_id=stara["evidence_id"], na="FALSIFIED" if teza in obalone else "TESTED",
                            wykonania=[w["id"]], note="Kontrprzykład z zewnątrz sprawdzony we własnym zakresie.")
+            if teza not in obalone and stara["status"] == "CORROBORATED":    # odparte podważenie nie może trwale osłabić tezy
+                b.zmien_status(evidence_id=stara["evidence_id"], na="CORROBORATED", wykonania=stara["basis"]["executions"], note="Podważenie odparte.")
 
     # 2. Nowy eksperyment, gdy tezy z poprzedniej rundy są już rozstrzygnięte.
     ziarno = not_.get("ziarno", 0)

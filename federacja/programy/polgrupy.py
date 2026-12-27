@@ -5,9 +5,10 @@ w rzędzie 5, a potem w grupach rzędu 6–15. Nie wie, czym zajmują się inni;
 """
 from __future__ import annotations
 
-from ..proces import Odmowa
+from . import _pytania
 
 PROBY = [["S5"], [f"G{n}" for n in range(6, 16)]]     # coraz szersze próby obalenia, jedna na rundę
+KWOTA = 40                    # sekundy procesora, które może zużyć pytaniami jeden program
 
 
 def _zadanie(rola, wejscie, kryterium, wykonawca="polgrupy_swiat", limit=40):
@@ -15,23 +16,18 @@ def _zadanie(rola, wejscie, kryterium, wykonawca="polgrupy_swiat", limit=40):
 
 
 def _odpowiedz_na_pytania(b):
-    for k in b.skrzynka():
-        if k["rodzaj"] != "QUERY":
-            continue
-        try:
-            r = b.zlec(zadanie=_zadanie("execution", {"tryb": "pojecia", "tezy": k["tresc"]["tezy"], "zakresy": ["S5"]}, "każda teza ma werdykt i liczbę modeli"))
-        except Odmowa as e:                                            # cudze niezrozumiałe pytanie nie może wywrócić programu
-            b.zapamietaj(klucz="pominiete", wartosc=[*b.stan()["notatki"].get("pominiete", []), [k["nr"], e.powod]])
-            continue
+    def odpowiedz(od, nr, tezy):
+        r = b.zlec(zadanie=_zadanie("execution", {"tryb": "pojecia", "tezy": tezy, "zakresy": ["S5"]}, "każda teza ma werdykt i liczbę modeli", limit=10))
         dowody = []
         for v in r["wynik"]["werdykty"]:
             t = b.zapisz_teze(claim=v["teza"], scope="półgrupy rzędu 5", data_source="wszystkie 1915 półgrup rzędu 5",
-                              links=[{"type": "answers", "ref": f"komunikat {k['nr']}"}], note=f"modele przesłanki: {sum(v['modele'].values())}")
+                              links=[{"type": "answers", "ref": f"komunikat {nr}"}], note=f"modele przesłanki: {sum(v['modele'].values())}")
             if t["status"] == "HYPOTHESIS":
                 na = {"OBALONA": "FALSIFIED", "PUSTO_SPELNIONA": "OPEN"}.get(v["werdykt"], "TESTED")
                 b.zmien_status(evidence_id=t["evidence_id"], na=na, wykonania=[r["id"]], note=t["note"])
             dowody.append(t["evidence_id"])
-        b.odpowiedz(do=k["od"], odpowiedz_na=k["nr"], dowody=dowody)
+        b.odpowiedz(do=od, odpowiedz_na=nr, dowody=dowody)
+    _pytania.obsluz(b, odpowiedz, KWOTA)
 
 
 def cykl(b):

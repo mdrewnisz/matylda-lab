@@ -4,34 +4,30 @@ Nie startuje z manifestu początkowego: uruchamia go federacja na wniosek innego
 """
 from __future__ import annotations
 
-from ..proces import Odmowa
+from . import _pytania
+
+KWOTA = 25                    # sekundy procesora, które może zużyć pytaniami jeden program
 
 
-def _zadanie(rola, wykonawca, wejscie, kryterium, limit=30):
+def _zadanie(rola, wykonawca, wejscie, kryterium, limit=15):
     return {"schema": "TaskContract/1.0", "role": rola, "executor": wykonawca, "input": wejscie, "acceptance": kryterium, "compute_limit": limit}
 
 
 def cykl(b):
     s = b.stan()
-    znane = {t["claim"] for t in s["tezy"]}
-    pytania = []                                                       # (od kogo, numer komunikatu albo None, tezy)
+    startowe = []
     if not s["notatki"].get("start"):
         z = s["zadanie_startowe"]
-        pytania.append((z["od"], None, z["tezy"]))
+        startowe.append([z["od"], None, z["tezy"]])
         b.zapamietaj(klucz="start", wartosc=True)
-    pytania += [(k["od"], k["nr"], k["tresc"]["tezy"]) for k in b.skrzynka() if k["rodzaj"] == "QUERY"]
-    for od, nr, tezy in pytania:
-        nowe = [t for t in tezy if t not in znane]
+
+    def odpowiedz(od, nr, tezy):
+        znane = {t["claim"] for t in b.stan()["tezy"]}
+        nowe = [t for t in dict.fromkeys(tezy) if t not in znane]
         if nowe:
-            try:
-                d = _licz(b, nowe, od)
-            except Odmowa as e:                                        # cudze niezrozumiałe pytanie nie może wywrócić programu
-                b.zapamietaj(klucz="pominiete", wartosc=[*b.stan()["notatki"].get("pominiete", []), [nr, e.powod]])
-                continue
-            _zapisz(b, *d, od)
-            znane |= set(nowe)
-        ids = [t["evidence_id"] for t in b.stan()["tezy"] if t["claim"] in tezy]
-        b.odpowiedz(do=od, odpowiedz_na=nr, dowody=ids)
+            _zapisz(b, *_licz(b, nowe, od), od)
+        b.odpowiedz(do=od, odpowiedz_na=nr, dowody=[t["evidence_id"] for t in b.stan()["tezy"] if t["claim"] in tezy])
+    _pytania.obsluz(b, odpowiedz, KWOTA, startowe)
 
 
 def _licz(b, tezy, od):

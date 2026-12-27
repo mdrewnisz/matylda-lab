@@ -10,6 +10,7 @@ który prowadzi od jednej strony B do drugiej. Trzy możliwe wyniki:
 """
 from __future__ import annotations
 
+import re
 from collections import deque
 from itertools import product
 
@@ -172,6 +173,8 @@ def rozstrzygnij(a: str, b: str) -> dict:
                     if naj is None or len(tabl) < len(naj["tablica"]):
                         naj = {"tablica": tabl, "litery": lit, "lewa": l2, "prawa": r2}
         return {"werdykt": "OBALONA", "kontrprzyklad": naj} if naj else nie("brak skończonej klasy")
+    if "·" in b and not re.fullmatch(r"[0-9]·[0-9]=[0-9]", b):
+        return nie(f"niezrozumiały literał „{b}”")
     if "·" in b:                                                       # literał p·q=r na konkretnych elementach
         pq, c = b.split("=")
         l, r = pq.replace("·", ""), c
@@ -203,7 +206,7 @@ def rozstrzygnij(a: str, b: str) -> dict:
 def wykonaj(wejscie: dict, katalog: str) -> dict:
     out = []
     for teza in wejscie["tezy"]:
-        a, b = (s.strip() for s in teza.split(" ⇒ "))
+        a, b = teza.split(" ⇒ ")
         out.append({"teza": teza, "zakres": ["wszystkie półgrupy"], **rozstrzygnij(a, b)})
     return {"werdykty": out}
 
