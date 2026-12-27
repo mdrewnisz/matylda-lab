@@ -19,7 +19,7 @@ from pathlib import Path
 from . import izolacja, kontrakty
 from .brama import SRODOWISKO, Brama
 from .lancuch import Lancuch, LancuchUszkodzony, kanon, skrot, teraz
-from .pamiec import PamiecProgramu
+from .pamiec import CZEKA, PamiecProgramu
 from .polityka import Polityka
 from .proces import KORZEN
 from .rejestr import Rejestr, RejestrNiedostepny, RejestrNiezgodny
@@ -153,7 +153,7 @@ class Federacja:
             (self.stopy.add if d["decision"] == "STOP" else self.stopy.discard)(d["subject"])
         elif x["typ"] == "kotwica_pamieci":
             self.programy[d["program"]].update(kotwica=(d["glowa"], d["wpisow"]), otwarta=False)
-        elif x["typ"] == "dzierzawa":                                  # do następnej kotwicy pamięć może mieć niedokończony ogon
+        elif x["typ"] in ("dzierzawa", "awans"):                       # do następnej kotwicy pamięć może mieć niedokończony ogon
             self.programy[d["program_id"]]["otwarta"] = True
 
     def _zapisz(self, typ: str, **d) -> dict:
@@ -393,11 +393,32 @@ class Federacja:
             log = Lancuch(self.katalog / "kot" / "weta.jsonl")
             if r.returncode or not isinstance(o["weta"], list) or not log.wpisy or log.wpisy[-1]["typ"] != "patrol":
                 raise ValueError("patrol niedokończony")
-            self._zapisz("patrol", ok=True, wpisow=len(log.wpisy), glowa=log.glowa, wet=len(o["weta"]))
-            return o
+            self._zapisz("patrol", ok=True, wpisow=len(log.wpisy), glowa=log.glowa, wet=len(o["weta"]), potwierdzone=log.wpisy[-1]["dane"]["potwierdzone"])
         except (subprocess.SubprocessError, OSError, ValueError, KeyError, TypeError, LancuchUszkodzony) as e:
             self._zapisz("patrol", ok=False, powod=type(e).__name__)
             return {"weta": ["kot nie odpowiedział"], "sprawdzone": {}}
+        self._awansuj()
+        return o
+
+    def _awansuj(self) -> None:
+        """Jedyna droga do CORROBORATED: rekord czekający, który ostatni patrol sprawdził i podpisał skrótem."""
+        ost = next((x for x in reversed(self.audyt.wpisy) if x["typ"] == "patrol"), None)
+        if not ost or not ost["dane"]["ok"] or not ost["dane"]["potwierdzone"] or self.zatrzymane("federacja"):
+            return
+        zle = {w["zakres"] for w in self.weta()}
+        for pid, p in self.programy.items():
+            if zle & {pid, "federacja"} or p["stan"] == "QUARANTINED" or self.zatrzymane(pid) or self._pamiec_zdrowa(pid):
+                continue
+            pam = self.pamiec(pid)
+            gotowe = [t for t in pam.tezy.values() if t["status"] == CZEKA and [t["evidence_id"], skrot(t)] in ost["dane"]["potwierdzone"]]
+            if not gotowe:
+                continue
+            self._zapisz("awans", program_id=pid, patrol=ost["nr"], tezy=[t["evidence_id"] for t in gotowe])
+            for t in gotowe:
+                b = t["basis"]
+                pam.zmien(f"{pid}/council#{self.runda_nr}", t["evidence_id"], "CORROBORATED", b["kind"], b["executions"], t["scope"], t.get("note", ""))
+                self._zapisz("status", program=pid, teza=t["evidence_id"], z=CZEKA, na="CORROBORATED", wykonania=b["executions"])
+            self._zakotwicz(pid)
 
     # ---------- runda ----------
     def runda(self) -> dict:
@@ -467,10 +488,10 @@ class Federacja:
         for x in self.audyt.wpisy[poczatek:]:
             if x["typ"] == "propozycja_programu":
                 self._rozpatrz(x)
-        self._przeglad(nr)
         self._wciagnij_polecenia()
-        self.indeks()
         patrol = self._patrol()
+        self._przeglad(nr)                                             # po patrolu: liczą się tezy, które kot już potwierdził
+        self.indeks()
         kotwica = self._kotwica_zewnetrzna(zapisz=True)
         return {"runda": nr, "programy": przebieg, "patrol": patrol, **({"kotwica": kotwica} if kotwica else {}), "sekundy": round(time.monotonic() - t0, 2)}
 
@@ -526,7 +547,7 @@ class Federacja:
             wg.setdefault(t["claim"], []).append(t)
         for claim, ts in wg.items():
             st = {t["status"] for t in ts}
-            if "FALSIFIED" in st and st & {"TESTED", "CORROBORATED"}:
+            if "FALSIFIED" in st and st & {"TESTED", CZEKA, "CORROBORATED"}:
                 zyw = {z for t in ts if t["status"] != "FALSIFIED" for z in t["scope"].split(", ")}
                 obal = {z for t in ts if t["status"] == "FALSIFIED" for z in t["scope"].split(", ")}
                 konflikty.append({"claim": claim, "rodzaj": "SPRZECZNOSC" if zyw & obal or "wszystkie półgrupy" in zyw else "ROZNE_ZAKRESY", "rekordy": [(t["evidence_id"], t["status"], t["scope"]) for t in ts]})

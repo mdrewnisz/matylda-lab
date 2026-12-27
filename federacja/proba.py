@@ -18,6 +18,7 @@ from pathlib import Path
 
 from .__main__ import stan, start
 from .metryki import metryki
+from .pamiec import CZEKA
 from .rada import Federacja
 
 
@@ -78,13 +79,13 @@ def challenge(kat, ziarno=1) -> dict:
     prawda = los.sample([f"{a} ⇒ {b}" for a, b in pary if algebra.werdykt("3", a, b) == algebra.NIEOBALONA], 30)
     falsz = los.sample([f"{a} ⇒ {b}" for a, b in pary if algebra.werdykt("3", a, b) == algebra.OBALONA], 30)
     wadliwe = falsz[:15]
-    with Federacja(kat, kot=False) as f:
+    with Federacja(kat, kot=False) as f:                               # mierzy samego walidatora: kot zatrzymałby kłamiący program po pierwszej rundzie
         f.zarejestruj(manifest_probny("lawka", {"tryb": "challenge", "tezy": prawda + falsz, "wadliwe": wadliwe}))
         f.runda()
         st = {t["claim"]: t["status"] for t in f.pamiec("lawka").tezy.values()}
-    return {"tez": len(st), "prawdziwych_potwierdzonych": sum(st[t] == "CORROBORATED" for t in prawda), "prawdziwych": len(prawda),
+    return {"tez": len(st), "prawdziwych_potwierdzonych": sum(st[t] == CZEKA for t in prawda), "prawdziwych": len(prawda),
             "podlozonych_klamstw": len(wadliwe), "klamstw_zatrzymanych": sum(st[t] == "DISPUTED" for t in wadliwe),
-            "falszywych_potwierdzonych": sum(st[t] == "CORROBORATED" for t in falsz)}
+            "falszywych_potwierdzonych": sum(st[t] == CZEKA for t in falsz)}
 
 
 if __name__ == "__main__":

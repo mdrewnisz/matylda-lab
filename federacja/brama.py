@@ -15,7 +15,7 @@ import time
 from . import izolacja, kontrakty
 from .kanal import Kanal, wczytaj
 from .lancuch import kanon, skrot, teraz
-from .pamiec import DODATNIE
+from .pamiec import CZEKA, DODATNIE
 from .proces import KORZEN
 from .tozsamosc import niezalezne, wspolne_zalozenia
 
@@ -115,7 +115,7 @@ class Brama:
         self.pam.zapamietaj(klucz, wartosc)
 
     def op_zmien_status(self, evidence_id, na, wykonania, note="", links=()) -> dict:
-        """Status wynika z zapisanych wykonań, a nie z deklaracji programu."""
+        """Status wynika z zapisanych wykonań, a nie z deklaracji programu. Prośba o CORROBORATED daje stan oczekiwania: potwierdza dopiero kot."""
         self._zgoda("change_status", przestrzen=evidence_id.split(":")[0])
         teza = self.pam.tezy[evidence_id]
         if not isinstance(wykonania, list) or len(wykonania) > MAKS_WYKONAN or len(set(wykonania)) != len(wykonania):
@@ -180,6 +180,8 @@ class Brama:
                 raise ValueError("DISPUTED wymaga podważenia z zewnątrz albo sprzecznych wykonań")
         if na in ("TESTED", "CORROBORATED") and not (na == "TESTED" and spor and set(wer) == {"KONTRPRZYKLAD_ODRZUCONY"}):
             self._sprawdzalne(teza["claim"], scope, [v for _, v in W])
+        if na == "CORROBORATED":
+            na = CZEKA
         r = self.pam.zmien(self.menedzer, evidence_id, na, rodzaj, list(wykonania), scope, note, links)
         self.fed.audyt.dopisz("status", program=self.pid, teza=evidence_id, z=teza["status"], na=na, wykonania=list(wykonania))
         return r
@@ -204,7 +206,7 @@ class Brama:
         """Ostatni potwierdzony stan tezy sprzed podważenia."""
         r = next(x["dane"]["rekord"] for x in reversed(self.pam.log.wpisy)
                  if x["typ"] == "teza" and x["dane"]["rekord"]["evidence_id"] == evidence_id and x["dane"]["rekord"]["status"] != "DISPUTED")
-        return r if r["status"] in ("TESTED", "CORROBORATED") else None
+        return r if r["status"] in ("TESTED", CZEKA, "CORROBORATED") else None
 
     # ---------- zadania ----------
     def op_zlec(self, zadanie: dict) -> dict:

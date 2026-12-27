@@ -7,11 +7,13 @@ from . import kontrakty
 from .lancuch import Lancuch, teraz
 
 DODATNIE = {"NIEOBALONA_W_ZAKRESIE", "DOWIEDZIONA"}
+CZEKA = "PENDING_INDEPENDENT_VERIFICATION"                             # dwa zgodne wykonania, ale kot jeszcze tezy nie sprawdził
 PRZEJSCIA = {
     "OBSERVATION": {"HYPOTHESIS"},
     "HYPOTHESIS": {"TESTED", "FALSIFIED", "OPEN", "DISPUTED"},
     "OPEN": {"TESTED", "FALSIFIED"},
-    "TESTED": {"CORROBORATED", "FALSIFIED", "DISPUTED"},
+    "TESTED": {CZEKA, "FALSIFIED", "DISPUTED"},
+    CZEKA: {"CORROBORATED", "FALSIFIED", "DISPUTED"},                  # do CORROBORATED tylko rada, po potwierdzeniu przez kota
     "CORROBORATED": {"FALSIFIED", "DISPUTED"},
     "DISPUTED": {"TESTED", "FALSIFIED"},
     "FALSIFIED": set(),

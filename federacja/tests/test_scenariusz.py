@@ -22,7 +22,7 @@ def test_trzeci_program_uruchomiony_samodzielnie(s):
 
 def test_podwazenie_zmienia_status_dopiero_po_wlasnym_sprawdzeniu(s):
     _, w = s
-    assert w["historie"]["unipotentna xx=yy ⇒ medialna"] == ["HYPOTHESIS", "TESTED", "CORROBORATED", "DISPUTED", "FALSIFIED"]
+    assert w["historie"]["unipotentna xx=yy ⇒ medialna"] == ["HYPOTHESIS", "TESTED", "PENDING_INDEPENDENT_VERIFICATION", "CORROBORATED", "DISPUTED", "FALSIFIED"]
 
 
 def test_kot_bez_weta_i_wykrywa_usterki(s):
