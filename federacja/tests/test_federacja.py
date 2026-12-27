@@ -172,11 +172,12 @@ def test_kwarantanna_i_odtworzenie_z_kopii(fed, uszkodz):
 def test_stan_rady_odtwarza_sie_z_audytu(fed, tmp_path):
     fed.zarejestruj(M("a1", {"tryb": "praca"}))
     fed.runda()
+    with pytest.raises(rada.FederacjaZajeta):                          # dwie rady naraz: druga nie wejdzie
+        rada.Federacja(tmp_path / "stan", karta=tmp_path / "karta.json", kot=False)
+    fed.zamknij()
     with rada.Federacja(tmp_path / "stan", karta=tmp_path / "karta.json", kot=False) as g:
         assert g.programy == fed.programy and g.pamiec("a1").tezy == fed.pamiec("a1").tezy
         g.runda()
-    with pytest.raises(rada.FederacjaZatrzymana):                      # dwie rady naraz: druga widzi, że audyt poszedł dalej
-        fed.runda()
 
 
 def test_brak_postepu_wstrzymuje_program(fed):
@@ -279,9 +280,10 @@ def test_weto_kota_zatrzymuje_tylko_winnego_i_zdejmuje_je_czlowiek(tmp_path):
         assert [x.split()[1] for x in f.runda()["patrol"]["weta"]] == ["[a1]"]
         ile = len(f.pamiec("b1").tezy)
         assert f.runda()["programy"]["a1"] == "ZATRZYMANY" and len(f.pamiec("b1").tezy) == ile + 1
-        f.decyzja("weto-01", "LIFT_VETO", ["sam sobie zdejmę"], "rada", "council")
+        wid = f.weta()[0]["id"]
+        f.decyzja(wid, "LIFT_VETO", ["sam sobie zdejmę"], "rada", "council")
         assert f.weta()                                                # zdjęcie nie przez człowieka nie działa
-        f.decyzja_czlowieka("weto-01", "LIFT_VETO", "test", "Tester", "msg-1")
+        f.decyzja_czlowieka(wid, "LIFT_VETO", "test", "Tester", "msg-1")
         assert not f.weta()
 
 
