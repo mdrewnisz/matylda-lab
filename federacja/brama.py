@@ -6,12 +6,13 @@ import math
 import os
 import re
 import resource
+import shutil
 import subprocess
 import sys
 import tempfile
 import time
 
-from . import kontrakty
+from . import izolacja, kontrakty
 from .kanal import Kanal, wczytaj
 from .lancuch import kanon, skrot, teraz
 from .pamiec import DODATNIE
@@ -31,6 +32,9 @@ WYKONAWCY = json.loads((KORZEN / "federacja" / "katalog" / "wykonawcy.json").rea
 
 POJECIA = set(json.loads((KORZEN / "federacja" / "katalog" / "pojecia.json").read_text(encoding="utf-8")))
 LITERAL = re.compile(r"[0-9]·[0-9]=[0-9]")
+MAKS_PRACY, MAKS_PLIKOW = 256 * 1024 * 1024, 5000            # wszystkie katalogi pracy jednego programu razem
+REZERWA = 256 * 1024 * 1024                                     # tyle dysku zostaje zawsze dla audytu
+PRZELICZALNE = {"S1", "S2", "S3", "S4", "S5", "G5", "G6"}          # zakresy, które kot liczy od nowa; w innych tezę można tylko obalić
 MAKS_WYNIKU, MAKS_PLIKU = 8 * 1024 * 1024, 64 * 1024 * 1024     # wynik jednego agenta i każdy plik, który zapisze
 
 
@@ -174,9 +178,21 @@ class Brama:
                              and x["dane"]["tresc"]["teza"] == teza["claim"] for x in self.fed.audyt.wpisy)
             if not podwazenie and len(set(wer)) < 2:
                 raise ValueError("DISPUTED wymaga podważenia z zewnątrz albo sprzecznych wykonań")
+        if na in ("TESTED", "CORROBORATED") and not (na == "TESTED" and spor and set(wer) == {"KONTRPRZYKLAD_ODRZUCONY"}):
+            self._sprawdzalne(teza["claim"], scope, [v for _, v in W])
         r = self.pam.zmien(self.menedzer, evidence_id, na, rodzaj, list(wykonania), scope, note, links)
         self.fed.audyt.dopisz("status", program=self.pid, teza=evidence_id, z=teza["status"], na=na, wykonania=list(wykonania))
         return r
+
+    @staticmethod
+    def _sprawdzalne(claim, scope, werdykty) -> None:
+        """Status dodatni tylko tam, gdzie kot potrafi go sprawdzić sam: skończony, przeliczalny zakres albo dowód z certyfikatem."""
+        zakresy = set(scope.split(", "))
+        if zakresy == {"wszystkie półgrupy"}:
+            if not any(v["werdykt"] == "DOWIEDZIONA" and v.get("certyfikat") for v in werdykty):
+                raise ValueError("teza o wszystkich półgrupach wymaga certyfikatu dowodu")
+        elif not zakresy <= PRZELICZALNE or ("S5" in zakresy and "·" in claim):
+            raise ValueError(f"zakresu „{scope}” nikt nie umie niezależnie przeliczyć")
 
     @staticmethod
     def _niepusty_zakres(zakresy) -> list[str]:
@@ -207,20 +223,39 @@ class Brama:
         self.zuz["agenci"] += 1
         wid = f"ex-{self.fed.nastepne_wykonanie():05d}"
         agent = f"{self.pid}/{zadanie['role']}#{wid}"
-        kat = self.fed.katalog / "programy" / self.pid / "praca" / zadanie["executor"]      # różni wykonawcy nie mają wspólnego katalogu
+        praca = self.fed.katalog / "programy" / self.pid / "praca"
+        kat = praca / zadanie["executor"]      # różni wykonawcy nie mają wspólnego katalogu
         kat.mkdir(parents=True, exist_ok=True)
         s = math.ceil(lim)
+        izoluj = izolacja.zakladka(pisz=[kat]) if self.fed.izolacja else None
+
+        def ogranicz():
+            resource.setrlimit(resource.RLIMIT_CPU, (s, s + 1))
+            resource.setrlimit(resource.RLIMIT_FSIZE, (MAKS_PLIKU, MAKS_PLIKU))
+            if izoluj:
+                izoluj()
         przed, t0 = resource.getrusage(resource.RUSAGE_CHILDREN), time.monotonic()
         try:
-            with tempfile.TemporaryFile() as wyj:                      # do pliku z limitem, żeby wynik nie zapełnił pamięci rady ani kota
-                p = subprocess.run([sys.executable, "-m", "federacja.proces", "agent", zadanie["executor"], str(kat)], input=wejscie.encode(),
-                                   stdout=wyj, stderr=subprocess.PIPE, cwd=KORZEN, env=SRODOWISKO,
-                                   timeout=max(1.0, min(self.fed.karta["limity"]["zadanie"]["sekundy"], self.koniec - time.monotonic())),
-                                   preexec_fn=lambda: (resource.setrlimit(resource.RLIMIT_CPU, (s, s + 1)),
-                                                       resource.setrlimit(resource.RLIMIT_FSIZE, (MAKS_PLIKU, MAKS_PLIKU))))
+            # Wejście, wynik i błędy w plikach z limitem: ani wielki wynik, ani gadatliwe błędy nie zapełnią pamięci rady.
+            with tempfile.TemporaryFile() as wej, tempfile.TemporaryFile() as wyj, tempfile.TemporaryFile() as bl:
+                wej.write(wejscie.encode())
+                wej.seek(0)
+                p = subprocess.Popen([sys.executable, "-m", "federacja.proces", "agent", zadanie["executor"], str(kat)], stdin=wej, stdout=wyj, stderr=bl,
+                                     cwd=KORZEN, env={**SRODOWISKO, "TMPDIR": str(kat)}, preexec_fn=ogranicz)
+                try:
+                    za_duzo = self._pilnuj(p, praca, max(1.0, min(self.fed.karta["limity"]["zadanie"]["sekundy"], self.koniec - time.monotonic())))
+                finally:
+                    p.kill()
+                    p.wait()
                 wyj.seek(0)
                 wy = wyj.read(MAKS_WYNIKU + 1)
-            kod, err = p.returncode, p.stderr.decode("utf-8", "replace")
+                bl.seek(max(0, bl.seek(0, os.SEEK_END) - 65536))
+                kod, err = p.returncode, bl.read().decode("utf-8", "replace")
+            if za_duzo == "limit":                                     # katalogi znikają: inaczej żadne następne zadanie by nie ruszyło
+                shutil.rmtree(praca, ignore_errors=True)
+                kod, err = -5, f"katalog pracy ponad limit {MAKS_PRACY >> 20} MB albo {MAKS_PLIKOW} plików"
+            elif za_duzo:
+                kod, err = -5, "kończy się miejsce na dysku"
             if kod == 0 and len(wy) > MAKS_WYNIKU:
                 kod, err = -4, "wynik ponad limit rozmiaru"
         except subprocess.TimeoutExpired:
@@ -250,6 +285,37 @@ class Brama:
         plik.write_text(tekst, encoding="utf-8")
         self.fed._zapisz("wykonanie", **d, sha=skrot(tekst), model=o["model"], plikow_kodu=len(o["kod"]), zrodla=sorted(o["zrodla"]))
         return {"id": wid, "wynik": o["wynik"], "compute": cpu}
+
+    @staticmethod
+    def _zajete(katalog) -> bool:
+        """Czy katalogi pracy przekroczyły limit. Liczy przydzielone bloki, nie podąża za dowiązaniami."""
+        bajtow = plikow = 0
+        for gdzie, kat, pliki in os.walk(katalog):
+            for x in (*kat, *pliki):
+                try:
+                    bajtow += os.lstat(os.path.join(gdzie, x)).st_blocks * 512
+                except OSError:                                       # plik zniknął w trakcie liczenia
+                    continue
+                plikow += 1
+                if bajtow > MAKS_PRACY or plikow > MAKS_PLIKOW:
+                    return True
+        return False
+
+    def _pilnuj(self, p, praca, sekundy: float) -> str | None:
+        """Czeka na agenta i mierzy jego katalog oraz dysk (skasowany, ale otwarty plik widać tylko na dysku). Po czasie rzuca TimeoutExpired."""
+        koniec, przerwa = time.monotonic() + sekundy, 0.02
+        while True:
+            try:
+                p.wait(max(0.0, min(przerwa, koniec - time.monotonic())))
+                return "limit" if self._zajete(praca) else None
+            except subprocess.TimeoutExpired:
+                if time.monotonic() >= koniec:
+                    raise
+            if self._zajete(praca):
+                return "limit"
+            if shutil.disk_usage(praca).free < REZERWA:
+                return "dysk"
+            przerwa = min(0.2, przerwa * 1.5)
 
     # ---------- wymiana wiedzy ----------
     def _komunikat(self, akcja, rodzaj, do, tresc, odpowiedz_na=None) -> int:
@@ -347,10 +413,17 @@ class Brama:
     # ---------- pętla ----------
     def obsluz(self) -> str | None:
         """Prowadzi proces programu do końca. Zwraca None albo opis awarii."""
+        izoluj = izolacja.zakladka() if self.fed.izolacja else None    # program niczego nie zapisuje sam i nie widzi żadnej pamięci
+
+        def ogranicz():
+            resource.setrlimit(resource.RLIMIT_CPU, (30, 31))
+            resource.setrlimit(resource.RLIMIT_FSIZE, (MAKS_PLIKU, MAKS_PLIKU))
+            if izoluj:
+                izoluj()
         with tempfile.TemporaryFile() as err:                         # plik, a nie potok: gadatliwy program nie zablokuje się na stderr
             p = subprocess.Popen([sys.executable, "-m", "federacja.proces", "program", self.m["entrypoint"]], cwd=KORZEN, env=SRODOWISKO,
                                  stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=err, bufsize=0,
-                                 preexec_fn=lambda: resource.setrlimit(resource.RLIMIT_CPU, (30, 31)))
+                                 preexec_fn=ogranicz)
             try:
                 return self._rozmowa(p, Kanal(p.stdout, p.stdin), err)
             except TimeoutError:

@@ -4,7 +4,10 @@
     python -m federacja runda  --stan KATALOG [--ile N]
     python -m federacja stan   --stan KATALOG
     python -m federacja metryki --stan KATALOG
+    python -m federacja kotwica --stan KATALOG --rejestr REPO [--galaz G] [--id ID] [--github właściciel/repo]   # tylko sprawdza
     python -m federacja czlowiek --stan KATALOG --decyzja STOP|RESUME_ALL|RESUME|LIFT_VETO|APPROVE_CHARTER --czego ... --powod ... --operator ... --dowod ID
+
+Z `--rejestr REPO` skrót audytu po każdej rundzie trafia do osobnego repozytorium git, a `--id` pilnuje, że to nadal ta sama federacja. `--bez-izolacji` tylko tam, gdzie system jej nie daje.
 """
 from __future__ import annotations
 
@@ -14,6 +17,7 @@ import sys
 from collections import Counter
 
 from .metryki import metryki
+from .rejestr import Rejestr, RejestrNiedostepny, nadpisania
 from .rada import DECYZJE_CZLOWIEKA, TU, Federacja, FederacjaZajeta, FederacjaZatrzymana, zatrzymaj
 
 POCZATKOWE = ("algebra", "polgrupy", "lmm")
@@ -37,10 +41,12 @@ def stan(f: Federacja) -> dict:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="python -m federacja", description="Federacja programów badawczych Matyldy C")
-    ap.add_argument("polecenie", choices=("start", "runda", "stan", "metryki", "czlowiek"))
+    ap.add_argument("polecenie", choices=("start", "runda", "stan", "metryki", "czlowiek", "kotwica"))
     ap.add_argument("--stan", required=True)
     ap.add_argument("--ile", type=int, default=1)
-    for a in ("decyzja", "czego", "powod", "operator", "dowod"):
+    ap.add_argument("--bez-izolacji", action="store_true")
+    ap.add_argument("--galaz", default="main")
+    for a in ("decyzja", "czego", "powod", "operator", "dowod", "rejestr", "github", "id"):
         ap.add_argument(f"--{a}")
     a = ap.parse_args(argv)
     try:
@@ -52,12 +58,19 @@ def main(argv=None) -> int:
         karta = a.polecenie == "czlowiek" and a.decyzja == "APPROVE_CHARTER"
         if a.polecenie == "czlowiek" and a.decyzja == "STOP":          # nie czeka na koniec rundy
             zatrzymaj(a.stan, a.czego, a.powod, a.operator, a.dowod)
-        with Federacja(a.stan, zatwierdzenie=(a.powod, a.operator, a.dowod) if karta else None) as f:
+        with Federacja(a.stan, zatwierdzenie=(a.powod, a.operator, a.dowod) if karta else None, izoluj=not a.bez_izolacji,
+                       rejestr=Rejestr(a.rejestr, a.galaz) if a.rejestr else None, oczekiwane_id=a.id) as f:
             if a.polecenie == "start":
                 start(f)
             elif a.polecenie == "runda":
                 for _ in range(a.ile):
                     print(json.dumps(f.runda(), ensure_ascii=False))
+            elif a.polecenie == "kotwica":
+                o = f._kotwica_zewnetrzna(zapisz=False) or {"kotwic": 0, "uwaga": "stan nie jest kotwiczony na zewnątrz"}
+                if a.github:
+                    o["nadpisania_galezi"] = nadpisania(a.github, a.galaz)
+                print(json.dumps({"federacja": f.id, **o}, ensure_ascii=False))
+                return 7 if o.get("nadpisania_galezi") else 0
             elif a.polecenie == "czlowiek" and a.decyzja not in ("STOP", "APPROVE_CHARTER"):
                 print(json.dumps(f.decyzja_czlowieka(a.czego, a.decyzja, a.powod, a.operator, a.dowod), ensure_ascii=False))
             print(json.dumps(metryki(f) if a.polecenie == "metryki" else stan(f), ensure_ascii=False, indent=1))
@@ -70,6 +83,9 @@ def main(argv=None) -> int:
     except ValueError as e:
         print(f"ODRZUCONE: {e}", file=sys.stderr)
         return 6
+    except RejestrNiedostepny as e:
+        print(f"NIE SPRAWDZONO: {e}", file=sys.stderr)
+        return 8
     except FederacjaZatrzymana as e:
         print(f"FEDERACJA STOI: {e}", file=sys.stderr)
         return 4

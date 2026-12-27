@@ -2,7 +2,7 @@
 
     python -m federacja.kot_federacji KATALOG KARTA
 
-Nie importuje niczego z federacji, rdzenia ani Praxis; tezy liczy algebrą nocnego kota (`kot/algebra.py`), trzecim zapisem tych samych
+Nie importuje niczego z federacji (poza własnym `certyfikat.py`), rdzenia ani Praxis; tezy liczy algebrą nocnego kota (`kot/algebra.py`), trzecim zapisem tych samych
 pojęć. Weto ma zasięg jednego programu albo całej federacji i zdejmuje je wyłącznie człowiek. Czego kot nie rozumie, tego nie przepuszcza.
 """
 from __future__ import annotations
@@ -17,8 +17,10 @@ from pathlib import Path
 
 from kot import algebra
 
+from . import certyfikat                                               # część kota, nie federacji
+
 ZERO = "0" * 64
-ZAKRES = {"S1": "S1", "S2": "S2", "S3": "3", "S4": "4L", "G5": "G5", "G6": "G6"}
+ZAKRES = {"S1": "S1", "S2": "S2", "S3": "3", "S4": "4L", "S5": "S5", "G5": "G5", "G6": "G6"}
 CECHY = {"przemienna": "komutatywna", "pasmo": "idempotentna", "ma_jedynke": "ma neutralny", "ma_zero": "ma zero",
          "lewo_skracalna": "lewo-skracalna", "prawo_skracalna": "prawo-skracalna", "jest_grupa": "quasigrupa"}
 PRZEJSCIA = {("HYPOTHESIS", "TESTED"), ("HYPOTHESIS", "FALSIFIED"), ("HYPOTHESIS", "OPEN"), ("HYPOTHESIS", "DISPUTED"), ("OBSERVATION", "HYPOTHESIS"),
@@ -32,6 +34,7 @@ STANY = {                                                              # (stan p
 POZIOMY = ("A0", "A1", "A2", "A3", "A4")
 LITERAL = re.compile(r"([0-9])·([0-9])=([0-9])")
 ZNANY_ZAKRES = re.compile(r"S[1-5]|G(?:[1-9]|1[0-5])|wszystkie półgrupy|jedna półgrupa rzędu [1-9][0-9]?")
+RZAD5_SHA = "58c6ff700ed72f770de230ba45c1fb8b05b33880c02377e6eee7df7f27c6fea7"
 DODATNIE = ("NIEOBALONA_W_ZAKRESIE", "DOWIEDZIONA")
 
 
@@ -121,7 +124,7 @@ class Kot:
         self.kotwica_ok, self.wyk, self.rekordy = False, {}, {}
         self.czytelne, self.ref = set(), []
         self.weta: list[tuple[str, str, str]] = []                     # (reguła, zakres, opis)
-        self.ile = {"wpisy_audytu": 0, "rekordy": 0, "kontrprzyklady": 0, "werdykty_od_nowa": 0, "wykonania": 0, "zakresy_nieprzeliczone": 0}
+        self.ile = {"wpisy_audytu": 0, "rekordy": 0, "kontrprzyklady": 0, "werdykty_od_nowa": 0, "wykonania": 0, "certyfikaty": 0}
 
     def weto(self, regula, zakres, opis):
         self.weta.append((regula, zakres, opis))
@@ -277,6 +280,7 @@ class Kot:
             d = x["dane"]
             if x["typ"] == "runda":
                 runda += 1
+                self.ile["rund_bez_izolacji"] = self.ile.get("rund_bez_izolacji", 0) + (not d.get("izolacja"))
             elif x["typ"] == "program":
                 m, r, lim = d["manifest"], d["rodzic"], self.karta_w(x["nr"])["limity"]
                 zajete = sum(zuz.get(p, 0) if stan[p] == "TERMINATED" else y["manifest"]["budget"]["compute"] for p, y in self.prog.items())
@@ -395,6 +399,13 @@ class Kot:
         self.czytelne.add(pid)
         self.ref += [_kanon({"program": pid, **x["dane"]}) for x in log if x["typ"] == "referencja"]
 
+    @staticmethod
+    def _dowod(teza: str, v: dict) -> bool:
+        try:
+            return v.get("werdykt") == "DOWIEDZIONA" and certyfikat.dobry(teza, v["certyfikat"])
+        except (KeyError, TypeError, ValueError, IndexError, AttributeError):
+            return False
+
     def _podstawa(self, pid, r, stary):
         W = [self.wykonanie(w) for w in r["basis"]["executions"]]
         self.ile["wykonania"] += len(W)
@@ -426,9 +437,15 @@ class Kot:
                 self.weto("KF-12", pid, f"{e}: zakres „{r['scope']}” szerszy niż w wykonaniach albo bez treści")
             for p in _pojecia(r["claim"]):
                 _pojecie(((0,),), p) if not _literal(p) else None
-            for z in ZAKRES if r["scope"] == "wszystkie półgrupy" else zakresy:
-                self.ile["zakresy_nieprzeliczone"] += z not in ZAKRES
-                if z in ZAKRES and _dotyczy(r["claim"], int(z[1:])):
+            ogolna, literaly = r["scope"] == "wszystkie półgrupy", any(map(_literal, _pojecia(r["claim"])))
+            if ogolna and not odparta:
+                self.ile["certyfikaty"] += 1
+                if not any(self._dowod(r["claim"], v) for v in wer):
+                    self.weto("KF-13", pid, f"{e}: brak certyfikatu, który dowodzi tej tezy")
+            if not ogolna and not odparta and any(z not in ZAKRES or (z == "S5" and literaly) for z in zakresy):
+                self.weto("KF-12", pid, f"{e}: kot nie umie przeliczyć zakresu „{r['scope']}”, więc go nie przepuszcza")
+            for z in ZAKRES if ogolna else zakresy:
+                if z in ZAKRES and not (z == "S5" and literaly) and _dotyczy(r["claim"], int(z[1:])):
                     self.ile["werdykty_od_nowa"] += 1
                     if _obalona(ZAKRES[z], r["claim"]):
                         self.weto("KF-13", pid, f"{e}: teza jest fałszywa w zakresie {z}")
@@ -441,8 +458,18 @@ def _werdykt(w: dict, claim: str) -> dict:
     return next((x for x in v if x["werdykt"] == "OBALONA"), v[0] if v else {})
 
 
+def _rzad5() -> tuple:
+    """Wszystkie 1915 półgrup rzędu 5 z dokładnością do numeracji elementów. Pełność: ich numeracje dają razem 183 732 tablice (OEIS A023814; test)."""
+    tekst = (Path(__file__).parent / "katalog" / "polgrupy5.txt").read_text(encoding="ascii")
+    if _sha(tekst) != RZAD5_SHA:
+        raise ValueError("lista półgrup rzędu 5 zmieniona")
+    return tuple(tuple(tuple(map(int, w[i:i + 5])) for i in range(0, 25, 5)) for w in tekst.split())
+
+
 @lru_cache(maxsize=None)
 def _swiat(z: str):
+    if z == "S5":
+        return _rzad5()
     return algebra._polgrupy(int(z[1:])) if z in ("S1", "S2") else algebra.swiat(z)
 
 
