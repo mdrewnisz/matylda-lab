@@ -501,7 +501,12 @@ class Federacja:
                 except (LancuchUszkodzony, OSError) as e:
                     przebieg[pid] = f"KWARANTANNA: {e}"
                     continue
-            if p["stan"] not in CZYNNE or nr % p["manifest"]["schedule"]["every_rounds"]:
+            if p["stan"] not in CZYNNE:                                # pamięć wstrzymanego też jest dowodem dla innych
+                if zle := self._pamiec_zdrowa(pid):
+                    self._zmien_stan(pid, "QUARANTINED", "QUARANTINE", [zle])
+                    przebieg[pid] = f"KWARANTANNA: {zle}"
+                continue
+            if nr % p["manifest"]["schedule"]["every_rounds"]:
                 continue
             if self.zatrzymane(pid) or any(w["zakres"] == pid for w in weta):
                 przebieg[pid] = "ZATRZYMANY"

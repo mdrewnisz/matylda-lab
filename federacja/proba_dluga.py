@@ -69,11 +69,13 @@ def proba(kat, karta, rundy, ziarno, prawdziwe="0") -> dict:
             continue
         sredni = 0.8 * sredni + 0.2 * (time.monotonic() - t0)
         wyn.append(json.loads(wy))
+    if not wyn:
+        return {"rund": 0, "zdarzenia": dict(zdarzenia), "zatrzymania": bledy}
     st = Counter(w["zdrowie"]["przed"] for w in wyn)
     cz = lambda k, w: round(sum(x[k] for x in w) / len(w), 2)          # noqa: E731
     n = max(1, len(wyn) // 5)
     return {"rund": len(wyn), "zdarzenia": dict(zdarzenia), "zatrzymania": bledy, "rund_z_wetem": sum(bool(w["weta"]) for w in wyn),
-            "weta": sorted({v for w in wyn for v in w["weta"]})[:10], "stan_przed_runda": dict(st), "ostatni_stan": wyn[-1]["zdrowie"]["po"] if wyn else None,
+            "weta": sorted({v for w in wyn for v in w["weta"]})[:10], "stan_przed_runda": dict(st), "ostatni_stan": wyn[-1]["zdrowie"]["po"],
             "sekundy_rundy": {"pierwsza_piata": cz("sekundy", wyn[:n]), "ostatnia_piata": cz("sekundy", wyn[-n:])},
             "sekundy_patrolu": {"pierwsza_piata": cz("patrol", wyn[:n]), "ostatnia_piata": cz("patrol", wyn[-n:])},
             "wpisow_audytu": wyn[-1]["wpisow"], "stan_mb": round(sum(p.stat().st_size for p in stan.rglob("*") if p.is_file()) / 1e6, 1),

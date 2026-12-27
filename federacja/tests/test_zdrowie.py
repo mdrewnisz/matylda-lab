@@ -118,3 +118,25 @@ def test_polecenie_zdrowie_dziala_na_zepsutym_stanie(stan, capsys):
     assert main(["zdrowie", "--stan", str(stan)]) == 0
     (stan / "audyt.jsonl").write_text("zepsute", encoding="utf-8")
     assert main(["zdrowie", "--stan", str(stan)]) == 12 and "HALTED" in capsys.readouterr().out
+
+
+def test_zepsuta_pamiec_wstrzymanego_programu(otworz):  # noqa: F811
+    """Znalazła to próba długiej pracy: naprawa wstrzymanego programu kończyła się fałszywym wetem. Po naprawie program nadal jest wstrzymany."""
+    f = otworz(True)
+    for p in ("a1", "a2"):
+        f.zarejestruj(M(p, {"tryb": "praca"}))
+    f.runda()
+    f._zmien_stan("a1", "PAUSED", "PAUSE", ["próba"])
+    f._plik("a1").write_text("zepsute", encoding="utf-8")
+    r = [f.runda() for _ in range(2)]
+    assert "KWARANTANNA" in r[0]["programy"]["a1"] and [x["patrol"]["weta"] for x in r] == [[], []]
+    assert f.programy["a1"]["stan"] == "PAUSED" and r[1]["zdrowie"]["po"] == "HEALTHY"
+
+
+def test_odtworzenie_nie_moze_wznowic_programu(otworz):  # noqa: F811
+    f = otworz(True)
+    f.zarejestruj(M("a1", {"tryb": "praca"}))
+    f.runda()
+    for stan_po, d in (("PAUSED", "PAUSE"), ("QUARANTINED", "QUARANTINE"), ("ACTIVE", "RESTORE")):
+        f._zmien_stan("a1", stan_po, d, ["próba"])
+    assert any("odtworzenie zmieniło stan" in w for w in f._patrol()["weta"])

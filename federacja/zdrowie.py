@@ -86,8 +86,8 @@ class Monitor:
                     raise ValueError("inna niż kotwica w audycie")
             except (ValueError, KeyError, TypeError, OSError) as e:
                 self.zle("pamiec", "DEGRADED", f"{p}: pamięć uszkodzona: {e}")
-        if stan and all(any(w["obszar"] == "pamiec" and w["opis"].startswith(f"{p}:") for w in self.powody) for p, s in stan.items() if s in ("ACTIVE", "PILOT", "QUARANTINED")) \
-                and any(w["obszar"] == "pamiec" for w in self.powody):
+        pracuja = {p for p, s in stan.items() if s in ("ACTIVE", "PILOT", "QUARANTINED")}
+        if pracuja and pracuja <= {w["opis"].split(":")[0] for w in self.powody if w["obszar"] == "pamiec"}:
             self.zle("pamiec", "QUARANTINED", "żaden pracujący program nie ma zdrowej pamięci")
 
     def _audyt(self):

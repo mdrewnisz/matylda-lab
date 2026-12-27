@@ -32,6 +32,8 @@ STANY = {                                                              # (stan p
     ("ACTIVE", "PAUSED"): {"PAUSE"}, ("PILOT", "PAUSED"): {"PAUSE"}, ("PILOT", "ACTIVE"): {"CONTINUE", "RESUME"}, ("PILOT", "TERMINATED"): {"TERMINATE"},
     ("ACTIVE", "QUARANTINED"): {"QUARANTINE"}, ("PILOT", "QUARANTINED"): {"QUARANTINE"},
     ("QUARANTINED", "ACTIVE"): {"RESTORE", "RESUME"}, ("QUARANTINED", "PILOT"): {"RESTORE"}, ("ACTIVE", "ACTIVE"): {"RESUME"},
+    ("PAUSED", "QUARANTINED"): {"QUARANTINE"}, ("QUARANTINED", "PAUSED"): {"RESTORE"}, ("TERMINATED", "QUARANTINED"): {"QUARANTINE"},
+    ("QUARANTINED", "TERMINATED"): {"RESTORE"}, ("DORMANT", "QUARANTINED"): {"QUARANTINE"}, ("QUARANTINED", "DORMANT"): {"RESTORE"},
     ("PAUSED", "ACTIVE"): {"RESUME"}, ("DORMANT", "ACTIVE"): {"RESUME"}, ("TERMINATED", "ACTIVE"): {"RESUME"}}
 POZIOMY = ("A0", "A1", "A2", "A3", "A4")
 LITERAL = re.compile(r"([0-9])·([0-9])=([0-9])")
@@ -184,7 +186,7 @@ class Kot:
 
     def _decyzje(self):
         """Każda rejestracja i zmiana stanu programu musi mieć swoją decyzję, a STOP człowieka obowiązuje do RESUME_ALL."""
-        dec, uzyte, stan, stop, zdrowie = {}, set(), {}, set(), None
+        dec, uzyte, stan, stop, zdrowie, przed = {}, set(), {}, set(), None, {}
         srod = self.audyt[0]["dane"]["srodowisko"]
         lud = {x["dane"]["decision_id"]: x["dane"]["decision"] for x in self.audyt if x["typ"] == "decyzja" and x["dane"]["author_kind"] == "human"}
         for x in self.audyt:
@@ -225,6 +227,10 @@ class Kot:
                         self.weto("KF-04", p, f"program zaczyna w stanie {d['stan']}")
                 elif z.get("decision") not in STANY.get((stan.get(p), d["stan"]), ()) or (z.get("decision") == "RESUME") != (z.get("author_kind") == "human"):
                     self.weto("KF-03", p, f"wpis {x['nr']}: przejście {stan.get(p)} → {d['stan']} na podstawie {z.get('decision')}")
+                if x["typ"] == "stan_programu" and z.get("decision") == "RESTORE" and d["stan"] != przed.get(p):
+                    self.weto("KF-03", p, f"wpis {x['nr']}: odtworzenie zmieniło stan programu z {przed.get(p)} na {d['stan']}")
+                if d["stan"] == "QUARANTINED":
+                    przed[p] = stan.get(p)
                 stan[p] = d["stan"]
             elif x["typ"] == "dzierzawa" and stop & {"federacja", d["program_id"]}:
                 self.weto("KF-16", d["program_id"], f"wpis {x['nr']}: praca mimo zatrzymania przez człowieka")

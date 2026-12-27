@@ -96,6 +96,8 @@ def _dlugo(b, z):
     wer = [x["wynik"]["werdykty"][0]["werdykt"] for x in w]
     if wer[0] == "OBALONA":
         b.zmien_status(evidence_id=e, na="FALSIFIED", wykonania=[w[0]["id"]])
+    elif wer[0] == "PUSTO_SPELNIONA":
+        b.zmien_status(evidence_id=e, na="OPEN", wykonania=[w[0]["id"]])
     elif wer == ["NIEOBALONA_W_ZAKRESIE"] * 2:
         b.zmien_status(evidence_id=e, na="TESTED", wykonania=[w[0]["id"]])
         b.zmien_status(evidence_id=e, na="CORROBORATED", wykonania=[x["id"] for x in w])
