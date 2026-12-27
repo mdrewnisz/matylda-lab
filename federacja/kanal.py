@@ -4,11 +4,42 @@
 """
 from __future__ import annotations
 
+import json
 import os
 import select
 import time
 
-MAKS_WIERSZ = 32 * 1024 * 1024
+MAKS_WIERSZ = 4 * 1024 * 1024
+MAKS_GLEBOKOSC = 32
+
+
+def wczytaj(wiersz: str):
+    """JSON od niezaufanej strony: bez NaN, bez pół-znaków UTF-16 i bez zagnieżdżenia, którego ktoś później nie odczyta."""
+    g = maks = 0
+    w_napisie = ucieczka = False
+    for c in wiersz:
+        if w_napisie:
+            if ucieczka:
+                ucieczka = False
+            elif c == "\\":
+                ucieczka = True
+            elif c == '"':
+                w_napisie = False
+        elif c == '"':
+            w_napisie = True
+        elif c in "[{":
+            g += 1
+            maks = max(maks, g)
+        elif c in "]}":
+            g -= 1
+    if maks > MAKS_GLEBOKOSC:
+        raise ValueError("wiadomość zbyt zagnieżdżona")
+
+    def zle(x):
+        raise ValueError(f"niedozwolona liczba {x}")
+    o = json.loads(wiersz, parse_constant=zle)
+    json.dumps(o, ensure_ascii=False, allow_nan=False).encode("utf-8")  # pół-znak albo 1e999 = ValueError
+    return o
 
 
 class Kanal:
