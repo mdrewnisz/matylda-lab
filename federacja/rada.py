@@ -9,6 +9,7 @@ import fcntl
 import json
 import os
 import re
+import secrets
 import shutil
 import subprocess
 import sys
@@ -89,7 +90,8 @@ class Federacja:
         tekst = self.plik_karty.read_text(encoding="utf-8")
         self.karta = json.loads(tekst)
         if not self.audyt.wpisy:
-            self.audyt.dopisz("poczatek", karta_sha=skrot(tekst), karta_tekst=tekst, karta_wersja=self.karta["wersja"], srodowisko=srodowisko)
+            self.audyt.dopisz("poczatek", karta_sha=skrot(tekst), karta_tekst=tekst, karta_wersja=self.karta["wersja"], srodowisko=srodowisko,
+                              los=secrets.token_hex(8))               # bez tego dwie federacje założone w tej samej milisekundzie mają to samo id
         if self.oczekiwane_id and self.id != self.oczekiwane_id:       # podmiana całego katalogu na inną, spójną federację
             raise FederacjaZatrzymana(f"to inna federacja: {self.id} zamiast {self.oczekiwane_id}")
         if self.audyt.wpisy[0]["dane"]["srodowisko"] != srodowisko:
