@@ -4,9 +4,7 @@ from __future__ import annotations
 from ..proces import Odmowa
 
 NA_RUNDE, W_KOLEJCE = 3, 12
-
-
-UDZIAL = 0.15                 # tyle budżetu może przez cały czas zużyć pytaniami jeden pytający
+UDZIAL = 0.15                 # tyle budżetu może przez cały czas zużyć pytaniami jeden pytający; to samo egzekwuje brama (P-24)
 
 
 def obsluz(b, odpowiedz, startowe=()) -> None:
@@ -32,7 +30,7 @@ def obsluz(b, odpowiedz, startowe=()) -> None:
         try:
             odpowiedz(od, nr, tezy, limit)
         except Odmowa as e:                                            # cudze niezrozumiałe albo za drogie pytanie nie może wywrócić programu
-            if e.regula in ("P-18", "P-21"):                           # zabrakło zadań albo komunikatów w tej rundzie: odpowiemy w następnej
+            if e.regula in ("P-18", "P-21", "P-23"):                   # zabrakło zadań, komunikatów albo czasu na pytania w tej rundzie: odpowiemy w następnej
                 odlozone.append([od, nr, tezy])
             else:
                 pominiete.append([nr, e.powod[:300]])

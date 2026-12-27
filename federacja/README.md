@@ -30,12 +30,13 @@ cd federacja && python -m pytest                   # ok. trzech minut
 | `wykonawcy/` | co potrafią agenci: rdzeń, świat półgrup, niezależny walidator, dowodnik, kontroler dowodów |
 | `katalog/` | zamknięte listy: kierunki, wykonawcy (z „rodziną”), słownik pojęć; zmienia je człowiek |
 | `kot_federacji.py`, `certyfikat.py` | niezależny audyt i weto, bez importu federacji; sprawdza też dowody krok po kroku |
-| `proba.py`, `proba_kota.py` | próby całości; wyniki w `wyniki/` |
+| `zdrowie.py` | monitor zdrowia i zaufania: czy federacji w ogóle wolno pracować samodzielnie |
+| `proba.py`, `proba_kota.py`, `proba_dluga.py` | próby całości i długiej pracy; wyniki w `wyniki/` |
 
 Potrzebny Linux x86-64 z Landlockiem (jądro 6.2 lub nowsze); gdzie indziej tylko z `--bez-izolacji`. Katalog stanu musi leżeć poza repozytorium.
 Z `--rejestr REPO --galaz G` stan jest kotwiczony na zewnątrz; `python -m federacja kotwica …` sprawdza zgodność.
 
 Na jednym katalogu stanu pracuje jeden proces. `STOP` można wydać w trakcie rundy (`czlowiek --decyzja STOP`), pozostałe decyzje między rundami.
-Kody wyjścia: 4 = federacja stoi, 5 = katalog zajęty, 6 = polecenie odrzucone, 7 = ktoś nadpisał gałąź rejestru, 8 = nie udało się tego sprawdzić.
+Kody wyjścia: 4 = federacja stoi, 5 = katalog zajęty, 6 = polecenie odrzucone, 7 = ktoś nadpisał gałąź rejestru, 8 = nie udało się tego sprawdzić; polecenie `zdrowie`: 10 = DEGRADED, 11 = QUARANTINED, 12 = HALTED.
 
-Dokumenty: `docs/ATAK_2026-12-27.md` (niezależny atak i co zostało otwarte), `docs/MATYLDA_FEDERATION_PROTOCOL.md`, `docs/MATYLDA_C_ROADMAP.md`, `docs/MATYLDA_C_TEST_PLAN.md`.
+Dokumenty: `docs/C1_BRAMKI_I_RYZYKA.md` (co jeszcze dzieli od odbioru C1), `docs/ATAK_2026-12-27.md` (niezależny atak i co zostało otwarte), `docs/MATYLDA_FEDERATION_PROTOCOL.md`, `docs/MATYLDA_C_ROADMAP.md`, `docs/MATYLDA_C_TEST_PLAN.md`.

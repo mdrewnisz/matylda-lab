@@ -9,6 +9,8 @@ import fcntl
 import json
 import os
 import re
+import resource
+import secrets
 import shutil
 import subprocess
 import sys
@@ -18,13 +20,14 @@ from pathlib import Path
 from . import izolacja, kontrakty
 from .brama import SRODOWISKO, Brama
 from .lancuch import Lancuch, LancuchUszkodzony, kanon, skrot, teraz
-from .pamiec import PamiecProgramu
+from .pamiec import CZEKA, PamiecProgramu
 from .polityka import Polityka
 from .proces import KORZEN
 from .rejestr import Rejestr, RejestrNiedostepny, RejestrNiezgodny
 
 TU = Path(__file__).parent
 CZYNNE = ("ACTIVE", "PILOT")
+STANY_ZDROWIA = ("HEALTHY", "DEGRADED", "QUARANTINED", "HALTED")
 WOLNE_MIEJSCE = 512 * 1024 * 1024                                      # przed rundą; więcej niż jeden program może zająć w całości
 ZASTRZEZONE = {"federacja", "rada", "karta", "kot"}                    # nazwy, które w decyzjach i wetach znaczą coś innego niż program
 
@@ -77,7 +80,7 @@ class Federacja:
         except OSError as e:
             self._blokada.close()
             raise FederacjaZajeta("katalog jest używany przez inny proces (trwa runda?)") from e
-        self.polityka = None
+        self.polityka, self.zdrowie = None, "HEALTHY"                  # przed pierwszą rundą nie ma czego oceniać; każda runda ocenia od nowa
         try:
             self._otworz(srodowisko, zatwierdzenie)
         except BaseException:
@@ -89,7 +92,8 @@ class Federacja:
         tekst = self.plik_karty.read_text(encoding="utf-8")
         self.karta = json.loads(tekst)
         if not self.audyt.wpisy:
-            self.audyt.dopisz("poczatek", karta_sha=skrot(tekst), karta_tekst=tekst, karta_wersja=self.karta["wersja"], srodowisko=srodowisko)
+            self.audyt.dopisz("poczatek", karta_sha=skrot(tekst), karta_tekst=tekst, karta_wersja=self.karta["wersja"], srodowisko=srodowisko,
+                              los=secrets.token_hex(8))               # bez tego dwie federacje założone w tej samej milisekundzie mają to samo id
         if self.oczekiwane_id and self.id != self.oczekiwane_id:       # podmiana całego katalogu na inną, spójną federację
             raise FederacjaZatrzymana(f"to inna federacja: {self.id} zamiast {self.oczekiwane_id}")
         if self.audyt.wpisy[0]["dane"]["srodowisko"] != srodowisko:
@@ -151,7 +155,7 @@ class Federacja:
             (self.stopy.add if d["decision"] == "STOP" else self.stopy.discard)(d["subject"])
         elif x["typ"] == "kotwica_pamieci":
             self.programy[d["program"]].update(kotwica=(d["glowa"], d["wpisow"]), otwarta=False)
-        elif x["typ"] == "dzierzawa":                                  # do następnej kotwicy pamięć może mieć niedokończony ogon
+        elif x["typ"] in ("dzierzawa", "awans"):                       # do następnej kotwicy pamięć może mieć niedokończony ogon
             self.programy[d["program_id"]]["otwarta"] = True
 
     def _zapisz(self, typ: str, **d) -> dict:
@@ -277,7 +281,7 @@ class Federacja:
         if pid in self.programy or any(p["manifest"]["memory_namespace"] == manifest["memory_namespace"] for p in self.programy.values()):
             raise ValueError(f"program albo przestrzeń {pid} już istnieje")
         o = self.polityka.zapytaj(akcja="register_program", manifest=manifest, srodowisko=self.srodowisko, przydzielone=self.przydzielone(),
-                                  programow=sum(p["stan"] != "TERMINATED" for p in self.programy.values()), stop=self.zatrzymane(pid),
+                                  programow=sum(p["stan"] != "TERMINATED" for p in self.programy.values()), stop=self.zatrzymane(pid), zdrowie=self.zdrowie,
                                   rodzic=self.programy[rodzic]["manifest"] if rodzic else None)
         if o["zgoda"] is not True:
             self.decyzja(pid, "REFUSE", [f"{o['regula']}: {o['powod']}", *basis], "rada", "council")
@@ -383,6 +387,7 @@ class Federacja:
         self.indeks()
         dziennik = self.katalog / "kot"
         dziennik.mkdir(exist_ok=True)
+        przed, t0 = resource.getrusage(resource.RUSAGE_CHILDREN), time.monotonic()
         try:
             r = subprocess.run([sys.executable, "-m", "federacja.kot_federacji", str(self.katalog), str(self.plik_karty)], cwd=KORZEN,
                                env=SRODOWISKO, capture_output=True, text=True, timeout=300,
@@ -391,11 +396,71 @@ class Federacja:
             log = Lancuch(self.katalog / "kot" / "weta.jsonl")
             if r.returncode or not isinstance(o["weta"], list) or not log.wpisy or log.wpisy[-1]["typ"] != "patrol":
                 raise ValueError("patrol niedokończony")
-            self._zapisz("patrol", ok=True, wpisow=len(log.wpisy), glowa=log.glowa, wet=len(o["weta"]))
-            return o
+            po = resource.getrusage(resource.RUSAGE_CHILDREN)
+            self._zapisz("patrol", ok=True, compute=round(po.ru_utime + po.ru_stime - przed.ru_utime - przed.ru_stime, 3), sekundy=round(time.monotonic() - t0, 3),
+                         wpisow=len(log.wpisy), glowa=log.glowa, wet=len(o["weta"]), potwierdzone=log.wpisy[-1]["dane"]["potwierdzone"])
         except (subprocess.SubprocessError, OSError, ValueError, KeyError, TypeError, LancuchUszkodzony) as e:
             self._zapisz("patrol", ok=False, powod=type(e).__name__)
             return {"weta": ["kot nie odpowiedział"], "sprawdzone": {}}
+        self._awansuj()
+        return o
+
+    def _awansuj(self) -> None:
+        """Jedyna droga do CORROBORATED: rekord czekający, który ostatni patrol sprawdził i podpisał skrótem."""
+        ost = next((x for x in reversed(self.audyt.wpisy) if x["typ"] == "patrol"), None)
+        if not ost or not ost["dane"]["ok"] or not ost["dane"]["potwierdzone"] or self.zatrzymane("federacja"):
+            return
+        zle = {w["zakres"] for w in self.weta()}
+        for pid, p in self.programy.items():
+            if zle & {pid, "federacja"} or p["stan"] == "QUARANTINED" or self.zatrzymane(pid) or self._pamiec_zdrowa(pid):
+                continue
+            pam = self.pamiec(pid)
+            gotowe = [t for t in pam.tezy.values() if t["status"] == CZEKA and [t["evidence_id"], skrot(t)] in ost["dane"]["potwierdzone"]]
+            if not gotowe:
+                continue
+            self._zapisz("awans", program_id=pid, patrol=ost["nr"], tezy=[t["evidence_id"] for t in gotowe])
+            for t in gotowe:
+                b = t["basis"]
+                pam.zmien(f"{pid}/council#{self.runda_nr}", t["evidence_id"], "CORROBORATED", b["kind"], b["executions"], t["scope"], t.get("note", ""))
+                self._zapisz("status", program=pid, teza=t["evidence_id"], z=CZEKA, na="CORROBORATED", wykonania=b["executions"])
+            self._zakotwicz(pid)
+
+    # ---------- zdrowie federacji ----------
+    def ocen_zdrowie(self) -> dict:
+        """Ocena osobnego procesu, który tylko czyta. Brak czytelnej odpowiedzi to QUARANTINED. Bez kota (tylko w próbach) monitor nie ma czego oceniać."""
+        if not self.kot_czynny:
+            return {"stan": "HEALTHY", "powody": [], "uwagi": ["próba bez kota i monitora"], "obszary": {}}
+        try:
+            r = subprocess.run([sys.executable, "-m", "federacja.zdrowie", str(self.katalog), str(self.plik_karty)], cwd=KORZEN, env=SRODOWISKO,
+                               capture_output=True, text=True, timeout=60,
+                               preexec_fn=izolacja.zakladka(czytaj=[self.katalog, self.plik_karty]) if self.izolacja else None)
+            o = json.loads(r.stdout)
+            if r.returncode or o["stan"] not in STANY_ZDROWIA:
+                raise ValueError("ocena niedokończona")
+            return o
+        except (subprocess.SubprocessError, OSError, ValueError, KeyError, TypeError) as e:
+            return {"stan": "QUARANTINED", "powody": [{"obszar": "walidacja", "stan": "QUARANTINED", "opis": f"monitor nie odpowiedział: {type(e).__name__}"}], "uwagi": [], "obszary": {}}
+
+    def napraw(self) -> dict:
+        """Jedyna praca dozwolona w QUARANTINED: odtworzenie pamięci z kopii i nowy patrol. Nie zdejmuje weta i nie uruchamia programów."""
+        self._sprawdz_karte()
+        self._kotwica_zewnetrzna(zapisz=True)
+        if self.zatrzymane("federacja"):
+            raise FederacjaZatrzymana("obowiązuje zatrzymanie awaryjne federacji")
+        o = {}
+        for pid, p in self.programy.items():
+            zle = None if p["stan"] == "QUARANTINED" else self._pamiec_zdrowa(pid)
+            if zle:
+                self._zmien_stan(pid, "QUARANTINED", "QUARANTINE", [zle])
+            if p["stan"] == "QUARANTINED":
+                try:
+                    o[pid] = f"odtworzona w {self.odtworz(pid)} s"
+                except (LancuchUszkodzony, OSError) as e:
+                    o[pid] = f"nieodtworzona: {e}"
+        patrol = self._patrol()
+        self.indeks()
+        self._kotwica_zewnetrzna(zapisz=True)
+        return {"odtworzone": o, "patrol": patrol, "zdrowie": self.ocen_zdrowie()}
 
     # ---------- runda ----------
     def runda(self) -> dict:
@@ -415,6 +480,13 @@ class Federacja:
             raise FederacjaZatrzymana(f"weto kota: {next(w['opis'] for w in weta if w['zakres'] == 'federacja')}")
         if shutil.disk_usage(self.katalog).free < WOLNE_MIEJSCE:
             raise FederacjaZatrzymana(f"mniej niż {WOLNE_MIEJSCE >> 20} MB wolnego miejsca: audyt mógłby się urwać")
+        z = self.ocen_zdrowie()
+        if z["obszary"].get("pamiec") == "QUARANTINED":                # w tym stanie wolno odtwarzać, więc rada próbuje raz i pyta monitor od nowa
+            z = self.napraw()["zdrowie"]
+        self.zdrowie = z["stan"]
+        if z["stan"] not in ("HEALTHY", "DEGRADED"):
+            raise FederacjaZatrzymana(f"monitor: {z['stan']}: " + "; ".join(p["opis"] for p in z["powody"] if p["stan"] == z["stan"]))
+        self._zapisz("zdrowie", stan=z["stan"], powody=z["powody"])
         nr = self.runda_nr + 1
         poczatek = self._zapisz("runda", nr=nr, izolacja=self.izolacja)["nr"]
         lim, pozostalo, t0 = self.karta["limity"], self.karta["limity"]["federacja"]["runda_compute"], time.monotonic()
@@ -429,7 +501,12 @@ class Federacja:
                 except (LancuchUszkodzony, OSError) as e:
                     przebieg[pid] = f"KWARANTANNA: {e}"
                     continue
-            if p["stan"] not in CZYNNE or nr % p["manifest"]["schedule"]["every_rounds"]:
+            if p["stan"] not in CZYNNE:                                # pamięć wstrzymanego też jest dowodem dla innych
+                if zle := self._pamiec_zdrowa(pid):
+                    self._zmien_stan(pid, "QUARANTINED", "QUARANTINE", [zle])
+                    przebieg[pid] = f"KWARANTANNA: {zle}"
+                continue
+            if nr % p["manifest"]["schedule"]["every_rounds"]:
                 continue
             if self.zatrzymane(pid) or any(w["zakres"] == pid for w in weta):
                 przebieg[pid] = "ZATRZYMANY"
@@ -465,12 +542,12 @@ class Federacja:
         for x in self.audyt.wpisy[poczatek:]:
             if x["typ"] == "propozycja_programu":
                 self._rozpatrz(x)
-        self._przeglad(nr)
         self._wciagnij_polecenia()
-        self.indeks()
         patrol = self._patrol()
+        self._przeglad(nr)                                             # po patrolu: liczą się tezy, które kot już potwierdził
+        self.indeks()
         kotwica = self._kotwica_zewnetrzna(zapisz=True)
-        return {"runda": nr, "programy": przebieg, "patrol": patrol, **({"kotwica": kotwica} if kotwica else {}), "sekundy": round(time.monotonic() - t0, 2)}
+        return {"runda": nr, "zdrowie": {"przed": z["stan"], "po": self.ocen_zdrowie()["stan"]}, "programy": przebieg, "patrol": patrol, **({"kotwica": kotwica} if kotwica else {}), "sekundy": round(time.monotonic() - t0, 2)}
 
     def _rozpatrz(self, x: dict) -> None:
         d, pid = x["dane"], x["dane"]["manifest"]["program_id"]
@@ -524,7 +601,7 @@ class Federacja:
             wg.setdefault(t["claim"], []).append(t)
         for claim, ts in wg.items():
             st = {t["status"] for t in ts}
-            if "FALSIFIED" in st and st & {"TESTED", "CORROBORATED"}:
+            if "FALSIFIED" in st and st & {"TESTED", CZEKA, "CORROBORATED"}:
                 zyw = {z for t in ts if t["status"] != "FALSIFIED" for z in t["scope"].split(", ")}
                 obal = {z for t in ts if t["status"] == "FALSIFIED" for z in t["scope"].split(", ")}
                 konflikty.append({"claim": claim, "rodzaj": "SPRZECZNOSC" if zyw & obal or "wszystkie półgrupy" in zyw else "ROZNE_ZAKRESY", "rekordy": [(t["evidence_id"], t["status"], t["scope"]) for t in ts]})

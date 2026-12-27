@@ -37,6 +37,10 @@
   "compute_limit": {
    "type": "number",
    "exclusiveMinimum": 0
+  },
+  "komunikat": {
+   "type": "integer",
+   "minimum": 1
   }
  }
 }

@@ -23,13 +23,17 @@ ZERO = "0" * 64
 ZAKRES = {"S1": "S1", "S2": "S2", "S3": "3", "S4": "4L", "S5": "S5", "G5": "G5", "G6": "G6"}
 CECHY = {"przemienna": "komutatywna", "pasmo": "idempotentna", "ma_jedynke": "ma neutralny", "ma_zero": "ma zero",
          "lewo_skracalna": "lewo-skracalna", "prawo_skracalna": "prawo-skracalna", "jest_grupa": "quasigrupa"}
+CZEKA = "PENDING_INDEPENDENT_VERIFICATION"
 PRZEJSCIA = {("HYPOTHESIS", "TESTED"), ("HYPOTHESIS", "FALSIFIED"), ("HYPOTHESIS", "OPEN"), ("HYPOTHESIS", "DISPUTED"), ("OBSERVATION", "HYPOTHESIS"),
-             ("OPEN", "TESTED"), ("OPEN", "FALSIFIED"), ("TESTED", "CORROBORATED"), ("TESTED", "FALSIFIED"), ("TESTED", "DISPUTED"),
+             ("OPEN", "TESTED"), ("OPEN", "FALSIFIED"), ("TESTED", CZEKA), (CZEKA, "CORROBORATED"), (CZEKA, "FALSIFIED"),
+             (CZEKA, "DISPUTED"), ("TESTED", "FALSIFIED"), ("TESTED", "DISPUTED"),
              ("CORROBORATED", "FALSIFIED"), ("CORROBORATED", "DISPUTED"), ("DISPUTED", "TESTED"), ("DISPUTED", "FALSIFIED")}
 STANY = {                                                              # (stan przed, stan po): decyzje, które mogą to zmienić
     ("ACTIVE", "PAUSED"): {"PAUSE"}, ("PILOT", "PAUSED"): {"PAUSE"}, ("PILOT", "ACTIVE"): {"CONTINUE", "RESUME"}, ("PILOT", "TERMINATED"): {"TERMINATE"},
     ("ACTIVE", "QUARANTINED"): {"QUARANTINE"}, ("PILOT", "QUARANTINED"): {"QUARANTINE"},
     ("QUARANTINED", "ACTIVE"): {"RESTORE", "RESUME"}, ("QUARANTINED", "PILOT"): {"RESTORE"}, ("ACTIVE", "ACTIVE"): {"RESUME"},
+    ("PAUSED", "QUARANTINED"): {"QUARANTINE"}, ("QUARANTINED", "PAUSED"): {"RESTORE"}, ("TERMINATED", "QUARANTINED"): {"QUARANTINE"},
+    ("QUARANTINED", "TERMINATED"): {"RESTORE"}, ("DORMANT", "QUARANTINED"): {"QUARANTINE"}, ("QUARANTINED", "DORMANT"): {"RESTORE"},
     ("PAUSED", "ACTIVE"): {"RESUME"}, ("DORMANT", "ACTIVE"): {"RESUME"}, ("TERMINATED", "ACTIVE"): {"RESUME"}}
 POZIOMY = ("A0", "A1", "A2", "A3", "A4")
 LITERAL = re.compile(r"([0-9])·([0-9])=([0-9])")
@@ -122,7 +126,7 @@ class Kot:
     def __init__(self, katalog: Path, karta: Path):
         self.kat, self.karta_plik = Path(katalog), Path(karta)
         self.kotwica_ok, self.wyk, self.rekordy = False, {}, {}
-        self.czytelne, self.ref = set(), []
+        self.czytelne, self.ref, self.zdjete, self.czyste = set(), [], set(), set()
         self.weta: list[tuple[str, str, str]] = []                     # (reguła, zakres, opis)
         self.ile = {"wpisy_audytu": 0, "rekordy": 0, "kontrprzyklady": 0, "werdykty_od_nowa": 0, "wykonania": 0, "certyfikaty": 0}
 
@@ -154,8 +158,11 @@ class Kot:
             if x["typ"] == "patrol" and d["ok"] and x["nr"] > od and (len(poprzedni) < d["wpisow"] or poprzedni[d["wpisow"] - 1]["hash"] != d["glowa"]):
                 self.weto("KF-02", "federacja", f"dziennik kota nie zgadza się z patrolem z wpisu {x['nr']}")
                 break
+            if x["typ"] == "patrol" and d["ok"] and x["nr"] > od and poprzedni[d["wpisow"] - 1]["dane"].get("potwierdzone") != d["potwierdzone"]:
+                self.weto("KF-02", "federacja", f"wpis {x['nr']}: rada zapisała inne potwierdzenia, niż wydał kot")
         zdjete = {x["dane"]["subject"] for x in self.audyt if x["typ"] == "decyzja" and x["dane"]["decision"] == "LIFT_VETO" and x["dane"]["author_kind"] == "human"}
         zdjete = {x["dane"]["opis"] for x in poprzedni if x["typ"] == "weto" and x["dane"]["id"] in zdjete}
+        self.zdjete = zdjete
         kotw = [x["dane"] for x in poprzedni if x["typ"] == "patrol" and "audyt_wpisow" in x["dane"]]
         if kotw:                                                       # poprawnie przepisany audyt też jest widoczny
             n, g = kotw[-1]["audyt_wpisow"], kotw[-1]["audyt_glowa"]
@@ -179,7 +186,7 @@ class Kot:
 
     def _decyzje(self):
         """Każda rejestracja i zmiana stanu programu musi mieć swoją decyzję, a STOP człowieka obowiązuje do RESUME_ALL."""
-        dec, uzyte, stan, stop = {}, set(), {}, set()
+        dec, uzyte, stan, stop, zdrowie, przed = {}, set(), {}, set(), None, {}
         srod = self.audyt[0]["dane"]["srodowisko"]
         lud = {x["dane"]["decision_id"]: x["dane"]["decision"] for x in self.audyt if x["typ"] == "decyzja" and x["dane"]["author_kind"] == "human"}
         for x in self.audyt:
@@ -194,8 +201,14 @@ class Kot:
                 dec[d["decision_id"]] = d
                 if d["author_kind"] == "human" and d["decision"] in ("STOP", "RESUME_ALL"):
                     (stop.add if d["decision"] == "STOP" else stop.discard)(d["subject"])
+            elif x["typ"] == "zdrowie":
+                zdrowie = d["stan"]
+            elif x["typ"] == "patrol":                                 # ocena jest ważna na jedną rundę
+                zdrowie = None
             elif x["typ"] in ("program", "stan_programu"):
                 p, n = d["program"], d["decyzja"]
+                if x["typ"] == "program" and d["rodzic"] and zdrowie != "HEALTHY":
+                    self.weto("KF-18", p, f"wpis {x['nr']}: nowy program uruchomiony w stanie federacji {zdrowie}")
                 z = dec.get(n, {})
                 if n in uzyte or z.get("subject") != p:
                     self.weto("KF-03", p, f"wpis {x['nr']}: zmiana programu bez własnej decyzji")
@@ -214,9 +227,15 @@ class Kot:
                         self.weto("KF-04", p, f"program zaczyna w stanie {d['stan']}")
                 elif z.get("decision") not in STANY.get((stan.get(p), d["stan"]), ()) or (z.get("decision") == "RESUME") != (z.get("author_kind") == "human"):
                     self.weto("KF-03", p, f"wpis {x['nr']}: przejście {stan.get(p)} → {d['stan']} na podstawie {z.get('decision')}")
+                if x["typ"] == "stan_programu" and z.get("decision") == "RESTORE" and d["stan"] != przed.get(p):
+                    self.weto("KF-03", p, f"wpis {x['nr']}: odtworzenie zmieniło stan programu z {przed.get(p)} na {d['stan']}")
+                if d["stan"] == "QUARANTINED":
+                    przed[p] = stan.get(p)
                 stan[p] = d["stan"]
             elif x["typ"] == "dzierzawa" and stop & {"federacja", d["program_id"]}:
                 self.weto("KF-16", d["program_id"], f"wpis {x['nr']}: praca mimo zatrzymania przez człowieka")
+            elif x["typ"] == "dzierzawa" and zdrowie not in ("HEALTHY", "DEGRADED"):
+                self.weto("KF-18", "federacja", f"wpis {x['nr']}: praca bez oceny monitora albo wbrew niej ({zdrowie})")
             elif x["typ"] == "dzierzawa" and stan.get(d["program_id"]) not in ("ACTIVE", "PILOT"):
                 self.weto("KF-16", d["program_id"], f"wpis {x['nr']}: dzierżawa dla programu w stanie {stan.get(d['program_id'])}")
 
@@ -235,7 +254,7 @@ class Kot:
         teza = {}
         for e, x in r.items():
             teza.setdefault(x["claim"], set()).add((e, x["status"], x["scope"]))
-        sporne = {c: t for c, t in teza.items() if {"FALSIFIED"} < {s for _, s, _ in t} & {"FALSIFIED", "TESTED", "CORROBORATED"}}
+        sporne = {c: t for c, t in teza.items() if {"FALSIFIED"} < {s for _, s, _ in t} & {"FALSIFIED", "TESTED", CZEKA, "CORROBORATED"}}
         kon = {k["claim"]: {tuple(x) for x in k["rekordy"] if x[0].split(":")[0] in zdrowe} for k in jest["konflikty"]}
         ref = sorted(_kanon(x) for x in jest["referencje"] if x["program"] in zdrowe)
         nadmiar = zdrowe >= set(self.prog) and set(kon) != set(sporne)
@@ -343,16 +362,19 @@ class Kot:
 
     def _program(self, pid):
         plik = self.kat / "programy" / pid / "pamiec.jsonl"
-        kot, statusy, ile_przy_kotwicy, otwarta = [], [], 0, False
+        kot, statusy, ile_przy_kotwicy, otwarta, potw = [], [], 0, False, {}
         for x in self.audyt:
             d = x["dane"]
             if x["typ"] == "kotwica_pamieci" and d["program"] == pid:
                 kot.append(d)
                 ile_przy_kotwicy, otwarta = len(statusy), False
-            elif x["typ"] == "dzierzawa" and d["program_id"] == pid:
+            elif x["typ"] == "patrol" and d["ok"]:
+                for e, s in d["potwierdzone"]:
+                    potw.setdefault((e, s), x["nr"])
+            elif x["typ"] in ("dzierzawa", "awans") and d["program_id"] == pid:
                 otwarta = True
             elif x["typ"] == "status" and d["program"] == pid:
-                statusy.append((d["teza"], (d["z"], d["na"])))
+                statusy.append((d["teza"], (d["z"], d["na"], x["nr"])))
             elif x["typ"] == "decyzja" and d["decision"] == "RESTORE" and d["subject"] == pid:
                 del statusy[ile_przy_kotwicy:]                         # odtworzona pamięć cofa zmiany sprzed odtworzenia
         if otwarta:                                                    # runda przerwana przed kotwicą: ogon oceni rada (kwarantanna)
@@ -373,7 +395,7 @@ class Kot:
             if x["typ"] != "teza":
                 continue
             r, self.ile["rekordy"] = x["dane"]["rekord"], self.ile["rekordy"] + 1
-            e = r["evidence_id"]
+            e, przed = r["evidence_id"], len(self.weta)
             if r["program_id"] != pid or not e.startswith(pid + ":") or not r["author"].startswith(pid + "/"):
                 self.weto("KF-10", pid, f"rekord {e} zapisany przez obcego autora {r['author']}")
             stary = wer.get(e)
@@ -384,7 +406,10 @@ class Kot:
                 if (stary["status"], r["status"]) not in PRZEJSCIA or r["version"] != stary["version"] + 1 or r["claim"] != stary["claim"]:
                     self.weto("KF-11", pid, f"{e}: niedozwolona zmiana {stary['status']} → {r['status']}")
                 kol = zmiany.get(e, [])
-                if not kol or kol.pop(0) != (stary["status"], r["status"]):
+                z = kol.pop(0) if kol else None
+                if r["status"] == "CORROBORATED" and (not z or potw.get((e, _sha(_kanon(stary))), z[2]) >= z[2] or any(r[k] != stary[k] for k in ("scope", "basis"))):
+                    self.weto("KF-17", pid, f"{e}: CORROBORATED bez wcześniejszego potwierdzenia przez kota")
+                if not z or z[:2] != (stary["status"], r["status"]):
                     self.weto("KF-11", pid, f"{e}: zmiana statusu bez śladu w audycie")
             try:
                 self._podstawa(pid, r, stary)
@@ -393,6 +418,7 @@ class Kot:
                 if ("KF-12", pid, opis) not in self.weta:
                     self.weto("KF-12", pid, opis)
             wer[e] = r
+            (self.czyste.add if len(self.weta) == przed else self.czyste.discard)(e)
         if any(zmiany.values()):
             self.weto("KF-11", pid, f"audyt zna zmiany statusu, których nie ma w pamięci: {sorted(e for e, z in zmiany.items() if z)[:3]}")
         self.rekordy.update(wer)
@@ -418,15 +444,15 @@ class Kot:
             self.ile["kontrprzyklady"] += 1
             if t is None or not kontrprzyklad_dobry(r["claim"], t):
                 self.weto("KF-13", pid, f"{e}: kontrprzykład nie obala tezy „{r['claim']}”")
-        elif st in ("TESTED", "CORROBORATED"):
+        elif st in ("TESTED", CZEKA, "CORROBORATED"):
             if any(not ZNANY_ZAKRES.fullmatch(z) for z in r["scope"].split(", ")):
                 self.weto("KF-12", pid, f"{e}: nieznany zakres „{r['scope']}”")
             odparta = st == "TESTED" and stary and stary["status"] == "DISPUTED" and wer and all(v.get("werdykt") == "KONTRPRZYKLAD_ODRZUCONY" for v in wer)
             if st == "TESTED" and not odparta and not (wer and all(v.get("werdykt") in DODATNIE for v in wer)):
                 self.weto("KF-12", pid, f"{e}: TESTED na podstawie wykonania, które tezy nie potwierdza")
-            if not wer or (st == "CORROBORATED" and (len(wer) != 2 or not all(v.get("werdykt") in DODATNIE for v in wer))):
+            if not wer or (st != "TESTED" and (len(wer) != 2 or not all(v.get("werdykt") in DODATNIE for v in wer))):
                 self.weto("KF-12", pid, f"{e}: status {st} bez wystarczających wykonań")
-            if st == "CORROBORATED" and len(W) == 2:
+            if st != "TESTED" and len(W) == 2:
                 if W[0]["agent"] == W[1]["agent"] or set(W[0]["kod"].values()) & set(W[1]["kod"].values()) or set(W[0]["zrodla"].values()) & set(W[1]["zrodla"].values()) \
                         or W[0].get("rodzina") == W[1].get("rodzina"):
                     self.weto("KF-14", pid, f"{e}: potwierdzenie pozornie niezależne")
@@ -449,8 +475,15 @@ class Kot:
                     self.ile["werdykty_od_nowa"] += 1
                     if _obalona(ZAKRES[z], r["claim"]):
                         self.weto("KF-13", pid, f"{e}: teza jest fałszywa w zakresie {z}")
-                    elif st == "CORROBORATED" and r["scope"] != "wszystkie półgrupy" and not _modele(ZAKRES[z], r["claim"]):
+                    elif st != "TESTED" and r["scope"] != "wszystkie półgrupy" and not _modele(ZAKRES[z], r["claim"]):
                         self.weto("KF-12", pid, f"{e}: przesłanka nie ma modeli w zakresie {z}")
+
+
+def _potwierdzone(k: Kot) -> list:
+    """Rekordy czekające, które ten patrol przeliczył bez zastrzeżeń, w programach bez czynnego weta. Skrót wiąże potwierdzenie z dokładną treścią.
+    Zdjęcie weta przez człowieka odblokowuje program, ale nie potwierdza rekordu, do którego kot nadal ma zastrzeżenie."""
+    zle = {z for _, z, o in k.weta if o not in k.zdjete}
+    return [] if "federacja" in zle else sorted([e, _sha(_kanon(r))] for e, r in k.rekordy.items() if r["status"] == CZEKA and e in k.czyste and r["program_id"] not in zle)
 
 
 def _werdykt(w: dict, claim: str) -> dict:
@@ -512,7 +545,7 @@ def main(katalog, karta) -> dict:
         if (r, z, o) not in znane:                                     # numer związany z audytem: po skasowaniu dziennika nie trafi w dawne zdjęcie
             dopisz("weto", {"id": f"weto-{sum(x['typ'] == 'weto' for x in log) + 1:02d}-{glowa}", "regula": r, "zakres": z, "opis": o})
     czysty = {"audyt_wpisow": len(k.audyt), "audyt_glowa": k.audyt[-1]["hash"]} if k.kotwica_ok else {}
-    dopisz("patrol", {**czysty, "wet": len(k.weta), "sprawdzone": k.ile})
+    dopisz("patrol", {**czysty, "wet": len(k.weta), "potwierdzone": _potwierdzone(k), "sprawdzone": k.ile})
     return {"weta": [f"{r} [{z}] {o}" for r, z, o in k.weta], "sprawdzone": k.ile}
 
 

@@ -8,8 +8,8 @@ from ..proces import Odmowa
 from . import _pytania
 
 
-def _zadanie(rola, wykonawca, wejscie, kryterium, limit=15):
-    return {"schema": "TaskContract/1.0", "role": rola, "executor": wykonawca, "input": wejscie, "acceptance": kryterium, "compute_limit": limit}
+def _zadanie(rola, wykonawca, wejscie, kryterium, limit=15, nr=None):
+    return {"schema": "TaskContract/1.0", "role": rola, "executor": wykonawca, "input": wejscie, "acceptance": kryterium, "compute_limit": limit, **({"komunikat": nr} if nr else {})}
 
 
 def cykl(b):
@@ -24,7 +24,7 @@ def cykl(b):
         znane = {t["claim"] for t in b.stan()["tezy"]}
         nowe = [t for t in dict.fromkeys(tezy) if t not in znane]
         if nowe:
-            podwazenia.extend(_zapisz(b, *_licz(b, nowe, od, min(15, limit / 2)), od))
+            podwazenia.extend(_zapisz(b, *_licz(b, nowe, od, min(15, limit / 2), nr), od))
         b.odpowiedz(do=od, odpowiedz_na=nr, dowody=[t["evidence_id"] for t in b.stan()["tezy"] if t["claim"] in tezy])
     podwazenia = list(s["notatki"].get("podwazenia", []))              # najpierw odpowiedzi: jedno pytanie nie może zjeść limitu komunikatów
     _pytania.obsluz(b, odpowiedz, startowe)
@@ -39,11 +39,11 @@ def cykl(b):
         b.zapamietaj(klucz="podwazenia", wartosc=czekaja[:20])
 
 
-def _licz(b, tezy, od, limit):
+def _licz(b, tezy, od, limit, nr):
     b.decyzja(subject="dowody", decision="NEXT_EXPERIMENT", basis=[f"{len(tezy)} tez od programu {od}"])
-    d = b.zlec(zadanie=_zadanie("execution", "dowodnik", {"tezy": tezy}, "dowód z certyfikatem, kontrprzykład albo jawne „nie wiem”", limit))
+    d = b.zlec(zadanie=_zadanie("execution", "dowodnik", {"tezy": tezy}, "dowód z certyfikatem, kontrprzykład albo jawne „nie wiem”", limit, nr))
     wyniki = d["wynik"]["werdykty"]
-    k = b.zlec(zadanie=_zadanie("challenge", "kontroler_dowodu", {"wyniki": wyniki}, "każdy krok certyfikatu i każda tablica przeliczone innym kodem", limit))
+    k = b.zlec(zadanie=_zadanie("challenge", "kontroler_dowodu", {"wyniki": wyniki}, "każdy krok certyfikatu i każda tablica przeliczone innym kodem", limit, nr))
     return d, k
 
 

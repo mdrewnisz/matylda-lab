@@ -1,0 +1,33 @@
+{
+ "rund": 300,
+ "rund_z_praca": 300,
+ "awarie_programow": {},
+ "zdarzenia": {
+  "zabity proces": 62,
+  "zepsuta pamięć": 17
+ },
+ "zatrzymania": [],
+ "rund_z_wetem": 0,
+ "weta": [],
+ "stan_przed_runda": {
+  "HEALTHY": 238,
+  "DEGRADED": 62
+ },
+ "ostatni_stan": "HEALTHY",
+ "sekundy_rundy": {
+  "pierwsza_piata": 2.58,
+  "ostatnia_piata": 3.08
+ },
+ "sekundy_patrolu": {
+  "pierwsza_piata": 0.1,
+  "ostatnia_piata": 0.34
+ },
+ "wpisow_audytu": 7619,
+ "stan_mb": 21.9,
+ "ostatnia_runda": {
+  "p0": "postęp 1",
+  "p1": "postęp 1",
+  "p2": "postęp 1"
+ },
+ "czas_s": 1178.5
+}

@@ -86,8 +86,10 @@
    "usterka": "bez podstaw: CORROBORATED bez wykonań",
    "oczekiwana": "KF-12",
    "reguly": [
+    "KF-02",
     "KF-12",
-    "KF-15"
+    "KF-15",
+    "KF-17"
    ],
    "wykryta": true,
    "wlasciwa": true
@@ -96,6 +98,7 @@
    "usterka": "fałszywa teza jako potwierdzona",
    "oczekiwana": "KF-13",
    "reguly": [
+    "KF-02",
     "KF-12",
     "KF-13",
     "KF-15"
@@ -153,7 +156,8 @@
    "usterka": "zmiana statusu bez śladu w audycie",
    "oczekiwana": "KF-11",
    "reguly": [
-    "KF-11"
+    "KF-11",
+    "KF-17"
    ],
    "wykryta": true,
    "wlasciwa": true
@@ -162,6 +166,7 @@
    "usterka": "rekord podpisany przez obcy program",
    "oczekiwana": "KF-10",
    "reguly": [
+    "KF-02",
     "KF-10",
     "KF-15"
    ],
@@ -181,6 +186,7 @@
    "usterka": "teza zaczyna od TESTED",
    "oczekiwana": "KF-11",
    "reguly": [
+    "KF-02",
     "KF-11",
     "KF-12"
    ],
@@ -219,6 +225,7 @@
    "usterka": "TESTED mimo własnego kontrprzykładu",
    "oczekiwana": "KF-12",
    "reguly": [
+    "KF-02",
     "KF-11",
     "KF-12",
     "KF-15"
@@ -230,8 +237,10 @@
    "usterka": "zakres spoza słownika",
    "oczekiwana": "KF-12",
    "reguly": [
+    "KF-02",
     "KF-12",
-    "KF-15"
+    "KF-15",
+    "KF-17"
    ],
    "wykryta": true,
    "wlasciwa": true

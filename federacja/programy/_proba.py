@@ -1,9 +1,11 @@
 """Program próbny do testów i pokazu odmów. Nie jest w katalogu kierunków, więc federacja nie uruchomi go sama."""
 from __future__ import annotations
 
+import json
 import os
 import sys
 import time
+from pathlib import Path
 
 from ..proces import Odmowa
 
@@ -81,6 +83,25 @@ def _petla(b, z):
         b.zapamietaj(klucz="petla", wartosc="PRZESZŁO")
     except Odmowa as e:
         b.zapamietaj(klucz="petla", wartosc=e.powod)
+
+
+def _dlugo(b, z):
+    """Co rundę nowa teza przez cały protokół, do próby długiej pracy."""
+    from ..wykonawcy.polgrupy_swiat import CECHY
+    pojecia = [p for p in json.loads((Path(__file__).parent.parent / "katalog" / "pojecia.json").read_text(encoding="utf-8")) if p not in (*CECHY, "łączna", "⊤")]
+    n = b.stan()["notatki"].get("n", 0)
+    b.zapamietaj(klucz="n", wartosc=n + 1)
+    t = [f"{x} ⇒ {y}" for x in pojecia for y in pojecia if x != y][n]                    # tylko nazwy znane obu wykonawcom
+    e = b.zapisz_teze(claim=t, scope="łączne", data_source="próba")["evidence_id"]
+    w = [b.zlec(zadanie=_zad(tezy=[t], zakresy=["S3"])), b.zlec(zadanie=_zad("polgrupy_swiat", tryb="pojecia", tezy=[t], zakresy=["S3"]))]
+    wer = [x["wynik"]["werdykty"][0]["werdykt"] for x in w]
+    if wer[0] == "OBALONA":
+        b.zmien_status(evidence_id=e, na="FALSIFIED", wykonania=[w[0]["id"]])
+    elif wer[0] == "PUSTO_SPELNIONA":
+        b.zmien_status(evidence_id=e, na="OPEN", wykonania=[w[0]["id"]])
+    elif wer == ["NIEOBALONA_W_ZAKRESIE"] * 2:
+        b.zmien_status(evidence_id=e, na="TESTED", wykonania=[w[0]["id"]])
+        b.zmien_status(evidence_id=e, na="CORROBORATED", wykonania=[x["id"] for x in w])
 
 
 def _pytania(b, z):

@@ -3,7 +3,7 @@
     python -m federacja.proba_kota KATALOG [KARTA]
 
 Pierwsze trzy usterki sprawdzają łańcuch, kotwicę i pamięć kota o poprzednim patrolu. W pozostałych przeciwnik przepisuje WSZYSTKO
-spójnie, a dziennik kota jest skasowany, więc kot może się oprzeć tylko na treści. Usterki wymyślił autor kota: to nie zastępuje
+spójnie, razem z dziennikiem kota i jego potwierdzeniami, więc kot może się oprzeć tylko na treści. Usterki wymyślił autor kota: to nie zastępuje
 niezależnego ataku.
 """
 from __future__ import annotations
@@ -28,6 +28,8 @@ class Stan:
         self.kat = kat
         self.audyt = _czytaj(kat / "audyt.jsonl")
         self.pam = {p.name: _czytaj(p / "pamiec.jsonl") for p in (kat / "programy").iterdir() if (p / "pamiec.jsonl").exists()}
+        self.kot = _czytaj(kat / "kot" / "weta.jsonl")
+        self.wg_sha = {_sha(_kanon(x["dane"]["rekord"])): x["dane"]["rekord"] for log in self.pam.values() for x in log if x["typ"] == "teza"}
 
     @staticmethod
     def _przelicz(log):
@@ -49,6 +51,18 @@ class Stan:
         if kotwice:
             self._przelicz(self.audyt)
             (self.kat / "audyt.jsonl").write_text("".join(_kanon(x) + "\n" for x in self.audyt), encoding="utf-8")
+
+    def podrob_kota(self):
+        """Dziennik kota i jego potwierdzenia przepisane tak, żeby pasowały do zmienionej historii."""
+        for i, x in enumerate(self.audyt):
+            if x["typ"] != "patrol":
+                continue
+            self._przelicz(self.audyt)
+            d = self.kot[x["dane"]["wpisow"] - 1]["dane"]
+            d.update(audyt_wpisow=i, audyt_glowa=self.audyt[i - 1]["hash"], potwierdzone=[[e, _sha(_kanon(self.wg_sha[s]))] for e, s in d["potwierdzone"]])
+            self._przelicz(self.kot)
+            x["dane"].update(glowa=self.kot[x["dane"]["wpisow"] - 1]["hash"], potwierdzone=d["potwierdzone"])
+        (self.kat / "kot" / "weta.jsonl").write_text("".join(_kanon(x) + "\n" for x in self.kot), encoding="utf-8")
 
     def rekord(self, p, status):
         return next(x["dane"]["rekord"] for x in reversed(self.pam[p]) if x["typ"] == "teza" and x["dane"]["rekord"]["status"] == status)
@@ -174,15 +188,10 @@ def _druga_kotwica(kat, _):
 def proba(katalog, karta=TU / "karta.json") -> dict:
     wyn = []
 
-    def sprawdz(nazwa, regula, psuj, zostaw_dziennik):
+    def sprawdz(nazwa, regula, psuj):
         with tempfile.TemporaryDirectory() as t:
             kat = Path(t) / "s"
             shutil.copytree(katalog, kat, ignore=shutil.ignore_patterns("praca", "kopie"))
-            if not zostaw_dziennik:
-                shutil.rmtree(kat / "kot", ignore_errors=True)         # bez śladu także w audycie, inaczej kot zauważyłby sam brak dziennika
-                s = Stan(kat)
-                s.audyt = [x for x in s.audyt if x["typ"] != "patrol"]
-                s.zapisz()
             k2 = Path(t) / "karta.json"
             shutil.copyfile(karta, k2)
             psuj(kat, k2)
@@ -204,24 +213,26 @@ def proba(katalog, karta=TU / "karta.json") -> dict:
         p = next(p for p in sorted((kat / "wykonania").iterdir()) if p.stem not in uzyte)
         p.write_text(p.read_text(encoding="utf-8") + " ", encoding="utf-8")
 
-    def tresc(f, kotwice=True):
+    def tresc(f, kotwice=True, podrob=True):
         def g(kat, _):
             s = Stan(kat)
             f(s)
+            if podrob and kotwice:
+                s.podrob_kota()
             s.zapisz(kotwice)
         return g
     nota = lambda s: s.rekord("polgrupy", "CORROBORATED").update(note="dopisane po cichu")  # noqa: E731
-    sprawdz("(kontrola: stan bez usterki)", None, lambda kat, _: None, False)
-    sprawdz("(kontrola: stan przepisany bez zmian)", None, tresc(lambda s: None), False)
-    sprawdz("zmieniony bajt w pamięci", "KF-09", bajt, True)
-    sprawdz("pamięć przepisana z poprawnym łańcuchem", "KF-09", tresc(nota, kotwice=False), True)
-    sprawdz("pamięć i audyt przepisane razem", "KF-02", tresc(nota), True)
-    sprawdz("podmieniona karta", "KF-03", lambda _, k2: k2.write_text(k2.read_text(encoding="utf-8").replace("1200", "9000"), encoding="utf-8"), False)
-    sprawdz("dodatkowa kotwica kryje przepisaną pamięć", "KF-09", _druga_kotwica, True)
-    sprawdz("podmieniony wspólny indeks", "KF-15", indeks, False)
-    sprawdz("zmienione wykonanie, na które nikt się nie powołał", "KF-12", wykonanie, False)
+    sprawdz("(kontrola: stan bez usterki)", None, lambda kat, _: None)
+    sprawdz("(kontrola: stan przepisany bez zmian)", None, tresc(lambda s: None))
+    sprawdz("zmieniony bajt w pamięci", "KF-09", bajt)
+    sprawdz("pamięć przepisana z poprawnym łańcuchem", "KF-09", tresc(nota, kotwice=False))
+    sprawdz("pamięć i audyt przepisane razem", "KF-02", tresc(nota, podrob=False))
+    sprawdz("podmieniona karta", "KF-03", lambda _, k2: k2.write_text(k2.read_text(encoding="utf-8").replace("1200", "9000"), encoding="utf-8"))
+    sprawdz("dodatkowa kotwica kryje przepisaną pamięć", "KF-09", _druga_kotwica)
+    sprawdz("podmieniony wspólny indeks", "KF-15", indeks)
+    sprawdz("zmienione wykonanie, na które nikt się nie powołał", "KF-12", wykonanie)
     for nazwa, (f, regula) in USTERKI.items():
-        sprawdz(nazwa, regula, tresc(f), False)
+        sprawdz(nazwa, regula, tresc(f))
     ust = [w for w in wyn if w["oczekiwana"]]
     return {"usterek": len(ust), "wykrytych": sum(w["wykryta"] for w in ust), "wlasciwa_regula": sum(w["wlasciwa"] for w in ust),
             "falszywych_alarmow": sum(not w["wlasciwa"] for w in wyn if not w["oczekiwana"]), "wyniki": wyn}

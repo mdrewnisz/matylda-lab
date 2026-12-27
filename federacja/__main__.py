@@ -4,6 +4,8 @@
     python -m federacja runda  --stan KATALOG [--ile N]
     python -m federacja stan   --stan KATALOG
     python -m federacja metryki --stan KATALOG
+    python -m federacja zdrowie --stan KATALOG                # HEALTHY / DEGRADED / QUARANTINED / HALTED z powodami; tylko czyta, działa też na zepsutym stanie
+    python -m federacja napraw  --stan KATALOG                # odtwarza pamięci z kopii i powtarza patrol; nie uruchamia programów
     python -m federacja kotwica --stan KATALOG --rejestr REPO [--galaz G] [--id ID] [--github właściciel/repo]   # tylko sprawdza
     python -m federacja czlowiek --stan KATALOG --decyzja STOP|RESUME_ALL|RESUME|LIFT_VETO|APPROVE_CHARTER --czego ... --powod ... --operator ... --dowod ID
 
@@ -16,6 +18,7 @@ import json
 import sys
 from collections import Counter
 
+from . import zdrowie
 from .metryki import metryki
 from .rejestr import Rejestr, RejestrNiedostepny, nadpisania
 from .rada import DECYZJE_CZLOWIEKA, TU, Federacja, FederacjaZajeta, FederacjaZatrzymana, zatrzymaj
@@ -41,7 +44,7 @@ def stan(f: Federacja) -> dict:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="python -m federacja", description="Federacja programów badawczych Matyldy C")
-    ap.add_argument("polecenie", choices=("start", "runda", "stan", "metryki", "czlowiek", "kotwica"))
+    ap.add_argument("polecenie", choices=("start", "runda", "stan", "metryki", "zdrowie", "napraw", "czlowiek", "kotwica"))
     ap.add_argument("--stan", required=True)
     ap.add_argument("--ile", type=int, default=1)
     ap.add_argument("--bez-izolacji", action="store_true")
@@ -49,6 +52,10 @@ def main(argv=None) -> int:
     for a in ("decyzja", "czego", "powod", "operator", "dowod", "rejestr", "github", "id"):
         ap.add_argument(f"--{a}")
     a = ap.parse_args(argv)
+    if a.polecenie == "zdrowie":                                       # przed otwarciem federacji: zepsutej nie dałoby się otworzyć
+        o = zdrowie.main(a.stan, TU / "karta.json")
+        print(json.dumps(o, ensure_ascii=False, indent=1))
+        return zdrowie.STANY.index(o["stan"]) and 9 + zdrowie.STANY.index(o["stan"])
     try:
         if a.polecenie == "czlowiek":
             if not all((a.decyzja, a.czego, a.powod, a.operator, a.dowod)):
@@ -65,6 +72,8 @@ def main(argv=None) -> int:
             elif a.polecenie == "runda":
                 for _ in range(a.ile):
                     print(json.dumps(f.runda(), ensure_ascii=False))
+            elif a.polecenie == "napraw":
+                print(json.dumps(f.napraw(), ensure_ascii=False))
             elif a.polecenie == "kotwica":
                 o = f._kotwica_zewnetrzna(zapisz=False) or {"kotwic": 0, "uwaga": "stan nie jest kotwiczony na zewnątrz"}
                 if a.github:

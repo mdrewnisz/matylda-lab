@@ -63,12 +63,14 @@ def test_lancuch_wykrywa_zmiany(tmp_path, psuj):
 
 def _pytanie(**kw):
     m = M("a1", {})
-    return {"akcja": "run_experiments", "manifest": m, "stan": "ACTIVE", "srodowisko": "piaskownica", "stop": False, "compute": 5, "wejscie": "",
+    return {"akcja": "run_experiments", "manifest": m, "stan": "ACTIVE", "srodowisko": "piaskownica", "stop": False, "zdrowie": "HEALTHY", "compute": 5, "wejscie": "",
             "dzierzawa": {"compute": 10, "tasks": 2, "agent_limit": 1, "messages": 1}, "zuzycie": {"compute": 0, "zadania": 0, "agenci": 0, "komunikaty": 0}, **kw}
 
 
 @pytest.mark.parametrize("zmiana, regula", [
     ({}, "P-00"), ({"stop": True}, "P-01"), ({"srodowisko": "nieznane"}, "P-03"), ({"srodowisko": "produkcja"}, "P-04"), ({"stan": "PAUSED"}, "P-13"),
+    ({"zdrowie": None}, "P-22"), ({"zdrowie": "QUARANTINED"}, "P-22"), ({"zdrowie": "HALTED"}, "P-22"), ({"zdrowie": "DEGRADED"}, "P-00"),
+    ({"zdrowie": "DEGRADED", "akcja": "launch_programs"}, "P-22"),
     ({"model": "m"}, "P-16"), ({"wejscie": "../matylda-stan/x"}, "P-17"), ({"compute": 11}, "P-19"), ({"compute": -1}, "P-19"),
     ({"akcja": "launch_programs"}, "P-14"), ({"przestrzen": "inny"}, "P-15"),
     ({"zuzycie": {"compute": 0, "zadania": 2, "agenci": 0, "komunikaty": 0}}, "P-18"),

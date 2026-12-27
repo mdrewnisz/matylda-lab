@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import tempfile
 import time
@@ -65,14 +66,38 @@ class Rejestr:
     def _wiersze(self, kat: str, fid: str) -> list[str]:
         """Zapis kotwic, w którego historii każda zmiana tylko dopisywała na końcu."""
         p, poprz = self._plik(fid), ""
-        for c in _git("-C", kat, "rev-list", "--reverse", "--full-history", "r", "--", p).split():
-            tekst = _git("-C", kat, "show", f"{c}:{p}") if _git("-C", kat, "ls-tree", c, "--", p) else ""
+        commity = _git("-C", kat, "rev-list", "--reverse", "--full-history", "r", "--", p).split()
+        for c, tekst in self._wersje(kat, p, commity):
             if not tekst.startswith(poprz):
                 raise RejestrNiezgodny(f"commit {c[:10]} zmienił wcześniejsze kotwice zamiast dopisać nową")
             poprz = tekst
-        if poprz != (_git("-C", kat, "show", f"r:{p}") if _git("-C", kat, "ls-tree", "r", "--", p) else ""):
+        if poprz != next(t for _, t in self._wersje(kat, p, ["r"])):
             raise RejestrNiezgodny("obecny plik kotwic nie jest końcem swojej historii")
         return poprz.splitlines()
+
+    @staticmethod
+    def _wersje(kat: str, p: str, commity: list[str]):
+        """Treść pliku w kolejnych commitach (brak pliku = pusta). Jeden proces gita na sto commitów: osobny na każdy spowalniałby rundę z wiekiem stanu."""
+        for i in range(0, len(commity), 100):
+            paczka = commity[i:i + 100]
+            wy = _git("-C", kat, "cat-file", "--batch", wejscie="".join(f"{c}:{p}\n" for c in paczka)).encode("utf-8")
+            od = 0
+            for c in paczka:
+                do = wy.find(b"\n", od)
+                if do < 0:
+                    raise RejestrNiezgodny(f"commit {c[:10]}: plik kotwic nieczytelny")
+                naglowek, od = wy[od:do].decode("utf-8"), do + 1
+                if naglowek == f"{c}:{p} missing":
+                    yield c, ""
+                    continue
+                if not re.fullmatch(r"[0-9a-f]+ [a-z]+ [0-9]+", naglowek):
+                    raise RejestrNiezgodny(f"commit {c[:10]}: plik kotwic nieczytelny")
+                _, typ, n = naglowek.split(" ")
+                do = od + int(n)
+                if typ != "blob" or wy[do:do + 1] != b"\n" or b"\r" in wy[od:do]:       # \r zmieniłby liczbę bajtów przy odczycie tekstu
+                    raise RejestrNiezgodny(f"commit {c[:10]}: plik kotwic nieczytelny")
+                yield c, wy[od:do].decode("utf-8")
+                od = do + 1
 
     @staticmethod
     def _porownaj(wiersze: list[str], audyt: Lancuch, kot: Lancuch) -> list[dict]:
@@ -111,8 +136,8 @@ class Rejestr:
             self._pobierz(t)
             return self._sprawdz(t, fid, audyt, kot, wymagane)
 
-    def _sprawdz(self, t, fid, audyt, kot, wymagane) -> dict:
-        w = self._wiersze(t, fid)
+    def _sprawdz(self, t, fid, audyt, kot, wymagane, w=None) -> dict:
+        w = self._wiersze(t, fid) if w is None else w
         if wymagane and not w:
             raise RejestrNiezgodny(f"rejestr nie zna federacji {fid}")
         try:
@@ -137,12 +162,13 @@ class Rejestr:
         audyt, kot = self._lancuchy(Path(katalog))
         with tempfile.TemporaryDirectory() as t:
             self._pobierz(t)
-            s = self._sprawdz(t, fid, audyt, kot, wymagane)
+            w = self._wiersze(t, fid)
+            s = self._sprawdz(t, fid, audyt, kot, wymagane, w)
             if not s["niezakotwiczone"]:
                 return s
             x = {"nr": len(audyt.wpisy), "glowa": audyt.glowa, "runda": sum(y["typ"] == "runda" for y in audyt.wpisy),
                  "kot_nr": len(kot.wpisy), "kot_glowa": kot.glowa, "czas": teraz()}
-            blob = _git("-C", t, "hash-object", "-w", "--stdin", wejscie="".join(y + "\n" for y in [*self._wiersze(t, fid), kanon(x)])).strip()
+            blob = _git("-C", t, "hash-object", "-w", "--stdin", wejscie="".join(y + "\n" for y in [*w, kanon(x)])).strip()
             ind = {"GIT_INDEX_FILE": str(Path(t) / "indeks")}
             _git("-C", t, "read-tree", "r", **ind)
             _git("-C", t, "update-index", "--add", "--cacheinfo", f"100644,{blob},{self._plik(fid)}", **ind)
