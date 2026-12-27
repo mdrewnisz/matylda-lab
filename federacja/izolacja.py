@@ -38,7 +38,7 @@ ZAKAZANE = (
     153, 159, 163, 164, 167, 168, 169, 170, 171, 172, 173, 175, 176, 179, 227, 246, 305, 313, 320, 443,  # administracja systemem
     90, 91, 92, 93, 94, 260, 268, 452, 132, 235, 261, 280,             # uprawnienia i czasy plików: Landlock ich nie pilnuje
     188, 189, 190, 197, 198, 199, 463, 466, 469)
-_PRLIMIT, _CLONE, _CLONE3, _CLONE_THREAD = 302, 56, 435, 0x10000
+_PRLIMIT, _CLONE, _CLONE3, _PRCTL, _CLONE_THREAD = 302, 56, 435, 157, 0x10000
 
 
 def _filtr() -> bytes:
@@ -52,6 +52,7 @@ def _filtr() -> bytes:
     p += [jeq(_CLONE3, 0, 1), nie_ma]                                  # biblioteka C wraca wtedy do `clone`, którego argumenty widać
     p += [jeq(_CLONE, 0, 4), ld(16), (0x45, 0, 1, _CLONE_THREAD), pozwol, odmow]           # wątek tak, nowy proces nie
     p += [jeq(_PRLIMIT, 0, 4), ld(16), jeq(0, 0, 1), pozwol, odmow]                        # limity tylko własne
+    p += [jeq(_PRCTL, 0, 4), ld(16), jeq(1, 0, 1), odmow, pozwol]                          # program nie odwoła swojej śmierci razem z radą
     p.append(pozwol)
     return b"".join(struct.pack("=HBBI", *x) for x in p)
 

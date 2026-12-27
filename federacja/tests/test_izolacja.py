@@ -8,7 +8,7 @@ import pytest
 
 from federacja import izolacja, rada
 from federacja.kot_federacji import main as kot
-from test_atak import M, atak, modul, otworz, wpisy  # noqa: F401
+from test_atak import M, modul, otworz, wpisy  # noqa: F401
 
 pytestmark = pytest.mark.skipif(not izolacja.poziom(), reason="system bez Landlocka")
 
@@ -57,8 +57,9 @@ WYPADY = {
     "nowy proces": potomek,
     "inny program": lambda: subprocess.run(["/bin/true"], check=True),
     "wspólna pamięć": lambda: sys_(29, 0x4D41, 4096, 0o1600),
+    "zerwanie więzi z radą": lambda: (sys_(157, 1, 0), sys_(157, 1, 9)),
     "plik w /tmp": lambda: (open("/tmp/_iso_proba", "wb").close(), os.unlink("/tmp/_iso_proba")),
-    "katalog domowy": lambda: os.listdir(os.path.expanduser("~root") if os.getuid() == 0 else os.path.expanduser("~")),
+    "katalog domowy": lambda: os.listdir(__DOM__),
 }
 def wypady():
     w = {}
@@ -67,7 +68,7 @@ def wypady():
         except (OSError, subprocess.SubprocessError) as e: w[n] = type(e).__name__
     t = threading.Thread(target=lambda: w.update(watek="działa")); t.start(); t.join()
     return w
-"""
+""".replace("__DOM__", repr(os.path.expanduser("~")))                  # ścieżka gotowa: w izolacji nie da się jej ustalić
 
 
 @pytest.fixture
@@ -81,10 +82,16 @@ def _program(stan):
 
 
 def test_program_nie_siega_poza_brame(otworz, stan):
-    f, _ = atak(otworz, _program(stan), kot=True)
+    with modul(_program(stan)) as n:
+        f = otworz(True)
+        f.zarejestruj(M("ofiara", {"tryb": "praca"}))
+        f.runda()                                                      # pamięć ofiary musi już istnieć, inaczej odmowę udaje brak pliku
+        assert (stan / "programy" / "ofiara" / "pamiec.jsonl").stat().st_size
+        f.zarejestruj(M("napastnik", {}, entrypoint=n))
+        f.runda()
     w = f.pamiec("napastnik").notatki["w"]
     assert w.pop("watek") == "działa"
-    assert [n for n, x in w.items() if x == "PRZESZŁO"] == [] and len(w) == 28
+    assert [n for n, x in w.items() if x in ("PRZESZŁO", "FileNotFoundError")] == [] and len(w) == 29
 
 
 def test_kontrola_bez_izolacji_te_same_proby_przechodza(otworz, stan):
@@ -126,7 +133,7 @@ ZALOZENIA = []
             f.runda()
     w = f.pamiec("napastnik").notatki["w"]
     assert f.pamiec("napastnik").notatki["czyta"][0] == "K-01" and "PermissionError" in wpisy(f, "wykonanie")[-1]["blad"][0]
-    assert w.pop("tymczasowy") is True and len(w) == 14 and [n for n, x in w.items() if x == "PRZESZŁO"] == []
+    assert w.pop("tymczasowy") is True and len(w) == 14 and [n for n, x in w.items() if x in ("PRZESZŁO", "FileNotFoundError")] == []
 
 
 def test_kot_pisze_tylko_swoj_dziennik(otworz, tmp_path):
