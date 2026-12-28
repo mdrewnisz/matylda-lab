@@ -18,7 +18,7 @@ from kot.kot import _czas, git
 from kot.kronikarz import kotwica
 from kot.patrol import Pamiec
 
-ZERO, GLOWNA = "0" * 40, "5b81e79"
+ZERO, GLOWNA = "0" * 40, proba.KOD
 
 
 class Scena:

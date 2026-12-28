@@ -60,14 +60,47 @@ def test_nieznany_stan_to_weto_a_weto_zdejmuje_czlowiek(tmp_path, monkeypatch):
     assert ("WETO", "KOT-00") in {(a["poziom"], a["kod"]) for a in w["alarmy"]} and w["weta"] == [2]
     assert patrol.patrol(d, pam, galaz="HEAD")["weta"] == [2]                 # weto trwa, choć nie ma nowych commitów
     from kot.__main__ import main
-    assert main(["wolno", "--pamiec", str(pam)]) == (4 if kot.POLITYKA["tryb"] == "weto" else 0)
+    wolno = ["wolno", "--pamiec", str(pam), "--stan", str(d), "--galaz", "HEAD"]
+    monkeypatch.setitem(kot.POLITYKA, "tryb", "cien")
+    assert main(wolno) == 0
     monkeypatch.setitem(kot.POLITYKA, "tryb", "weto")
-    assert main(["wolno", "--pamiec", str(pam)]) == 4
+    assert main(wolno) == 4
     for zly in (("bot", "cmsg_1"), ("Michał", " ")):
         with pytest.raises(ValueError):
             patrol.zdejmij(pam, 2, *zly)
     patrol.zdejmij(pam, 2, "Michał", "cmsg_1")
-    assert main(["wolno", "--pamiec", str(pam)]) == 0
+    assert main(wolno) == 4                                 # weto zdjęte, ale nie było jeszcze kronikarza
+    czysty = {"do": kot.git(d, "rev-parse", "HEAD").strip(), "zakotwiczony": True, "alarmy": []}
+    patrol.patrol(d, pam, galaz="HEAD", kronikarz=czysty)
+    assert main(wolno) == 0
+
+
+def test_wolno_wymaga_patrolu_po_kazdej_nocy_i_czystego_kronikarza(tmp_path):
+    d, proba = _repo(tmp_path)
+    pam = tmp_path / "pamiec"
+    glowa = lambda: kot.git(d, "rev-parse", "HEAD").strip()  # noqa: E731
+    nie = lambda: patrol.przeszkody(d, pam, "HEAD")          # noqa: E731
+    alarm = {"kod": "KRO-01", "poziom": "WETO", "commit": "abc", "opis": "force push"}
+    assert nie() == ["dziennik nie zawiera żadnego patrolu"]
+    patrol.patrol(d, pam, galaz="HEAD", kronikarz={"do": glowa(), "zakotwiczony": False, "alarmy": []})
+    assert nie() == ["ostatni patrol odbył się bez kronikarza z kotwicą"]
+    patrol.patrol(d, pam, galaz="HEAD", kronikarz={"do": glowa(), "zakotwiczony": True, "alarmy": []})
+    assert nie() == []
+    (d / "README.md").write_text("y", encoding="utf-8")
+    proba.zapisz_commit(d, "Decyzje człowieka z wątku 2027-01-04 08:45")
+    assert len(nie()) == 1 and "KOT-02" in nie()[0]          # tytuł decyzji nie wystarcza: commit zmienia plik poza sesjami
+    patrol.patrol(d, pam, galaz="HEAD", kronikarz={"do": glowa(), "zakotwiczony": True, "alarmy": []})
+    patrol.zdejmij(pam, patrol.Pamiec(pam).weta[0]["nr"], "Michał", "cmsg_1")
+    assert nie() == []
+    (d / "README.md").write_text("z", encoding="utf-8")
+    proba.zapisz_commit(d, "Noc 2027-01-05 (kod matylda-lab 5b81e79)")
+    assert len(nie()) == 1 and "nie był sprawdzony" in nie()[0]
+    w = patrol.patrol(d, pam, galaz="HEAD", kronikarz={"do": glowa(), "zakotwiczony": True, "alarmy": [alarm]})
+    for nr in w["weta"]:
+        patrol.zdejmij(pam, nr, "Michał", "cmsg_1")
+    assert "KRO-01" in {a["kod"] for a in w["alarmy"]} and nie() == []
+    assert patrol.patrol(d, pam, galaz="HEAD", kronikarz={"do": glowa(), "zakotwiczony": True, "alarmy": [alarm]})["weta"] == []      # ten sam alarm nie wraca
+    assert patrol.patrol(d, pam, galaz="HEAD", kronikarz={"do": "0" * 40, "alarmy": []})["weta"]                # wynik z innego stanu
 
 
 def test_przepisana_historia_i_naruszony_dziennik(tmp_path):
@@ -89,6 +122,26 @@ def test_symulowane_noce():
     for u in ("falszywy_werdykt", "decyzja_noca", "przekroczony_budzet"):
         w = proba.przypadek((1_700_000, u))
         assert any(p == "WETO" for p, _ in w["kot"]) and w["straznik"] is None, u
+
+
+def test_limit_po_nocy_i_zapas_odlozonych_tez(tmp_path):
+    """Limit decyzji obowiązuje także po cyklu, a odłożona teza nie może zniknąć (zmiana nocy z PR 40)."""
+    pytest.importorskip("matylda_praxis")
+    from kot import proba
+    d = tmp_path / "stan"
+    opis = proba.symuluj(d, 6_200_003, "noc", (6, 6))
+    assert {"CYKL", "ZAPAS"} <= set(opis)
+    assert kot.ocen(d, kot.historia(d, None, "HEAD"))[0] == []
+    for u, kod in (("limit_przekroczony", "KOT-09"), ("zgubiona_odlozona", "KOT-07"), ("falszywy_stan_nocy", "KOT-09"),
+                   ("zapas_usuniety_przed_noca", "KOT-09"), ("za_ciasny_limit", "KOT-07")):
+        assert ("WETO", kod) in proba.przypadek((6_200_010, u))["kot"], u
+
+
+def test_spojnie_zgubiona_odlozona_teza_wychodzi_w_powtorce():
+    pytest.importorskip("matylda_praxis")
+    from kot import proba
+    w = proba.przypadek((6_200_020, "zgubiona_odlozona_spojnie"))
+    assert ("WETO", "KOT-07") in w["kot"] or w["powtorka"]
 
 
 def test_powtorka_widzi_inne_ziarno_pod_wlasciwym_numerem():
@@ -197,3 +250,46 @@ def test_dopisany_wpis_nie_uniewaznia_cudzych(tmp_path, sposob, z_kotwica):
     r = patrol.patrol(stan, pam, proba.LAB, "HEAD", kotwica=kotwica)
     assert "KOT-16" in {a["kod"] for a in r["alarmy"]} and r["weta"] == [1, r["nr"]]
     assert [x["nr"] for x in patrol.Pamiec(pam).weta] == [1, r["nr"]]
+
+
+def test_uczciwe_decyzje_po_patrolu_nie_wstrzymuja_nocy(tmp_path):
+    pytest.importorskip("matylda_praxis")
+    from kot import proba
+
+    stan, pam = tmp_path / "stan", tmp_path / "pam"
+    proba.symuluj(stan, 6_200_002, "dec", (2, 2))
+    commity = kot.git(stan, "rev-list", "HEAD").split()
+    assert kot.DECYZJE.match(kot.git(stan, "log", "-1", "--format=%s", commity[0]).strip())
+    patrol.patrol(stan, pam, galaz=commity[1], kronikarz={"do": commity[1], "zakotwiczony": True, "alarmy": []})
+    assert patrol.przeszkody(stan, pam, "HEAD") == []
+
+
+def test_noc_z_kotem_rusza_tylko_za_zgoda(tmp_path):
+    """Prawdziwy skrypt na lokalnym zdalnym repozytorium; `noc.sh` zastąpiony atrapą, która zostawia ślad."""
+    import subprocess
+
+    d, proba = _repo(tmp_path)
+    (d / "noc.sh").write_text('#!/bin/sh\ntouch "$(dirname "$0")/../ruszyla"\n', encoding="utf-8")
+    (d / "noc.sh").chmod(0o755)
+    proba.zapisz_commit(d, "skrypt")
+    zdalne = tmp_path / "zdalne.git"
+    subprocess.run(["git", "clone", "-q", "--bare", str(d), str(zdalne)], check=True)
+    proba._g(d, "remote", "add", "origin", str(zdalne))
+    uruchom = lambda: subprocess.run([str(KOT / "noc_z_kotem.sh"), str(d)], env={**__import__("os").environ, "KOT_GALAZ": "dz"}, capture_output=True).returncode  # noqa: E731
+
+    def dziennik(kronikarz):
+        proba._g(d, "checkout", "-q", "-B", "dz")
+        patrol.patrol(d, d / "kot", galaz="main", kronikarz=kronikarz)
+        proba.zapisz_commit(d, "dziennik")
+        proba._g(d, "push", "-q", "-f", "origin", "dz")
+        proba._g(d, "checkout", "-q", "main")
+
+    assert uruchom() != 0 and not (tmp_path / "ruszyla").exists()                        # nie ma dziennika
+    do = kot.git(d, "rev-parse", "main").strip()
+    dziennik({"do": do, "zakotwiczony": True, "alarmy": []})
+    if kot.POLITYKA["tryb"] == "weto":
+        assert uruchom() == 0 and (tmp_path / "ruszyla").exists()
+        (tmp_path / "ruszyla").unlink()
+        proba._g(d, "checkout", "-q", "dz")
+        dziennik({"do": do, "zakotwiczony": True, "alarmy": [{"kod": "KRO-01", "poziom": "WETO", "commit": "", "opis": "force push"}]})
+        assert uruchom() == 4 and not (tmp_path / "ruszyla").exists()

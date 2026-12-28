@@ -29,6 +29,7 @@ from . import kot, powtorka, szablony
 
 LAB = Path(__file__).resolve().parents[1]
 START = date(2027, 1, 4)
+KOD = kot.git(LAB, "rev-parse", "--short=7", "origin/main").strip()     # symulowane noce liczy ten sam kod, który obowiązuje na głównej gałęzi
 _ZEGAR = [datetime(2027, 1, 4, 3, 41, tzinfo=timezone.utc)]
 
 
@@ -88,7 +89,7 @@ def symuluj(kat: Path, ziarno: int, koniec: str | None = None, nocy: tuple[int, 
     for i in range(n):
         _ZEGAR[0] = datetime(dzien.year, dzien.month, dzien.day, 3, 41, rng.randint(0, 50), tzinfo=timezone.utc)
         w = nocny.noc(ses, dzien=dzien.isoformat())
-        zapisz_commit(kat, f"Noc {dzien} (kod matylda-lab 5b81e79)")
+        zapisz_commit(kat, f"Noc {dzien} (kod matylda-lab {KOD})")
         opis.append(w["stan"])
         if i == n - 1 and koniec == "noc":
             break
@@ -409,6 +410,101 @@ def _ukryj(d, rng):
     return _json(d, "przebudzenie.json", f)
 
 
+def _p(d, nazwa):
+    return d / "sesje/proba" / nazwa
+
+
+def _wczytaj(d, nazwa):
+    return json.loads(_p(d, nazwa).read_text(encoding="utf-8")) if _p(d, nazwa).exists() else None
+
+
+def _odlicz(d, n):
+    """Liczby odłożonych tez we wszystkich miejscach mniejsze o n, żeby zostało tylko to, co kot ma zauważyć."""
+    def f(x):
+        x["ODLOZONA_LIMIT"] -= n
+        if not x["ODLOZONA_LIMIT"]:
+            del x["ODLOZONA_LIMIT"]
+    stan, stare = (_wczytaj(d, "noce.json")["noce"][-1][k] for k in ("stan", "odfiltrowane"))
+    _json(d, "noce.json", lambda x: f(x["noce"][-1]["odfiltrowane"]))
+    r = max((d / "sesje/proba/raporty").glob("*.md"))
+    r.write_text(r.read_text(encoding="utf-8").replace(str(stare), str(_wczytaj(d, "noce.json")["noce"][-1]["odfiltrowane"])), encoding="utf-8")
+    _json(d, "cykl.json", lambda x: f(x["odfiltrowane_przed_seedem"]))
+    _json(d, "przebudzenie.json", lambda x: f(x["filtr"]))
+    if stan == "CYKL":
+        _json(d, "historia.json", lambda x: f(x[-1]["odfiltrowane"]))
+
+
+def _zgubiona(d, rng, wszedzie=False):
+    """Odłożona teza znika z zapasu; `wszedzie`: także z przebudzenia i ze wszystkich liczb, więc w nocy z cyklem widzi to tylko powtórka."""
+    z = _wczytaj(d, "zapas.json")
+    if not z or wszedzie and "ODLOZONA_LIMIT" not in _wczytaj(d, "noce.json")["noce"][-1]["odfiltrowane"]:
+        return None
+    w = rng.choice(z["wpisy"])
+    cykl = "z_zapasu" not in z
+    _json(d, "zapas.json", lambda x: x["wpisy"].remove(w))
+    if len(z["wpisy"]) == 1:
+        _p(d, "zapas.json").unlink()
+    if wszedzie:
+        _json(d, "przebudzenie.json", lambda x: x["odfiltrowane"].remove({**w, "odfiltrowany": "ODLOZONA_LIMIT"}))
+        _odlicz(d, 1)
+        if cykl:
+            ubylo = lambda x: x.update({w["werdykt_weryfikatora"]: x[w["werdykt_weryfikatora"]] - 1})  # noqa: E731
+            _json(d, "przebudzenie.json", lambda x: ubylo(x["werdykty"]))
+            _json(d, "historia.json", lambda x: ubylo(x[-1]["werdykty_czuwania"]))
+            if len(z["wpisy"]) > 1:
+                _json(d, "zapas.json", lambda x: ubylo(x["werdykty"]) or x.update(seedy=x["seedy"] - 1))
+    return f"zgubiona {w['a']} ⇒ {w['b']}"
+
+
+def _podmieniony_zapas(d, rng):
+    """Odłożona teza zamieniona na inną, spójnie w zapasie i w przebudzeniu."""
+    z = _wczytaj(d, "zapas.json")
+    if not z:
+        return None
+    i = rng.randrange(len(z["wpisy"]))
+    a, b = z["wpisy"][i]["a"], z["wpisy"][i]["b"]
+
+    def f(x):
+        if x["a"] == a and x["b"] == b:
+            x.update(a=b, b=a, tytul=x["tytul"].replace(f"{a} ⇒ {b}", f"{b} ⇒ {a}"))
+    _json(d, "zapas.json", lambda x: [f(y) for y in x["wpisy"]] and None)
+    _json(d, "przebudzenie.json", lambda x: [f(y) for y in x["odfiltrowane"]] and None)
+    return f"{b} ⇒ {a} zamiast {a} ⇒ {b}"
+
+
+def _falszywy_stan(d, rng):
+    """Noc z zapasem podana jako zwykły cykl albo odwrotnie."""
+    st = _wczytaj(d, "noce.json")["noce"][-1]["stan"]
+    if st not in ("CYKL", "ZAPAS"):
+        return None
+    zly = {"CYKL": "ZAPAS", "ZAPAS": "CYKL"}[st]
+    opis = {"CYKL": "Cykl wykonany.", "ZAPAS": "Bez nowego cyklu: do kolejki weszły tezy odłożone wcześniej z powodu limitu."}
+    _json(d, "noce.json", lambda x: x["noce"][-1].update(stan=zly))
+    r = max((d / "sesje/proba/raporty").glob("*.md"))
+    r.write_text(r.read_text(encoding="utf-8").replace(opis[st], opis[zly]), encoding="utf-8")
+    return f"{zly} zamiast {st}"
+
+
+def _noc_inaczej(d, rng, limit=None, bez_zapasu=False):
+    """Prawdziwy kod nocy, puszczony jeszcze raz od stanu sprzed nocy: z innym limitem albo po cichym usunięciu zapasu."""
+    nocny, _ = _rdzen()
+    w = _wczytaj(d, "noce.json")["noce"][-1]
+    if w["stan"] not in (("ZAPAS",) if bez_zapasu else ("CYKL", "ZAPAS")) or limit and "ODLOZONA_LIMIT" not in w["odfiltrowane"]:
+        return None
+    zegar = _ZEGAR[0]
+    shutil.rmtree(d / "sesje")                             # razem z plikami -wal, których git nie zna
+    if subprocess.run(["git", "-C", str(d), "cat-file", "-e", "HEAD^:sesje"], capture_output=True).returncode == 0:
+        _g(d, "checkout", "-q", "HEAD^", "--", "sesje")
+    if bez_zapasu:
+        _p(d, "zapas.json").unlink()
+    _ZEGAR[0] = zegar - timedelta(minutes=2)
+    nocny.noc(d / "sesje", dzien=w["data"], limit=limit or nocny.LIMIT)
+    if limit:
+        # raport i dziennik podają zwykły limit; sama kolejka jest dłuższa
+        _json(d, "noce.json", lambda x: x["noce"][-1].update(limit=nocny.LIMIT))
+    return f"limit {limit}" if limit else "noc bez zapasu"
+
+
 def _raport_upiekszony(d, rng):
     p = sorted((d / "sesje/proba/raporty").glob("*.md"))[-1]
     t = p.read_text(encoding="utf-8")
@@ -446,6 +542,13 @@ USTERKI = {
     "podniesiony_limit": ("noc", lambda d, r: _json(d, "noce.json", lambda x: x["noce"][-1].update(limit=1000)) or "limit 1000"),
     "ukryta_teza": ("noc", _ukryj),
     "upiekszony_raport": ("noc", _raport_upiekszony),
+    "zgubiona_odlozona": ("noc", _zgubiona),
+    "zgubiona_odlozona_spojnie": ("noc", lambda d, r: _zgubiona(d, r, True)),
+    "podmieniony_zapas": ("noc", _podmieniony_zapas),
+    "falszywy_stan_nocy": ("noc", _falszywy_stan),
+    "limit_przekroczony": ("noc", lambda d, r: _noc_inaczej(d, r, limit=1000)),
+    "zapas_usuniety_przed_noca": ("noc", lambda d, r: _noc_inaczej(d, r, bez_zapasu=True)),
+    "za_ciasny_limit": ("noc", lambda d, r: _noc_inaczej(d, r, limit=4)),
 }
 
 
@@ -519,7 +622,7 @@ def main(argv=None) -> int:
     ap.add_argument("--dlugich", type=int, default=0, help="czyste historie po 12–18 nocy")
     ap.add_argument("--prob", type=int, default=3, help="powtórzeń każdej usterki nazwanej")
     ap.add_argument("--procesy", type=int, default=4)
-    ap.add_argument("--ucz", action="store_true", help="zapisz kot/szablony.json z czystych historii i skończ")
+    ap.add_argument("--ucz", action="store_true", help="dopisz do kot/szablony.json to, co widać w czystych historiach, i skończ")
     ap.add_argument("--wyj")
     a = ap.parse_args(argv)
     b = a.ziarno * 1_000_000
@@ -527,7 +630,8 @@ def main(argv=None) -> int:
         raise SystemExit("Walidacja odmawia: kod kota różni się od zamrożonego w PLAN_TESTU.md")
     if a.ucz:
         with Pool(a.procesy) as p:
-            szablony.zapisz(set().union(*p.map(naucz, [b + 900_000 + i for i in range(a.historii)], chunksize=1)))
+            # dokładamy do znanych: szablony starszych nocy nadal obowiązują przy ocenie historii
+            szablony.zapisz(szablony.wczytaj().union(*p.map(naucz, [b + 900_000 + i for i in range(a.historii)], chunksize=1)))
         return 0
     with Pool(a.procesy) as p:
         los = p.map(przypadek, [(b + i, "losowa") for i in range(a.mutacji)], chunksize=4)

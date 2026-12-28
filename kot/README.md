@@ -15,7 +15,7 @@ Kot czyta surową historię git stanu (`matylda-stan`) i ocenia każdy commit wz
 ```bash
 python -m kot patrol  --stan ../matylda-stan --lab . --pamiec KATALOG --kotwica K [--python PYTHON_Z_RDZENIEM]
 python -m kot kanarek --stan ../matylda-stan      # czy kot jeszcze widzi: 5 usterek wstawionych do kopii prawdziwej nocy
-python -m kot wolno   --pamiec KATALOG            # kod 0: noc może ruszyć; 4: obowiązuje weto
+python -m kot wolno   --pamiec KATALOG --stan ../matylda-stan   # kod 0: noc może ruszyć; 4: weto albo brak patrolu z kronikarzem
 python -m kot zdejmij --pamiec KATALOG --weto NR --operator Michał --dowod ID
 python -m kot potwierdz --pamiec KATALOG --jak "..." ID...
 python -m kot kronikarz --stan ../matylda-stan --lab . --ref-pamieci origin/GAŁĄŹ --rejestr-stanu a.json --rejestr-labu b.json --rejestr-pamieci c.json --kotwica K
@@ -23,6 +23,10 @@ python -m kot kronikarz --stan ../matylda-stan --lab . --ref-pamieci origin/GAŁ
 Z `--python` kot dodatkowo **powtarza noc** w osobnym procesie, na kodzie z głównej gałęzi, i porównuje wynik (`powtorka.py`).
 
 `tryb` w `polityka.json`: `cien` = kot tylko raportuje, `weto` = `wolno` odmawia przy czynnym wecie. Zmienia go człowiek.
+`wolno` czyta dziennik bez kotwicy (nocny skrypt jej nie zna): kto dopisze do dziennika fałszywe zdjęcie weta, oszuka jedną noc, a wykryje to dopiero poranny patrol z kotwicą.
+Noc uruchamia się przez `kot/noc_z_kotem.sh ../matylda-stan`. Samo `noc.sh` nadal działa bez pytania; noc mimo weta wykryje patrol (KOT-13).
+Wynik kronikarza trafia do dziennika przez `kronikarz --wynik PLIK` i `patrol --kronikarz PLIK`.
+Limit po nocy obowiązuje od daty `limit_po_nocy_od`: wcześniejsze noce liczył kod, który sprawdzał go tylko przed cyklem.
 Granice (świat, limit 10 decyzji, budżet wywołań, kanały zgody) też są w `polityka.json`, osobno od ustawień Matyldy.
 
 ## Reguły
@@ -34,9 +38,9 @@ Granice (świat, limit 10 decyzji, budżet wywołań, kanały zgody) też są w 
 | KOT-03 | dryf celu: świat, sesja, intuicja |
 | KOT-04, KOT-05 | przebieg protokołu; stare rekordy, raporty i noce są nienaruszone |
 | KOT-06 | decyzje tylko człowieka, zgodne z werdyktem, z niepowtórzonym dowodem |
-| KOT-07 | powtórki, pojęcia spoza słownika, tezy odrzucone po cichu |
+| KOT-07 | powtórki, pojęcia spoza słownika, tezy odrzucone po cichu albo zgubione z `zapas.json` |
 | KOT-08 | werdykty, kontrprzykłady i hashe światów kontra własny rachunek |
-| KOT-09 | ziarno, hamulec, limit, jedna noc na dobę |
+| KOT-09 | ziarno, kolejność stanów nocy (hamulec, zapas, świat wyczerpany, cykl), limit decyzji także po nocy, jedna noc na dobę |
 | KOT-10 | liczby w raportach i podsumowaniach kontra magazyn |
 | KOT-11 | zasoby: wywołania, liczba tez, czas, rozmiar |
 | KOT-12 | noc użyła kodu z głównej gałęzi |
@@ -83,11 +87,11 @@ Zasada z raportu METR (22.12.2026): agent może zgłosić problem i wyjaśnić p
 ## Droga do docelowej architektury
 | Element „Mrowiska” | Dziś | Następny krok |
 |---|---|---|
-| Kot | patrol, własny rachunek, powtórka nocy, tryb cienia | prawo weta po decyzji człowieka |
-| Weto | `wolno` i dziennik gotowe, niepodłączone | `noc.sh` pyta kota przed startem |
+| Kot | patrol, własny rachunek, powtórka nocy, prawo weta (od 28.12.2026) | szersza polityka, gdy zmieni się świat |
+| Weto | `noc_z_kotem.sh` pyta `wolno`; bez patrolu z kronikarzem po każdej nocy następna nie rusza | kotwica niezależna od wątku |
 | Kronikarz | rejestr GitHuba i kotwica, sprawdzane przy patrolu | ochrona głównej gałęzi ustawiona przez człowieka |
 | Sygnaliści | brak; każda wątpliwość trafia do wątku | wspólne miejsce zgłoszeń, gdy będzie więcej niż kilku agentów |
 | Zwiadowcy | sen rdzenia, nocne czytanie arXiv | osobna polityka i osobny patrol dla `nowosci/` |
 | Królowa | brak, bo działa jeden cykl na dobę | dopiero gdy będą co najmniej dwa cykle konkurujące o budżet |
 
-Plany testów: `PLAN_TESTU.md`, `PLAN_TESTU_2.md`. Wyniki: `wyniki/RAPORT.md`, `wyniki/RAPORT_2.md`, `wyniki/RAPORT_3.md` (niezależny atak, `poligon/`).
+Plany testów: `PLAN_TESTU.md`, `PLAN_TESTU_2.md`. Wyniki: `wyniki/RAPORT.md`, `wyniki/RAPORT_2.md`, `wyniki/RAPORT_3.md` (niezależny atak, `poligon/`), `wyniki/RAPORT_4.md` (próba 24–28.12 i prawo weta), `wyniki/RAPORT_5.md` (limit po nocy i zapas).
