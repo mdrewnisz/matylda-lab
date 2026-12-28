@@ -52,7 +52,7 @@ Pełny szkic z definicjami i progami: `PREREJESTRACJA_C5.md`. Zamraża go człow
 - **Sukces:** lepszy wynik przy porównywalnym budżecie, a nie więcej operacji.
 
 ## Później
-- Recenzent-model w etapie 4: najpierw benchmark z podłożonymi błędami, bez prawa zatwierdzania.
+- Recenzent-model w etapie 4: benchmark z podłożonymi błędami jest gotowy (`RECENZENT_MODEL.md`), żaden model go jeszcze nie zdawał. Bez prawa zatwierdzania.
 - Program LMM: zarejestrowany jako `DORMANT`, budzi go człowiek po spełnieniu kryteriów.
 - FTAR: potrzebuje najpierw wykonawcy i mierzalnego kryterium obalenia.
 - GSI jako miara zdolności badawczej federacji.
