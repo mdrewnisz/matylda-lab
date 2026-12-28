@@ -21,7 +21,7 @@ concurrency:
 
 env:
   # Commit z zatwierdzoną prerejestracją. Eksperyment liczy zawsze ten kod, także gdy main pójdzie dalej. Puste = niezatwierdzona.
-  ZAMROZONY: ""
+  ZAMROZONY: "c3d32bbaffe91d721fe35279942d1c0189ae6941"
   NUMPY: "2.5.5"
 
 jobs:
