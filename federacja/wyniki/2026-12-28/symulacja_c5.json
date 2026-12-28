@@ -1,0 +1,80 @@
+{
+ "ziarna": [
+  1000,
+  1199
+ ],
+ "rund": 8,
+ "pula_s": 150.0,
+ "scenariusze": {
+  "zastój, głód i odkrycie": {
+   "wartosc_statyczna": 107.8,
+   "wartosc_adaptacyjna": 121.2,
+   "wartosc_wyroczni": 167.3,
+   "zuzycie_statyczne_s": 1200,
+   "zuzycie_adaptacyjne_s": 1198,
+   "zysk_na_sekunde": "+13%",
+   "wygrane_adaptacyjnej": "198/200",
+   "p_znakow": 0.0,
+   "zlych_zmian_na_przebieg": 2.88,
+   "zmian_na_przebieg": 5.96,
+   "reakcja_na_zastoj_rund": 1.0,
+   "bez_reakcji": 0
+  },
+  "wszystkie równe": {
+   "wartosc_statyczna": 96.2,
+   "wartosc_adaptacyjna": 96.1,
+   "wartosc_wyroczni": 95.2,
+   "zuzycie_statyczne_s": 1200,
+   "zuzycie_adaptacyjne_s": 1200,
+   "zysk_na_sekunde": "-0%",
+   "wygrane_adaptacyjnej": "85/200",
+   "p_znakow": 0.7938,
+   "zlych_zmian_na_przebieg": 0,
+   "zmian_na_przebieg": 5.96,
+   "reakcja_na_zastoj_rund": null,
+   "bez_reakcji": null
+  },
+  "zmienne szczęście": {
+   "wartosc_statyczna": 96.9,
+   "wartosc_adaptacyjna": 98.5,
+   "wartosc_wyroczni": 196.8,
+   "zuzycie_statyczne_s": 1200,
+   "zuzycie_adaptacyjne_s": 1188,
+   "zysk_na_sekunde": "+3%",
+   "wygrane_adaptacyjnej": "133/200",
+   "p_znakow": 0.0,
+   "zlych_zmian_na_przebieg": 1.59,
+   "zmian_na_przebieg": 6,
+   "reakcja_na_zastoj_rund": null,
+   "bez_reakcji": null
+  },
+  "małe potrzeby": {
+   "wartosc_statyczna": 96.7,
+   "wartosc_adaptacyjna": 96.0,
+   "wartosc_wyroczni": 108.0,
+   "zuzycie_statyczne_s": 960,
+   "zuzycie_adaptacyjne_s": 947,
+   "zysk_na_sekunde": "+1%",
+   "wygrane_adaptacyjnej": "118/200",
+   "p_znakow": 0.0066,
+   "zlych_zmian_na_przebieg": 3,
+   "zmian_na_przebieg": 6,
+   "reakcja_na_zastoj_rund": null,
+   "bez_reakcji": null
+  },
+  "późny zastój najlepszego": {
+   "wartosc_statyczna": 92.6,
+   "wartosc_adaptacyjna": 100.3,
+   "wartosc_wyroczni": 147.0,
+   "zuzycie_statyczne_s": 1200,
+   "zuzycie_adaptacyjne_s": 1198,
+   "zysk_na_sekunde": "+9%",
+   "wygrane_adaptacyjnej": "195/200",
+   "p_znakow": 0.0,
+   "zlych_zmian_na_przebieg": 2.74,
+   "zmian_na_przebieg": 5.97,
+   "reakcja_na_zastoj_rund": 1.2,
+   "bez_reakcji": 0
+  }
+ }
+}
