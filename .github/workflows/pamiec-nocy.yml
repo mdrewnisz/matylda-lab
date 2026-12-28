@@ -5,7 +5,7 @@ name: Pamięć między nocami
 
 on:
   pull_request:
-    paths: ["rdzen/**", ".github/workflows/pamiec-nocy.yml"]
+    paths: ["rdzen/**/pamiec_nocy*", "rdzen/PREREJESTRACJA_PAMIEC_NOCY.md", ".github/workflows/pamiec-nocy.yml"]
   workflow_dispatch:
     inputs:
       zgoda:
@@ -15,11 +15,17 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: pamiec-nocy-${{ github.event_name }}-${{ github.ref }}
+
 env:
+  # Commit z zatwierdzoną prerejestracją. Eksperyment liczy zawsze ten kod, także gdy main pójdzie dalej. Puste = niezatwierdzona.
+  ZAMROZONY: ""
   NUMPY: "2.5.5"
 
 jobs:
   testy:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -29,29 +35,49 @@ jobs:
       - run: pip install "numpy==$NUMPY" pytest
       - run: python -m pytest -q tests/test_pamiec_nocy.py
         working-directory: rdzen
+        env: {PAMIEC_NOCY_ZAMROZENIE: "1"}
 
   eksperyment:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
-    needs: testy
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 300
     permissions:
       contents: write
     steps:
+      - name: Czy wolno zacząć
+        env:
+          ZGODA: ${{ inputs.zgoda }}
+          REPO: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          stop() { echo "::error::$1"; echo "$1" >> "$GITHUB_STEP_SUMMARY"; exit 1; }
+          [ -n "$ZAMROZONY" ] || stop "Prerejestracja nie jest jeszcze zatwierdzona. Nic nie policzono."
+          [ "$ZGODA" = "C1 ODEBRANE" ] || stop "W polu zgody trzeba wpisać dokładnie: C1 ODEBRANE. Nic nie policzono."
+          if git ls-remote --exit-code "$REPO" refs/heads/wyniki/pamiec-nocy > /dev/null; then
+            stop "Eksperyment był już wykonany. Wynik: $REPO/blob/wyniki/pamiec-nocy/rdzen/wyniki/PAMIEC_NOCY_RAPORT.md"
+          fi
       - uses: actions/checkout@v7
+        with: {ref: "${{ env.ZAMROZONY }}"}
       - uses: actions/setup-python@v7
         with: {python-version: "3.13"}
       - run: pip install "numpy==$NUMPY"
-      - name: Eksperyment
+      - name: Eksperyment (około godziny)
         working-directory: rdzen
         env:
           PYTHONDONTWRITEBYTECODE: "1"
           ZGODA: ${{ inputs.zgoda }}
           OPERATOR: ${{ github.actor }}
-        run: python -m matylda_rdzen.pamiec_nocy_walidacja --zgoda "$ZGODA" --operator "$OPERATOR"
-      - name: Wynik w podsumowaniu i na gałęzi wyniki/pamiec-nocy
         run: |
-          cat rdzen/wyniki/PAMIEC_NOCY_RAPORT.md >> "$GITHUB_STEP_SUMMARY"
+          python -m matylda_rdzen.pamiec_nocy_walidacja --zgoda "$ZGODA" --operator "$OPERATOR"
+          cat wyniki/PAMIEC_NOCY_RAPORT.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pamiec-nocy-wynik
+          path: |
+            rdzen/wyniki/pamiec_nocy.json
+            rdzen/wyniki/PAMIEC_NOCY_RAPORT.md
+          retention-days: 90
+      - name: Wynik na gałęzi wyniki/pamiec-nocy
+        run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -c wyniki/pamiec-nocy

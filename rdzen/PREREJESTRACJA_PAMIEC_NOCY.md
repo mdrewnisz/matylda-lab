@@ -1,114 +1,144 @@
 # Prerejestracja: pamięć grafu między nocami
 
-Status: **DO ZATWIERDZENIA** (28.12.2026). Eksperyment nie był uruchamiany. Zamrożenie następuje po zatwierdzeniu przez Michała, uruchomienie dopiero po odbiorze C1.
+Status: **DO ZATWIERDZENIA** (28.12.2026, wersja 2 po recenzji). Eksperyment nie był uruchamiany. Zamrożenie następuje po zatwierdzeniu przez Michała, uruchomienie dopiero po odbiorze C1.
 
-## 1. Pytanie i hipotezy
+## 1. Pytania
 
-Dziś każda noc zaczyna z pustą pamięcią grafu. Między nocami przechodzi tylko filtr powtórek w Praxis.
+Dziś każda noc zaczyna z pustą pamięcią grafu i ogląda jedno okno 20 losowych magm. Między nocami przechodzi tylko filtr powtórek w Praxis.
 
-- **H1 (główna):** przy równej liczbie wywołań weryfikatora pamięć przeniesiona między nocami (P) daje więcej wiedzy niż noce od zera (Z).
-- **H2:** sen pracujący na zebranej pamięci (P) daje więcej niż ta sama pamięć bez snu (C).
-
-Status obu: HIPOTEZA wsparta tylko pilotem (§6).
+| Kontrast | Pytanie | Status przed testem |
+|---|---|---|
+| **P − O (główny)** | Czy pamięć przeniesiona między nocami przyspiesza poznawanie przy tych samych obserwacjach? | HIPOTEZA |
+| **O − Z** | Czy samo zwiększenie liczby obserwacji na noc przyspiesza poznawanie? | HIPOTEZA |
+| **P − C** | Czy sen dokłada coś do pamięci, gdy dzień może sprawdzać te same słabo wsparte krawędzie? | HIPOTEZA |
 
 ## 2. Ramiona
 
-Kod: `matylda_rdzen/pamiec_nocy.py`. Siedem nocy tego samego świata, intuicja domyślna rdzenia, jeden kontrprzykład na odpowiedź.
+Kod: `matylda_rdzen/pamiec_nocy.py`. Siedem nocy tego samego świata, domyślna intuicja rdzenia, jeden kontrprzykład na odpowiedź.
 
-| Ramię | Pamięć między nocami | Sen | Okna obserwacji na noc | Wywołania na noc |
+| Ramię | Pamięć między nocami | Sen | Okna na noc | Wywołania weryfikatora na noc |
 |---|---|---|---|---|
-| Z | zerowana; wiedza = suma krawędzi ze wszystkich nocy | tak | 1 | tyle, ile zużyje (dzień do 300, sen do 50) |
-| P | graf, kontrprzykłady i obserwacje | tak | do 20 | najwyżej tyle, ile tej nocy zużyło Z |
-| C | jak P | nie | do 20 | najwyżej tyle, ile tej nocy zużyło Z |
-| P1 | jak P | tak | 1 | tyle, ile zużyje (opisowo) |
+| Z | zerowana, jak dziś; wiedza = suma krawędzi ze wszystkich nocy | tak | 1 | tyle, ile zużyje |
+| P | graf, kontrprzykłady i obserwacje | tak | kolejno do 20 | najwyżej tyle, ile tej nocy zużyło Z |
+| O | zerowana, jak w Z | tak | te same co P, ale wszystkie na początku nocy | jak P |
+| C | jak P | nie; dzień proponuje też krawędzie o wsparciu 1 | kolejno do 20 | jak P |
+| P1 (opisowo) | jak P | tak | 1 | tyle, ile zużyje |
 
-Pierwsze okno każdej nocy (20 magm) jest wspólne dla wszystkich ramion. Dalsze okna P i C są wspólne dla tych dwóch ramion.
+- Na każde okno przypada najwyżej 300 wywołań w dzień i 50 we śnie, jak w dzisiejszym cyklu.
+- Okna mają te same ziarna we wszystkich ramionach.
+- Obserwacje są darmowe. Limit wywołań dla P, O i C zwykle nie jest wyczerpywany, w pilocie P zużywało 14–24% tego, co Z. Wiąże je liczba okien.
+- W ramionach ze snem krawędź oparta na jednej obserwacji może zaproponować tylko sen. C dostaje tę możliwość w dzień. Bez tego miałoby niższy sufit z samej konstrukcji.
 
-**Zmiana wobec szkicu z 28.12.** Szkic porównywał ramiona do chwili, w której oszczędniejsze z nich kończy pracę. Pilot pokazał, że to wada: ramię z pamięcią kończy szybko właśnie dlatego, że nie płaci za rzeczy już znane, więc porównanie urywało się na pierwszej nocy. Teraz P dostaje budżet Z i zaoszczędzone wywołania wydaje na nowe obserwacje.
+## 3. Miara
 
-## 3. Prawa i ziarna
+- **Osiągalne krawędzie** to krawędzie redukcji przechodniej (TR) bez krawędzi do pojęcia „zawsze prawdziwe” (⊤). Żadna faza rdzenia ich nie proponuje, więc nie da się ich zdobyć w żadnym ramieniu.
+- **M (tempo)** to średnie pokrycie osiągalnych krawędzi na wywołanie, od zera do liczby wywołań zużytej przez Z w siedmiu nocach. Ramię, które skończyło wcześniej, zachowuje ostatnie pokrycie.
+- M mówi, kto uczy się **szybciej**. Pokrycie końcowe jest raportowane osobno i nie wchodzi do werdyktu.
+- Różnice są parowane po ziarnach. Przedział 95% pochodzi z bootstrapu (10 000 prób, `s0.ci95`).
 
-Reguła wyboru: `pamiec_nocy_wybor_praw.py`, rząd 3, klasa większych termów, generator ziarno 10303 (jedyne użyte), Jaccard < 0,5 z każdym z 589 zużytych światów. Prawo wchodzi, gdy jedna noc od zera odkrywa średnio najwyżej połowę redukcji przechodniej (TR), a pula pierwszego snu jest niepusta w co najmniej 90% ziaren. Przeszły 22 z 80 kandydatów, wzięte jest pierwszych 15. Kwalifikacja uruchamiała wyłącznie pierwszą noc ramienia Z.
+## 4. Kryteria
 
-| Nr | Prawo | Magmy | TR | Maks. Jaccard | Pokrycie po 1 nocy | Pula 1. snu |
-|---|---|---|---|---|---|---|
-| 1 | `L:(((x*z)*(z*x))*z)=z` | 264 | 56 | 0,406 | 43% | 1,0 |
-| 2 | `L:(((z*x)*x)*(z*x))=(z*x)` | 1061 | 82 | 0,443 | 49% | 1,0 |
-| 3 | `L:(((y*(y*y))*z)*x)=(z*x)` | 342 | 71 | 0,424 | 46% | 1,0 |
-| 4 | `L:((x*(z*(y*x)))*y)=(y*(x*y))` | 91 | 64 | 0,436 | 41% | 1,0 |
-| 5 | `L:(((y*z)*(z*y))*z)=(z*z)` | 451 | 67 | 0,35 | 44% | 1,0 |
-| 6 | `L:((z*(y*y))*(y*z))=z` | 233 | 69 | 0,174 | 41% | 1,0 |
-| 7 | `L:((z*(z*z))*(x*z))=(z*(z*z))` | 678 | 81 | 0,362 | 48% | 1,0 |
-| 8 | `L:(((z*x)*z)*(x*y))=(z*(x*z))` | 121 | 69 | 0,414 | 49% | 0,9 |
-| 9 | `L:((y*z)*(z*(x*y)))=((y*z)*y)` | 235 | 78 | 0,421 | 44% | 1,0 |
-| 10 | `L:(((y*x)*(z*x))*y)=(x*y)` | 165 | 60 | 0,474 | 43% | 1,0 |
-| rezerwa 1 | `L:((y*z)*(z*(z*x)))=((y*y)*x)` | 124 | 75 | 0,485 | 45% | 0,9 |
-| rezerwa 2 | `L:(z*(((y*z)*y)*x))=(z*(z*z))` | 561 | 69 | 0,391 | 28% | 1,0 |
-| rezerwa 3 | `L:(z*(z*(x*z)))=((z*y)*z)` | 246 | 78 | 0,435 | 43% | 1,0 |
-| rezerwa 4 | `L:((z*z)*(y*y))=(z*(z*y))` | 440 | 81 | 0,429 | 48% | 1,0 |
-| rezerwa 5 | `L:((x*y)*(y*(z*y)))=(x*y)` | 403 | 73 | 0,479 | 48% | 1,0 |
+Zysk w prawie: dolna granica przedziału > 0 i średnia różnica co najmniej 2 punkty procentowe. Strata: to samo w drugą stronę.
 
-Do analizy wchodzi pierwszych 10 **ważnych** praw. Ważność (niepusta pula pierwszego snu ramienia Z w co najmniej 90% z 40 ziaren) zależy tylko od pierwszej nocy, wspólnej dla Z i P1.
+Każdy z trzech kontrastów dostaje jedną kategorię:
 
-Ziarna: pilot 5290–5299, kwalifikacja 5300–5309, **eksperyment 5310–5349**, recenzja przed 5350–5359, recenzja po 5360–5369. Wolne od 5370.
-
-## 4. Miara i kryteria
-
-M = średnie pokrycie TR na wywołanie od końca pierwszego dnia do liczby wywołań zużytej przez Z w siedmiu nocach, jako ułamek TR. Ramię, które skończyło wcześniej, zachowuje ostatnie pokrycie. Różnice są parowane po ziarnach, przedział 95% z bootstrapu (10 000 prób, `s0.ci95`).
-
-Dla H1 (P − Z) i H2 (P − C) osobno:
-
-- **lepsza:** dolna granica > 0 w co najmniej 8 z 10 praw i w żadnym prawie górna granica < 0;
-- **gorsza:** więcej praw z górną granicą < 0 niż z dolną > 0;
+- **lepsza:** zysk w co najmniej 8 z 10 praw i strata w żadnym;
+- **gorsza:** strata w co najmniej 8 z 10 praw i zysk w żadnym;
 - **nieinformatywny:** mniej niż 10 ważnych praw;
 - **nierozstrzygnięta:** pozostałe przypadki.
 
-| H1 | H2 | Skutek (propozycja, decyduje Michał) |
-|---|---|---|
-| lepsza | lepsza | przenosić pamięć między nocami i zostawić sen |
-| lepsza | gorsza | przenosić pamięć, noc bez fazy snu |
-| lepsza | nierozstrzygnięta | przenosić pamięć ze snem jak dziś, o śnie nic nie twierdzić |
-| pozostałe | dowolna | nocny cykl bez zmian |
+| Kontrast | Propozycja przy „lepsza” | Propozycja przy „gorsza” | W pozostałych przypadkach |
+|---|---|---|---|
+| P − O | przenosić pamięć między nocami | nie przenosić | bez zmian |
+| O − Z | dać nocy więcej okien obserwacji | nie zwiększać | bez zmian |
+| P − C | zostawić sen | w nocy z pamięcią pominąć sen | bez zmian |
 
-Opisowo, bez wpływu na werdykt: P1 − Z, C − Z, pokrycie po każdej nocy, liczba wywołań i okien.
+Propozycje są niezależne od siebie. Decyduje Michał, po niezależnej recenzji wyniku.
 
-## 5. Uruchomienie bez Claude
+## 5. Prawa i ziarna
 
-Eksperyment nie używa modelu językowego. Trwa około pół godziny na 4 rdzeniach.
+Reguła: `pamiec_nocy_wybor_praw.py`, rząd 3, klasa większych termów, generator ziarno 10303 (jedyne użyte), Jaccard < 0,5 z każdym z 589 zużytych światów, 80 kandydatów. Prawo wchodzi, gdy jedna noc od zera odkrywa średnio najwyżej 75% osiągalnych krawędzi, a pula pierwszego snu jest niepusta w co najmniej 90% ziaren. Kwalifikacja uruchamia wyłącznie pierwszą noc ramienia Z. Siedem praw, na których pierwsza recenzja uruchamiała ramiona z pamięcią, jest wykluczonych (`SPALONE`). Zostało 14 praw, wzięte są wszystkie.
 
-1. Na GitHubie w matylda-lab otwórz **Actions**, wybierz **Pamięć między nocami** i **Run workflow**.
-2. W polu zgody wpisz `C1 ODEBRANE`. Inny tekst zatrzymuje uruchomienie.
-3. Raport pojawi się w podsumowaniu przebiegu i na gałęzi `wyniki/pamiec-nocy`.
+| Nr | Prawo | Magmy | TR | Osiągalne | Maks. Jaccard | Pokrycie po 1 nocy | Pula 1. snu |
+|---|---|---|---|---|---|---|---|
+| 1 | `L:(((x*z)*(z*x))*z)=z` | 264 | 56 | 36 | 0,406 | 67% | 1,0 |
+| 2 | `L:(((z*x)*x)*(z*x))=(z*x)` | 1061 | 82 | 61 | 0,443 | 66% | 1,0 |
+| 3 | `L:((x*(z*(y*x)))*y)=(y*(x*y))` | 91 | 64 | 38 | 0,436 | 70% | 1,0 |
+| 4 | `L:((z*(y*y))*(y*z))=z` | 233 | 69 | 43 | 0,174 | 65% | 1,0 |
+| 5 | `L:(((y*z)*x)*(y*y))=((y*x)*y)` | 173 | 72 | 72 | 0,485 | 71% | 1,0 |
+| 6 | `L:((z*(z*z))*(x*z))=(z*(z*z))` | 678 | 81 | 60 | 0,362 | 65% | 1,0 |
+| 7 | `L:(((z*x)*z)*(x*y))=(z*(x*z))` | 121 | 69 | 48 | 0,414 | 70% | 0,9 |
+| 8 | `L:((y*z)*(z*(x*y)))=((y*z)*y)` | 235 | 78 | 51 | 0,421 | 68% | 1,0 |
+| 9 | `L:((x*(y*x))*(x*y))=(x*y)` | 732 | 76 | 76 | 0,442 | 72% | 1,0 |
+| 10 | `L:((y*z)*(z*(z*x)))=((y*y)*x)` | 124 | 75 | 49 | 0,485 | 69% | 0,9 |
+| rezerwa 1 | `L:(z*(((y*z)*y)*x))=(z*(z*z))` | 561 | 69 | 41 | 0,391 | 48% | 1,0 |
+| rezerwa 2 | `L:(z*(z*(x*z)))=((z*y)*z)` | 246 | 78 | 50 | 0,435 | 66% | 1,0 |
+| rezerwa 3 | `L:((z*z)*(y*y))=(z*(z*y))` | 440 | 81 | 60 | 0,429 | 64% | 1,0 |
+| rezerwa 4 | `L:((x*y)*(y*(z*y)))=(x*y)` | 403 | 73 | 52 | 0,479 | 67% | 1,0 |
 
-Na własnym komputerze: `pip install numpy==2.5.5`, potem w katalogu `rdzen` polecenie
-`python -m matylda_rdzen.pamiec_nocy_walidacja --zgoda "C1 ODEBRANE" --operator IMIĘ`.
+Do analizy wchodzi pierwszych 10 **ważnych** praw. Ważność (niepusta pula pierwszego snu ramienia Z w co najmniej 90% z 40 ziaren) zależy tylko od pierwszej nocy Z.
 
-Runner odmawia, gdy prerejestracja nie jest zamrożona, zmienił się którykolwiek plik z §8, lista praw albo środowisko liczące, drzewo ma zmiany lub wynik już istnieje. Uruchomienie nie włącza nocnego cyklu i nie dotyka Praxis ani `matylda-stan`.
-
-Po wyniku potrzebna jest niezależna recenzja, zanim cokolwiek zostanie wdrożone. Bez Claude może ją zrobić inny model albo człowiek: ma dostać ten plik, `wyniki/pamiec_nocy.json` i kod, ma odtworzyć werdykt z surowych wierszy oraz policzyć jedno prawo na ziarnach 5360–5369.
+Ziarna: pilot 5290–5299, kwalifikacja 5300–5309, **eksperyment 5310–5349**, recenzja przed 5350–5359, recenzja po 5360–5369. Wolne od 5370.
 
 ## 6. Co było wiadome przed zamrożeniem
 
-Pilot na zużytych światach (ziarna 5290–5294, 12 światów po jednym ziarnie i 4 światy po pięć ziaren):
+Pilot: `pamiec_nocy_dev.py`, wynik `wyniki/pamiec_nocy_dev.json`, 12 zużytych światów i 7 praw spalonych, po 4 ziarna. Średnie różnice M w punktach procentowych, najmniejsza i największa w grupie:
 
-- P miało pokrycie nie mniejsze niż Z po każdej nocy w każdym z 12 światów. Przewaga w mierze M wynosiła od 0 do 27 punktów procentowych.
-- P było lepsze od C w 11 z 12 światów, a w jednym równe.
-- P1 kończyło z takim samym pokryciem jak Z przy 4–7 razy mniejszej liczbie wywołań. Samo przeniesienie pamięci głównie oszczędza wywołania; dodatkowa wiedza pochodzi z obserwacji kupionych za tę oszczędność.
+| Grupa | P − O | O − Z | P − C |
+|---|---|---|---|
+| 7 praw spalonych (najbliższe prawom testu) | 3,7 do 11,4 | 10,2 do 23,6 | 1,1 do 3,4 |
+| 4 zużyte światy, gdzie jedna noc daje ≤ 75% | 5,3 do 12,2 | 1,1 do 15,9 | 0,8 do 1,2 |
+| 8 zużytych światów, gdzie jedna noc daje > 75% | 0,0 do 2,9 | 0,0 do 12,7 | 0,0 do 1,0 |
 
-Dlatego wynik „lepsza” w H1 jest spodziewany i byłby raczej potwierdzeniem działania mechanizmu niż odkryciem.
+- Spodziewane są zyski w P − O i O − Z. Największą część daje sama liczba obserwacji.
+- Zysk ze snu jest w pilocie mały, przeważnie poniżej progu 2 punktów. Spodziewane jest „nierozstrzygnięta”.
+- Po siedmiu nocach P, O i C kończyły w pilocie z pokryciem 95–100%, Z z 66–100%. Pamięć daje więc głównie tempo, a nie dalszy zasięg.
+- P1 zużywało 5–7 razy mniej wywołań niż Z. Końcowe pokrycie miało równe albo niższe, najwyżej o 8 punktów.
+
+Wersja 1 miała błędny mianownik, przypisywała pamięci efekt darmowych obserwacji i mierzyła próg wsparcia zamiast snu. Znalazła to niezależna recenzja, zanim cokolwiek policzono na prawach testu.
 
 ## 7. Ograniczenia
 
-- P ogląda więcej okien obserwacji niż Z (w pilocie około 121 wobec 7). Test nie rozdziela wartości pamięci od wartości dodatkowych obserwacji; koszt obserwacji jest tu zerowy.
 - Tylko rząd 3, światy zadane jedną równością i zamknięte na izomorfizm, słownik „literaly”.
-- Prawa dobrano tak, by jedna noc nie wystarczała. Wynik nie dotyczy światów takich jak „łączna, rząd 3”, gdzie jedna noc daje ponad 90% pokrycia.
+- Prawa dobrano tak, by jedna noc nie wystarczała. Wynik nie dotyczy światów takich jak „łączna, rząd 3”, gdzie jedna noc daje około 93%.
+- P ogląda w siedem nocy do 121 okien po 20 magm, więc małe światy (najmniejszy ma 91 magm) widzi w całości. W świecie, którego nie da się obejrzeć, wynik może być inny.
+- P i O różnią się także kolejnością: O widzi wszystkie okna nocy naraz, P po jednym. To daje O przewagę tempa w pierwszej nocy.
+- Koszt obserwacji jest zerowy. Gdyby kosztowały, wniosek z O − Z mógłby się odwrócić.
 - Pokrycie mierzy odtworzenie zależności prawdziwych w skończonym świecie, nie ich nowość ani wartość dla matematyki.
-- Wdrożenie w nocnym cyklu wymaga osobnego kodu: zapisu pamięci w stanie sesji i zmiany polityki kota.
+- Wdrożenie wymaga osobnego kodu (zapis pamięci w stanie sesji, liczba okien) i zmiany polityki kota.
 
-## 8. Hashe
+## 8. Uruchomienie bez Claude
 
-pamiec_nocy_walidacja.py: `198f72c85297c57183faac7fa73c277424c78d7e3b52677f3d2cf6e37da41be6`
-pamiec_nocy.py: `cb718f3524f5f4d109a951d7ee15f3ac4e0b44e42aab85fa98c87bf0c50849a0`
+Eksperyment nie używa modelu językowego ani płatnych usług. Trwa około godziny.
+
+1. Na stronie repozytorium matylda-lab otwórz **Actions**.
+2. Z listy po lewej wybierz **Pamięć między nocami**, a potem **Run workflow**.
+3. W polu zgody wpisz `C1 ODEBRANE` i potwierdź.
+4. Po około godzinie otwórz przebieg. Raport jest w podsumowaniu, a pełne dane na gałęzi `wyniki/pamiec-nocy` i w pliku do pobrania na dole strony przebiegu.
+
+| Co widać | Co zrobić |
+|---|---|
+| „Prerejestracja nie jest jeszcze zatwierdzona” | Nic nie policzono. Brakuje zatwierdzenia i scalenia pull requesta |
+| „W polu zgody trzeba wpisać dokładnie…” | Uruchom ponownie z tym tekstem |
+| „Eksperyment był już wykonany” | Otwórz podany link do raportu |
+| „to środowisko liczy inaczej” | Nic nie policzono. Nie poprawiać hashy; trzeba przywrócić numpy 2.5.5 i Pythona 3.13 |
+| Czerwony ostatni krok, a wcześniejsze zielone | Wynik jest policzony. Pobierz plik z dołu strony |
+| Błąd w kroku „Eksperyment” | Uruchom ponownie. Rachunek jest deterministyczny, więc wynik będzie ten sam |
+
+Workflow liczy zawsze zatwierdzony commit wpisany w nim jako `ZAMROZONY`, także gdy główna gałąź się zmieni.
+
+Na własnym komputerze (Python 3.13, git): `git clone` repozytorium, `git checkout` commitu z pola `ZAMROZONY`, `pip install numpy==2.5.5`, a potem w katalogu `rdzen`:
+`python -m matylda_rdzen.pamiec_nocy_walidacja --zgoda "C1 ODEBRANE" --operator IMIĘ`
+
+Uruchomienie nie włącza nocnego cyklu i nie dotyka Praxis ani `matylda-stan`.
+
+**Recenzja po wyniku.** Zanim cokolwiek zostanie wdrożone, inny model albo człowiek dostaje ten plik, `wyniki/pamiec_nocy.json` i kod. Ma odtworzyć kategorie z surowych wierszy własnym skryptem i policzyć jedno prawo na ziarnach 5360–5369.
+
+## 9. Hashe
+
+pamiec_nocy_walidacja.py: `23ba42effbbea1203df8e101c29d0411816ce3cd1f31335e06827c8b11634c9c`
+__init__.py: `3d93020876eb6a883ef095268d4d5889cee4f7dc8f3ca6b7710bb3d45e2feb1e`
+pamiec_nocy.py: `b002190ef7e0d833ddb591ceef366ed1961fbcc36546a6eaf4a40a416b48768e`
 petla.py: `7e84d40161ae5562e0e995a89e0f34067be2aa6d67307e3909d69782edc56ee3`
 fazy.py: `b581c4157a91993a8532bd6a31277dc5b157503cd02a30528e64ea4a5831d363`
 pamiec.py: `d945cfbeb5a5e826227361a6ea6b8e455bc8df203fc85baa262c7e1516c2576b`
@@ -122,5 +152,5 @@ prawa_losowe.py: `8bc523cf33f01ebf75713f69533ad3b48f932a99544dbb25d89825f955c31e
 s0.py: `e0120cefe32f25f887b2b85cb5e62766d9d783d10d0011bbf169a951d38dc5f2`
 s1.py: `9c65b6eac392b1c67f20937f225dee4291980c266b1e411bf91891d4c53b1422`
 s1b.py: `d35676bb28bea2ec6be210dd28cde0370c48665f327ba7d70ee9401d4fb8e3df`
-PRAWA: `7be92d6ae62c97191d0c27e697c3081cff0616eb02252e436e7c3ea8a7532208`
-KONTROLA: `e18a03dbfdd523b239611236220ba6cd0eeb3aa989ab1e0738994a0fd2c92048`
+PRAWA: `09a7ebc411ec75a992aef1dc71dc3c64e9f409ff6b6f4ee9e308bd03621182cd`
+KONTROLA: `1871816ffcfc8cd6b835f986f75a8c18af57dd8af3dec94330682b7cb4ab47cb`

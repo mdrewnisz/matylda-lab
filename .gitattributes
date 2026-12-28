@@ -1,0 +1,4 @@
+# Hashe w prerejestracjach liczą bajty, więc końce wierszy nie mogą zależeć od systemu.
+rdzen/matylda_rdzen/*.py text eol=lf
+rdzen/wyniki/pamiec_nocy_prawa.json text eol=lf
+rdzen/PREREJESTRACJA_PAMIEC_NOCY.md text eol=lf
