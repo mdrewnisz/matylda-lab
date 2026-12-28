@@ -53,6 +53,8 @@ Każdy z trzech kontrastów dostaje jedną kategorię:
 | O − Z | dać nocy więcej okien obserwacji | nie zwiększać | bez zmian |
 | P − C | zostawić sen | w nocy z pamięcią pominąć sen | bez zmian |
 
+Każda odpowiedź dotyczy tylko światów z §5, w których jedna noc odkrywa najwyżej 75% osiągalnych krawędzi. W pilocie poza tą grupą P − O wynosiło 0–3 punkty. Próg 75% ustalono po pierwszej recenzji, więc zawęża zakres wniosku.
+
 Propozycje są niezależne od siebie. Decyduje Michał, po niezależnej recenzji wyniku.
 
 ## 5. Prawa i ziarna
@@ -91,6 +93,7 @@ Pilot: `pamiec_nocy_dev.py`, wynik `wyniki/pamiec_nocy_dev.json`, 12 zużytych �
 | 8 zużytych światów, gdzie jedna noc daje > 75% | 0,0 do 2,9 | 0,0 do 12,7 | 0,0 do 1,0 |
 
 - Spodziewane są zyski w P − O i O − Z. Największą część daje sama liczba obserwacji.
+- Wynik „gorsza” w P − O jest praktycznie niemożliwy, bo O musi ponownie płacić za to, co P już wie. Ten kontrast sprawdza głównie, **jak duży** jest zysk na nowych prawach, a nie czy istnieje.
 - Zysk ze snu jest w pilocie mały, przeważnie poniżej progu 2 punktów. Spodziewane jest „nierozstrzygnięta”.
 - Po siedmiu nocach P, O i C kończyły w pilocie z pokryciem 95–100%, Z z 66–100%. Pamięć daje więc głównie tempo, a nie dalszy zasięg.
 - P1 zużywało 5–7 razy mniej wywołań niż Z. Końcowe pokrycie miało równe albo niższe, najwyżej o 8 punktów.
@@ -102,7 +105,8 @@ Wersja 1 miała błędny mianownik, przypisywała pamięci efekt darmowych obser
 - Tylko rząd 3, światy zadane jedną równością i zamknięte na izomorfizm, słownik „literaly”.
 - Prawa dobrano tak, by jedna noc nie wystarczała. Wynik nie dotyczy światów takich jak „łączna, rząd 3”, gdzie jedna noc daje około 93%.
 - P ogląda w siedem nocy do 121 okien po 20 magm, więc małe światy (najmniejszy ma 91 magm) widzi w całości. W świecie, którego nie da się obejrzeć, wynik może być inny.
-- P i O różnią się także kolejnością: O widzi wszystkie okna nocy naraz, P po jednym. To daje O przewagę tempa w pierwszej nocy.
+- P i O różnią się także kolejnością: O widzi wszystkie okna nocy naraz, P po jednym. W pierwszej nocy oba oglądają jedno okno i są identyczne z Z.
+- **P − O mierzy głównie to, że P nie płaci drugi raz za sprawdzone pary.** Recenzent dał ramieniu O samą listę rozstrzygniętych par i na 7 prawach spalonych różnica spadła z 3–10 punktów do mniej niż 0,5. Wynik „lepsza” uzasadnia więc zapamiętywanie sprawdzonych par. Nie dowodzi, że potrzebna jest cała pamięć grafu.
 - Koszt obserwacji jest zerowy. Gdyby kosztowały, wniosek z O − Z mógłby się odwrócić.
 - Pokrycie mierzy odtworzenie zależności prawdziwych w skończonym świecie, nie ich nowość ani wartość dla matematyki.
 - Wdrożenie wymaga osobnego kodu (zapis pamięci w stanie sesji, liczba okien) i zmiany polityki kota.
@@ -122,7 +126,7 @@ Eksperyment nie używa modelu językowego ani płatnych usług. Trwa około godz
 | „W polu zgody trzeba wpisać dokładnie…” | Uruchom ponownie z tym tekstem |
 | „Eksperyment był już wykonany” | Otwórz podany link do raportu |
 | „to środowisko liczy inaczej” | Nic nie policzono. Nie poprawiać hashy; trzeba przywrócić numpy 2.5.5 i Pythona 3.13 |
-| Czerwony ostatni krok, a wcześniejsze zielone | Wynik jest policzony. Pobierz plik z dołu strony |
+| Czerwony ostatni krok, a wcześniejsze zielone | Wynik jest policzony. Zaloguj się i pobierz plik z dołu strony, znika po 90 dniach |
 | Błąd w kroku „Eksperyment” | Uruchom ponownie. Rachunek jest deterministyczny, więc wynik będzie ten sam |
 
 Workflow liczy zawsze zatwierdzony commit wpisany w nim jako `ZAMROZONY`, także gdy główna gałąź się zmieni.
@@ -133,6 +137,10 @@ Na własnym komputerze (Python 3.13, git): `git clone` repozytorium, `git checko
 Uruchomienie nie włącza nocnego cyklu i nie dotyka Praxis ani `matylda-stan`.
 
 **Recenzja po wyniku.** Zanim cokolwiek zostanie wdrożone, inny model albo człowiek dostaje ten plik, `wyniki/pamiec_nocy.json` i kod. Ma odtworzyć kategorie z surowych wierszy własnym skryptem i policzyć jedno prawo na ziarnach 5360–5369.
+
+**Próba przycisku.** Wpisanie `PRÓBA` zamiast zgody sprawdza w minutę całą drogę zapisu na pliku próbnym. Niczego nie liczy i można to zrobić przed odbiorem C1.
+
+**Jak zamrozić.** Po zatwierdzeniu: status `**ZAMROŻONA**` i commit; pełny, 40-znakowy numer tego commitu wpisany drugim commitem jako `ZAMROZONY` w workflow; `--sprawdz` na zamrożonym commicie; scalenie do main.
 
 ## 9. Hashe
 

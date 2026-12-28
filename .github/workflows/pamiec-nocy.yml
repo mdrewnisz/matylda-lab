@@ -1,22 +1,23 @@
 # Test pamięci między nocami (rdzen/PREREJESTRACJA_PAMIEC_NOCY.md).
 # Na pull requeście: tylko testy i sprawdzenie, że maszyna GitHuba liczy to samo co przy zamrożeniu.
 # Sam eksperyment startuje wyłącznie ręcznie (Actions → „Pamięć między nocami” → Run workflow), po odbiorze C1.
+# Zgoda „PRÓBA” sprawdza całą drogę zapisu wyniku na pliku próbnym i niczego nie liczy.
 name: Pamięć między nocami
 
 on:
   pull_request:
-    paths: ["rdzen/**/pamiec_nocy*", "rdzen/PREREJESTRACJA_PAMIEC_NOCY.md", ".github/workflows/pamiec-nocy.yml"]
+    paths: ["rdzen/**/pamiec_nocy*", "rdzen/tests/test_pamiec_nocy.py", "rdzen/PREREJESTRACJA_PAMIEC_NOCY.md", ".github/workflows/pamiec-nocy.yml"]
   workflow_dispatch:
     inputs:
       zgoda:
-        description: "Po odbiorze C1 wpisz: C1 ODEBRANE"
+        description: "Po odbiorze C1 wpisz: C1 ODEBRANE (albo PRÓBA, żeby tylko sprawdzić zapis)"
         required: true
 
 permissions:
   contents: read
 
 concurrency:
-  group: pamiec-nocy-${{ github.event_name }}-${{ github.ref }}
+  group: pamiec-nocy-${{ github.event_name }}-${{ github.head_ref }}
 
 env:
   # Commit z zatwierdzoną prerejestracją. Eksperyment liczy zawsze ten kod, także gdy main pójdzie dalej. Puste = niezatwierdzona.
@@ -45,18 +46,27 @@ jobs:
       contents: write
     steps:
       - name: Czy wolno zacząć
+        id: start
         env:
           ZGODA: ${{ inputs.zgoda }}
           REPO: ${{ github.server_url }}/${{ github.repository }}
         run: |
           stop() { echo "::error::$1"; echo "$1" >> "$GITHUB_STEP_SUMMARY"; exit 1; }
+          if [ "$ZGODA" = "PRÓBA" ]; then
+            { echo "commit=$GITHUB_SHA"; echo "galaz=wyniki/proba-$GITHUB_RUN_ID"; } >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           [ -n "$ZAMROZONY" ] || stop "Prerejestracja nie jest jeszcze zatwierdzona. Nic nie policzono."
           [ "$ZGODA" = "C1 ODEBRANE" ] || stop "W polu zgody trzeba wpisać dokładnie: C1 ODEBRANE. Nic nie policzono."
-          if git ls-remote --exit-code "$REPO" refs/heads/wyniki/pamiec-nocy > /dev/null; then
-            stop "Eksperyment był już wykonany. Wynik: $REPO/blob/wyniki/pamiec-nocy/rdzen/wyniki/PAMIEC_NOCY_RAPORT.md"
-          fi
+          kod=0; git ls-remote --exit-code "$REPO" refs/heads/wyniki/pamiec-nocy > /dev/null || kod=$?
+          case $kod in
+            2) ;;   # gałęzi z wynikiem nie ma, można liczyć
+            0) stop "Eksperyment był już wykonany. Wynik: $REPO/blob/wyniki/pamiec-nocy/rdzen/wyniki/PAMIEC_NOCY_RAPORT.md" ;;
+            *) stop "Nie udało się sprawdzić, czy wynik już istnieje. Nic nie policzono, spróbuj ponownie." ;;
+          esac
+          { echo "commit=$ZAMROZONY"; echo "galaz=wyniki/pamiec-nocy"; } >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v7
-        with: {ref: "${{ env.ZAMROZONY }}"}
+        with: {ref: "${{ steps.start.outputs.commit }}"}
       - uses: actions/setup-python@v7
         with: {python-version: "3.13"}
       - run: pip install "numpy==$NUMPY"
@@ -67,7 +77,12 @@ jobs:
           ZGODA: ${{ inputs.zgoda }}
           OPERATOR: ${{ github.actor }}
         run: |
-          python -m matylda_rdzen.pamiec_nocy_walidacja --zgoda "$ZGODA" --operator "$OPERATOR"
+          if [ "$ZGODA" = "PRÓBA" ]; then
+            echo '{"proba": true}' > wyniki/pamiec_nocy.json
+            echo "To tylko próba zapisu. Eksperyment nie był uruchamiany." > wyniki/PAMIEC_NOCY_RAPORT.md
+          else
+            python -m matylda_rdzen.pamiec_nocy_walidacja --zgoda "$ZGODA" --operator "$OPERATOR"
+          fi
           cat wyniki/PAMIEC_NOCY_RAPORT.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7
         with:
@@ -76,11 +91,15 @@ jobs:
             rdzen/wyniki/pamiec_nocy.json
             rdzen/wyniki/PAMIEC_NOCY_RAPORT.md
           retention-days: 90
-      - name: Wynik na gałęzi wyniki/pamiec-nocy
+      - name: Wynik na osobnej gałęzi
+        env:
+          GALAZ: ${{ steps.start.outputs.galaz }}
+          KOD: ${{ steps.start.outputs.commit }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git switch -c wyniki/pamiec-nocy
-          git add rdzen/wyniki/pamiec_nocy.json rdzen/wyniki/PAMIEC_NOCY_RAPORT.md
-          git commit -m "Pamięć między nocami: wynik eksperymentu"
-          git push origin wyniki/pamiec-nocy
+          # Gałąź bez historii, tylko z wynikiem: token Actions nie może wypchnąć commitu, w którym pliki workflow są inne niż na main.
+          git switch --orphan "$GALAZ"
+          git add -f rdzen/wyniki/pamiec_nocy.json rdzen/wyniki/PAMIEC_NOCY_RAPORT.md
+          git commit -m "Pamięć między nocami: wynik (kod $KOD)"
+          git push origin "$GALAZ"
