@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from . import patrol
-from .kot import POLITYKA, WETO
+from .kot import POLITYKA, WETO, asdict, git
 
 
 def main(argv=None) -> int:
@@ -21,8 +21,11 @@ def main(argv=None) -> int:
     q.add_argument("--galaz", default="origin/main")
     q.add_argument("--python", help="Python z zależnościami rdzenia: dodatkowo powtórz noce")
     q.add_argument("--kotwica", help="z wątku: wpis:hash:drzewo; bez niej dziennik jest przyjmowany na wiarę")
-    q = sub.add_parser("wolno", help="kod 0: noc może ruszyć; 4: obowiązuje weto")
+    q.add_argument("--kronikarz", help="plik z `kronikarz --wynik`; jego weta wstrzymują noc tak samo jak weta kota")
+    q = sub.add_parser("wolno", help="kod 0: noc może ruszyć; 4: weto albo brak aktualnego patrolu z kronikarzem")
     q.add_argument("--pamiec", required=True)
+    q.add_argument("--stan", required=True)
+    q.add_argument("--galaz", default="origin/main")
     q = sub.add_parser("zdejmij", help="zdejmij weto; wyłącznie po decyzji człowieka")
     q.add_argument("--pamiec", required=True)
     q.add_argument("--weto", type=int, required=True)
@@ -41,17 +44,19 @@ def main(argv=None) -> int:
     for n in ("stanu", "labu", "pamieci"):
         q.add_argument(f"--rejestr-{n}", required=True, help="plik JSON z `gh api repos/…/activity`")
     q.add_argument("--kotwica", help="z wątku: wpis:hash:drzewo")
+    q.add_argument("--wynik", help="zapisz wynik do pliku dla `patrol --kronikarz`")
     a = ap.parse_args(argv)
     if a.co == "patrol":
-        w = patrol.patrol(a.stan, a.pamiec, a.lab, a.galaz, a.python, a.kotwica)
+        w = patrol.patrol(a.stan, a.pamiec, a.lab, a.galaz, a.python, a.kotwica,
+                          json.loads(Path(a.kronikarz).read_text(encoding="utf-8")) if a.kronikarz else None)
         print(patrol.tekst(w))
         if not a.kotwica:
             print("Bez kotwicy: dziennik przyjęty na wiarę.")
         return 4 if w["weta"] else 0
     if a.co == "wolno":
-        weta = patrol.Pamiec(a.pamiec).weta
-        print(f"Czynne weta: {[w['nr'] for w in weta]}" if weta else "Wolno.", f"Tryb: {POLITYKA['tryb']}.")
-        return 4 if weta and POLITYKA["tryb"] == "weto" else 0
+        nie = patrol.przeszkody(a.stan, a.pamiec, a.galaz)
+        print("Kot nie pozwala:" if nie else "Wolno.", *(f"- {x}" for x in nie), f"Tryb: {POLITYKA['tryb']}.", sep="\n")
+        return 4 if nie and POLITYKA["tryb"] == "weto" else 0
     if a.co == "zdejmij":
         print(patrol.zdejmij(a.pamiec, a.weto, a.operator, a.dowod)["nr"])
         return 0
@@ -63,6 +68,9 @@ def main(argv=None) -> int:
         czytaj = lambda p: json.loads(Path(p).read_text(encoding="utf-8"))  # noqa: E731
         al = Kronikarz(a.stan, a.lab, czytaj(a.rejestr_stanu), czytaj(a.rejestr_labu), czytaj(a.rejestr_pamieci), a.ref_pamieci,
                        datetime.now(timezone.utc)).sprawdz(a.kotwica)
+        if a.wynik:
+            Path(a.wynik).write_text(json.dumps({"do": git(a.stan, "rev-parse", "origin/main").strip(), "alarmy": [asdict(x) for x in al]}, ensure_ascii=False),
+                                     encoding="utf-8")
         print(f"Kronikarz: {len(al)} alarmów.", *(f"- {x.poziom} {x.kod} [{x.commit}] {x.opis}" for x in al), sep="\n")
         print("Bieżąca kotwica (zapisz ją poza repozytorium, jeśli wszystko się zgadza):", kotwica(a.stan, a.lab, a.ref_pamieci))
         return 4 if any(x.poziom == WETO for x in al) else 0

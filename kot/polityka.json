@@ -1,6 +1,6 @@
 {
  "opis": "Granice nocnego cyklu, których pilnuje kot. Zmienia je tylko człowiek (przez pull request).",
- "tryb": "cien",
+ "tryb": "weto",
  "sesje": {"proba": {"prawo": "łączna", "rzad": 3}},
  "limit": 10,
  "noce_bez_nowej": 3,

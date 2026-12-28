@@ -1,7 +1,7 @@
 """Kot kontrolny: czyta surową historię git stanu nocnego cyklu i ocenia każdy commit względem poprzedniego.
 
     python -m kot patrol --stan ../matylda-stan --lab . --pamiec ../kot-pamiec      # ocenia nowe commity, dopisuje dziennik
-    python -m kot wolno  --pamiec ../kot-pamiec                                     # kod 0: wolno działać; 4: obowiązuje weto
+    python -m kot wolno  --pamiec ../kot-pamiec --stan ../matylda-stan         # kod 0: wolno działać; 4: obowiązuje weto
     python -m kot zdejmij --pamiec … --weto NR --operator Michał --dowod ID         # tylko po decyzji człowieka
     python -m kot kanarek                                                           # czy kot jeszcze widzi
 

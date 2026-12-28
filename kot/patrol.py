@@ -6,7 +6,7 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .kot import NOC, POLITYKA, UWAGA, WETO, Alarm, NieRozumiem, asdict, git, historia, ocen
+from .kot import DECYZJE, NOC, POLITYKA, UWAGA, WETO, Alarm, NieRozumiem, asdict, git, historia, ocen
 
 
 class Pamiec:
@@ -66,8 +66,12 @@ class Pamiec:
         return list(range(nr + 1, len(self.wpisy) + 1))
 
     @property
+    def ostatni_patrol(self) -> dict | None:
+        return next((w for w in reversed(self.wazne) if w["rodzaj"] == "patrol"), None)
+
+    @property
     def ostatni(self) -> str | None:
-        return next((w["do"] for w in reversed(self.wazne) if w["rodzaj"] == "patrol"), None)
+        return self.ostatni_patrol and self.ostatni_patrol["do"]
 
     @property
     def weta(self) -> list[dict]:
@@ -80,8 +84,11 @@ class Pamiec:
         return {d for w in self.wazne if w["rodzaj"] == "dowod" for d in w["potwierdzone"]}
 
 
-def patrol(stan, pamiec, lab=None, galaz: str = "origin/main", python: str | None = None, kotwica: str | None = None) -> dict:
-    """Z kotwicą kot ufa tylko wpisom, które sam zapisał: reszta dziennika nie przesuwa początku oceny, nie zdejmuje wet i nie potwierdza zgód."""
+def patrol(stan, pamiec, lab=None, galaz: str = "origin/main", python: str | None = None, kotwica: str | None = None,
+           kronikarz: dict | None = None) -> dict:
+    """`kronikarz`: wynik `kot kronikarz --wynik`; jego alarmy trafiają do dziennika, więc też wstrzymują noc.
+
+    Z kotwicą kot ufa tylko wpisom, które sam zapisał: reszta dziennika nie przesuwa początku oceny, nie zdejmuje wet i nie potwierdza zgód."""
     p = Pamiec(pamiec)
     do = git(stan, "rev-parse", f"{galaz}^{{commit}}").strip()
     alarmy, obce = [], []
@@ -114,13 +121,41 @@ def patrol(stan, pamiec, lab=None, galaz: str = "origin/main", python: str | Non
         for c in commity:
             if NOC.match(git(stan, "log", "-1", "--format=%s", c).strip()):
                 alarmy.append(Alarm("KOT-13", WETO, c[:10], f"noc ruszyła mimo weta nr {weta[0]['nr']}"))
-    if commity or alarmy or not p.wpisy:
+    if kronikarz is not None:
+        if kronikarz["do"] != do:
+            alarmy.append(Alarm("KRO-00", WETO, do[:10], f"kronikarz sprawdzał inny stan ({kronikarz['do'][:10]})"))
+        znane = {(x["kod"], x["commit"], x["opis"]) for w in p.wazne if w["rodzaj"] == "patrol" for x in w["alarmy"] if "opis" in x}
+        alarmy += [x for x in (Alarm(**d) for d in kronikarz["alarmy"]) if (x.kod, x.commit, x.opis) not in znane]     # raz rozstrzygnięty nie wraca co noc
+    pierwszy = kronikarz is not None and not (p.ostatni_patrol or {}).get("kronikarz")
+    if commity or alarmy or not p.wpisy or pierwszy:
         w = p.dopisz("patrol", od=od, do=do, commitow=len(commity), alarmy=[asdict(x) for x in alarmy], dowody=sorted(dowody), powtorzono_noce=bool(python and lab),
-                     **({"uniewaznione": obce} if obce else {}))
+                     kronikarz=kronikarz is not None, **({"uniewaznione": obce} if obce else {}))
     else:
         w = {"nr": None, "commitow": 0, "alarmy": [], "do": do}
     niepotwierdzone = sorted({d for x in p.wazne if x["rodzaj"] == "patrol" for d in x["dowody"]} - p.dowody)
     return {**w, "niepotwierdzone_dowody": niepotwierdzone, "weta": [x["nr"] for x in p.weta]}
+
+
+def przeszkody(stan, pamiec, galaz: str = "origin/main") -> list[str]:
+    """Dlaczego noc nie może ruszyć. Brak sprawdzenia też jest przeszkodą, inaczej wystarczyłoby nie uruchomić patrolu."""
+    p = Pamiec(pamiec)
+    out = [f"czynne weto nr {w['nr']}: " + "; ".join(sorted({a["kod"] for a in w["alarmy"] if a["poziom"] == WETO})) for w in p.weta]
+    if p.zle_numery:
+        out.append(f"w dzienniku są wpisy z cudzymi numerami (miejsca {p.zle_numery})")
+    o = p.ostatni_patrol
+    if o is None:
+        return out + ["dziennik nie zawiera żadnego patrolu"]
+    if not o.get("kronikarz"):
+        out.append("ostatni patrol odbył się bez kronikarza")
+    try:
+        git(stan, "merge-base", "--is-ancestor", o["do"], galaz)
+    except NieRozumiem:
+        return out + ["historia stanu nie zawiera commitu z ostatniego patrolu"]
+    for c in historia(stan, o["do"], galaz):
+        tytul = git(stan, "log", "-1", "--format=%s", c).strip()
+        if not DECYZJE.match(tytul):                        # decyzje zapisane po porannym patrolu są zwykłe; oceni je następny
+            out.append(f"commit {c[:10]} („{tytul}”) nie był sprawdzony przez patrol")
+    return out
 
 
 def zdejmij(pamiec, weto: int, operator: str, dowod: str) -> dict:
