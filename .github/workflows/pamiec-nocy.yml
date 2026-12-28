@@ -1,0 +1,60 @@
+# Test pamięci między nocami (rdzen/PREREJESTRACJA_PAMIEC_NOCY.md).
+# Na pull requeście: tylko testy i sprawdzenie, że maszyna GitHuba liczy to samo co przy zamrożeniu.
+# Sam eksperyment startuje wyłącznie ręcznie (Actions → „Pamięć między nocami” → Run workflow), po odbiorze C1.
+name: Pamięć między nocami
+
+on:
+  pull_request:
+    paths: ["rdzen/**", ".github/workflows/pamiec-nocy.yml"]
+  workflow_dispatch:
+    inputs:
+      zgoda:
+        description: "Po odbiorze C1 wpisz: C1 ODEBRANE"
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  NUMPY: "2.5.5"
+
+jobs:
+  testy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.13"}
+      - run: pip install "numpy==$NUMPY" pytest
+      - run: python -m pytest -q tests/test_pamiec_nocy.py
+        working-directory: rdzen
+
+  eksperyment:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: testy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.13"}
+      - run: pip install "numpy==$NUMPY"
+      - name: Eksperyment
+        working-directory: rdzen
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+          ZGODA: ${{ inputs.zgoda }}
+          OPERATOR: ${{ github.actor }}
+        run: python -m matylda_rdzen.pamiec_nocy_walidacja --zgoda "$ZGODA" --operator "$OPERATOR"
+      - name: Wynik w podsumowaniu i na gałęzi wyniki/pamiec-nocy
+        run: |
+          cat rdzen/wyniki/PAMIEC_NOCY_RAPORT.md >> "$GITHUB_STEP_SUMMARY"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c wyniki/pamiec-nocy
+          git add rdzen/wyniki/pamiec_nocy.json rdzen/wyniki/PAMIEC_NOCY_RAPORT.md
+          git commit -m "Pamięć między nocami: wynik eksperymentu"
+          git push origin wyniki/pamiec-nocy
