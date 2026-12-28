@@ -60,6 +60,7 @@ rdzen/sesje/<sesja>/praxis.sqlite3`) też działa na magazynie sesji, jeśli chc
 `python -m matylda_rdzen.nocny --katalog ~/kod/matylda-stan/sesje` wykonuje jeden cykl na dobę na trwałym stanie i zapisuje
 `raporty/RRRR-MM-DD.md` oraz pełną `KOLEJKA_DECYZJI.md` (ze wszystkich nocy). Nie używa modelu ani sieci i nigdy nie zapisuje decyzji.
 Nowych tez nie sieje, gdy czeka co najmniej 10 decyzji (`--limit`) albo gdy 3 kolejne cykle nie dały nic nowego.
+Po nocy też nie czeka więcej niż 10 decyzji. Tezy, które się nie zmieściły, leżą w `zapas.json` i wchodzą do kolejki w następne noce, przed nowym cyklem (stan `ZAPAS`).
 
 Decyzje podejmujesz w panelu na tym samym katalogu: `git pull` w repozytorium stanu, potem
 `python -m matylda_rdzen.gui --katalog ~/kod/matylda-stan/sesje`, na koniec commit i `git push`. Magazyn to plik binarny,

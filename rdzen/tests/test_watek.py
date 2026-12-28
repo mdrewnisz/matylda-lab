@@ -26,7 +26,7 @@ def test_czesc_listy_potem_reszta_i_kolejna_noc(tmp_path):
     w = watek.zapisz(tmp_path, "proba", watek.lista(Panel(tmp_path), "proba")[1], "Michał", "msg_2")
     assert w["decyzji_czeka"] == 0 and len(_decyzje(tmp_path)) == a["rekordow"]
     b = nocny.noc(tmp_path, dzien="2026-01-02")
-    assert b["stan"] == "CYKL" and b["decyzje_od_poprzedniej_nocy"] == a["rekordow"]
+    assert b["stan"] == "ZAPAS" and b["decyzje_od_poprzedniej_nocy"] == a["rekordow"]
 
 
 def test_bledna_zgoda_nie_zapisuje_niczego(tmp_path):
