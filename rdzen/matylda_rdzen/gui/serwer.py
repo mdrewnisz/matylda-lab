@@ -188,7 +188,7 @@ class Panel:
     # ── kolejka i rejestr (na żywo z Praxis) ─────────────────────────────────
     def _opis(self, r) -> dict:
         from ..cykl_praxis import propozycja_decyzji, przeslanka, stan_pamieci
-        from ..praxis_benchmark import odczytaj_werdykt_artefaktu
+        from ..certyfikat_tezy import werdykt_rekordu
         teza = r.artifact.claim or r.title.split(" (świat", 1)[0]
         o: dict[str, Any] = {"id": r.id, "teza": teza, "przeslanka": przeslanka(teza), "stan": r.effective_state.value,
                              "wersja": r.current.number, "genealogia": next(iter(r.artifact.evidence_for), "")}
@@ -201,12 +201,12 @@ class Panel:
         rec = [x for x in r.hostile_reviews if x.artifact_version == r.current.number]
         if bench:
             try:
-                w = odczytaj_werdykt_artefaktu(bench[-1].result, r.artifact.scope)
+                w = werdykt_rekordu(bench[-1].result, r.artifact.scope, r.artifact.claim)
             except ValueError as e:
                 o["blad_werdyktu"] = str(e)
             else:
                 pam = stan_pamieci(bench[-1].existing_solution_search)
-                o.update(werdykt=w["werdykt"], werdykt_w_zakresie=w["werdykt_w_zakresie"], zakres=w["zakres"], rzad=w["rzad"],
+                o.update(werdykt=w["werdykt"], klasa=w["klasa"], werdykt_w_zakresie=w["werdykt_w_zakresie"], zakres=w["zakres"], rzad=w["rzad"],
                          poza={str(p["rzad"]): p["werdykt"] for p in w["poza"]}, kontrprzyklad=w["kontrprzyklad"],
                          kontrprzyklad_rzad=w["kontrprzyklad_rzad"], pamiec_czuwania=pam,
                          propozycja=propozycja_decyzji(w["werdykt"], pam, bool(w["poza"])))

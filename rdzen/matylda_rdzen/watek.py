@@ -20,6 +20,7 @@ import hashlib
 import json
 import sys
 
+from .certyfikat_tezy import KATALOG
 from .cykl_praxis import decyduj, sprawdz_zgodnosc
 from .gui.serwer import Panel
 from .nocny import KANAL_WATEK, _kolejka_md, _pozycje, _wiersze
@@ -64,8 +65,10 @@ def zapisz(katalog, sesja: str, skrot: str, operator: str, dowod: str, pozycje: 
     plan = []
     for n in wybrane:
         decyzja, powod = zamiast.get(n, (poz[n - 1]["decyzja"], poz[n - 1]["powod"]))
-        if decyzja not in ("TEST", "REJECT") or (decyzja == "REJECT") != bool(powod):
-            raise ValueError(f"pozycja {n}: w wątku tylko TEST albo REJECT/POWÓD; WAIT i PUBLISH w panelu")
+        if decyzja not in ("TEST", "REJECT", "PUBLISH") or (decyzja == "REJECT") != bool(powod):
+            raise ValueError(f"pozycja {n}: w wątku tylko TEST, REJECT/POWÓD albo PUBLISH tezy udowodnionej; WAIT w panelu")
+        if decyzja == "PUBLISH" and poz[n - 1]["rodzaj"] != "udowodnione":
+            raise ValueError(f"pozycja {n}: PUBLISH tylko dla tez z dowodem")
         for o in poz[n - 1]["tezy"]:
             sprawdz_zgodnosc(o["werdykt"], decyzja, powod)     # cały plan przed pierwszym zapisem
             plan.append((n, o["id"], decyzja, powod))
@@ -75,7 +78,8 @@ def zapisz(katalog, sesja: str, skrot: str, operator: str, dowod: str, pozycje: 
         try:
             decyduj(str(d / "praxis.sqlite3"), rid, decyzja, f"{uzasadnienie} [decyzja w wątku: odpowiedź {dowod}, "
                     f"pozycja {n}, lista sha256:{skrot}]", operator, powod,
-                    potwierdz=lambda req, rid=rid: req.artifact_id == rid, kanal=KANAL_WATEK)
+                    potwierdz=lambda req, rid=rid: req.artifact_id == rid, kanal=KANAL_WATEK,
+                    **({"publication_target": KATALOG} if decyzja == "PUBLISH" else {}))
             zapisane.append(rid)
         except Exception as e:                                 # raport częściowy nie może przepaść
             bledy[rid] = f"{type(e).__name__}: {e}"

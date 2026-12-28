@@ -38,6 +38,7 @@ import hashlib
 
 from .praxis_benchmark import (NIEOBALONA, OBALONA, POZA_ZAKRESEM, PUSTO, artefakt_z_seeda, dostawca, odczytaj_werdykt, odczytaj_werdykt_artefaktu,
                                poza_domyslne, swiat_z_zakresu, werdykt_laczny)
+from .certyfikat_tezy import DOWIEDZIONA, KATALOG, werdykt_rekordu
 from .prototyp import prototyp
 from .s1 import SLOWNIK
 
@@ -135,6 +136,9 @@ def propozycja_decyzji(werdykt: str, pamiec: str | None = None, poza: bool = Fal
     (wtedy redundancja z pamięci rzędu W_H nie obowiązuje)."""
     if werdykt == NIEOBALONA and pamiec == "WYNIKA_Z_WIEDZY" and not poza:
         return {"decyzja": "REJECT", "powod": "REDUNDANT", "uzasadnienie": "Wynika przechodnio z wiedzy już zapisanej w pamięci czuwania."}
+    if werdykt == DOWIEDZIONA:
+        return {"decyzja": "PUBLISH", "powod": None, "cel": KATALOG,
+                "uzasadnienie": "Dowód dla wszystkich półgrup, przyjęty przez dwa niezależne kontrolery."}
     if werdykt == OBALONA:
         return {"decyzja": "REJECT", "powod": "FALSIFIED", "uzasadnienie": "Weryfikator rdzenia podał kontrprzykład w zadeklarowanym zakresie."}
     if werdykt == PUSTO:
@@ -365,14 +369,15 @@ def kolejka(out: dict) -> str:
     return "\n".join(w) + "\n"
 
 
-ZGODNE = {OBALONA: {("REJECT", "FALSIFIED")}, PUSTO: {("REJECT", "UNTESTABLE"), ("REJECT", "OUT_OF_SCOPE")}}
+ZGODNE = {OBALONA: {("REJECT", "FALSIFIED")}, PUSTO: {("REJECT", "UNTESTABLE"), ("REJECT", "OUT_OF_SCOPE")},
+          DOWIEDZIONA: {("PUBLISH", None), ("WAIT", None), ("REJECT", "REDUNDANT"), ("REJECT", "OUT_OF_SCOPE")}}
 
 
 def sprawdz_zgodnosc(werdykt: str, decyzja: str, powod: str | None) -> None:
     """Decyzja sprzeczna z werdyktem weryfikatora jest odrzucana przed pytaniem człowieka: teza obalona idzie tylko do
     REJECT/FALSIFIED (inaczej nie trafiłaby do negatywnej pamięci); teza nieobalona w zakresie nie może być FALSIFIED."""
     if werdykt in ZGODNE and (decyzja, powod) not in ZGODNE[werdykt]:
-        raise ValueError(f"Werdykt {werdykt} dopuszcza tylko {sorted(ZGODNE[werdykt])}, nie ({decyzja}, {powod})")
+        raise ValueError(f"Werdykt {werdykt} dopuszcza tylko {sorted(ZGODNE[werdykt], key=str)}, nie ({decyzja}, {powod})")
     if werdykt == NIEOBALONA and powod in ("FALSIFIED", "CONTRADICTED"):
         raise ValueError("Teza nieobalona w zakresie nie może być odrzucona jako FALSIFIED/CONTRADICTED")
 
@@ -392,7 +397,7 @@ def decyduj(magazyn: str, rekord_id: str, decyzja: str, uzasadnienie: str, opera
     bench = next((b for b in reversed(r.benchmark_results) if b.artifact_version == r.current.number), None)
     if bench is None or not r.hostile_reviews:
         raise ValueError("Rekord nie przeszedł benchmarku i recenzji; nie ma czego decydować")
-    w = odczytaj_werdykt_artefaktu(bench.result, r.artifact.scope)
+    w = werdykt_rekordu(bench.result, r.artifact.scope, r.artifact.claim)
     sprawdz_zgodnosc(w["werdykt"], decyzja, powod)
 
     def pytaj(req):
@@ -412,7 +417,7 @@ def decyduj(magazyn: str, rekord_id: str, decyzja: str, uzasadnienie: str, opera
 
 
 def _werdykt_tekst(w: dict) -> str:
-    t = f"{w['werdykt']} (rząd {w['rzad']}: {w['werdykt_w_zakresie']}, |W_H| = {w['zakres']}"
+    t = f"{w['werdykt']} ({w['klasa'] + '; ' if w.get('klasa') else ''}rząd {w['rzad']}: {w['werdykt_w_zakresie']}, |W_H| = {w['zakres']}"
     for p in w["poza"]:
         t += f"; poza zakresem, rząd {p['rzad']}: {p['werdykt']}, |W_H| = {p['zakres']}"
         if str(p["rzad"]).startswith("G"):
@@ -435,7 +440,7 @@ def grupa_do_decyzji(repo, przeslanka_a: str, pomin=()) -> list:
         rec = [x for x in r.hostile_reviews if x.artifact_version == r.current.number]
         if not bench or not rec:
             continue
-        w = odczytaj_werdykt_artefaktu(bench[-1].result, r.artifact.scope)
+        w = werdykt_rekordu(bench[-1].result, r.artifact.scope, r.artifact.claim)
         sw = swiat_z_zakresu(r.artifact.scope)
         wymagany_poza = poza_domyslne(sw[0], w["rzad"]) if sw else tuple(filter(None, [POZA_ZAKRESEM.get(w["rzad"])]))
         if wymagany_poza and sorted(map(str, wymagany_poza)) != sorted(str(p["rzad"]) for p in w["poza"]):
