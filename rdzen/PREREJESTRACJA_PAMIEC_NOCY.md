@@ -1,6 +1,6 @@
 # Prerejestracja: pamięć grafu między nocami
 
-Status: **DO ZATWIERDZENIA** (28.12.2026, wersja 2 po recenzji). Eksperyment nie był uruchamiany. Zamrożenie następuje po zatwierdzeniu przez Michała, uruchomienie dopiero po odbiorze C1.
+Status: **ZAMROŻONA** (28.12.2026, wersja 2 po dwóch recenzjach, zatwierdził Michał w wątku projektu). Eksperyment nie był uruchamiany. Uruchomienie dopiero po odbiorze C1.
 
 ## 1. Pytania
 
