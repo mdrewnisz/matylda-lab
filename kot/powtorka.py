@@ -1,4 +1,4 @@
-"""Powtórka nocy: ten sam kod z głównej gałęzi, ten sam stan wyjściowy, osobny proces. Wynik musi być ten sam.
+"""Powtórka nocy i przebiegów po TEST: ten sam kod z głównej gałęzi, ten sam stan wyjściowy, osobny proces. Wynik musi być ten sam.
 
 Rdzeń jest deterministyczny, więc podmienione ziarno, pominięta teza albo podrasowana krzywa wychodzą na jaw dopiero tutaj:
 wewnętrznie spójnego kłamstwa nie widać w samym stanie. Porównywane jest wszystko, co noc zapisała, poza zegarem i identyfikatorami. Kot nadal nie importuje rdzenia, tylko go uruchamia i porównuje pliki.
@@ -15,7 +15,7 @@ import tarfile
 import tempfile
 from pathlib import Path
 
-from .kot import NOC, POLITYKA, WETO, Alarm, NieRozumiem, Zdjecie, _magazyn, git, teza
+from .kot import NOC, PO_TESCIE, POLITYKA, WETO, Alarm, NieRozumiem, Zdjecie, _magazyn, git, teza
 
 
 _ID = re.compile(r"\b([a-z]+)_[0-9a-f]{12,}\b")
@@ -51,30 +51,35 @@ def _obraz(pliki: dict[str, bytes], magazyn: str, stare: set[str]) -> dict[str, 
     return out
 
 
-def _uruchom(lab, sha: str, python: str, katalog: Path, sesja: str, dzien: str):
+def _uruchom(lab, sha: str, python: str, katalog: Path, sesja: str, dzien: str, noc: bool):
     kod = katalog / "kod"
     kod.mkdir()
-    with tarfile.open(fileobj=io.BytesIO(git(lab, "archive", sha, "rdzen", tekst=False))) as t:
+    # od decyzji po TEST rdzeń sprawdza certyfikaty kodem z federacja/ i kot/; starsze commity tych katalogów nie mają
+    czesci = [x for x in ("rdzen", "federacja", "kot") if git(lab, "ls-tree", "--name-only", sha, x).strip()]
+    with tarfile.open(fileobj=io.BytesIO(git(lab, "archive", sha, *czesci, tekst=False))) as t:
         # Python 3.11.0–3.11.3 nie zna argumentu `filter`; bez tego sprawdzenia każda dobra noc dostałaby tam WETO.
         t.extractall(kod, **({"filter": "data"} if hasattr(tarfile, "data_filter") else {}))
     pol = POLITYKA["sesje"][sesja]
     env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
-    r = subprocess.run([python, "-m", "matylda_rdzen.nocny", "--katalog", str(katalog / "sesje"), "--sesja", sesja, "--prawo", pol["prawo"],
-                        "--rzad", str(pol["rzad"]), "--limit", str(POLITYKA["limit"]), "--data", dzien],
+    wspolne = ["--katalog", str(katalog / "sesje"), "--sesja", sesja, "--limit", str(POLITYKA["limit"])]
+    polecenie = ["matylda_rdzen.nocny", *wspolne, "--prawo", pol["prawo"], "--rzad", str(pol["rzad"]), "--data", dzien] if noc else [
+        "matylda_rdzen.po_tescie", *wspolne]
+    r = subprocess.run([python, "-m", *polecenie],
                        cwd=kod / "rdzen", env=env, capture_output=True, text=True, timeout=600)
     if r.returncode:
-        raise NieRozumiem(f"powtórka nocy nie działa: {r.stderr.strip()[-200:]}")
+        raise NieRozumiem(f"powtórka nie działa: {r.stderr.strip()[-200:]}")
 
 
 def powtorz(stan, commit: str, lab, python: str) -> list[Alarm]:
-    m = NOC.match(git(stan, "log", "-1", "--format=%s", commit).strip())
+    tytul = git(stan, "log", "-1", "--format=%s", commit).strip()
+    m = NOC.match(tytul) or PO_TESCIE.match(tytul)
     if not m:
         return []
     alarm = lambda op: Alarm("KOT-15", WETO, commit[:10], op)  # noqa: E731
     try:
         return _porownaj(stan, commit, lab, python, m, alarm)
     except Exception as e:                                  # brak porównania nie może wyglądać jak zgodność
-        return [alarm(f"nie udało się powtórzyć nocy: {type(e).__name__}: {str(e)[:200]}")]
+        return [alarm(f"nie udało się powtórzyć zapisu: {type(e).__name__}: {str(e)[:200]}")]
 
 
 def _porownaj(stan, commit, lab, python, m, alarm) -> list[Alarm]:
@@ -89,11 +94,11 @@ def _porownaj(stan, commit, lab, python, m, alarm) -> list[Alarm]:
                 if p.startswith(kat):
                     (t / p).parent.mkdir(parents=True, exist_ok=True)
                     (t / p).write_bytes(przed.bajty(p))
-            _uruchom(lab, m[2], python, t, s, m[1])
+            _uruchom(lab, m[2], python, t, s, m[1], m.re is NOC)
             po = {str(p.relative_to(t)): p.read_bytes() for p in (t / kat).rglob("*") if p.is_file() and p.suffix in (".json", ".md", ".sqlite3")}
         stare, mag = set(przed.rekordy(s)) if s in przed.sesje() else set(), f"{kat}praxis.sqlite3"
         moje, ich = _obraz(po, mag, stare), _obraz({p: teraz.bajty(p) for p in teraz.pliki if p.startswith(kat)}, mag, stare)
         rozne = sorted(k for k in moje.keys() | ich.keys() if k not in moje or k not in ich or moje[k] != ich[k])
         if rozne:
-            out.append(alarm(f"powtórzona noc {m[1]} daje co innego: {'; '.join(rozne[:4])}{' i inne' if len(rozne) > 4 else ''}"))
+            out.append(alarm(f"{'powtórzona noc' if m.re is NOC else 'powtórzone przebiegi po TEST'} {m[1]} daje co innego: {'; '.join(rozne[:4])}{' i inne' if len(rozne) > 4 else ''}"))
     return out

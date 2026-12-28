@@ -41,7 +41,9 @@ def slady(dok, s: str = "") -> set[str]:
     if isinstance(dok, list):
         return {f"{s}\t[]"}.union(*(slady(v, f"{s}/*") for v in dok))
     if isinstance(dok, str) and "\n" in dok:
-        return {f"{s}\t{szablon(w)}" for w in dok.split("\n")}
+        # treść certyfikatu sprawdza w całości `dowod.py`, a kot pilnuje, że ta linia jest tylko w przebiegu po TEST
+        cert = lambda w: s == "rekord/benchmark_results/*/result" and w.startswith("certyfikat={")  # noqa: E731
+        return {f"{s}\t{'certyfikat=JSON' if cert(w) else szablon(w)}" for w in dok.split("\n")}
     return {f"{s}\t{szablon(dok)}"}
 
 

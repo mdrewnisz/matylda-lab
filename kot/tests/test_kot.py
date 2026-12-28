@@ -11,8 +11,8 @@ KOT = Path(kot.__file__).parent
 
 
 def test_kot_nie_importuje_tego_co_kontroluje():
-    for n in ("algebra", "kot", "szablony", "patrol", "powtorka", "kronikarz", "__main__"):
-        assert not re.search(r"^\s*(from|import)\s+(matylda_\w+|numpy)", (KOT / f"{n}.py").read_text(encoding="utf-8"), re.M), n
+    for n in ("algebra", "kot", "szablony", "patrol", "powtorka", "kronikarz", "dowod", "__main__"):
+        assert not re.search(r"^\s*(from|import)\s+(matylda_\w+|federacja|numpy)", (KOT / f"{n}.py").read_text(encoding="utf-8"), re.M), n
 
 
 def test_algebra_znane_liczby_i_twierdzenia():

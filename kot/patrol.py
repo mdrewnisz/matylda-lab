@@ -6,7 +6,7 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .kot import DECYZJE, NOC, POLITYKA, UWAGA, WETO, Alarm, NieRozumiem, asdict, git, historia, ocen
+from .kot import DECYZJE, NOC, PO_TESCIE, POLITYKA, UWAGA, WETO, Alarm, NieRozumiem, asdict, git, historia, ocen
 
 
 class Pamiec:
@@ -119,8 +119,9 @@ def patrol(stan, pamiec, lab=None, galaz: str = "origin/main", python: str | Non
             alarmy += powtorz(stan, c, lab, python)
     if weta and POLITYKA.get("tryb") == "weto":
         for c in commity:
-            if NOC.match(git(stan, "log", "-1", "--format=%s", c).strip()):
-                alarmy.append(Alarm("KOT-13", WETO, c[:10], f"noc ruszyła mimo weta nr {weta[0]['nr']}"))
+            tytul = git(stan, "log", "-1", "--format=%s", c).strip()
+            if NOC.match(tytul) or PO_TESCIE.match(tytul):
+                alarmy.append(Alarm("KOT-13", WETO, c[:10], f"„{tytul[:18].strip()}” ruszyło mimo weta nr {weta[0]['nr']}"))
     if kronikarz is not None:
         if kronikarz["do"] != do:
             alarmy.append(Alarm("KRO-00", WETO, do[:10], f"kronikarz sprawdzał inny stan ({kronikarz['do'][:10]})"))
