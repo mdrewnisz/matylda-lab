@@ -565,7 +565,9 @@ class Federacja:
             return {}
         zle, lim = {w["zakres"] for w in weta}, self.karta["limity"]
         czynne = [p for p, x in self.programy.items() if x["stan"] in CZYNNE and p not in zle and not self.zatrzymane(p) and not nr % x["manifest"]["schedule"]["every_rounds"]]
-        h = historia(self.audyt.wpisy, czynne)
+        # Uszkodzoną pamięć obsłuży za chwilę pętla rundy; tutaj nie może przerwać rundy wszystkim.
+        zdrowe = [p for p, x in self.programy.items() if x["stan"] != "QUARANTINED" and not self._pamiec_zdrowa(p)]
+        h = historia(self.audyt.wpisy, czynne, {e: t["claim"] for p in zdrowe for e, t in self.pamiec(p).tezy.items()})
         dane = {p: {"wolne": max(0.0, self.programy[p]["manifest"]["budget"]["compute"] - self.programy[p]["zuzyte"]), "historia": h[p]} for p in czynne}
         d = {p: round(v, 3) for p, v in REGULY[self.portfel](dane, float(lim["federacja"]["runda_compute"]), float(lim["program"]["compute_na_runde"])).items()}
         self._zapisz("przydzial", runda=nr, regula=self.portfel, podzial=d)

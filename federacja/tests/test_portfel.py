@@ -42,8 +42,17 @@ def test_nowy_program_w_portfelu_zaczyna_od_rownego_podzialu():
 def test_wartosc_daje_tylko_wynik_po_kocie_albo_obalenie():
     w = [{"typ": t, "dane": d} for t, d in [
         ("runda", {"nr": 1}), ("dzierzawa", {"program_id": "a", "compute": 10}), ("wykonanie", {"program": "a", "compute": 2.0}),
-        *(("status", {"program": "a", "na": s}) for s in ("TESTED", "PENDING_INDEPENDENT_VERIFICATION", "DISPUTED", "OPEN", "CORROBORATED", "FALSIFIED"))]]
+        *(("status", {"program": "a", "teza": f"a:{s}", "na": s}) for s in ("TESTED", "PENDING_INDEPENDENT_VERIFICATION", "DISPUTED", "OPEN", "CORROBORATED", "FALSIFIED"))]]
     assert portfel.historia(w, ["a"]) == {"a": [{"runda": 1, "przydzial": 10, "zuzyte": 2.0, "wartosc": 2.0}]}
+
+
+def test_ta_sama_teza_placi_raz_i_tylko_pierwszemu():
+    """Krążenie potwierdzona → sporna → potwierdzona ani przepisanie cudzego wyniku nie zwiększa przydziału."""
+    d = [("runda", {"nr": 1}), *(("dzierzawa", {"program_id": p, "compute": 10}) for p in "ab"),
+         *(("status", {"program": "a", "teza": "a:1", "na": s}) for s in ("CORROBORATED", "DISPUTED", "CORROBORATED", "FALSIFIED")),
+         ("status", {"program": "b", "teza": "b:7", "na": "CORROBORATED"})]
+    h = portfel.historia([{"typ": t, "dane": x} for t, x in d], "ab", {"a:1": "xy=x ⇒ medialna", "b:7": "xy=x ⇒ medialna"})
+    assert (h["a"][0]["wartosc"], h["b"][0]["wartosc"]) == (1.0, 0.0)
 
 
 def praca(p):
@@ -67,6 +76,17 @@ def test_portfel_tylko_odejmuje_i_zapisuje_podzial(tmp_path, monkeypatch):
         dz = {x["dane"]["program_id"]: x["dane"]["compute"] for x in f.audyt.wpisy if x["typ"] == "dzierzawa"}
         assert dz == {"pa": 100, "pb": 25.0} and r["programy"]["pc"] == "bez przydziału" and r["patrol"]["weta"] == []
         assert f.programy["pc"]["stan"] == "ACTIVE"
+
+
+def test_uszkodzona_pamiec_jednego_programu_nie_przerywa_podzialu(tmp_path):
+    with Federacja(tmp_path / "s", portfel="wedlug_wynikow") as f:
+        for p in ("pa", "pb"):
+            f.zarejestruj(praca(p))
+        f.runda()
+        p = f._plik("pa")
+        p.write_text(p.read_text(encoding="utf-8")[:-20], encoding="utf-8")
+        r = f.runda()
+        assert r["programy"]["pb"] == "postęp 1" and len(f.pamiec("pb").tezy) == 2
 
 
 @pytest.mark.parametrize("kw", [{"portfel": "nieznana"}, {"portfel": "rowno", "srodowisko": "produkcja"}])

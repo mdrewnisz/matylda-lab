@@ -18,6 +18,11 @@ def obcy_kod(nazwa: str, w: dict, pakiet: str = "wykonawcy") -> list[str]:
     return sorted({*w["kod"], *w.get("zrodla", {})} - {f"federacja/{pakiet}/{nazwa}.py", f"federacja/{pakiet}/__init__.py"})
 
 
+def pliki(nazwa: str, pakiet: str = "wykonawcy") -> list[Path]:
+    """Jedyne pliki projektu, które system pozwala czytać nowej metodzie. Jej własny spis użytego kodu mogłaby sfałszować, tego nie."""
+    return [TU / "__init__.py", TU / "proces.py", TU / pakiet / "__init__.py", TU / pakiet / f"{nazwa}.py"]
+
+
 def powod_odmowy(nazwa: str, d: dict | None, tu: Path = TU) -> str | None:
     """None, gdy metodę wolno uruchamiać."""
     if nazwa in PIERWSI:

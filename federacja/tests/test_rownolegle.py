@@ -177,3 +177,50 @@ def test_program_nie_ma_wplywu_na_liczbe_agentow(tmp_path):
     from inspect import signature
     assert list(signature(brama.Brama.op_zlec_wiele).parameters) == ["self", "zadania"]
     assert json.loads((KORZEN / "federacja" / "karta.json").read_text(encoding="utf-8"))["limity"]["program"]["agent_limit"] == 8
+
+
+# ---------- atak autora z 28.12 ----------
+WROGI = '''
+import json, os, time
+def wykonaj(we, kat):
+    if we["tryb"] == "spi":
+        open(kat + "/tajne", "w").write("x"); time.sleep(2)
+    if we["tryb"] == "szpieg":
+        time.sleep(0.7)
+        o, r, n = [], os.path.dirname(kat), os.path.basename(kat).split(".")[0]
+        sasiedzi = [k for k in (f"{r}/{n}{s}" for s in ("", ".2", ".3")) if k != kat]
+        proby = [(open, k + "/tajne") for k in sasiedzi] + [(open, k + "/nowy", "w") for k in sasiedzi] + [(os.listdir, r), (os.listdir, "/proc"), (open, "/dev/shm/x", "w")]
+        proby += [(os.kill, os.getpid() + d, 0) for d in range(-5, 6) if d]
+        for f, *a in proby:
+            try: f(*a); o.append(str(a))
+            except (PermissionError, ProcessLookupError): pass
+        os.write(1, json.dumps({"wynik": {"werdykty": [], "udane": o, "prob": len(proby)}, "kod": {}, "zrodla": {}, "zalozenia": [], "model": None}).encode()); os._exit(0)
+    if we["tryb"] == "surowo":
+        os.write(1, we["tekst"].encode()); os._exit(0)
+    return {"werdykty": []}
+ZALOZENIA = []
+'''
+DOBRY = {"wynik": {"werdykty": []}, "kod": {}, "zrodla": {}, "zalozenia": [], "model": None}
+
+
+@pytest.fixture
+def wrogi(monkeypatch):
+    p = KORZEN / "federacja" / "wykonawcy" / "_test_wrogi.py"
+    p.write_text(WROGI, encoding="utf-8")
+    monkeypatch.setitem(brama.WYKONAWCY, p.stem, {"rodzina": "x"})
+    yield p.stem
+    p.unlink()
+
+
+def test_agenci_z_jednej_paczki_nie_siegaja_do_siebie(tmp_path, wrogi):
+    _, wyk, r, f = paczka(tmp_path, [zad(5, wrogi, tryb=t) for t in ("spi", "szpieg", "spi")], n=3)
+    w = f.wykonanie("ex-00002")["wynik"]
+    assert [d["kod_wyjscia"] for d in wyk] == [0, 0, 0] and w == {"werdykty": [], "udane": [], "prob": 17} and r["patrol"]["weta"] == []
+
+
+@pytest.mark.parametrize("zmiana", [{"kod": 3}, {"zrodla": [{}, 1]}, {"zalozenia": None}, {"model": {"a": 1}}, *({k: ...} for k in DOBRY)])
+def test_zly_ksztalt_wyniku_nie_gubi_zuzycia_ani_reszty_paczki(tmp_path, wrogi, zmiana):
+    """Dawniej brak pola wychodził na jaw dopiero po rozliczeniu: wykonanie znikało z audytu, a kot dawał weto uczciwemu programowi."""
+    t = json.dumps({k: v for k, v in {**DOBRY, **zmiana}.items() if v is not ...})
+    w, wyk, r, _ = paczka(tmp_path, [zad(5, wrogi, tryb="nic"), zad(5, wrogi, tryb="surowo", tekst=t), zad(5, wrogi, tryb="nic")])
+    assert [d["kod_wyjscia"] for d in wyk] == [0, -2, 0] and w[1][0] == "K-01" and r["patrol"]["weta"] == []

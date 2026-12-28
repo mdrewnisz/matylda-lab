@@ -313,7 +313,8 @@ class Brama:
         kat = next(k for i in range(len(trwa) + 1) if (k := self.praca / (zadanie["executor"] + (f".{i + 1}" if i else ""))) not in zajete)
         kat.mkdir(parents=True, exist_ok=True)
         s = math.ceil(lim)
-        izoluj = izolacja.zakladka(pisz=[kat]) if self.fed.izolacja else None
+        kod = None if zadanie["executor"] in dopuszczenia.PIERWSI else dopuszczenia.pliki(zadanie["executor"])
+        izoluj = izolacja.zakladka(pisz=[kat], kod=kod) if self.fed.izolacja else None
 
         def ogranicz():
             resource.setrlimit(resource.RLIMIT_CPU, (s, s + 1))
@@ -380,6 +381,8 @@ class Brama:
                 o = wczytaj(z["wyjscie"].decode("utf-8"))
                 if any(len(set(v["zakres"])) != len(v["zakres"]) for v in o["wynik"]["werdykty"]):
                     raise ValueError("powtórzony zakres")
+                if not isinstance(o["kod"], dict) or not isinstance(o["zrodla"], dict) or not isinstance(o["zalozenia"], list) or not isinstance(o["model"], str | None):
+                    raise ValueError("wynik agenta o złym kształcie")      # inaczej padłoby dopiero po rozliczeniu, już bez wpisu o zużyciu
                 if zadanie["executor"] not in dopuszczenia.PIERWSI and (obce := dopuszczenia.obcy_kod(zadanie["executor"], o)):
                     z["blad"] = f"kod spoza dopuszczenia: {obce[0]}"
                     raise ValueError(z["blad"])

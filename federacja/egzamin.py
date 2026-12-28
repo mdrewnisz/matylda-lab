@@ -83,7 +83,7 @@ def zadania(ziarno: int, ile: int = ILE_TEZ) -> list[str]:
 def uruchom(nazwa: str, wejscie: dict, pakiet: str = "kandydaci") -> dict:
     """Jeden przebieg w osobnym, izolowanym procesie. Błąd, limit albo nieczytelny wynik = wyjątek."""
     with tempfile.TemporaryDirectory(dir="/var/tmp") as kat, tempfile.TemporaryFile() as wej, tempfile.TemporaryFile() as wyj, tempfile.TemporaryFile() as bl:
-        izoluj = izolacja.zakladka(pisz=[Path(kat)])
+        izoluj = izolacja.zakladka(pisz=[Path(kat)], kod=dopuszczenia.pliki(nazwa, pakiet))
 
         def ogranicz():
             resource.setrlimit(resource.RLIMIT_CPU, (CPU_S, CPU_S + 1))

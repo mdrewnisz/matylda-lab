@@ -16,7 +16,7 @@ Czy przy tej samej puli obliczeń federacja, która sama przesuwa czas między p
 ## Definicje ustalone z góry
 | Pojęcie | Definicja |
 |---|---|
-| wartość wyniku | 1 za każdą różną tezę ze statusem `CORROBORATED` (po kocie) albo `FALSIFIED`, liczoną raz w całej federacji; 0 za resztę |
+| wartość wyniku | 1 za każdą różną tezę ze statusem `CORROBORATED` (po kocie) albo `FALSIFIED`, liczoną raz w całej federacji; 0 za resztę. Banalne tezy liczą się tak samo jak trudne |
 | miara główna | wartość na sekundę procesora agentów |
 | zła decyzja | runda, w której zabrano czas programowi, który coś ustalił, i dano temu, który nie ustalił nic |
 | koszt zmiany | sekundy przesunięte między programami |

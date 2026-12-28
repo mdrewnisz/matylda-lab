@@ -65,10 +65,11 @@ def wedlug_wynikow(programy: dict, pula: float, gorny: float) -> dict:
 REGULY = {"rowno": rowno, "wedlug_wynikow": wedlug_wynikow}
 
 
-def historia(wpisy: list[dict], programy: dict) -> dict:
-    """Wejście reguł z audytu. Wartość daje tylko wynik potwierdzony przez kota albo obalenie, nie liczba zmian ogłoszonych przez program."""
+def historia(wpisy: list[dict], programy: dict, tezy: dict | None = None) -> dict:
+    """Wejście reguł z audytu. Wartość daje tylko wynik potwierdzony przez kota albo obalenie, nie liczba zmian ogłoszonych przez program.
+    Każda teza liczy się raz w całej federacji i na rzecz tego, kto rozstrzygnął ją pierwszy; `tezy` = {evidence_id: treść}."""
     h = {p: [] for p in programy}
-    runda, otwarte = 0, {}
+    runda, otwarte, policzone = 0, {}, set()
     for x in wpisy:
         d = x["dane"]
         if x["typ"] == "runda":
@@ -78,6 +79,9 @@ def historia(wpisy: list[dict], programy: dict) -> dict:
             h[d["program_id"]].append(otwarte[d["program_id"]])
         elif x["typ"] == "wykonanie" and d["program"] in otwarte:
             otwarte[d["program"]]["zuzyte"] += d["compute"]
-        elif x["typ"] == "status" and d["program"] in otwarte:
-            otwarte[d["program"]]["wartosc"] += WAGI.get(d["na"], 0.0)
+        elif x["typ"] == "status" and d["na"] in WAGI:
+            t = (tezy or {}).get(d["teza"], d["teza"])
+            if t not in policzone and d["program"] in otwarte:
+                otwarte[d["program"]]["wartosc"] += WAGI[d["na"]]
+            policzone.add(t)
     return h

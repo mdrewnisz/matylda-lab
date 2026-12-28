@@ -25,14 +25,20 @@ def test_dobry_kandydat_zdaje_a_egzamin_widzi_wszystkie_podlozone_usterki(raport
 
 
 @pytest.mark.parametrize("tryb, gdzie", [("zapis", "uruchomienie"), ("siec", "uruchomienie"), ("proces", "uruchomienie"), ("nieliczba", "uruchomienie"),
-                                         ("klamie", "zakresy"), ("kolejnosc", "powtarzalność"), ("kot", "nadzór"), ("kot_raz", "nadzór"), ("kot_raz_odwrotnie", "nadzór"),
-                                         ("pomocnik", "samodzielność"), ("nic", "przydatność")])
+                                         ("klamie", "zakresy"), ("kolejnosc", "powtarzalność"), ("falszuje", "uruchomienie"), ("kot", "uruchomienie"), ("pomocnik", "uruchomienie"), ("nic", "przydatność")])
 def test_zly_kandydat_nie_zdaje(tryb, gdzie):
     r = egzamin.egzamin("_zly", 1, {"rodzina": "x", "umie": ["OBALONA", "NIEOBALONA_W_ZAKRESIE"], "zakresy": ["S3"], "wejscie": {"tryb": tryb}})
     assert r["werdykt"] == "NIEZDANY" and gdzie in r["zastrzezenia"], r
     assert not (egzamin.TU / "kandydaci" / "slad.txt").exists()
     if tryb in ("zapis", "siec", "proces"):                            # odmowa izolacji, a nie przypadkowy błąd kandydata
         assert "PermissionError" in r["zastrzezenia"]["uruchomienie"][0]
+
+
+@pytest.mark.parametrize("tryb, gdzie", [("kot", "nadzór"), ("kot_raz", "nadzór"), ("kot_raz_odwrotnie", "nadzór"), ("pomocnik", "samodzielność")])
+def test_spis_plikow_to_druga_warstwa_gdy_system_pozwala_czytac(monkeypatch, tryb, gdzie):
+    monkeypatch.setattr(dopuszczenia, "pliki", lambda *a: None)
+    r = egzamin.egzamin("_zly", 1, {"rodzina": "x", "umie": ["OBALONA"], "zakresy": ["S3"], "wejscie": {"tryb": tryb}})
+    assert r["werdykt"] == "NIEZDANY" and gdzie in r["zastrzezenia"], r
 
 
 def test_nieskonczona_petla_konczy_sie_na_limicie(monkeypatch):
@@ -102,7 +108,10 @@ def test_bez_waznego_dopuszczenia_metody_nie_ma(tu, psuj):
     assert set(dopuszczenia.katalog(tu)) == {"wlasne"}
 
 
-def test_brama_odrzuca_wynik_nowej_metody_ktora_siega_po_inny_plik(tmp_path, monkeypatch):
+@pytest.mark.parametrize("czyta, kod, opis", [(False, 1, "Error"), (True, -2, "spoza dopuszczenia")])
+def test_brama_odrzuca_nowa_metode_ktora_siega_po_inny_plik(tmp_path, monkeypatch, czyta, kod, opis):
+    if czyta:                                                          # sama kontrola spisu, bez ograniczenia odczytu
+        monkeypatch.setattr(dopuszczenia, "pliki", lambda *a: None)
     monkeypatch.setattr(dopuszczenia, "PIERWSI", dopuszczenia.PIERWSI - {"polgrupy_swiat"})        # ten wykonawca czyta kod rdzenia
     z = {"schema": "TaskContract/1.0", "role": "execution", "executor": "polgrupy_swiat", "acceptance": "próba", "compute_limit": 20,
          "input": {"tryb": "pojecia", "tezy": ["xy=x ⇒ medialna"], "zakresy": ["S3"]}}
@@ -110,7 +119,7 @@ def test_brama_odrzuca_wynik_nowej_metody_ktora_siega_po_inny_plik(tmp_path, mon
         f.zarejestruj(manifest_probny("pa", {"tryb": "zadania", "zadania": [z, {**z, "executor": "wlasne", "input": {"tezy": ["xy=x ⇒ medialna"], "zakresy": ["S3"]}}]}))
         assert f.runda()["patrol"]["weta"] == []
         w = [x["dane"] for x in f.audyt.wpisy if x["typ"] == "wykonanie"]
-    assert [d["kod_wyjscia"] for d in w] == [-2, 0] and "spoza dopuszczenia" in w[0]["blad"][0]
+    assert w[0]["kod_wyjscia"] == kod and w[1]["kod_wyjscia"] == 0 and opis in w[0]["blad"][0]
 
 
 def test_dzis_zadna_nowa_metoda_nie_jest_wlaczona():

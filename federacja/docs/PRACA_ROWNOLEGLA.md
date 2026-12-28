@@ -20,4 +20,4 @@ Powtórzenie: `python -m federacja.proba_rownolegla 1 2`. Testy: `tests/test_row
 - Prawdziwe programy (`algebra`, `polgrupy`, `dowody`) jeszcze nie używają paczek.
 - Zabicie rady w środku paczki traci do kilku niezapisanych wykonań zamiast jednego, razem z ich zużyciem. Stan pozostaje spójny (jest na to test).
 - Gdy budżet się kończy, zestaw odmówionych zadań zależy od zmierzonego czasu, tak samo jak przy pracy po kolei.
-- **Nie było niezależnego ataku** na ten kod. Zmieniono przy nim także drogę pojedynczego zlecenia (wspólny kod), więc przed włączeniem do codziennej pracy potrzebna jest osobna runda ataku.
+- **Nie było niezależnego ataku** na ten kod, tylko atak autora (`ATAK_AUTORA_C2-C5.md`). Zmieniono przy nim także drogę pojedynczego zlecenia (wspólny kod), więc przed włączeniem do codziennej pracy potrzebna jest osobna runda ataku.
