@@ -1,0 +1,28 @@
+{
+ "tez": 3800,
+ "nieobalonych_w_zakresach": 1631,
+ "ziaren": 10,
+ "obalone_konstrukcjami": {
+  "ma idempotent ∧ unipotentna xx=yy ⇒ medialna": {
+   "rzad": 10,
+   "w_ilu_ziarnach": 10
+  },
+  "ma zero ∧ unipotentna xx=yy ⇒ lewa samodystr.": {
+   "rzad": 6,
+   "w_ilu_ziarnach": 10
+  },
+  "ma zero ∧ unipotentna xx=yy ⇒ medialna": {
+   "rzad": 10,
+   "w_ilu_ziarnach": 10
+  },
+  "ma zero ∧ unipotentna xx=yy ⇒ prawa samodystr.": {
+   "rzad": 6,
+   "w_ilu_ziarnach": 10
+  },
+  "unipotentna xx=yy ⇒ medialna": {
+   "rzad": 10,
+   "w_ilu_ziarnach": 10
+  }
+ },
+ "wciaz_nieobalonych": 1626
+}

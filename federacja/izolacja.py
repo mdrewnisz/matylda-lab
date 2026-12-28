@@ -89,14 +89,15 @@ def _pythona() -> list[Path]:
 KOD = [KORZEN / "federacja", KORZEN / "rdzen", KORZEN / "kot"]
 
 
-def zakladka(pisz=(), czytaj=()):
-    """Funkcja dla `preexec_fn`: po niej proces czyta tylko kod i `czytaj`, a pisze tylko w `pisz`. Każdy błąd przerywa uruchomienie."""
+def zakladka(pisz=(), czytaj=(), kod=None):
+    """Funkcja dla `preexec_fn`: po niej proces czyta tylko kod i `czytaj`, a pisze tylko w `pisz`. Każdy błąd przerywa uruchomienie.
+    `kod` zawęża pliki projektu, które wolno czytać; bez niego cały kod (`KOD`)."""
     n = abi()
     if n < MIN_ABI:
         raise OSError("ten system nie daje izolacji")
     pliki = (1 << (16 if n >= 5 else 15)) - 1
     opis = struct.pack("=QQQ", pliki, 3, 3)[:24 if n >= 6 else 16 if n >= 4 else 8]
-    reguly = [(str(KORZEN), LISTA), *((str(p), CZYTAJ) for p in (*_pythona(), *KOD, *czytaj)), *((str(p), pliki & ~(1 << 6 | 1 << 9 | 1 << 10 | 1 << 11)) for p in pisz),
+    reguly = [(str(KORZEN), LISTA), *((str(p), CZYTAJ) for p in (*_pythona(), *(KOD if kod is None else kod), *czytaj)), *((str(p), pliki & ~(1 << 6 | 1 << 9 | 1 << 10 | 1 << 11)) for p in pisz),
               ("/dev/null", PLIK), ("/dev/urandom", CZYTAJ)]
     bufor = ctypes.create_string_buffer(_FILTR, len(_FILTR))
     program = struct.pack("HxxxxxxP", len(_FILTR) // 8, ctypes.addressof(bufor))

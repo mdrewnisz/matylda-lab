@@ -39,4 +39,4 @@ Z `--rejestr REPO --galaz G` stan jest kotwiczony na zewnątrz; `python -m feder
 Na jednym katalogu stanu pracuje jeden proces. `STOP` można wydać w trakcie rundy (`czlowiek --decyzja STOP`), pozostałe decyzje między rundami.
 Kody wyjścia: 4 = federacja stoi, 5 = katalog zajęty, 6 = polecenie odrzucone, 7 = ktoś nadpisał gałąź rejestru, 8 = nie udało się tego sprawdzić; polecenie `zdrowie`: 10 = DEGRADED, 11 = QUARANTINED, 12 = HALTED.
 
-Dokumenty: `docs/C1_BRAMKI_I_RYZYKA.md` (co jeszcze dzieli od odbioru C1), `docs/ATAK_2026-12-27.md` (niezależny atak i co zostało otwarte), `docs/MATYLDA_FEDERATION_PROTOCOL.md`, `docs/MATYLDA_C_ROADMAP.md`, `docs/MATYLDA_C_TEST_PLAN.md`.
+Dokumenty: `docs/C1_BRAMKI_I_RYZYKA.md` (co jeszcze dzieli od odbioru C1), `docs/ATAK_2026-12-27.md` (niezależny atak i co zostało otwarte), `docs/MATYLDA_FEDERATION_PROTOCOL.md`, `docs/MATYLDA_C_ROADMAP.md`, `docs/MATYLDA_C_TEST_PLAN.md`. Przygotowane i wyłączone do odbioru C1: `docs/NOWE_METODY.md` (C2, C4), `docs/PRACA_ROWNOLEGLA.md` (C3), `docs/PREREJESTRACJA_C5.md` (C5), `docs/RECENZENT_MODEL.md`.

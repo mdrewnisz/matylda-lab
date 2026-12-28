@@ -104,6 +104,64 @@ def _dlugo(b, z):
         b.zmien_status(evidence_id=e, na="CORROBORATED", wykonania=[x["id"] for x in w])
 
 
+def _kolejka(b, z):
+    """Eksperyment C5: kolejka tez do rozstrzygnięcia, po jednej, dopóki starcza dzierżawy. `partie` = {runda: tezy}, od której rundy są dostępne.
+    Gdy nowych tez brak, program w zastoju liczy stare od nowa: zużywa czas i niczego nie ustala."""
+    s = b.stan()
+    znane = {t["claim"]: t["evidence_id"] for t in s["tezy"]}
+    dostepne = [t for od, tezy in z["partie"].items() if int(od) <= s["runda"] for t in tezy]
+    kolejka = [t for t in dostepne if t not in znane]
+    ile = 0
+    while kolejka or znane:
+        t = kolejka.pop(0) if kolejka else None
+        cel = t or list(znane)[ile % len(znane)]
+        ile += 1
+        try:
+            w = [b.zlec(zadanie=_zad(limit=z["limit"], tezy=[cel], zakresy=["S3"])),
+                 b.zlec(zadanie=_zad("polgrupy_swiat", limit=z["limit"], tryb="pojecia", tezy=[cel], zakresy=["S3"]))]
+        except Odmowa as e:
+            if e.regula in ("P-18", "P-19"):                           # koniec dzierżawy: teza wraca w następnej rundzie
+                return
+            raise
+        if t is None:
+            continue
+        e = b.zapisz_teze(claim=t, scope="łączne", data_source="eksperyment C5")["evidence_id"]
+        znane[t] = e
+        wer = [x["wynik"]["werdykty"][0]["werdykt"] for x in w]
+        if wer[0] == "OBALONA":
+            b.zmien_status(evidence_id=e, na="FALSIFIED", wykonania=[w[0]["id"]])
+        elif wer == ["NIEOBALONA_W_ZAKRESIE"] * 2:
+            b.zmien_status(evidence_id=e, na="TESTED", wykonania=[w[0]["id"]])
+            b.zmien_status(evidence_id=e, na="CORROBORATED", wykonania=[x["id"] for x in w])
+
+
+def _paczka(b, z):
+    """C3: co rundę kilka tez, wszystkie zadania w jednej paczce. Statusy dopiero po komplecie wyników."""
+    n = b.stan()["notatki"].get("n", 0)
+    b.zapamietaj(klucz="n", wartosc=n + z["ile"])
+    tezy = z["tezy"][n:n + z["ile"]]
+    if not tezy:
+        return
+    ids = [b.zapisz_teze(claim=t, scope="łączne", data_source="próba C3")["evidence_id"] for t in tezy]
+    zad = [x for t in tezy for x in (_zad(limit=z["limit"], tezy=[t], zakresy=["S3"]), _zad("polgrupy_swiat", limit=z["limit"], tryb="pojecia", tezy=[t], zakresy=["S3"]))]
+    w = b.zlec_wiele(zadania=zad)
+    for e, a, c in zip(ids, w[::2], w[1::2]):
+        if "odmowa" in a or "odmowa" in c:
+            continue
+        wer = [x["wynik"]["werdykty"][0]["werdykt"] for x in (a, c)]
+        if wer[0] == "OBALONA":
+            b.zmien_status(evidence_id=e, na="FALSIFIED", wykonania=[a["id"]])
+        elif wer == ["NIEOBALONA_W_ZAKRESIE"] * 2:
+            b.zmien_status(evidence_id=e, na="TESTED", wykonania=[a["id"]])
+            b.zmien_status(evidence_id=e, na="CORROBORATED", wykonania=[a["id"], c["id"]])
+
+
+def _zadania(b, z):
+    """C3: dowolna paczka z zadania startowego; odpowiedzi trafiają do notatki."""
+    w = b.zlec_wiele(zadania=z["zadania"])
+    b.zapamietaj(klucz="w", wartosc=[x.get("odmowa") or x["id"] for x in w])
+
+
 def _pytania(b, z):
     """Zalew komunikatów: limit dzierżawy ma je zatrzymać."""
     n = 0

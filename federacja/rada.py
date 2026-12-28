@@ -22,6 +22,7 @@ from .brama import SRODOWISKO, Brama
 from .lancuch import Lancuch, LancuchUszkodzony, kanon, skrot, teraz
 from .pamiec import CZEKA, PamiecProgramu
 from .polityka import Polityka
+from .portfel import REGULY, historia
 from .proces import KORZEN
 from .rejestr import Rejestr, RejestrNiedostepny, RejestrNiezgodny
 
@@ -63,10 +64,17 @@ def zatrzymaj(katalog: str | Path, subject: str, powod: str, operator: str, dowo
 class Federacja:
     def __init__(self, katalog: str | Path, karta: Path = TU / "karta.json", srodowisko: str = "piaskownica", kot: bool = True,
                  zatwierdzenie: tuple[str, str, str] | None = None, izoluj: bool = True,
-                 rejestr: Rejestr | None = None, oczekiwane_id: str | None = None):
+                 rejestr: Rejestr | None = None, oczekiwane_id: str | None = None, portfel: str | None = None,
+                 rownolegle: int = 1):
         """`zatwierdzenie` = (powód, operator, dowód): decyzja człowieka przyjmująca zmienioną kartę. `izoluj=False` tylko na wyraźne życzenie.
-        `rejestr` = zewnętrzna kotwica; raz włączonej nie da się pominąć przy następnych rundach."""
-        self.rejestr, self.oczekiwane_id = rejestr, oczekiwane_id
+        `rejestr` = zewnętrzna kotwica; raz włączonej nie da się pominąć przy następnych rundach.
+        `portfel` = reguła podziału puli rundy (C5, `portfel.py`); domyślnie wyłączona, tylko do eksperymentu w piaskownicy.
+        `rownolegle` = ilu agentów jednego programu może pracować naraz (C3); domyślnie jeden, więcej tylko w piaskownicy."""
+        if portfel is not None and (portfel not in REGULY or srodowisko != "piaskownica"):
+            raise FederacjaZatrzymana(f"nieznana reguła portfela „{portfel}” albo środowisko inne niż piaskownica")
+        if type(rownolegle) is not int or not 1 <= rownolegle <= 8 or (rownolegle > 1 and srodowisko != "piaskownica"):
+            raise FederacjaZatrzymana("równoległa praca: od 1 do 8 agentów naraz, więcej niż jeden tylko w piaskownicy")
+        self.rejestr, self.oczekiwane_id, self.portfel, self.rownolegle = rejestr, oczekiwane_id, portfel, rownolegle
         self.izolacja = izolacja.poziom() if izoluj else None
         if izoluj and not self.izolacja:
             raise FederacjaZatrzymana("ten system nie daje izolacji programów (potrzebny Linux x86-64 z Landlockiem)")
@@ -493,7 +501,7 @@ class Federacja:
         nr = self.runda_nr + 1
         poczatek = self._zapisz("runda", nr=nr, izolacja=self.izolacja)["nr"]
         lim, pozostalo, t0 = self.karta["limity"], self.karta["limity"]["federacja"]["runda_compute"], time.monotonic()
-        przebieg = {}
+        przebieg, przydzial = {}, self._przydziel(nr, weta)
         for pid in list(self.programy):
             p = self.programy[pid]
             if self.polityka.p is None:                                # awaria silnika przy jednym programie nie zabiera zgód następnym
@@ -518,6 +526,11 @@ class Federacja:
             if compute < 1:
                 self._zmien_stan(pid, "PAUSED", "PAUSE", ["wyczerpany budżet obliczeń"])
                 continue
+            if pid in przydzial:                                       # portfel może tylko odjąć: limity karty policzono wyżej
+                compute = round(min(compute, przydzial[pid]), 3)
+                if compute < 1:
+                    przebieg[pid] = "bez przydziału"
+                    continue
             dz = kontrakty.sprawdz("ResourceLease", {
                 "schema": "ResourceLease/1.0", "lease_id": f"lease-{nr:03d}-{pid}", "program_id": pid, "round": nr, "compute": compute,
                 "tokens": 0, "agent_limit": b["agent_limit"], "tasks": lim["program"]["zadania_na_runde"], "messages": lim["program"]["komunikaty_na_runde"]})
@@ -545,6 +558,20 @@ class Federacja:
         self.indeks()
         kotwica = self._kotwica_zewnetrzna(zapisz=True)
         return {"runda": nr, "zdrowie": {"przed": z["stan"], "po": self.ocen_zdrowie()["stan"]}, "programy": przebieg, "patrol": patrol, **({"kotwica": kotwica} if kotwica else {}), "sekundy": round(time.monotonic() - t0, 2)}
+
+    def _przydziel(self, nr: int, weta: list[dict]) -> dict:
+        """Podział puli rundy według wybranej reguły, zapisany w audycie. Bez reguły pusty: każdy dostaje tyle co dotąd."""
+        if self.portfel is None:
+            return {}
+        zle, lim = {w["zakres"] for w in weta}, self.karta["limity"]
+        czynne = [p for p, x in self.programy.items() if x["stan"] in CZYNNE and p not in zle and not self.zatrzymane(p) and not nr % x["manifest"]["schedule"]["every_rounds"]]
+        # Uszkodzoną pamięć obsłuży za chwilę pętla rundy; tutaj nie może przerwać rundy wszystkim.
+        zdrowe = [p for p, x in self.programy.items() if x["stan"] != "QUARANTINED" and not self._pamiec_zdrowa(p)]
+        h = historia(self.audyt.wpisy, czynne, {e: t["claim"] for p in zdrowe for e, t in self.pamiec(p).tezy.items()})
+        dane = {p: {"wolne": max(0.0, self.programy[p]["manifest"]["budget"]["compute"] - self.programy[p]["zuzyte"]), "historia": h[p]} for p in czynne}
+        d = {p: round(v, 3) for p, v in REGULY[self.portfel](dane, float(lim["federacja"]["runda_compute"]), float(lim["program"]["compute_na_runde"])).items()}
+        self._zapisz("przydzial", runda=nr, regula=self.portfel, podzial=d)
+        return d
 
     def _rozpatrz(self, x: dict) -> None:
         d, pid = x["dane"], x["dane"]["manifest"]["program_id"]

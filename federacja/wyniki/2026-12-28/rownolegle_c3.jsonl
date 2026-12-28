@@ -1,0 +1,7 @@
+{"ziarno": 1, "zgodne": true, "naraz": 4, "wykonan": 48, "nieudanych": 0, "statusy": {"CORROBORATED": 7, "FALSIFIED": 16, "HYPOTHESIS": 1}, "sekundy": [14.4, 4.6], "przyspieszenie": 3.09, "procesor": [13.2, 12.5]}
+{"ziarno": 2, "zgodne": true, "naraz": 4, "wykonan": 48, "nieudanych": 0, "statusy": {"CORROBORATED": 5, "FALSIFIED": 17, "HYPOTHESIS": 2}, "sekundy": [13.1, 4.6], "przyspieszenie": 2.86, "procesor": [12.1, 12.4]}
+{"ziarno": 3, "zgodne": true, "naraz": 4, "wykonan": 48, "nieudanych": 0, "statusy": {"CORROBORATED": 6, "FALSIFIED": 18}, "sekundy": [15.1, 5.3], "przyspieszenie": 2.87, "procesor": [14.0, 14.3]}
+{"ziarno": 4, "zgodne": true, "naraz": 4, "wykonan": 48, "nieudanych": 0, "statusy": {"CORROBORATED": 7, "FALSIFIED": 17}, "sekundy": [14.5, 5.6], "przyspieszenie": 2.59, "procesor": [13.3, 15.0]}
+{"ziarno": 5, "zgodne": true, "naraz": 4, "wykonan": 48, "nieudanych": 0, "statusy": {"CORROBORATED": 10, "FALSIFIED": 12, "HYPOTHESIS": 2}, "sekundy": [16.6, 5.7], "przyspieszenie": 2.93, "procesor": [15.4, 15.3]}
+{"ziarno": 6, "zgodne": true, "naraz": 4, "wykonan": 48, "nieudanych": 0, "statusy": {"CORROBORATED": 6, "FALSIFIED": 17, "HYPOTHESIS": 1}, "sekundy": [15.2, 4.9], "przyspieszenie": 3.12, "procesor": [14.0, 13.3]}
+{"ziarno": 7, "zgodne": true, "naraz": 4, "wykonan": 48, "nieudanych": 0, "statusy": {"CORROBORATED": 6, "FALSIFIED": 17, "HYPOTHESIS": 1}, "sekundy": [14.2, 5.2], "przyspieszenie": 2.71, "procesor": [13.1, 13.9]}
