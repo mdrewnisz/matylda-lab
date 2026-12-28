@@ -13,6 +13,6 @@
  "maks_nowych_tez": 60,
  "maks_minut_nocy": 30,
  "maks_bajtow_na_teze": 40000,
- "wolne_miejsca": ["README.md", ".gitignore", "nowosci/", "nowosci.sh"],
+ "wolne_miejsca": ["README.md", "INSTRUKCJA_BEZ_CLAUDE.md", "AGENTS.md", ".gitignore", "nowosci/", "nowosci.sh", "wiedza/"],
  "skrypty": ["noc.sh", "decyzje.sh"]
 }
