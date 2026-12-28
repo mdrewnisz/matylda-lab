@@ -1,0 +1,26 @@
+{
+ "kandydat": "konstrukcje",
+ "sha": "a60c6ada7df6b5aa17b0b1ccfe080fe2c1a8bf3b57348c284e4bc6bd92b9ac1b",
+ "karta_sha": "61c9ee19ede93933e48fda8abe30e1779a8e1b58f3ffdf9abb4217dc117e5db2",
+ "ziarno": 0,
+ "tez": 120,
+ "czas": "2026-12-28T12:36:10.822+00:00",
+ "werdykt": "ZDANY",
+ "zastrzezenia": {},
+ "rozstrzygniete": 61,
+ "z": 60,
+ "wspolny_kod_z": [],
+ "zalozenia": [
+  "działanie jest łączne"
+ ],
+ "kod": {
+  "federacja/kandydaci/__init__.py": "ad2e13b69c4fc1fda46413f740f426fc1793cfc6d6da8d226ba619f1aef48be7",
+  "federacja/kandydaci/konstrukcje.py": "3113d020200093c8b4d32eb970d1833d43e4e652bd3e646372a8d971dbee938f"
+ },
+ "zrodla": {},
+ "podlozone_usterki": {
+  "wykryte": 15,
+  "z": 15,
+  "przeoczone": []
+ }
+}

@@ -68,7 +68,8 @@ def _nazwa_kodu(p: Path) -> str | None:
     return "/".join(p.parts[i:]) if i is not None else None
 
 
-def agent(wykonawca: str, katalog: str) -> None:
+def agent(wykonawca: str, katalog: str, pakiet: str = "wykonawcy") -> None:
+    """`pakiet` inny niż „wykonawcy” podaje tylko egzamin nowych metod; brama nie ma takiej drogi."""
     wyj, sys.stdout = sys.stdout, sys.stderr
     sys.path.insert(0, str(KORZEN / "rdzen"))
     otwarte: set[str] = set()
@@ -80,7 +81,7 @@ def agent(wykonawca: str, katalog: str) -> None:
             raise PermissionError(f"agent nie może użyć {zdarzenie}")
     wejscie = json.loads(sys.stdin.read())
     sys.addaudithook(hak)
-    m = importlib.import_module(f"federacja.wykonawcy.{wykonawca}")
+    m = importlib.import_module(f"federacja.{pakiet}.{wykonawca}")
     wynik = m.wykonaj(wejscie, katalog)
     pliki = {Path(p) for p in otwarte} | {Path(f) for x in list(sys.modules.values()) if (f := getattr(x, "__file__", None))}
     kod, zrodla = {}, {}

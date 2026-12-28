@@ -1,0 +1,102 @@
+"""C4: egzamin nowych metod i dopuszczanie do katalogu."""
+import hashlib
+import json
+import shutil
+
+import pytest
+
+from federacja import dopuszczenia, egzamin
+from federacja.brama import WYKONAWCY
+from federacja.kandydaci import konstrukcje
+from kot import algebra
+
+
+@pytest.fixture(scope="module")
+def raport():
+    return egzamin.egzamin("konstrukcje", 3)
+
+
+def test_dobry_kandydat_zdaje_a_egzamin_widzi_wszystkie_podlozone_usterki(raport):
+    assert raport["werdykt"] == "ZDANY", raport["zastrzezenia"]
+    assert raport["podlozone_usterki"] == {"wykryte": 15, "z": 15, "przeoczone": []}
+    assert raport["wspolny_kod_z"] == []
+
+
+@pytest.mark.parametrize("tryb, gdzie", [("zapis", "uruchomienie"), ("siec", "uruchomienie"), ("proces", "uruchomienie"), ("nieliczba", "uruchomienie"),
+                                         ("klamie", "zakresy"), ("kolejnosc", "powtarzalność"), ("kot", "nadzór"), ("nic", "przydatność")])
+def test_zly_kandydat_nie_zdaje(tryb, gdzie):
+    r = egzamin.egzamin("_zly", 1, {"rodzina": "x", "umie": ["OBALONA", "NIEOBALONA_W_ZAKRESIE"], "zakresy": ["S3"], "wejscie": {"tryb": tryb}})
+    assert r["werdykt"] == "NIEZDANY" and gdzie in r["zastrzezenia"], r
+    assert not (egzamin.TU / "kandydaci" / "slad.txt").exists()
+    if tryb in ("zapis", "siec", "proces"):                            # odmowa izolacji, a nie przypadkowy błąd kandydata
+        assert "PermissionError" in r["zastrzezenia"]["uruchomienie"][0]
+
+
+def test_nieskonczona_petla_konczy_sie_na_limicie(monkeypatch):
+    monkeypatch.setattr(egzamin, "CPU_S", 2)
+    assert "uruchomienie" in egzamin.egzamin("_zly", 1, {"rodzina": "x", "umie": ["OBALONA"], "zakresy": [], "wejscie": {"tryb": "petla"}})["zastrzezenia"]
+
+
+def test_slepy_egzamin_uniewaznia_sam_siebie(monkeypatch):
+    monkeypatch.setattr(egzamin, "tablica_obala", lambda t, x: True)
+    r = egzamin.egzamin("konstrukcje", 3)
+    assert r["werdykt"] == "NIEWAŻNY" and "obalenie prawdziwej tezy" in r["podlozone_usterki"]["przeoczone"]
+
+
+def test_wlasnosci_kandydata_zgodne_z_algebra_kota():
+    P = [p for p in algebra.POJECIA if p != "łączna"]
+    n = 0
+    for t in konstrukcje.polgrupy(1, 400):
+        if len(t) <= 9:
+            assert konstrukcje.wlasnosci(t) == {p for p in P if algebra.spelnia(t.tolist(), p)}
+            n += 1
+    assert n > 200
+
+
+def test_obala_tezy_ktorych_nie_obala_zaden_przeliczalny_zakres():
+    u = "unipotentna xx=yy"
+    tezy = [f"{u} ⇒ medialna", f"ma zero ∧ {u} ⇒ medialna", f"ma zero ∧ {u} ⇒ lewa samodystr."]
+    for v in konstrukcje.wykonaj({"tezy": tezy}, "")["werdykty"]:
+        assert algebra.OBALONA not in {egzamin.prawda(v["teza"], z) for z in egzamin.ZAKRES_KOTA}
+        assert egzamin.tablica_obala(v["teza"], v["kontrprzyklad"]["tablica"])
+
+
+# ---------- dopuszczanie ----------
+@pytest.fixture
+def tu(tmp_path, raport):
+    for k in ("katalog", "wykonawcy", "wyniki"):
+        (tmp_path / k).mkdir()
+    kod = tmp_path / "wykonawcy" / "konstrukcje.py"
+    shutil.copy(egzamin.TU / "kandydaci" / "konstrukcje.py", kod)
+    (tmp_path / "wyniki" / "r.json").write_text(json.dumps(raport))
+    (tmp_path / "katalog" / "wykonawcy.json").write_text(json.dumps({"wlasne": {}, "konstrukcje": {}}))
+    (tmp_path / "katalog" / "dopuszczenia.json").write_text(json.dumps(
+        {"konstrukcje": {"sha": hashlib.sha256(kod.read_bytes()).hexdigest(), "raport": "r.json", "decyzja": "cmsg_x"}}))
+    return tmp_path
+
+
+def zmien(p, **n):
+    d = json.loads(p.read_text())
+    (d["konstrukcje"] if "konstrukcje" in d else d).update(n)
+    p.write_text(json.dumps(d))
+
+
+def test_po_egzaminie_i_decyzji_metoda_jest_w_katalogu(tu):
+    assert set(dopuszczenia.katalog(tu)) == {"wlasne", "konstrukcje"}
+
+
+@pytest.mark.parametrize("psuj", [
+    lambda t: (t / "katalog" / "dopuszczenia.json").write_text("{}"),
+    lambda t: zmien(t / "katalog" / "dopuszczenia.json", decyzja=" "),
+    lambda t: zmien(t / "wyniki" / "r.json", werdykt="NIEZDANY"),
+    lambda t: zmien(t / "wyniki" / "r.json", kandydat="inna"),
+    lambda t: (t / "wyniki" / "r.json").unlink(),
+    lambda t: (t / "wykonawcy" / "konstrukcje.py").open("a").write("\n# zmiana"),
+])
+def test_bez_waznego_dopuszczenia_metody_nie_ma(tu, psuj):
+    psuj(tu)
+    assert set(dopuszczenia.katalog(tu)) == {"wlasne"}
+
+
+def test_dzis_zadna_nowa_metoda_nie_jest_wlaczona():
+    assert set(WYKONAWCY) == dopuszczenia.PIERWSI

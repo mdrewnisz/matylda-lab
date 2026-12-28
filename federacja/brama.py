@@ -12,7 +12,7 @@ import sys
 import tempfile
 import time
 
-from . import izolacja, kontrakty
+from . import dopuszczenia, izolacja, kontrakty
 from .kanal import Kanal, wczytaj
 from .lancuch import kanon, skrot, teraz
 from .pamiec import CZEKA, DODATNIE
@@ -28,7 +28,7 @@ MYSLENIE_S = 120              # łączne czekanie na program w jednej rundzie; j
 MAKS_PROSB, MAKS_BAJTOW = 3000, 16 * 1024 * 1024               # na rundę programu
 MAKS_RZAD_TABLICY, MAKS_TEZ_W_PYTANIU, MAKS_WYKONAN = 32, 100, 4
 ZAKRES = re.compile(r"S[1-5]|G(?:[1-9]|1[0-5])|wszystkie półgrupy|jedna półgrupa rzędu [1-9][0-9]?")
-WYKONAWCY = json.loads((KORZEN / "federacja" / "katalog" / "wykonawcy.json").read_text(encoding="utf-8"))
+WYKONAWCY = dopuszczenia.katalog()                              # bez zdanego egzaminu i decyzji człowieka nowej metody tu nie ma
 
 POJECIA = set(json.loads((KORZEN / "federacja" / "katalog" / "pojecia.json").read_text(encoding="utf-8")))
 LITERAL = re.compile(r"[0-9]·[0-9]=[0-9]")

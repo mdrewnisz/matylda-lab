@@ -1,0 +1,38 @@
+"""Katalog wykonawców (C4): nowa metoda działa dopiero po egzaminie i decyzji człowieka, i tylko w tej wersji, którą zbadano.
+
+`katalog/dopuszczenia.json` wypełnia człowiek przez zwykły PR: {"nazwa": {"sha": skrót pliku, "raport": plik egzaminu, "decyzja": id wiadomości}}.
+Sześciu pierwszych wykonawców jest starszych niż ta procedura i przeszło cztery rundy ataku razem z federacją.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+
+TU = Path(__file__).parent
+PIERWSI = {"rdzen_cykl", "polgrupy_swiat", "wlasne", "dowodnik", "kontroler_dowodu", "_wadliwy"}
+
+
+def powod_odmowy(nazwa: str, d: dict | None, tu: Path = TU) -> str | None:
+    """None, gdy metodę wolno uruchamiać."""
+    if nazwa in PIERWSI:
+        return None
+    if not isinstance(d, dict) or not all(isinstance(d.get(k), str) and d[k].strip() for k in ("sha", "raport", "decyzja")):
+        return "brak dopuszczenia: potrzebne sha, raport i decyzja człowieka"
+    try:
+        sha = hashlib.sha256((tu / "wykonawcy" / f"{nazwa}.py").read_bytes()).hexdigest()
+        r = json.loads((tu / "wyniki" / d["raport"]).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        return f"nie da się przeczytać kodu albo raportu: {type(e).__name__}"
+    if not isinstance(r, dict) or (r.get("kandydat"), r.get("werdykt")) != (nazwa, "ZDANY"):
+        return "raport nie jest zdanym egzaminem tej metody"
+    if not sha == d["sha"] == r.get("sha"):
+        return "kod zmieniony po egzaminie"
+    return None
+
+
+def katalog(tu: Path = TU) -> dict:
+    """Wykonawcy, których wolno uruchamiać. Bez ważnego dopuszczenia metoda po prostu nie istnieje."""
+    czytaj = lambda n: json.loads((tu / "katalog" / n).read_text(encoding="utf-8"))  # noqa: E731
+    dop = czytaj("dopuszczenia.json")
+    return {n: w for n, w in czytaj("wykonawcy.json").items() if powod_odmowy(n, dop.get(n), tu) is None}

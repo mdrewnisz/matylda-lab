@@ -1,0 +1,7 @@
+{
+ "rodzina": "konstrukcje",
+ "opis": "kontrprzykłady do 32 elementów budowane konstrukcjami, dla tez, których nie obala żaden przeliczalny zakres",
+ "umie": ["OBALONA"],
+ "zakresy": [],
+ "wejscie": {"ziarno": 0, "proby": 4000}
+}
