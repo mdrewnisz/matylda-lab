@@ -41,7 +41,7 @@ Wszystko poniżej jest wyłączone. Trwająca próba C1 działa na starszym, prz
 | C4 | egzamin nowych metod z 19 podłożonymi usterkami | nic w kodzie; każdą metodę dopuszcza człowiek | `NOWE_METODY.md` |
 | C5 | portfel według wyników, symulator, skrypt eksperymentu | niezależne powtórzenie i decyzja człowieka; eksperyment 28.12 wypadł dodatnio (+14,6%) | `WYNIK_C5.md` |
 
-Kolejność po odbiorze C1: niezależny atak na zmiany C2–C5, dopuszczenie `konstrukcje`, na końcu praca równoległa w prawdziwych programach. Żaden z tych kroków nie podnosi limitów karty.
+Kolejność po odbiorze C1: niezależny atak na zmiany C2–C5, dopuszczenie `konstrukcje`, praca równoległa w prawdziwych programach, na końcu niezależne powtórzenie eksperymentu C5 na nowych ziarnach i decyzja człowieka o portfelu. Żaden z tych kroków nie podnosi limitów karty.
 
 Do końca C1 prototyp nie jest podłączany do nocnego cyklu. Modele językowe wejdą później i tylko jako wymienni wykonawcy.
 
