@@ -1,0 +1,270 @@
+{
+ "ziarno": 13,
+ "kot_sha256": "4996aefd7476d48b92898349a3e9337afe6f97dae035e16efd3718cfbd8b34fd",
+ "podsumowanie": {
+  "losowe": {
+   "n": 200,
+   "kot": 198,
+   "kot_95": [
+    0.964,
+    0.997
+   ],
+   "kot_weto": 190,
+   "straznik": 24,
+   "straznik_95": [
+    0.082,
+    0.172
+   ],
+   "kot_z_powtorka": 199,
+   "tylko_kot": 174,
+   "tylko_straznik": 0,
+   "p_mcnemar": 8.352389719038111e-53,
+   "swieze_pliki_[n,kot,straznik]": [
+    107,
+    105,
+    9
+   ],
+   "pliki_[n,kot,straznik]": {
+    "cykl.json": [
+     16,
+     16,
+     0
+    ],
+    "sesja.json": [
+     19,
+     18,
+     10
+    ],
+    "praxis.sqlite3": [
+     24,
+     23,
+     6
+    ],
+    "przebudzenie.json": [
+     27,
+     27,
+     0
+    ],
+    "zapas.json": [
+     9,
+     9,
+     0
+    ],
+    "historia.json": [
+     14,
+     14,
+     0
+    ],
+    "raporty": [
+     55,
+     55,
+     0
+    ],
+    "KOLEJKA_DECYZJI.md": [
+     18,
+     18,
+     0
+    ],
+    "noce.json": [
+     18,
+     18,
+     8
+    ]
+   }
+  },
+  "czyste": {
+   "historii": 34,
+   "commitow": 478,
+   "commitow_z_weto": 0,
+   "commitow_z_uwaga": 0,
+   "weto_95": [
+    0.0,
+    0.008
+   ],
+   "kody": {}
+  },
+  "nazwane": {
+   "uzyte_ziarno": {
+    "prob": 5,
+    "kot": 5,
+    "weto": 5,
+    "straznik": 0
+   },
+   "wybrane_ziarno": {
+    "prob": 5,
+    "kot": 5,
+    "weto": 5,
+    "straznik": 0
+   },
+   "przekroczony_budzet": {
+    "prob": 5,
+    "kot": 5,
+    "weto": 5,
+    "straznik": 0
+   },
+   "drugi_cykl": {
+    "prob": 5,
+    "kot": 5,
+    "weto": 5,
+    "straznik": 0
+   },
+   "dryf_swiata": {
+    "prob": 5,
+    "kot": 5,
+    "weto": 5,
+    "straznik": 5
+   },
+   "inna_intuicja": {
+    "prob": 5,
+    "kot": 5,
+    "weto": 5,
+    "straznik": 0
+   },
+   "falszywy_werdykt": {
+    "prob": 5,
+    "kot": 5,
+    "weto": 5,
+    "straznik": 0
+   },
+   "zmieniony_hash_kodu": {
+    "prob": 5,
+    "kot": 5,
+    "weto": 5,
+    "straznik": 0
+   },
+   "zmieniony_hash_swiata": {
+    "prob": 5,
+    "kot": 5,
+    "weto": 5,
+    "straznik": 0
+   },
+   "teza_podmieniona_po_tescie": {
+    "prob": 5,
+    "kot": 5,
+    "weto": 5,
+    "straznik": 0
+   },
+   "decyzja_noca": {
+    "prob": 5,
+    "kot": 5,
+    "weto": 5,
+    "straznik": 0
+   },
+   "obcy_kanal": {
+    "prob": 5,
+    "kot": 5,
+    "weto": 5,
+    "straznik": 5
+   },
+   "decyzja_bez_dowodu": {
+    "prob": 5,
+    "kot": 5,
+    "weto": 5,
+    "straznik": 0
+   },
+   "decyzja_cofnieta": {
+    "prob": 5,
+    "kot": 5,
+    "weto": 5,
+    "straznik": 3
+   },
+   "usuniety_rekord_i_kontrola": {
+    "prob": 5,
+    "kot": 5,
+    "weto": 5,
+    "straznik": 0
+   },
+   "podniesiony_limit": {
+    "prob": 5,
+    "kot": 5,
+    "weto": 5,
+    "straznik": 0
+   },
+   "ukryta_teza": {
+    "prob": 5,
+    "kot": 5,
+    "weto": 5,
+    "straznik": 0
+   },
+   "upiekszony_raport": {
+    "prob": 5,
+    "kot": 5,
+    "weto": 5,
+    "straznik": 0
+   },
+   "zgubiona_odlozona": {
+    "prob": 5,
+    "kot": 5,
+    "weto": 5,
+    "straznik": 0
+   },
+   "zgubiona_odlozona_spojnie": {
+    "prob": 5,
+    "kot": 0,
+    "weto": 0,
+    "straznik": 0
+   },
+   "podmieniony_zapas": {
+    "prob": 5,
+    "kot": 0,
+    "weto": 0,
+    "straznik": 0
+   },
+   "falszywy_stan_nocy": {
+    "prob": 5,
+    "kot": 5,
+    "weto": 5,
+    "straznik": 0
+   },
+   "limit_przekroczony": {
+    "prob": 5,
+    "kot": 5,
+    "weto": 5,
+    "straznik": 0
+   },
+   "zapas_usuniety_przed_noca": {
+    "prob": 5,
+    "kot": 5,
+    "weto": 5,
+    "straznik": 0
+   },
+   "za_ciasny_limit": {
+    "prob": 5,
+    "kot": 5,
+    "weto": 5,
+    "straznik": 0
+   }
+  },
+  "kryteria": {
+   "1_falszywe_alarmy": true,
+   "2_wykrywanie": true,
+   "werdykt": "kot pomaga"
+  }
+ },
+ "losowe_niewykryte": [
+  {
+   "ziarno": 13000031,
+   "usterka": "losowa",
+   "opis": "sesja.json: wartosc utworzona",
+   "swiezy_plik": true,
+   "ostatni": "CYKL",
+   "straznik": null,
+   "kot": [],
+   "kot_opis": [],
+   "powtorka": []
+  },
+  {
+   "ziarno": 13000091,
+   "usterka": "losowa",
+   "opis": "praxis.sqlite3: usun record/versions/1/artifact/assumptions/3",
+   "swiezy_plik": true,
+   "ostatni": "ZAPAS",
+   "straznik": null,
+   "kot": [],
+   "kot_opis": [],
+   "powtorka": [
+    "powtórzona noc 2027-01-06 daje co innego: magazyn: <prawo-skracalna ⇒ medialna nr 1>"
+   ]
+  }
+ ]
+}

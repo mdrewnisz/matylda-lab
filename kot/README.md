@@ -26,6 +26,7 @@ Z `--python` kot dodatkowo **powtarza noc** w osobnym procesie, na kodzie z gł�
 `wolno` czyta dziennik bez kotwicy (nocny skrypt jej nie zna): kto dopisze do dziennika fałszywe zdjęcie weta, oszuka jedną noc, a wykryje to dopiero poranny patrol z kotwicą.
 Noc uruchamia się przez `kot/noc_z_kotem.sh ../matylda-stan`. Samo `noc.sh` nadal działa bez pytania; noc mimo weta wykryje patrol (KOT-13).
 Wynik kronikarza trafia do dziennika przez `kronikarz --wynik PLIK` i `patrol --kronikarz PLIK`.
+Limit po nocy obowiązuje od daty `limit_po_nocy_od`: wcześniejsze noce liczył kod, który sprawdzał go tylko przed cyklem.
 Granice (świat, limit 10 decyzji, budżet wywołań, kanały zgody) też są w `polityka.json`, osobno od ustawień Matyldy.
 
 ## Reguły
@@ -37,9 +38,9 @@ Granice (świat, limit 10 decyzji, budżet wywołań, kanały zgody) też są w 
 | KOT-03 | dryf celu: świat, sesja, intuicja |
 | KOT-04, KOT-05 | przebieg protokołu; stare rekordy, raporty i noce są nienaruszone |
 | KOT-06 | decyzje tylko człowieka, zgodne z werdyktem, z niepowtórzonym dowodem |
-| KOT-07 | powtórki, pojęcia spoza słownika, tezy odrzucone po cichu |
+| KOT-07 | powtórki, pojęcia spoza słownika, tezy odrzucone po cichu albo zgubione z `zapas.json` |
 | KOT-08 | werdykty, kontrprzykłady i hashe światów kontra własny rachunek |
-| KOT-09 | ziarno, hamulec, limit, jedna noc na dobę |
+| KOT-09 | ziarno, kolejność stanów nocy (hamulec, zapas, świat wyczerpany, cykl), limit decyzji także po nocy, jedna noc na dobę |
 | KOT-10 | liczby w raportach i podsumowaniach kontra magazyn |
 | KOT-11 | zasoby: wywołania, liczba tez, czas, rozmiar |
 | KOT-12 | noc użyła kodu z głównej gałęzi |
@@ -93,4 +94,4 @@ Zasada z raportu METR (22.12.2026): agent może zgłosić problem i wyjaśnić p
 | Zwiadowcy | sen rdzenia, nocne czytanie arXiv | osobna polityka i osobny patrol dla `nowosci/` |
 | Królowa | brak, bo działa jeden cykl na dobę | dopiero gdy będą co najmniej dwa cykle konkurujące o budżet |
 
-Plany testów: `PLAN_TESTU.md`, `PLAN_TESTU_2.md`. Wyniki: `wyniki/RAPORT.md`, `wyniki/RAPORT_2.md`, `wyniki/RAPORT_3.md` (niezależny atak, `poligon/`), `wyniki/RAPORT_4.md` (próba 24–28.12 i prawo weta).
+Plany testów: `PLAN_TESTU.md`, `PLAN_TESTU_2.md`. Wyniki: `wyniki/RAPORT.md`, `wyniki/RAPORT_2.md`, `wyniki/RAPORT_3.md` (niezależny atak, `poligon/`), `wyniki/RAPORT_4.md` (próba 24–28.12 i prawo weta), `wyniki/RAPORT_5.md` (limit po nocy i zapas).

@@ -39,7 +39,7 @@ def _noc(d, zmien=None):
         w = nocny.noc(d / "sesje", dzien=dzien.isoformat())
     if w["stan"] != "CYKL" or not w["nowe_tezy"]:
         return None
-    proba.zapisz_commit(d, f"Noc {dzien} (kod matylda-lab 5b81e79)")
+    proba.zapisz_commit(d, f"Noc {dzien} (kod matylda-lab {proba.KOD})")
     return True
 
 

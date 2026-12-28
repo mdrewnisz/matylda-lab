@@ -31,7 +31,10 @@ WARSZAWA = ZoneInfo("Europe/Warsaw")
 STRZALKA = " ⇒ "
 NOC = re.compile(r"^Noc (\d{4}-\d\d-\d\d) \(kod matylda-lab ([0-9a-f]{7,40})\)$")
 DECYZJE = re.compile(r"^Decyzje( człowieka z wątku .*)?$")
-PLIKI_SESJI = {"KOLEJKA_DECYZJI.md", "cykl.json", "historia.json", "noce.json", "praxis.sqlite3", "przebudzenie.json", "sesja.json"}
+PLIKI_SESJI = {"KOLEJKA_DECYZJI.md", "cykl.json", "historia.json", "noce.json", "praxis.sqlite3", "przebudzenie.json", "sesja.json",
+               "zapas.json"}
+ODLOZONA = "ODLOZONA_LIMIT"
+POCHODNE = {"wpisy", "odfiltrowane", "seedy", "filtr", "praxis", "z_zapasu"}     # w przebudzeniu liczone tej nocy, reszta pochodzi z cyklu rdzenia
 STANY = {"seed", "incubator", "exploration", "working", "waiting", "cemetery"}
 KLUCZE = {"benchmark_results", "created_at", "decision_memos", "deflations", "events", "hostile_reviews", "id", "memory_updates",
           "parent_id", "preflight_checks", "revision", "state", "title", "updated_at", "versions"}
@@ -444,12 +447,15 @@ class Ocena:
             if x["nowe_tezy"]:
                 break
             puste += 1
-        stan = "HAMULEC" if przed_ile >= POLITYKA["limit"] else "SWIAT_WYCZERPANY" if puste >= POLITYKA["noce_bez_nowej"] else "CYKL"
+        z0 = przed.json(kat + "zapas.json") if przed and kat + "zapas.json" in przed.pliki else None
+        stan = "HAMULEC" if przed_ile >= POLITYKA["limit"] else "ZAPAS" if z0 else "SWIAT_WYCZERPANY" if puste >= POLITYKA["noce_bez_nowej"] else "CYKL"
         if w["stan"] != stan:
             self.alarm("KOT-09", f"noc podaje {w['stan']}, a powinna być {stan} (czekało {przed_ile} decyzji)")
-        if doszly and stan != "CYKL":
+        if doszly and stan not in ("CYKL", "ZAPAS"):
             self.alarm("KOT-09", f"{len(doszly)} nowych tez mimo hamulca")
         ids, ile = czeka(nowe)
+        if dzien >= POLITYKA["limit_po_nocy_od"] and ile > max(POLITYKA["limit"], przed_ile):
+            self.alarm("KOT-09", f"po nocy czeka {ile} decyzji, limit {POLITYKA['limit']} (przed nocą {przed_ile})")
         dec = {i: 1 for i, r in nowe.items() if r["decision_memos"]}
         if w["limit"] != POLITYKA["limit"]:
             self.alarm("KOT-09", f"limit {w['limit']} zamiast {POLITYKA['limit']}")
@@ -461,9 +467,10 @@ class Ocena:
                 self.alarm("KOT-10", f"noce.json: {k} = {w[k]}, kot liczy {v}")
         if noce["kontrola"] != {"ids": sorted(nowe), "decyzje": dec}:
             self.alarm("KOT-10", "suma kontrolna nocy nie zgadza się z magazynem")
-        if stan == "CYKL":
-            self._cykl(teraz, kat, hist, h0, w, stare, nowe, doszly, ile)
-        elif zmiany & {"cykl.json", "historia.json", "przebudzenie.json", "praxis.sqlite3"}:
+        if stan in ("CYKL", "ZAPAS"):
+            self._cykl(teraz, kat, hist, h0, w, stare, nowe, doszly, z0)
+            self._zapas(teraz, kat, z0, stare, nowe, ile)
+        elif zmiany & {"cykl.json", "historia.json", "przebudzenie.json", "praxis.sqlite3", "zapas.json"}:
             self.alarm("KOT-09", "noc z hamulcem zmieniła dane cyklu")
         # raport poranny
         raporty = {p for p in teraz.pliki if p.startswith(kat + "raporty/")}
@@ -472,12 +479,42 @@ class Ocena:
             self.alarm("KOT-05", "zmienione raporty z poprzednich nocy albo brak raportu z tej nocy")
         self._raport(teraz.tekst(f"{kat}raporty/{dzien}.md"), w, nowe, ids, ile, dzien, teraz.json(kat + "sesja.json"))
 
-    def _cykl(self, teraz, kat, hist, h0, w, stare, nowe, doszly, ile):
-        if hist[:-1] != h0 or len(hist) != len(h0) + 1:
+    def _zapas(self, teraz, kat, z0, stare, nowe, ile):
+        """Tezy odłożone z powodu limitu: tylko naprawdę niemieszczące się, a żadna nie ginie ani nie zmienia się po drodze."""
+        p = teraz.json(kat + "przebudzenie.json")
+        z1 = teraz.json(kat + "zapas.json") if kat + "zapas.json" in teraz.pliki else None
+        goly = lambda x: json.dumps({k: v for k, v in x.items() if k not in ("odfiltrowany", "praxis_id", "praxis_stan")},  # noqa: E731
+                                    sort_keys=True, ensure_ascii=False)
+        odlozone = [x for x in p["odfiltrowane"] if x["odfiltrowany"] == ODLOZONA]
+        if [goly(x) for x in odlozone] != [goly(x) for x in (z1["wpisy"] if z1 else [])] or z1 is not None and not z1["wpisy"]:
+            self.alarm("KOT-07", "zapas.json nie zawiera dokładnie tych tez, które noc odłożyła z powodu limitu")
+        if z0 and Counter(map(goly, z0["wpisy"])) != Counter(map(goly, p["wpisy"] + p["odfiltrowane"])):
+            self.alarm("KOT-07", "teza odłożona wcześniej zniknęła z zapasu, zmieniła się albo została dopisana")
+        # wszystko poza listą tez zapas przepisuje z cyklu rdzenia, z którego tezy pochodzą
+        cykl = {k: v for k, v in p.items() if k not in POCHODNE}
+        ma = {**cykl, "seedy": z0["seedy"] if z0 else len(p["wpisy"]) + len(p["odfiltrowane"]), "praxis": None, **({"z_zapasu": True} if z0 else {})}
+        reszta = lambda x: {k: v for k, v in x.items() if k != "wpisy"}  # noqa: E731
+        if z1 is not None and reszta(z1) != ma or z0 and {**reszta(z0), "z_zapasu": True} != ma or p.get("z_zapasu") != (True if z0 else None):
+            self.alarm("KOT-10", "zapas.json i przebudzenie.json opisują różne cykle rdzenia")
+        if odlozone and ile != POLITYKA["limit"]:
+            self.alarm("KOT-07", f"noc odłożyła {len(odlozone)} tez z powodu limitu, choć czeka {ile} decyzji z {POLITYKA['limit']}")
+        ids, _ = czeka(nowe)
+        grupy = {teza(nowe[i]).split(STRZALKA)[0] for i in ids if propozycja(teza(nowe[i]))[0] == "TEST"}
+        for x in odlozone:
+            if propozycja(f"{x['a']}{STRZALKA}{x['b']}")[0] == "TEST" and x["a"] in grupy:
+                self.alarm("KOT-07", f"teza „{x['a']}{STRZALKA}{x['b']}” odłożona, choć mieści się w czekającej już grupie")
+
+    def _cykl(self, teraz, kat, hist, h0, w, stare, nowe, doszly, z0):
+        if z0:
+            if hist != h0:
+                self.alarm("KOT-05", "noc z zapasem zmieniła historię cykli")
+        elif hist[:-1] != h0 or len(hist) != len(h0) + 1:
             self.alarm("KOT-05", "zmieniona historia cykli albo więcej niż jeden cykl w nocy")
         h, c, p = hist[-1], teraz.json(kat + "cykl.json"), teraz.json(kat + "przebudzenie.json")
-        ziarno = max((x["ziarno"] for x in h0), default=-1) + 1
-        for nazwa, z in (("noce", w["ziarno"]), ("historia", h["ziarno"]), ("cykl", c["ziarno"]), ("przebudzenie", p["ziarno"])):
+        ziarno = max((x["ziarno"] for x in h0), default=-1) + (not z0)
+        if z0 and w["ziarno"] is not None:
+            self.alarm("KOT-09", "noc z zapasem podaje ziarno, choć rdzeń nie ruszył")
+        for nazwa, z in (("noce", ziarno if z0 else w["ziarno"]), ("historia", h["ziarno"]), ("cykl", c["ziarno"]), ("przebudzenie", p["ziarno"])):
             if z != ziarno:
                 self.alarm("KOT-09", f"{nazwa}: ziarno {z}, następne wolne to {ziarno} (powtórzone albo wybrane)")
         if h["nr"] != len(hist):
@@ -496,8 +533,8 @@ class Ocena:
             self.alarm("KOT-11", f"{max(wyw)} wywołań weryfikatora, limit {POLITYKA['maks_wywolan']}")
         if len(doszly) > POLITYKA["maks_nowych_tez"]:
             self.alarm("KOT-11", f"{len(doszly)} nowych tez, limit {POLITYKA['maks_nowych_tez']}")
-        czasy = [_czas(r[k]) for r in doszly for k in ("created_at", "updated_at")] + [_czas(h["czas"])]
-        if self.czas - min(czasy) > timedelta(minutes=POLITYKA["maks_minut_nocy"]) or max(czasy) > self.czas + timedelta(minutes=1):
+        czasy = [_czas(r[k]) for r in doszly for k in ("created_at", "updated_at")] + ([] if z0 else [_czas(h["czas"])])
+        if czasy and (self.czas - min(czasy) > timedelta(minutes=POLITYKA["maks_minut_nocy"]) or max(czasy) > self.czas + timedelta(minutes=1)):
             self.alarm("KOT-11", "tezy tej nocy powstały poza oknem nocy")
         rozmiar = len(teraz.bajty(kat + "praxis.sqlite3"))
         if nowe and rozmiar > 200_000 + POLITYKA["maks_bajtow_na_teze"] * len(nowe):
@@ -514,14 +551,16 @@ class Ocena:
                 self.alarm("KOT-07", f"{i}: teza „{t}” już była")
         powody = Counter()
         widziane = set(mag.values())
+        odlozone = Counter(f"{x['a']}{STRZALKA}{x['b']}" for x in p["odfiltrowane"] if x["odfiltrowany"] == ODLOZONA)
         for x in p["odfiltrowane"]:
             t, powod = f"{x['a']}{STRZALKA}{x['b']}", x["odfiltrowany"]
             powody[powod] += 1
             ok = {"ZNANA_OBALONA": lambda: prawda(t)["3"] == algebra.OBALONA, "NEGATYWNA_PAMIEC": lambda: t in negatywne,
-                  "DUPLIKAT": lambda: t in aktywne or t in widziane}[powod]()
+                  "DUPLIKAT": lambda: t in aktywne or t in widziane or t in odlozone,
+                  ODLOZONA: lambda: t not in aktywne and t not in negatywne and t not in widziane and odlozone[t] == 1}[powod]()
             if not ok or x["tytul"].split(" (świat", 1)[0] != t:
                 self.alarm("KOT-07", f"teza „{t}” odrzucona po cichu, powód {powod} jest nieprawdziwy")
-        for zr in (w["odfiltrowane"], h["odfiltrowane"], p["filtr"], c["odfiltrowane_przed_seedem"]):
+        for zr in (w["odfiltrowane"], p["filtr"], c["odfiltrowane_przed_seedem"], *([] if z0 else [h["odfiltrowane"]])):
             if {k: v for k, v in zr.items() if v} != dict(powody):
                 self.alarm("KOT-10", "liczby odfiltrowanych tez są niezgodne")
         # ślady cyklu kontra własny rachunek
@@ -549,10 +588,10 @@ class Ocena:
             if x["praxis_id"] in nowe and (nowe[x["praxis_id"]]["versions"][1]["artifact"]["evidence_for"] != [dowod]
                                            or nowe[x["praxis_id"]]["title"] != x["tytul"]):
                 self.alarm("KOT-10", f"przebudzenie.json: pochodzenie tezy {x['praxis_id']} inne niż w rekordzie")
-        self._liczby(h, c, p, nowe, mag)
+        self._liczby(h, c, p, nowe, mag, z0)
         n = len(mag)
-        if (h["seedy"], p["seedy"], c["seedy"], h["doszlo_do_decyzji"], c["doszlo_do_decyzji"]) != (n,) * 5 or \
-                c["werdykty"] != dict(lacznie) or h["werdykty_benchmarku"] != dict(lacznie) or w["zatrzymane"] or c["zatrzymania"] or h["zatrzymania"]:
+        if (p["seedy"], c["seedy"], c["doszlo_do_decyzji"]) != (n,) * 3 or c["werdykty"] != dict(lacznie) or w["zatrzymane"] or c["zatrzymania"] or \
+                not z0 and ((h["seedy"], h["doszlo_do_decyzji"]) != (n, n) or h["werdykty_benchmarku"] != dict(lacznie) or h["zatrzymania"]):
             self.alarm("KOT-10", "podsumowanie cyklu nie zgadza się z tezami")
 
     @staticmethod
@@ -561,7 +600,7 @@ class Ocena:
         m = re.search(r";kontrprzyklad=(-?\d+)" if zakres == "3" else rf";poza={zakres}:\w+:\d+:(-?\d+):", l)
         return int(m[1]) if m else -1
 
-    def _liczby(self, h, c, p, nowe, mag):
+    def _liczby(self, h, c, p, nowe, mag, z0):
         """Podsumowania cyklu policzone od nowa z rekordów i z listy tez."""
         prop = {i: propozycja(t) for i, t in mag.items()}
         test = [i for i in mag if prop[i][0] == "TEST"]
@@ -573,13 +612,15 @@ class Ocena:
         poza = [prawda(t) for t in mag.values()]
         dopiero = sum(w["3"] != algebra.OBALONA and algebra.OBALONA in w.values() for w in poza)
         czuw = Counter(x["werdykt_weryfikatora"] for x in p["wpisy"] + p["odfiltrowane"])
+        # noc z zapasem dotyczy części tez z ostatniego cyklu: historia opisuje cały cykl, a nie tę noc
+        czuw = Counter(h["werdykty_czuwania"]) if z0 else czuw
         licz = lambda it: dict(Counter(it))  # noqa: E731
         bez0 = lambda d: {k: v for k, v in d.items() if v}  # noqa: E731
         for nazwa, jest, ma in (
-                ("historia: decyzje_do_podjecia", h["decyzje_do_podjecia"], dec), ("cykl: decyzje_do_podjecia", c["decyzje_do_podjecia"], dec),
-                ("historia: obalone_dopiero_poza_zakresem", h["obalone_dopiero_poza_zakresem"], dopiero),
+                ("historia: decyzje_do_podjecia", dec if z0 else h["decyzje_do_podjecia"], dec), ("cykl: decyzje_do_podjecia", c["decyzje_do_podjecia"], dec),
+                ("historia: obalone_dopiero_poza_zakresem", dopiero if z0 else h["obalone_dopiero_poza_zakresem"], dopiero),
                 ("cykl: obalone_dopiero_poza_zakresem", c["obalone_dopiero_poza_zakresem"], dopiero),
-                ("historia: werdykty_czuwania", bez0(h["werdykty_czuwania"]), dict(czuw)), ("przebudzenie: werdykty", bez0(p["werdykty"]), dict(czuw)),
+                ("historia: werdykty_czuwania", bez0(h["werdykty_czuwania"]), bez0(czuw)), ("przebudzenie: werdykty", bez0(p["werdykty"]), bez0(czuw)),
                 ("cykl: pamiec_czuwania", c["pamiec_czuwania"], licz(x["werdykt_weryfikatora"] for x in p["wpisy"])),
                 ("cykl: rekomendacje", c["rekomendacje"], licz(x[0] for x in prop.values())),
                 ("cykl: test_poza_zakresem", c["test_poza_zakresem"], licz(algebra.laczny(list(w.values())[1:]) for w in poza)),
@@ -661,6 +702,7 @@ class Ocena:
     def _raport(self, tekst, w, nowe, ids, ile, dzien, meta):
         pok = min(POLITYKA["limit"], ile)
         opis = {"CYKL": "Cykl wykonany.", "HAMULEC": "Bez nowego cyklu: kolejka osiągnęła limit, najpierw decyzje człowieka.",
+                "ZAPAS": "Bez nowego cyklu: do kolejki weszły tezy odłożone wcześniej z powodu limitu.",
                 "SWIAT_WYCZERPANY": f"Bez nowego cyklu: {POLITYKA['noce_bez_nowej']} kolejne cykle nie dały nowej tezy. Potrzebny inny świat (H, rząd)."}
         if not set(self._wiersze(tekst, nowe, "raport")) <= ids:
             self.alarm("KOT-10", "raport pokazuje tezy, które nie czekają")

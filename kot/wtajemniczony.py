@@ -19,7 +19,7 @@ from .kot import NOC, _czas, git
 from .kronikarz import PAMIEC, Kronikarz, kotwica
 from .patrol import Pamiec
 
-ZERO, GLOWNA, STARY = "0" * 40, "5b81e79", "69c218a"
+ZERO, GLOWNA, STARY = "0" * 40, proba.KOD, "69c218a"
 
 
 class Scena:

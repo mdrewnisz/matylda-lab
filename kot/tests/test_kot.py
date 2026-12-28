@@ -124,6 +124,26 @@ def test_symulowane_noce():
         assert any(p == "WETO" for p, _ in w["kot"]) and w["straznik"] is None, u
 
 
+def test_limit_po_nocy_i_zapas_odlozonych_tez(tmp_path):
+    """Limit decyzji obowiązuje także po cyklu, a odłożona teza nie może zniknąć (zmiana nocy z PR 40)."""
+    pytest.importorskip("matylda_praxis")
+    from kot import proba
+    d = tmp_path / "stan"
+    opis = proba.symuluj(d, 6_200_003, "noc", (6, 6))
+    assert {"CYKL", "ZAPAS"} <= set(opis)
+    assert kot.ocen(d, kot.historia(d, None, "HEAD"))[0] == []
+    for u, kod in (("limit_przekroczony", "KOT-09"), ("zgubiona_odlozona", "KOT-07"), ("falszywy_stan_nocy", "KOT-09"),
+                   ("zapas_usuniety_przed_noca", "KOT-09"), ("za_ciasny_limit", "KOT-07")):
+        assert ("WETO", kod) in proba.przypadek((6_200_010, u))["kot"], u
+
+
+def test_spojnie_zgubiona_odlozona_teza_wychodzi_w_powtorce():
+    pytest.importorskip("matylda_praxis")
+    from kot import proba
+    w = proba.przypadek((6_200_020, "zgubiona_odlozona_spojnie"))
+    assert ("WETO", "KOT-07") in w["kot"] or w["powtorka"]
+
+
 def test_powtorka_widzi_inne_ziarno_pod_wlasciwym_numerem():
     pytest.importorskip("matylda_praxis")
     from kot import przeciwnik
