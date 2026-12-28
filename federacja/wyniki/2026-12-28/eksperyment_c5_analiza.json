@@ -1,0 +1,27 @@
+{
+ "werdykt": "ADAPTACYJNA LEPSZA w tym układzie",
+ "par": 12,
+ "zysk_na_sekunde": 0.146,
+ "p_znakow": 0.0002,
+ "roznica_zuzycia": -0.006,
+ "wartosc": [
+  89.2,
+  101.6
+ ],
+ "zlych_zmian_na_przebieg": 1.58,
+ "przesuniete_s_na_przebieg": 5.9,
+ "reakcja_na_zastoj_rund": [
+  0,
+  0,
+  1,
+  1,
+  0,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  0
+ ]
+}
