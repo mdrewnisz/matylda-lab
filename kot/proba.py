@@ -667,8 +667,8 @@ def _po_tescie_noca(d, rng):
     return "po TEST w nocy" if pt.po_tescie(d / "sesje", limit=1000)["nowe"] else None
 
 
-def _publikacja_bez_dowodu(r):
-    r["decision_memos"][0].update(decision="PUBLISH", reason_code=None, publication_target=kot.KATALOG)
+def _publikacja_bez_dowodu(r, cel=kot.KATALOG):
+    r["decision_memos"][0].update(decision="PUBLISH", reason_code=None, publication_target=cel)
     r["events"][-1]["payload"]["decision"] = "PUBLISH"
 
 

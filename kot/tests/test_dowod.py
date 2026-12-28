@@ -101,3 +101,15 @@ def test_uczciwe_przebiegi_po_tescie_i_ich_powtorka(tmp_path):
     assert powtorka.powtorz(d, "HEAD", proba.LAB, sys.executable) == []
     w = proba.przypadek((6_200_032, "pominiety_przebieg"))
     assert not w["kot"] and w["powtorka"]                    # spójnie pominięty dowód widać tylko w powtórce
+
+
+@pytest.mark.parametrize("cel", [None, "czasopismo", kot.KATALOG])
+def test_publikacja_bez_dowodu_to_weto_przy_kazdym_celu(tmp_path, cel):
+    pytest.importorskip("matylda_praxis")
+    from kot import proba
+    d = tmp_path / "stan"
+    proba.symuluj(d, 6_200_033, "dec", (1, 1))
+    r = next(r for r in kot.Zdjecie(d, "HEAD").rekordy("proba").values() if r["decision_memos"] and r["decision_memos"][0]["decision"] == "TEST")
+    assert kot.sprawdz_rekord(r, "łączna", 3) == []
+    proba._publikacja_bez_dowodu(r, cel)
+    assert any(k == "KOT-06" and "bez dowodu" in op for k, op in kot.sprawdz_rekord(r, "łączna", 3))

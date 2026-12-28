@@ -35,4 +35,5 @@ Dziesięć nowych rodzajów: krok dowodu z powietrza, dowód przepisany do innej
 - Przebieg zatrzymany w połowie (np. przez preflight) daje weto, bo kot zna tylko przebiegi doprowadzone do recenzji.
 - Dowód rozstrzyga prawdziwość, nie nowość. Kot nie ocenia, czy teza jest warta wpisu.
 - Usterki wymyślił ten sam autor, który pisał reguły. Niezależnego ataku na nie nie było.
+- Po próbie (uwaga Codex do pull requestu 46): publikacja bez dowodu z pustym albo innym celem dawała tylko UWAGĘ, która nie wstrzymuje. Teraz to WETO. Próbę z ziarnem 15 policzono przed tą poprawką; po niej powtórzono testy i uczciwe historie z ziarna 14.
 - W próbie roboczej (ziarno 6_200_030) generator usterek zrobił raz „zepsuty” dowód, który był poprawny; poprawiono generator, nie kota.

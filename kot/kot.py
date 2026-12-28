@@ -333,9 +333,10 @@ def sprawdz_rekord(r: dict, prawo: str, rzad) -> list[tuple[str, str]]:
             zle("KOT-06", "decyzja nie odnosi się do recenzji tego rekordu")
         para = (d["decision"], d["reason_code"])
         wyrok = kl[0] if kl else calosc
-        if d["publication_target"] == KATALOG and wyrok != dowod.DOWIEDZIONA or wyrok == dowod.DOWIEDZIONA and \
-                d["publication_target"] != (KATALOG if d["decision"] == "PUBLISH" else None):
-            zle("KOT-06", "wpis do katalogu twierdzeń bez dowodu albo publikacja dowodu gdzie indziej")
+        if d["decision"] == "PUBLISH" and wyrok != dowod.DOWIEDZIONA:
+            zle("KOT-06", "publikacja tezy bez dowodu dla wszystkich półgrup")
+        if d["publication_target"] != (KATALOG if d["decision"] == "PUBLISH" else None):
+            zle("KOT-06", f"cel publikacji {d['publication_target']!r} nie pasuje do decyzji {d['decision']}")
         if wyrok in ZGODNE and para not in ZGODNE[wyrok] or wyrok == algebra.NIEOBALONA and para[1] in ("FALSIFIED", "CONTRADICTED"):
             zle("KOT-06", f"decyzja {para} sprzeczna z werdyktem {wyrok}")
         k = d["approval"]
@@ -528,8 +529,6 @@ class Ocena:
             m = DOWOD.search(d["rationale"])
             if m:
                 partie.setdefault(m[1], set()).add(m[3])
-            if d["decision"] == "PUBLISH" and klasa(r) is None:
-                self.alarm("KOT-06", f"{r['id']}: publikacja tezy bez dowodu dla wszystkich półgrup", UWAGA)
             if self.czas - _czas(d["decided_at"]) > timedelta(hours=24):
                 self.alarm("KOT-06", f"{r['id']}: decyzja starsza niż dobę w chwili zapisu", UWAGA)
         for dow, listy in partie.items():
