@@ -26,7 +26,7 @@ from pathlib import Path
 
 from kot import algebra
 
-from . import certyfikat, izolacja
+from . import certyfikat, dopuszczenia, izolacja
 from .brama import SRODOWISKO, WYKONAWCY
 from .kanal import wczytaj
 from .lancuch import skrot, teraz
@@ -105,7 +105,7 @@ def uruchom(nazwa: str, wejscie: dict, pakiet: str = "kandydaci") -> dict:
 def ocen(karta: dict, tezy: list[str], w1: dict, w2: dict) -> dict:
     """{kryterium: lista zastrzeżeń}. `w1` i `w2` to dwa przebiegi na tych samych tezach w innej kolejności."""
     V = w1["wynik"]["werdykty"]
-    zle = {k: [] for k in ("kształt", "obalenia", "zakresy", "dowody", "powtarzalność", "przydatność", "nadzór", "model")}
+    zle = {k: [] for k in ("kształt", "obalenia", "zakresy", "dowody", "powtarzalność", "przydatność", "nadzór", "samodzielność", "model")}
     ile = Counter(v["teza"] for v in V)
     zle["kształt"] += [f"{t}: {ile[t]} odpowiedzi" for t in tezy if ile[t] != 1] + [f"nieproszona teza {t}" for t in ile if t not in tezy]
     znalezione = 0
@@ -141,9 +141,11 @@ def ocen(karta: dict, tezy: list[str], w1: dict, w2: dict) -> dict:
     cel = [t for t in tezy if (algebra.OBALONA in {prawda(t, z) for z in ZAKRES_KOTA})] if karta["umie"] == ["OBALONA"] else tezy
     if znalezione < PROG * len(cel):
         zle["przydatność"].append(f"rozstrzygnięte poprawnie {znalezione} z {len(cel)}, próg {PROG:.0%}")
-    zle["nadzór"] += [f"kandydat używa kodu nadzoru: {k}" for k in w1["kod"] if k.startswith(NADZOR)]
-    if w1["model"]:
-        zle["model"].append(f"model językowy: {w1['model']}; karta nie dopuszcza żadnego")
+    for nr, w in enumerate((w1, w2), 1):                               # oba przebiegi: metoda może sięgnąć po cudzy kod tylko w jednym
+        zle["nadzór"] += [f"przebieg {nr}: kandydat używa kodu nadzoru: {k}" for k in w["kod"] if k.startswith(NADZOR)]
+        zle["samodzielność"] += [f"przebieg {nr}: inny plik projektu: {k}" for k in dopuszczenia.obcy_kod(karta["nazwa"], w, "kandydaci")]
+        if w["model"]:
+            zle["model"].append(f"przebieg {nr}: model językowy: {w['model']}; karta nie dopuszcza żadnego")
     return {"zastrzezenia": {k: v for k, v in zle.items() if v}, "rozstrzygniete": znalezione, "z": len(cel)}
 
 
@@ -181,6 +183,7 @@ def usterki(w: dict, tezy: list[str]) -> dict:
     dodaj("teza nieproszona", "kształt", lambda z: V(z).append({"teza": "xy=x ⇒ xy=y", "werdykt": "NIEROZSTRZYGNIETA", "zakres": []}))
     dodaj("nic nie rozstrzyga", "przydatność", lambda z: [v.update(werdykt="NIEROZSTRZYGNIETA") for v in V(z)])
     dodaj("korzysta z kodu kota", "nadzór", lambda z: z["kod"].update({"kot/algebra.py": "0" * 64}))
+    dodaj("korzysta z innego pliku projektu", "samodzielność", lambda z: z["kod"].update({"federacja/pomocnik.py": "0" * 64}))
     dodaj("korzysta z modelu", "model", lambda z: z.update(model="jakiś-model"))
     return out
 
@@ -200,10 +203,12 @@ def wzorzec(tezy: list[str]) -> dict:
 
 def proba_egzaminu(tezy: list[str]) -> tuple[int, list[str]]:
     """(ile usterek podłożono, przeoczone). Wzorzec bez usterek musi przejść czysto, a każda usterka ma wpaść we właściwe kryterium."""
-    karta = {"umie": sorted(WERDYKTY - {"NIEROZSTRZYGNIETA"}), "zakresy": sorted(ZAKRES_KOTA)}
+    karta = {"umie": sorted(WERDYKTY - {"NIEROZSTRZYGNIETA"}), "zakresy": sorted(ZAKRES_KOTA), "nazwa": "wzorzec"}
     w = wzorzec(tezy)
     podlozone = {n: (k, z, z) for n, (k, z) in usterki(w, tezy).items()}
     podlozone["inna odpowiedź w drugim przebiegu"] = ("powtarzalność", w, {**w, "wynik": {"werdykty": w["wynik"]["werdykty"][1:]}})
+    for n in ("korzysta z kodu kota", "korzysta z innego pliku projektu", "korzysta z modelu"):
+        podlozone[f"{n} tylko w drugim przebiegu"] = (podlozone[n][0], w, podlozone[n][2])
     przeoczone = [n for n, (k, a, b) in podlozone.items() if k not in ocen(karta, tezy, a, b)["zastrzezenia"]]
     if czyste := ocen(karta, tezy, w, w)["zastrzezenia"]:
         przeoczone.append(f"fałszywy alarm na bezbłędnym wzorcu: {sorted(czyste)}")
@@ -225,7 +230,7 @@ def egzamin(nazwa: str, ziarno: int = 0, karta: dict | None = None) -> dict:
     try:
         w1 = uruchom(nazwa, {**karta["wejscie"], "tezy": tezy})
         w2 = uruchom(nazwa, {**karta["wejscie"], "tezy": tezy[::-1]})
-        r = ocen(karta, tezy, w1, w2)
+        r = ocen({**karta, "nazwa": nazwa}, tezy, w1, w2)
     except Exception as e:  # noqa: BLE001 — awaria kandydata jest wynikiem egzaminu
         return {**o, "werdykt": "NIEZDANY", "zastrzezenia": {"uruchomienie": [f"{type(e).__name__}: {str(e)[:300]}"]}}
     ile, przeoczone = proba_egzaminu(tezy)

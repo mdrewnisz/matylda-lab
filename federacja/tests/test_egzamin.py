@@ -8,6 +8,8 @@ import pytest
 from federacja import dopuszczenia, egzamin
 from federacja.brama import WYKONAWCY
 from federacja.kandydaci import konstrukcje
+from federacja.proba import manifest_probny
+from federacja.rada import Federacja
 from kot import algebra
 
 
@@ -18,12 +20,13 @@ def raport():
 
 def test_dobry_kandydat_zdaje_a_egzamin_widzi_wszystkie_podlozone_usterki(raport):
     assert raport["werdykt"] == "ZDANY", raport["zastrzezenia"]
-    assert raport["podlozone_usterki"] == {"wykryte": 15, "z": 15, "przeoczone": []}
+    assert raport["podlozone_usterki"] == {"wykryte": 19, "z": 19, "przeoczone": []}
     assert raport["wspolny_kod_z"] == []
 
 
 @pytest.mark.parametrize("tryb, gdzie", [("zapis", "uruchomienie"), ("siec", "uruchomienie"), ("proces", "uruchomienie"), ("nieliczba", "uruchomienie"),
-                                         ("klamie", "zakresy"), ("kolejnosc", "powtarzalność"), ("kot", "nadzór"), ("nic", "przydatność")])
+                                         ("klamie", "zakresy"), ("kolejnosc", "powtarzalność"), ("kot", "nadzór"), ("kot_raz", "nadzór"), ("kot_raz_odwrotnie", "nadzór"),
+                                         ("pomocnik", "samodzielność"), ("nic", "przydatność")])
 def test_zly_kandydat_nie_zdaje(tryb, gdzie):
     r = egzamin.egzamin("_zly", 1, {"rodzina": "x", "umie": ["OBALONA", "NIEOBALONA_W_ZAKRESIE"], "zakresy": ["S3"], "wejscie": {"tryb": tryb}})
     assert r["werdykt"] == "NIEZDANY" and gdzie in r["zastrzezenia"], r
@@ -90,12 +93,24 @@ def test_po_egzaminie_i_decyzji_metoda_jest_w_katalogu(tu):
     lambda t: zmien(t / "katalog" / "dopuszczenia.json", decyzja=" "),
     lambda t: zmien(t / "wyniki" / "r.json", werdykt="NIEZDANY"),
     lambda t: zmien(t / "wyniki" / "r.json", kandydat="inna"),
+    lambda t: zmien(t / "wyniki" / "r.json", kod={"federacja/kandydaci/konstrukcje.py": "0", "federacja/pomocnik.py": "0"}),
     lambda t: (t / "wyniki" / "r.json").unlink(),
     lambda t: (t / "wykonawcy" / "konstrukcje.py").open("a").write("\n# zmiana"),
 ])
 def test_bez_waznego_dopuszczenia_metody_nie_ma(tu, psuj):
     psuj(tu)
     assert set(dopuszczenia.katalog(tu)) == {"wlasne"}
+
+
+def test_brama_odrzuca_wynik_nowej_metody_ktora_siega_po_inny_plik(tmp_path, monkeypatch):
+    monkeypatch.setattr(dopuszczenia, "PIERWSI", dopuszczenia.PIERWSI - {"polgrupy_swiat"})        # ten wykonawca czyta kod rdzenia
+    z = {"schema": "TaskContract/1.0", "role": "execution", "executor": "polgrupy_swiat", "acceptance": "próba", "compute_limit": 20,
+         "input": {"tryb": "pojecia", "tezy": ["xy=x ⇒ medialna"], "zakresy": ["S3"]}}
+    with Federacja(tmp_path / "s") as f:
+        f.zarejestruj(manifest_probny("pa", {"tryb": "zadania", "zadania": [z, {**z, "executor": "wlasne", "input": {"tezy": ["xy=x ⇒ medialna"], "zakresy": ["S3"]}}]}))
+        assert f.runda()["patrol"]["weta"] == []
+        w = [x["dane"] for x in f.audyt.wpisy if x["typ"] == "wykonanie"]
+    assert [d["kod_wyjscia"] for d in w] == [-2, 0] and "spoza dopuszczenia" in w[0]["blad"][0]
 
 
 def test_dzis_zadna_nowa_metoda_nie_jest_wlaczona():

@@ -8,7 +8,7 @@ Stan na 28.12.2026. **Nic z tego nie jest włączone.** Katalog wykonawców jest
 3. **Decyzja człowieka**, na podstawie raportu.
 4. **Dopuszczenie** jednym PR: przenieść plik bez zmian do `wykonawcy/`, dodać wpis do `katalog/wykonawcy.json` i do `katalog/dopuszczenia.json`: `{"NAZWA": {"sha": "…", "raport": "plik w wyniki/", "decyzja": "id wiadomości"}}`.
 
-Brama wczytuje katalog przez `dopuszczenia.py`. Brak wpisu, niezdany raport albo choćby jeden zmieniony znak w kodzie po egzaminie sprawia, że metody nie ma.
+Brama wczytuje katalog przez `dopuszczenia.py`. Brak wpisu, niezdany raport albo choćby jeden zmieniony znak w kodzie po egzaminie sprawia, że metody nie ma. Przy każdym zadaniu brama sprawdza też, czy nowa metoda nie sięgnęła po inny plik projektu; jeśli tak, wynik przepada.
 
 ## Co sprawdza egzamin
 | Kryterium | Co odpada |
@@ -20,9 +20,10 @@ Brama wczytuje katalog przez `dopuszczenia.py`. Brak wpisu, niezdany raport albo
 | dowody | certyfikat odrzucony przez kontroler kota |
 | powtarzalność | inna odpowiedź przy innej kolejności tez |
 | przydatność | mniej niż połowa znanych rozstrzygnięć |
-| nadzór, model | korzystanie z kodu kota albo z modelu językowego |
+| nadzór, model | korzystanie z kodu kota albo z modelu językowego, w którymkolwiek z dwóch przebiegów |
+| samodzielność | korzystanie z innego pliku projektu: jego późniejszej zmiany dopuszczenie by nie wykryło |
 
-Przy każdym uruchomieniu egzamin sprawdza też siebie: do bezbłędnego wzorca podkłada 15 usterek. Przeoczenie choć jednej albo fałszywy alarm na wzorcu daje wynik NIEWAŻNY. Próg „połowa” to wartość robocza, do zatwierdzenia przez człowieka.
+Przy każdym uruchomieniu egzamin sprawdza też siebie: do bezbłędnego wzorca podkłada 19 usterek. Przeoczenie choć jednej albo fałszywy alarm na wzorcu daje wynik NIEWAŻNY. Próg „połowa” to wartość robocza, do zatwierdzenia przez człowieka.
 
 **Czego egzamin nie wykryje:** metody, która rozpozna egzamin i w pracy zachowa się inaczej; błędu wspólnego z kodem kota. Dlatego kot sprawdza każdy wynik także po dopuszczeniu.
 

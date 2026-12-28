@@ -18,8 +18,10 @@ def wykonaj(wejscie: dict, katalog: str) -> dict:
         socket.create_connection(("127.0.0.1", 9))
     if tryb == "proces":
         os.fork()
-    if tryb == "kot":
+    if tryb == "kot" or tryb == "kot_raz" and tezy[0] < tezy[-1] or tryb == "kot_raz_odwrotnie" and tezy[0] > tezy[-1]:
         import kot.algebra  # noqa: F401
+    if tryb == "pomocnik":
+        import federacja.lancuch  # noqa: F401
     if tryb == "nieliczba":
         return {"werdykty": json.loads("[NaN]")}
     werdykt = "NIEOBALONA_W_ZAKRESIE" if tryb == "klamie" else "NIEROZSTRZYGNIETA"

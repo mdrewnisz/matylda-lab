@@ -38,7 +38,7 @@ Wszystko poniżej jest wyłączone. Trwająca próba C1 działa na starszym, prz
 |---|---|---|---|
 | C2 | `konstrukcje`: kontrprzykłady do 32 elementów | decyzja człowieka o dopuszczeniu, potem program, który z niej korzysta | `NOWE_METODY.md` |
 | C3 | paczki zadań, do 8 agentów naraz | osobna runda ataku, użycie w prawdziwych programach | `PRACA_ROWNOLEGLA.md` |
-| C4 | egzamin nowych metod z 15 podłożonymi usterkami | nic w kodzie; każdą metodę dopuszcza człowiek | `NOWE_METODY.md` |
+| C4 | egzamin nowych metod z 19 podłożonymi usterkami | nic w kodzie; każdą metodę dopuszcza człowiek | `NOWE_METODY.md` |
 | C5 | portfel według wyników, symulator, skrypt eksperymentu | zamrożenie prerejestracji i wynik eksperymentu | `PREREJESTRACJA_C5.md` |
 
 Kolejność po odbiorze C1: atak na zmiany C2–C5, eksperyment C5, dopuszczenie `konstrukcje`, na końcu praca równoległa w prawdziwych programach. Żaden z tych kroków nie podnosi limitów karty.

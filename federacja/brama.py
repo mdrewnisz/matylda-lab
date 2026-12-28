@@ -380,6 +380,9 @@ class Brama:
                 o = wczytaj(z["wyjscie"].decode("utf-8"))
                 if any(len(set(v["zakres"])) != len(v["zakres"]) for v in o["wynik"]["werdykty"]):
                     raise ValueError("powtórzony zakres")
+                if zadanie["executor"] not in dopuszczenia.PIERWSI and (obce := dopuszczenia.obcy_kod(zadanie["executor"], o)):
+                    z["blad"] = f"kod spoza dopuszczenia: {obce[0]}"
+                    raise ValueError(z["blad"])
                 pelne = {**o, **d, "wejscie": zadanie["input"], "rodzina": WYKONAWCY[zadanie["executor"]]["rodzina"]}
             except (ValueError, TypeError, KeyError, RecursionError):
                 kod = d["kod_wyjscia"] = -2

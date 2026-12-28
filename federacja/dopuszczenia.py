@@ -13,6 +13,11 @@ TU = Path(__file__).parent
 PIERWSI = {"rdzen_cykl", "polgrupy_swiat", "wlasne", "dowodnik", "kontroler_dowodu", "_wadliwy"}
 
 
+def obcy_kod(nazwa: str, w: dict, pakiet: str = "wykonawcy") -> list[str]:
+    """Pliki projektu inne niż sama metoda. Nowa metoda jest jednym plikiem: skrót pomocniczego modułu albo danych nie byłby objęty dopuszczeniem."""
+    return sorted({*w["kod"], *w.get("zrodla", {})} - {f"federacja/{pakiet}/{nazwa}.py", f"federacja/{pakiet}/__init__.py"})
+
+
 def powod_odmowy(nazwa: str, d: dict | None, tu: Path = TU) -> str | None:
     """None, gdy metodę wolno uruchamiać."""
     if nazwa in PIERWSI:
@@ -26,6 +31,8 @@ def powod_odmowy(nazwa: str, d: dict | None, tu: Path = TU) -> str | None:
         return f"nie da się przeczytać kodu albo raportu: {type(e).__name__}"
     if not isinstance(r, dict) or (r.get("kandydat"), r.get("werdykt")) != (nazwa, "ZDANY"):
         return "raport nie jest zdanym egzaminem tej metody"
+    if not isinstance(r.get("kod"), dict) or obcy_kod(nazwa, r, "kandydaci"):
+        return "metoda korzysta z innych plików projektu, których dopuszczenie nie obejmuje"
     if not sha == d["sha"] == r.get("sha"):
         return "kod zmieniony po egzaminie"
     return None
