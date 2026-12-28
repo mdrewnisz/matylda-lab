@@ -69,7 +69,7 @@ def main(argv=None) -> int:
         al = Kronikarz(a.stan, a.lab, czytaj(a.rejestr_stanu), czytaj(a.rejestr_labu), czytaj(a.rejestr_pamieci), a.ref_pamieci,
                        datetime.now(timezone.utc)).sprawdz(a.kotwica)
         if a.wynik:
-            Path(a.wynik).write_text(json.dumps({"do": git(a.stan, "rev-parse", "origin/main").strip(), "alarmy": [asdict(x) for x in al]}, ensure_ascii=False),
+            Path(a.wynik).write_text(json.dumps({"do": git(a.stan, "rev-parse", "origin/main").strip(), "zakotwiczony": bool(a.kotwica), "alarmy": [asdict(x) for x in al]}, ensure_ascii=False),
                                      encoding="utf-8")
         print(f"Kronikarz: {len(al)} alarmów.", *(f"- {x.poziom} {x.kod} [{x.commit}] {x.opis}" for x in al), sep="\n")
         print("Bieżąca kotwica (zapisz ją poza repozytorium, jeśli wszystko się zgadza):", kotwica(a.stan, a.lab, a.ref_pamieci))

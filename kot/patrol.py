@@ -126,10 +126,11 @@ def patrol(stan, pamiec, lab=None, galaz: str = "origin/main", python: str | Non
             alarmy.append(Alarm("KRO-00", WETO, do[:10], f"kronikarz sprawdzał inny stan ({kronikarz['do'][:10]})"))
         znane = {(x["kod"], x["commit"], x["opis"]) for w in p.wazne if w["rodzaj"] == "patrol" for x in w["alarmy"] if "opis" in x}
         alarmy += [x for x in (Alarm(**d) for d in kronikarz["alarmy"]) if (x.kod, x.commit, x.opis) not in znane]     # raz rozstrzygnięty nie wraca co noc
-    pierwszy = kronikarz is not None and not (p.ostatni_patrol or {}).get("kronikarz")
+    z_kronikarzem = kronikarz is not None and kronikarz.get("zakotwiczony") is True      # bez kotwicy nie sprawdził dziennika ani kodu kota
+    pierwszy = z_kronikarzem and not (p.ostatni_patrol or {}).get("kronikarz")
     if commity or alarmy or not p.wpisy or pierwszy:
         w = p.dopisz("patrol", od=od, do=do, commitow=len(commity), alarmy=[asdict(x) for x in alarmy], dowody=sorted(dowody), powtorzono_noce=bool(python and lab),
-                     kronikarz=kronikarz is not None, **({"uniewaznione": obce} if obce else {}))
+                     kronikarz=z_kronikarzem, **({"uniewaznione": obce} if obce else {}))
     else:
         w = {"nr": None, "commitow": 0, "alarmy": [], "do": do}
     niepotwierdzone = sorted({d for x in p.wazne if x["rodzaj"] == "patrol" for d in x["dowody"]} - p.dowody)
@@ -146,15 +147,20 @@ def przeszkody(stan, pamiec, galaz: str = "origin/main") -> list[str]:
     if o is None:
         return out + ["dziennik nie zawiera żadnego patrolu"]
     if not o.get("kronikarz"):
-        out.append("ostatni patrol odbył się bez kronikarza")
+        out.append("ostatni patrol odbył się bez kronikarza z kotwicą")
     try:
         git(stan, "merge-base", "--is-ancestor", o["do"], galaz)
     except NieRozumiem:
         return out + ["historia stanu nie zawiera commitu z ostatniego patrolu"]
     for c in historia(stan, o["do"], galaz):
         tytul = git(stan, "log", "-1", "--format=%s", c).strip()
-        if not DECYZJE.match(tytul):                        # decyzje zapisane po porannym patrolu są zwykłe; oceni je następny
+        if not DECYZJE.match(tytul):
             out.append(f"commit {c[:10]} („{tytul}”) nie był sprawdzony przez patrol")
+            continue
+        # decyzje zapisane po porannym patrolu są zwykłe, ale sam tytuł niczego nie dowodzi; zgodę w wątku sprawdzi następny patrol
+        zle = sorted({x.kod for x in ocen(stan, [c])[0] if x.poziom == WETO})
+        if zle:
+            out.append(f"commit {c[:10]} („{tytul}”) nie przechodzi oceny: {', '.join(zle)}")
     return out
 
 

@@ -16,9 +16,13 @@ Kolejka przekroczyła limit 10 (27.12 było 16), a kot nie zgłosił tego, bo we
 
 ## Prawo weta (decyzja człowieka z 23.12)
 - `polityka.json`: `tryb: weto`. Noc uruchamia się przez `kot/noc_z_kotem.sh`.
-- Noc nie ruszy, gdy: obowiązuje weto kota albo kronikarza, brakuje dziennika, ostatni patrol był bez kronikarza, jakiś commit poza decyzjami nie był sprawdzony,
+- Noc nie ruszy, gdy: obowiązuje weto kota albo kronikarza, brakuje dziennika, ostatni patrol był bez kronikarza z kotwicą, jakiś commit poza decyzjami nie był sprawdzony,
+  decyzje zapisane po patrolu nie przechodzą oceny treści,
   historia nie zawiera commitu z ostatniego patrolu. Brak sprawdzenia nie jest zgodą.
 - Weto zdejmuje tylko człowiek. Raz rozstrzygnięty alarm kronikarza nie wraca co noc.
+
+**Po recenzji Codeksa (PR 39):** pierwsza wersja wierzyła samemu tytułowi „Decyzje…” i uznawała kronikarza bez kotwicy. Teraz treść takich commitów jest oceniana od razu,
+a cztery prawdziwe zapisy decyzji z próby przechodzą. UWAGA kronikarza (np. brak nocy, KRO-03) nadal nie wstrzymuje: znaczy „coś nowego, sprawdź”, nie sprzeczność.
 
 **Ograniczenia:** skrypt nocy nie zna kotwicy, więc fałszywe „zdjęcie” weta dopisane do dziennika przepuści jedną noc; wykryje je poranny patrol.
 Kto uruchomi samo `noc.sh`, ominie pytanie; patrol zgłosi to jako KOT-13. Twardej blokady nie ma, bo wszystkie sesje używają jednego konta.

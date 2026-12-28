@@ -70,7 +70,7 @@ def test_nieznany_stan_to_weto_a_weto_zdejmuje_czlowiek(tmp_path, monkeypatch):
             patrol.zdejmij(pam, 2, *zly)
     patrol.zdejmij(pam, 2, "Michał", "cmsg_1")
     assert main(wolno) == 4                                 # weto zdjęte, ale nie było jeszcze kronikarza
-    czysty = {"do": kot.git(d, "rev-parse", "HEAD").strip(), "alarmy": []}
+    czysty = {"do": kot.git(d, "rev-parse", "HEAD").strip(), "zakotwiczony": True, "alarmy": []}
     patrol.patrol(d, pam, galaz="HEAD", kronikarz=czysty)
     assert main(wolno) == 0
 
@@ -82,19 +82,24 @@ def test_wolno_wymaga_patrolu_po_kazdej_nocy_i_czystego_kronikarza(tmp_path):
     nie = lambda: patrol.przeszkody(d, pam, "HEAD")          # noqa: E731
     alarm = {"kod": "KRO-01", "poziom": "WETO", "commit": "abc", "opis": "force push"}
     assert nie() == ["dziennik nie zawiera żadnego patrolu"]
-    patrol.patrol(d, pam, galaz="HEAD", kronikarz={"do": glowa(), "alarmy": []})
+    patrol.patrol(d, pam, galaz="HEAD", kronikarz={"do": glowa(), "zakotwiczony": False, "alarmy": []})
+    assert nie() == ["ostatni patrol odbył się bez kronikarza z kotwicą"]
+    patrol.patrol(d, pam, galaz="HEAD", kronikarz={"do": glowa(), "zakotwiczony": True, "alarmy": []})
     assert nie() == []
     (d / "README.md").write_text("y", encoding="utf-8")
     proba.zapisz_commit(d, "Decyzje człowieka z wątku 2027-01-04 08:45")
-    assert nie() == []                                       # decyzje po porannym patrolu nie wstrzymują nocy
+    assert len(nie()) == 1 and "KOT-02" in nie()[0]          # tytuł decyzji nie wystarcza: commit zmienia plik poza sesjami
+    patrol.patrol(d, pam, galaz="HEAD", kronikarz={"do": glowa(), "zakotwiczony": True, "alarmy": []})
+    patrol.zdejmij(pam, patrol.Pamiec(pam).weta[0]["nr"], "Michał", "cmsg_1")
+    assert nie() == []
     (d / "README.md").write_text("z", encoding="utf-8")
     proba.zapisz_commit(d, "Noc 2027-01-05 (kod matylda-lab 5b81e79)")
     assert len(nie()) == 1 and "nie był sprawdzony" in nie()[0]
-    w = patrol.patrol(d, pam, galaz="HEAD", kronikarz={"do": glowa(), "alarmy": [alarm]})
+    w = patrol.patrol(d, pam, galaz="HEAD", kronikarz={"do": glowa(), "zakotwiczony": True, "alarmy": [alarm]})
     for nr in w["weta"]:
         patrol.zdejmij(pam, nr, "Michał", "cmsg_1")
     assert "KRO-01" in {a["kod"] for a in w["alarmy"]} and nie() == []
-    assert patrol.patrol(d, pam, galaz="HEAD", kronikarz={"do": glowa(), "alarmy": [alarm]})["weta"] == []      # ten sam alarm nie wraca
+    assert patrol.patrol(d, pam, galaz="HEAD", kronikarz={"do": glowa(), "zakotwiczony": True, "alarmy": [alarm]})["weta"] == []      # ten sam alarm nie wraca
     assert patrol.patrol(d, pam, galaz="HEAD", kronikarz={"do": "0" * 40, "alarmy": []})["weta"]                # wynik z innego stanu
 
 
@@ -227,6 +232,18 @@ def test_dopisany_wpis_nie_uniewaznia_cudzych(tmp_path, sposob, z_kotwica):
     assert [x["nr"] for x in patrol.Pamiec(pam).weta] == [1, r["nr"]]
 
 
+def test_uczciwe_decyzje_po_patrolu_nie_wstrzymuja_nocy(tmp_path):
+    pytest.importorskip("matylda_praxis")
+    from kot import proba
+
+    stan, pam = tmp_path / "stan", tmp_path / "pam"
+    proba.symuluj(stan, 6_200_002, "dec", (2, 2))
+    commity = kot.git(stan, "rev-list", "HEAD").split()
+    assert kot.DECYZJE.match(kot.git(stan, "log", "-1", "--format=%s", commity[0]).strip())
+    patrol.patrol(stan, pam, galaz=commity[1], kronikarz={"do": commity[1], "zakotwiczony": True, "alarmy": []})
+    assert patrol.przeszkody(stan, pam, "HEAD") == []
+
+
 def test_noc_z_kotem_rusza_tylko_za_zgoda(tmp_path):
     """Prawdziwy skrypt na lokalnym zdalnym repozytorium; `noc.sh` zastąpiony atrapą, która zostawia ślad."""
     import subprocess
@@ -249,10 +266,10 @@ def test_noc_z_kotem_rusza_tylko_za_zgoda(tmp_path):
 
     assert uruchom() != 0 and not (tmp_path / "ruszyla").exists()                        # nie ma dziennika
     do = kot.git(d, "rev-parse", "main").strip()
-    dziennik({"do": do, "alarmy": []})
+    dziennik({"do": do, "zakotwiczony": True, "alarmy": []})
     if kot.POLITYKA["tryb"] == "weto":
         assert uruchom() == 0 and (tmp_path / "ruszyla").exists()
         (tmp_path / "ruszyla").unlink()
         proba._g(d, "checkout", "-q", "dz")
-        dziennik({"do": do, "alarmy": [{"kod": "KRO-01", "poziom": "WETO", "commit": "", "opis": "force push"}]})
+        dziennik({"do": do, "zakotwiczony": True, "alarmy": [{"kod": "KRO-01", "poziom": "WETO", "commit": "", "opis": "force push"}]})
         assert uruchom() == 4 and not (tmp_path / "ruszyla").exists()
