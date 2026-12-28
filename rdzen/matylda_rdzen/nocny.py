@@ -39,11 +39,20 @@ class NaruszenieStanu(RuntimeError):
 
 
 def _pozycje(k: dict) -> list[dict]:
-    """Decyzje człowieka w kolejności raportu: najpierw grupy TEST (jedna zgoda na wiele tez), potem pojedyncze."""
+    """Decyzje człowieka w kolejności raportu: najpierw grupy TEST (jedna zgoda na wiele tez), potem grupy tez udowodnionych
+    (PUBLISH po przesłance), na końcu pojedyncze."""
     poz = [{"rodzaj": "zbiorcza", "tytul": f"TEST, przesłanka „{g['przeslanka']}”", "tezy": [r for r in g["rekordy"] if r["zbiorczo"]],
             "puste_poza": g["puste_poza"]} for g in k["zbiorcze"] if g["do_zatwierdzenia"]]
+    dowody: dict[str, list[dict]] = {}
+    for o in k["pojedyncze"]:
+        if o["propozycja"]["decyzja"] == "PUBLISH":
+            dowody.setdefault(o["przeslanka"], []).append(o)
+    poz += [{"rodzaj": "udowodnione", "tytul": f"PUBLISH (udowodnione, wpis do katalogu), przesłanka „{a}”", "tezy": t, "puste_poza": 0}
+            for a, t in sorted(dowody.items(), key=lambda kv: (-len(kv[1]), kv[0]))]
     for o in k["pojedyncze"]:
         p = o["propozycja"]
+        if p["decyzja"] == "PUBLISH":
+            continue
         poz.append({"rodzaj": "pojedyncza", "tytul": f"{p['decyzja']}{'/' + p['powod'] if p['powod'] else ''}", "tezy": [o], "puste_poza": 0})
     return poz
 
@@ -172,6 +181,9 @@ def _wiersze(poz: list[dict], start: int = 1) -> list[str]:
             w.append(f"    - uwaga: dla {p['puste_poza']} tez przesłanka jest pusta w co najmniej jednym zakresie; ten zakres nic nie mówi")
         for o in p["tezy"]:
             poza = ", ".join(f"{r}: {v}" for r, v in o["poza"].items())
+            if o.get("klasa"):
+                w.append(f"    - {o['teza']} — {o['werdykt']}, {o['klasa']} `{o['id']}`")
+                continue
             w.append(f"    - {o['teza']} — rząd {o['rzad']}: {o['werdykt_w_zakresie']}{'; ' + poza if poza else ''} `{o['id']}`")
     return w
 

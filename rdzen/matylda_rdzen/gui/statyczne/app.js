@@ -230,6 +230,7 @@ function otworzDecyzje(o) {
   $("#dec-decyzja").value = o.propozycja.decyzja;
   $("#dec-powod").value = o.propozycja.powod || "";
   $("#dec-uzasadnienie").value = o.propozycja.uzasadnienie;
+  $("#dec-cel").value = o.propozycja.cel || "";
   $("#dec-potwierdzenie").value = "";
   zmienDecyzje();
   $("#dialog-decyzja").showModal();

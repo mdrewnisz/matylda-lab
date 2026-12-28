@@ -4,5 +4,5 @@
 #   pip install -e ../Matylda-praxis
 numpy
 pytest>=8.0
-matylda-praxis @ git+https://github.com/mdrewnisz/Matylda-praxis.git@e008582f289ef91f98506f169268f5c9c27761e8
+matylda-praxis @ git+https://github.com/mdrewnisz/Matylda-praxis.git@a3337e8944b28dabc5bf74a01a5aed5e443ea6a4
 # Opcjonalnie (adapter LMM, testy pomijane bez niego): torch
