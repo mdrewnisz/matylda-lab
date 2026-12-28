@@ -145,7 +145,7 @@ class Panel:
                 "cykl": {k: v for k, v in (_json(d / "cykl.json") or {}).items() if k != "slady"} or None}
 
     # ── cykl ─────────────────────────────────────────────────────────────────
-    def cykl(self, sid: str, ziarno: int, prowadz: bool = True) -> dict:
+    def cykl(self, sid: str, ziarno: int, prowadz: bool = True, przyjete: set | None = None) -> dict:
         from ..cykl_praxis import prowadz_magazyn, zasiej
         d = self._sesja(sid)
         meta = _json(d / "sesja.json")
@@ -157,7 +157,7 @@ class Panel:
                          "przebieg z panelu jest pokazowy i nie jest wpisany do rejestru ziaren.")
         if any(h["ziarno"] == ziarno for h in hist):
             uwagi.append(f"Ziarno {ziarno} było już użyte w tej sesji: rdzeń jest deterministyczny, więc filtr odrzuci duplikaty.")
-        o = zasiej(meta["prawo"], meta["rzad"], ziarno, d)
+        o = zasiej(meta["prawo"], meta["rzad"], ziarno, d, przyjete=przyjete)
         wpis = {"nr": len(hist) + 1, "ziarno": ziarno, "czas": _teraz(), "intuicja": o["intuicja"], "wywolania": o["wywolania"],
                 "cykle_snu": o["cykle"], "koniec_dnia1": o["koniec_dnia1"], "pokrycie_TR": o["pokrycie_TR"], "seedy": o["seedy"],
                 "odfiltrowane": o["filtr"], "werdykty_czuwania": o["werdykty"], "prowadzony": False}

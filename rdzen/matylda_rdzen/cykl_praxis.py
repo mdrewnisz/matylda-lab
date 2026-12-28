@@ -41,6 +41,7 @@ from .praxis_benchmark import (NIEOBALONA, OBALONA, POZA_ZAKRESEM, PUSTO, artefa
 from .prototyp import prototyp
 from .s1 import SLOWNIK
 
+ODLOZONA = "ODLOZONA_LIMIT"          # teza dobra, ale kolejka człowieka pełna: czeka w zapas.json, nie w Praxis
 ETAPY = ("SEED", "INCUBATOR", "EXPLORATION", "WORKING", "PREFLIGHT", "BENCHMARK", "RECENZJA", "CZEKA_NA_DECYZJE")
 
 
@@ -231,25 +232,49 @@ def filtr_seedow(wpisy: list[dict], repo=None) -> tuple[list[dict], list[dict]]:
     return zostaja, odrzucone
 
 
-def zasiej(prawo: str, rzad=3, ziarno: int = 0, wyj: str | Path = "wyniki/cykl_praxis", filtr: bool = True) -> dict:
-    """RDZEŃ: czuwanie → sen → przebudzenie; po filtrze seedy (stan SEED) do KATALOG/praxis.sqlite3,
-    a wszystko (także odfiltrowane, z powodem) do KATALOG/przebudzenie.json."""
+def _zapisz_seedy(o: dict, wyj: Path, filtr: bool, przyjete: set | None) -> dict:
+    """Zapisuje seedy po filtrze. `przyjete` (pary (a, b)): reszta nie trafia do Praxis, tylko w całości do KATALOG/zapas.json
+    i czeka na wolne miejsce w kolejce człowieka; None = bez ograniczenia i bez dotykania zapasu."""
     from matylda_praxis.adapters.sqlite import SQLiteArtifactRepository
     from matylda_praxis.domain.models import HypothesisRecord
-    wyj = Path(wyj)
-    wyj.mkdir(parents=True, exist_ok=True)
-    o = prototyp(prawo, rzad, ziarno)                      # bez wyj: prototyp niczego nie zapisuje
     repo = SQLiteArtifactRepository(wyj / "praxis.sqlite3")
     zostaja, odrzucone = filtr_seedow(o["wpisy"], repo) if filtr else (o["wpisy"], [])
+    powody = ("ZNANA_OBALONA", "NEGATYWNA_PAMIEC", "DUPLIKAT")
+    if przyjete is not None:
+        odlozone = [w for w in zostaja if (w["a"], w["b"]) not in przyjete]
+        zostaja = [w for w in zostaja if (w["a"], w["b"]) in przyjete]
+        if odlozone:
+            (wyj / "zapas.json").write_text(json.dumps({**o, "wpisy": odlozone}, ensure_ascii=False, indent=1), encoding="utf-8")
+            odrzucone = odrzucone + [{**w, "odfiltrowany": ODLOZONA} for w in odlozone]
+            powody += (ODLOZONA,)
+        else:
+            (wyj / "zapas.json").unlink(missing_ok=True)
     for w in zostaja:
         rec = HypothesisRecord.seed(w["tytul"])
         repo.save(rec, expected_revision=None)
         w["praxis_id"], w["praxis_stan"] = rec.id, rec.state.value
-    o.update(wpisy=zostaja, odfiltrowane=odrzucone, seedy=len(zostaja),
-             filtr={k: sum(x["odfiltrowany"] == k for x in odrzucone) for k in ("ZNANA_OBALONA", "NEGATYWNA_PAMIEC", "DUPLIKAT")},
-             praxis={"magazyn": str(wyj / "praxis.sqlite3"), "rekordow": len(repo.list())})
+    o = {**o, "wpisy": zostaja, "odfiltrowane": odrzucone, "seedy": len(zostaja),
+         "filtr": {k: sum(x["odfiltrowany"] == k for x in odrzucone) for k in powody},
+         "praxis": {"magazyn": str(wyj / "praxis.sqlite3"), "rekordow": len(repo.list())}}
     (wyj / "przebudzenie.json").write_text(json.dumps(o, ensure_ascii=False, indent=1), encoding="utf-8")
     return o
+
+
+def zasiej(prawo: str, rzad=3, ziarno: int = 0, wyj: str | Path = "wyniki/cykl_praxis", filtr: bool = True,
+           przyjete: set | None = None) -> dict:
+    """RDZEŃ: czuwanie → sen → przebudzenie; po filtrze seedy (stan SEED) do KATALOG/praxis.sqlite3,
+    a wszystko (także odfiltrowane, z powodem) do KATALOG/przebudzenie.json. `przyjete`: zob. `_zapisz_seedy`."""
+    wyj = Path(wyj)
+    wyj.mkdir(parents=True, exist_ok=True)
+    return _zapisz_seedy(prototyp(prawo, rzad, ziarno), wyj, filtr, przyjete)   # bez wyj: prototyp niczego nie zapisuje
+
+
+def dosiej_zapas(wyj: str | Path, przyjete: set | None = None) -> dict:
+    """Tezy odłożone wcześniej (KATALOG/zapas.json) → Praxis, bez uruchamiania rdzenia. Filtr działa ponownie, bo od odłożenia
+    człowiek mógł podjąć decyzje."""
+    wyj = Path(wyj)
+    o = json.loads((wyj / "zapas.json").read_text(encoding="utf-8"))
+    return _zapisz_seedy({**o, "z_zapasu": True}, wyj, True, set() if przyjete is None else przyjete)
 
 
 def prowadz_magazyn(wyj: str | Path, prawo: str, rzad=3, slownik: str = SLOWNIK) -> dict:

@@ -42,7 +42,7 @@ DROGA = ["hypothesis_created", "state_advanced", "state_advanced", "state_advanc
          "hostile_review_recorded"]
 ETAPY = ["INCUBATOR", "EXPLORATION", "WORKING", "PREFLIGHT", "BENCHMARK", "RECENZJA", "CZEKA_NA_DECYZJE"]
 ZGODNE = {algebra.OBALONA: {("REJECT", "FALSIFIED")}, algebra.PUSTO: {("REJECT", "UNTESTABLE"), ("REJECT", "OUT_OF_SCOPE")}}
-DOWOD = re.compile(r"\[decyzja w wątku: odpowiedź (cmsg_\w{20,}), pozycja (\d+), lista sha256:([0-9a-f]{16})\]$")
+DOWOD = re.compile(r"\[decyzja w wątku: odpowiedź (cmsg_\w{20,}|gh_\d{6,20}), pozycja (\d+), lista sha256:([0-9a-f]{16})\]$")
 _SHA = r"sha256:([0-9a-f]{64})"
 LINIA = re.compile(rf"^rdzen:werdykt=(\w+);zakres=(\d+);rzad=(\w+);uniwersum={_SHA};swiat={_SHA};kontrprzyklad=(-?\d+)(.*)$")
 POZA = re.compile(rf";poza=(\w+):(\w+):(\d+):(-?\d+):uniwersum={_SHA}:swiat={_SHA}")

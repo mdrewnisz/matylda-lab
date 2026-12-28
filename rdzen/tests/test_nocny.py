@@ -23,16 +23,42 @@ def _zdecyduj_wszystko(kat):
                             "operator": "pytest", "uzasadnienie": "test"})
 
 
+def _wszystkie(kat):
+    k = Panel(kat).kolejka("proba")
+    return [o for g in k["zbiorcze"] for o in g["rekordy"]] + k["pojedyncze"] + k["zdecydowane"]
+
+
+def test_limit_obowiazuje_po_kazdej_nocy(tmp_path):
+    """Usterka z 27.12.2026: hamulec sprawdzał kolejkę tylko przed cyklem i zostawił 16 decyzji przy limicie 10."""
+    noce = []
+    for i in range(1, 9):
+        noce.append(nocny.noc(tmp_path, dzien=f"2026-01-0{i}", limit=4))
+        if i % 2 == 0:
+            _zdecyduj_wszystko(tmp_path)
+    assert all(n["decyzji_czeka"] <= 4 for n in noce) and {"CYKL", "ZAPAS", "HAMULEC"} <= {n["stan"] for n in noce}
+    t = [o["teza"] for o in _wszystkie(tmp_path)]
+    assert len(t) == len(set(t))
+
+
 def test_hamulec_powtorka_i_wznowienie_po_decyzjach(tmp_path):
     a = nocny.noc(tmp_path, dzien="2026-01-01")
-    assert a["stan"] == "CYKL" and a["decyzji_czeka"] > a["limit"] == a["pokazanych"] and a["decyzji_zapisanych"] == 0
+    assert a["stan"] == "CYKL" and a["decyzji_czeka"] == a["limit"] == a["pokazanych"] and a["decyzji_zapisanych"] == 0
     assert nocny.noc(tmp_path, dzien="2026-01-01")["powtorka"]
     assert nocny.noc(tmp_path, dzien="20260101")["powtorka"]
     b = nocny.noc(tmp_path, dzien="2026-01-02")
     assert b["stan"] == "HAMULEC" and b["rekordow"] == a["rekordow"]
     _zdecyduj_wszystko(tmp_path)
+    # nadmiar z pierwszej nocy wchodzi przed nowym cyklem i nic z niego nie ginie
+    pelna = nocny.noc(tmp_path / "bez_limitu", dzien="2026-01-01", limit=1000)
     c = nocny.noc(tmp_path, dzien="2026-01-03")
-    assert c["stan"] == "CYKL" and c["ziarno"] == 1 and c["decyzje_od_poprzedniej_nocy"] == a["rekordow"]
+    assert c["stan"] == "ZAPAS" and c["ziarno"] is None and c["decyzje_od_poprzedniej_nocy"] == a["rekordow"]
+    assert c["decyzji_czeka"] <= c["limit"] and a["odfiltrowane"]["ODLOZONA_LIMIT"] == pelna["rekordow"] - a["rekordow"]
+    tezy = lambda k: {o["teza"] for o in _wszystkie(k)}  # noqa: E731
+    assert c["rekordow"] == pelna["rekordow"] and tezy(tmp_path) == tezy(tmp_path / "bez_limitu")
+    assert not (tmp_path / "proba" / "zapas.json").exists()
+    _zdecyduj_wszystko(tmp_path)
+    c = nocny.noc(tmp_path, dzien="2026-01-04")
+    assert c["stan"] == "CYKL" and c["ziarno"] == 1
     assert c["odfiltrowane"]["DUPLIKAT"] + c["odfiltrowane"]["NEGATYWNA_PAMIEC"] > 0
 
 
@@ -47,7 +73,7 @@ def test_kolejka_obejmuje_wszystkie_noce(tmp_path):
 def test_wyczerpany_swiat_zatrzymuje_siew(tmp_path, monkeypatch):
     nocny.noc(tmp_path, dzien="2026-01-01", limit=1000)
     pusty = {"seedy": 0, "odfiltrowane": {}, "zatrzymania": {}}
-    monkeypatch.setattr(Panel, "cykl", lambda self, sid, z: {"wpis": pusty})
+    monkeypatch.setattr(Panel, "cykl", lambda self, sid, z, **k: {"wpis": pusty})
     stany = [nocny.noc(tmp_path, dzien=f"2026-01-0{i}", limit=1000)["stan"] for i in range(2, 6)]
     assert stany == ["CYKL"] * 3 + ["SWIAT_WYCZERPANY"]
 
