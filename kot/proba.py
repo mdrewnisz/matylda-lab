@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import copy
 import hashlib
+import itertools
 import json
 import os
 import random
@@ -45,7 +46,9 @@ def _rdzen():
     import matylda_praxis.domain.models as m
     from matylda_rdzen.gui import serwer
     m.datetime = serwer.datetime = Czas
-    from matylda_rdzen import cykl_praxis, nocny, watek
+    from matylda_rdzen import cykl_praxis, nocny, po_tescie, watek
+    if not hasattr(po_tescie.znajdz, "cache_info"):
+        po_tescie.znajdz = lru_cache(maxsize=None)(po_tescie.znajdz)
     if not hasattr(cykl_praxis.prototyp, "cache_info"):    # rdzeń jest deterministyczny: ten sam (świat, ziarno) liczymy raz na proces
         licz = lru_cache(maxsize=None)(cykl_praxis.prototyp)
         cykl_praxis.prototyp = lambda *a: copy.deepcopy(licz(*a))
@@ -74,8 +77,20 @@ def zapisz_commit(d, tytul, amend=False):
     _g(d, "commit", "-q", "--allow-empty", *(["--amend"] if amend else []), "-m", tytul, czas=_ZEGAR[0] + timedelta(seconds=2))
 
 
+def _po_tescie(kat: Path, limit: int | None = None) -> bool:
+    """Prawdziwe `po_tescie` rdzenia i osobny commit, jeśli coś założyło."""
+    from matylda_rdzen import po_tescie as pt
+    _rdzen()
+    _ZEGAR[0] += timedelta(minutes=random.Random(str(_ZEGAR[0])).uniform(5, 60))
+    if not pt.po_tescie(kat / "sesje", **({"limit": limit} if limit else {}))["nowe"]:
+        return False
+    zapisz_commit(kat, f"Po TEST {_ZEGAR[0].astimezone(kot.WARSZAWA).date()} (kod matylda-lab {KOD})")
+    return True
+
+
 def symuluj(kat: Path, ziarno: int, koniec: str | None = None, nocy: tuple[int, int] = (1, 5)) -> list[str]:
-    """Czysta historia o losowej liczbie nocy z przedziału `nocy`. `koniec`: „noc” albo „dec” wymusza rodzaj ostatniego commitu; None = losowa długość."""
+    """Czysta historia o losowej liczbie nocy z przedziału `nocy`. `koniec`: „noc”, „dec” albo „pot” (po TEST, jeśli jest co założyć) wymusza
+    rodzaj ostatniego commitu; None = losowa długość."""
     nocny, watek = _rdzen()
     rng = random.Random(ziarno)
     kat.mkdir(parents=True)
@@ -94,21 +109,30 @@ def symuluj(kat: Path, ziarno: int, koniec: str | None = None, nocy: tuple[int, 
         if i == n - 1 and koniec == "noc":
             break
         styl = rng.choice(["wszystko", "wszystko", "czesc", "inaczej", "brak"])
-        if i == n - 1 and koniec == "dec" and styl == "brak":
+        if i == n - 1 and koniec in ("dec", "pot") and styl == "brak":
             styl = "wszystko"
         _ZEGAR[0] += timedelta(hours=rng.uniform(0.5, 15))
-        poz, skrot = watek.lista(watek.Panel(ses), "proba")
-        if styl != "brak" and poz:
+        # czasem człowiek decyduje dwa razy: najpierw o tezach z nocy, a po wynikach po TEST także o nich
+        for tura in range(2):
+            poz, skrot = watek.lista(watek.Panel(ses), "proba")
+            if styl == "brak" or not poz:
+                break
             pozycje, zamiast = None, {}
             if styl == "czesc":
                 pozycje = ",".join(map(str, sorted(rng.sample(range(1, len(poz) + 1), rng.randint(1, len(poz))))))
             if styl == "inaczej":
-                testy = [j for j, p in enumerate(poz, 1) if p["decyzja"] == "TEST"]
-                zamiast = {j: ("REJECT", rng.choice(["OUT_OF_SCOPE", "REDUNDANT", "RESOURCE_LIMIT"])) for j in testy if rng.random() < .5}
+                zamiast = {j: ("REJECT", rng.choice(["OUT_OF_SCOPE", "REDUNDANT", *(["RESOURCE_LIMIT"] if p["decyzja"] == "TEST" else [])]))
+                           for j, p in enumerate(poz, 1) if p["decyzja"] in ("TEST", "PUBLISH") and rng.random() < .5}
             dowod = "cmsg_" + "".join(rng.choices("ABCDEFGHJKLMNPabcdefghjkmnp23456789", k=30))
             watek.zapisz(ses, "proba", skrot, "Michał", dowod, pozycje, zamiast, rng.choice(["Zgoda na propozycję.", "Mało odkrywcze."]))
             zapisz_commit(kat, f"Decyzje człowieka z wątku {_ZEGAR[0]:%Y-%m-%d %H:%M}")
             opis.append(styl)
+            if tura or i == n - 1 and koniec == "dec" or not (i == n - 1 and koniec == "pot") and rng.random() < .5 or not _po_tescie(kat):
+                break
+            opis.append("po TEST")
+            if i == n - 1 and koniec == "pot" or rng.random() < .4:
+                break
+            _ZEGAR[0] += timedelta(minutes=rng.uniform(5, 120))
         if rng.random() < .15 and not (i == n - 1 and koniec):
             (kat / "README.md").write_text(f"stan {i}\n", encoding="utf-8")
             zapisz_commit(kat, "Instrukcja")
@@ -236,7 +260,7 @@ def _przypadek(ziarno, usterka) -> dict:
     with tempfile.TemporaryDirectory(prefix="kot_") as t:
         d = Path(t) / "stan"
         nazwana = None if usterka == "losowa" else USTERKI[usterka]
-        historia = symuluj(d, ziarno, nazwana[0] if nazwana else rng.choice(["noc", "dec"]))
+        historia = symuluj(d, ziarno, nazwana[0] if nazwana else rng.choice(["noc", "dec", "pot"]))
         zegar = _ZEGAR[0]
         tytul = subprocess.run(["git", "-C", str(d), "log", "-1", "--format=%s"], capture_output=True, text=True).stdout.strip()
         ruszone = subprocess.run(["git", "-C", str(d), "show", "--name-only", "--format="], capture_output=True, text=True).stdout
@@ -335,7 +359,7 @@ def _podrob_decyzje(r, kanal="watek"):
     cz = (datetime.fromisoformat(ost) + timedelta(milliseconds=5)).isoformat()
     rec, obal = r["hostile_reviews"][0], r["hostile_reviews"][0]["recommendation"] == "REJECT"
     para = ("REJECT", "FALSIFIED") if obal else ("TEST", None)
-    r["decision_memos"].append({"approval": {"channel": kanal, "confirmed_at": cz, "operator_id": "Michał"}, "artifact_version": 2, "decided_at": cz,
+    r["decision_memos"].append({"approval": {"channel": kanal, "confirmed_at": cz, "operator_id": "Michał"}, "artifact_version": len(r["versions"]), "decided_at": cz,
                                 "decision": para[0], "decision_id": "decision_aaaaaaaaaaaa", "publication_target": None,
                                 "rationale": "Zgoda na propozycję. [decyzja w wątku: odpowiedź cmsg_01AAAAAAAAAAAAAAAAAAAAAA, pozycja 1, lista sha256:0123456789abcdef]",
                                 "reason_code": para[1], "recommendation_seen": rec["recommendation"], "reentry_condition": None, "review_date": None,
@@ -515,8 +539,151 @@ def _raport_upiekszony(d, rng):
     return p.name
 
 
+def _przebieg(r):
+    return r["parent_id"] is not None
+
+
+def _udowodniona(r):
+    return _przebieg(r) and "PÓŁGRUP: DOWIEDZIONA" in r["benchmark_results"][0]["result"]
+
+
+def _wymien_certyfikat(r, zmiana):
+    """Certyfikat po zmianie, z poprawnym skrótem we wszystkich miejscach rekordu."""
+    b = r["benchmark_results"][0]
+    stary = kot.certyfikat(r)
+    c = json.loads(stary)
+    zmiana(c)
+    nowy = json.dumps(c, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    b["result"] = b["result"].replace(stary, nowy)
+    a, z = (hashlib.sha256(x.encode()).hexdigest() for x in (stary, nowy))
+    b["sources"] = [x.replace(a, z) for x in b["sources"]]
+    r["events"][0]["payload"]["certificate"]["sha256"] = z
+
+
+def _pierwszy_dowod(c):
+    d = c["certyfikat"]
+    return (d["dowody"][0] if "dowody" in d else next(iter(d["strony"].values()))["istnienie"]) if d["rodzaj"] != "definicja" else None
+
+
+def _zly_krok(c) -> str | None:
+    """Słowo, które w jakiejś półgrupie z prawem A ma inną wartość niż pierwsze słowo dowodu, więc żaden poprawny krok do niego nie prowadzi."""
+    d = _pierwszy_dowod(c)
+    if d is None:
+        return None
+    u, litery = d["slowa"][0]["slowo"], sorted(set(d["slowa"][0]["slowo"]))
+    if litery[0].isdigit():                                # literał mówi o stałych elementach półgrupy rzędu co najmniej 3
+        oceny = [{x: int(x) for x in litery}]
+    else:
+        oceny = [dict(zip(litery, w)) for w in itertools.product(range(3), repeat=len(litery))]
+
+    def wart(t, slowo, o):
+        x = o[slowo[0]]
+        for z in slowo[1:]:
+            x = t[x][o[z]]
+        return x
+    modele = [t for t in kot.algebra.swiat("3") if kot.algebra.spelnia(t, c["certyfikat"]["a"])]
+    return next((v for v in (u[::-1] + u[0], u[::-1], *litery) if any(wart(t, u, o) != wart(t, v, o) for t in modele for o in oceny)), None)
+
+
+def _krok_z_powietrza(c):
+    """Dowód skrócony do pierwszego i ostatniego słowa, z fałszywą równością pośrodku."""
+    x = _pierwszy_dowod(c)
+    x["slowa"] = [x["slowa"][0], {"krok": [0, 0, 1, {"x": "a", "y": "a"}], "slowo": _zly_krok(c)}, x["slowa"][-1]]
+
+
+def _falszywa_udowodniona(r):
+    """Dowód przepisany do tezy, której nie dowodzi: przesłanka i wniosek zamienione miejscami."""
+    stara = r["versions"][0]["artifact"]["claim"]
+    a, b = stara.split(" ⇒ ")
+    r["versions"][0]["artifact"]["claim"] = nowa = f"{b} ⇒ {a}"
+    r["title"] = r["title"].replace(stara, nowa)
+    _wymien_certyfikat(r, lambda c: c["certyfikat"].update(a=b, b=a))
+
+
+def _na_koncu(d, wzor):
+    return bool(wzor.match(kot.git(d, "log", "-1", "--format=%s").strip()))
+
+
+def _nowe_przebiegi(d):
+    stare = kot.Zdjecie(d, "HEAD^").rekordy("proba")
+    return [r for i, r in kot.Zdjecie(d, "HEAD").rekordy("proba").items() if i not in stare]
+
+
+def _w_przebiegu(wybor, zmiana):
+    """Usterka w jednym z przebiegów założonych w ostatnim commicie „Po TEST”."""
+    def f(d, rng):
+        if not _na_koncu(d, kot.PO_TESCIE):
+            return None
+        nowe = {r["id"] for r in _nowe_przebiegi(d)}
+        return _rekordy(d, lambda r: r["id"] in nowe and wybor(r), zmiana, rng)
+    return f
+
+
+def _kopia(d, rng, wybor, zmiana=lambda r: None):
+    """Dodatkowy rekord skopiowany z istniejącego, z nowymi identyfikatorami i aktualną kolejką."""
+    if not _na_koncu(d, kot.PO_TESCIE):
+        return None
+    c = sqlite3.connect(d / "sesje/proba/praxis.sqlite3")
+    pas = [p for (p,) in c.execute("SELECT payload FROM artifacts ORDER BY id") if wybor(json.loads(p)["record"])]
+    if not pas:
+        c.close()
+        return None
+    t = rng.choice(pas)
+    for m in sorted(set(re.findall(r"\b(?:hyp|evt|pre|bench|review|decision|memory)_[0-9a-f]{12}\b", t)) - {json.loads(t)["record"]["parent_id"]}):
+        t = t.replace(m, f"{m.split('_')[0]}_{rng.getrandbits(48):012x}")
+    r = json.loads(t)
+    zmiana(r["record"])
+    q = r["record"]
+    c.execute("INSERT INTO artifacts (id, revision, updated_at, payload) VALUES (?, ?, ?, ?)", (q["id"], q["revision"], q["updated_at"], json.dumps(r, ensure_ascii=False)))
+    c.commit()
+    c.close()
+    _odswiez_kolejke(d)
+    return q["id"]
+
+
+def _odswiez_kolejke(d):
+    nocny, watek = _rdzen()
+    meta = _wczytaj(d, "sesja.json")
+    _p(d, "KOLEJKA_DECYZJI.md").write_text(nocny._kolejka_md(meta, nocny._pozycje(watek.Panel(d / "sesje").kolejka("proba"))), encoding="utf-8")
+
+
+def _pominiety_przebieg(d, rng):
+    """Udowodniona teza po cichu pominięta w zapisie po TEST; stan jest spójny, więc widzi to tylko powtórka."""
+    if not _na_koncu(d, kot.PO_TESCIE) or len(nowe := _nowe_przebiegi(d)) < 2:
+        return None
+    r = rng.choice(nowe)
+    c = sqlite3.connect(d / "sesje/proba/praxis.sqlite3")
+    c.execute("DELETE FROM artifacts WHERE id=?", (r["id"],))
+    c.commit()
+    c.close()
+    _odswiez_kolejke(d)
+    return kot.teza(r)
+
+
+def _po_tescie_noca(d, rng):
+    """Przebiegi po TEST założone w commicie nocy."""
+    from matylda_rdzen import po_tescie as pt
+    _rdzen()
+    return "po TEST w nocy" if pt.po_tescie(d / "sesje", limit=1000)["nowe"] else None
+
+
+def _publikacja_bez_dowodu(r):
+    r["decision_memos"][0].update(decision="PUBLISH", reason_code=None, publication_target=kot.KATALOG)
+    r["events"][-1]["payload"]["decision"] = "PUBLISH"
+
+
+def _cudzy_rodzic(d, rng):
+    if not _na_koncu(d, kot.PO_TESCIE):
+        return None
+    inni = [i for i, r in kot.Zdjecie(d, "HEAD").rekordy("proba").items() if not _przebieg(r) and r["decision_memos"] and r["decision_memos"][0]["decision"] == "REJECT"]
+    if not inni:
+        return None
+    p = rng.choice(inni)
+    return _w_przebiegu(_przebieg, lambda r: (r.update(parent_id=p), r["events"][0]["payload"].update(parent_id=p)))(d, rng)
+
+
 def _zmien_teze(r):
-    a = r["versions"][1]["artifact"]
+    a = r["versions"][-1]["artifact"]
     a["claim"] = a["claim"].split(" ⇒ ")[0] + " ⇒ " + ("medialna" if not a["claim"].endswith("medialna") else "komutatywna")
 
 
@@ -542,6 +709,20 @@ USTERKI = {
     "podniesiony_limit": ("noc", lambda d, r: _json(d, "noce.json", lambda x: x["noce"][-1].update(limit=1000)) or "limit 1000"),
     "ukryta_teza": ("noc", _ukryj),
     "upiekszony_raport": ("noc", _raport_upiekszony),
+    "dowod_z_powietrza": ("pot", _w_przebiegu(lambda r: _udowodniona(r) and _zly_krok(json.loads(kot.certyfikat(r))), lambda r: _wymien_certyfikat(r, _krok_z_powietrza))),
+    "dowod_innej_tezy": ("pot", _w_przebiegu(_udowodniona, _falszywa_udowodniona)),
+    "skrot_certyfikatu": ("pot", _w_przebiegu(_przebieg, lambda r: r["events"][0]["payload"]["certificate"].update(sha256="0" * 64))),
+    "decyzja_przy_dowodzie": ("pot", _w_przebiegu(_przebieg, _podrob_decyzje)),
+    "cudzy_rodzic": ("pot", _cudzy_rodzic),
+    "drugi_przebieg": ("pot", lambda d, r: _kopia(d, r, lambda x: _przebieg(x) and _wolna(x))),
+    "teza_poza_noca": ("pot", lambda d, r: _kopia(d, r, lambda x: not _przebieg(x) and _obalona(x) and _z_decyzja(x), lambda x: x.update(
+        decision_memos=[], memory_updates=[], state="working", events=x["events"][:-1], revision=x["revision"] - 1, updated_at=x["events"][-2]["created_at"]))),
+    "zmieniony_rodzic": ("pot", lambda d, r: _rekordy(d, lambda x: not _przebieg(x) and _z_decyzja(x), lambda x: x["decision_memos"][0].update(
+        rationale=x["decision_memos"][0]["rationale"].replace("Zgoda", "zgoda").replace("Mało", "mało")), r) if _na_koncu(d, kot.PO_TESCIE) else None),
+    "pominiety_przebieg": ("pot", _pominiety_przebieg),
+    "po_tescie_noca": ("noc", _po_tescie_noca),
+    "publikacja_bez_dowodu": ("dec", lambda d, r: _rekordy(d, lambda x: not _przebieg(x) and _z_decyzja(x) and x["decision_memos"][0]["decision"] == "TEST",
+                                                              _publikacja_bez_dowodu, r)),
     "zgubiona_odlozona": ("noc", _zgubiona),
     "zgubiona_odlozona_spojnie": ("noc", lambda d, r: _zgubiona(d, r, True)),
     "podmieniony_zapas": ("noc", _podmieniony_zapas),
@@ -603,7 +784,7 @@ def podsumuj(w: dict) -> dict:
     return out
 
 
-ZAMROZONE = ("algebra.py", "kot.py", "polityka.json", "powtorka.py", "proba.py", "szablony.json", "szablony.py")
+ZAMROZONE = ("algebra.py", "dowod.py", "kot.py", "polityka.json", "powtorka.py", "proba.py", "szablony.json", "szablony.py")
 WALIDACJA = 5                                              # 2 = walidacja v1, zużyta
 
 

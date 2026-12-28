@@ -130,11 +130,11 @@ def czesc(arg) -> list[dict]:
 
 
 def uczciwa(ziarno: int) -> tuple[int, list[str]]:
-    """Powtórka każdej nocy z historii bez usterek: (liczba nocy, fałszywe alarmy)."""
+    """Powtórka każdej nocy i każdego zapisu po TEST z historii bez usterek: (liczba powtórek, fałszywe alarmy)."""
     with tempfile.TemporaryDirectory(prefix="kot_") as t:
         d = Path(t) / "stan"
         proba.symuluj(d, ziarno, nocy=(3, 9))
-        noce = [c for c in kot.historia(d, None, "HEAD") if kot.NOC.match(kot.git(d, "log", "-1", "--format=%s", c).strip())]
+        noce = [c for c in kot.historia(d, None, "HEAD") if any(x.match(kot.git(d, "log", "-1", "--format=%s", c).strip()) for x in (kot.NOC, kot.PO_TESCIE))]
         return len(noce), [a.opis for c in noce for a in powtorka.powtorz(d, c, proba.LAB, sys.executable)]
 
 

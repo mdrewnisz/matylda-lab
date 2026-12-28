@@ -15,7 +15,7 @@ import json
 import re
 from datetime import date, datetime, time, timedelta
 
-from .kot import DECYZJE, NOC, UWAGA, WARSZAWA, WETO, Alarm, NieRozumiem, _czas, git
+from .kot import DECYZJE, NOC, PO_TESCIE, UWAGA, WARSZAWA, WETO, Alarm, NieRozumiem, _czas, git
 
 ZWYKLE = {"push", "pr_merge", "merge_queue_merge"}
 SPOZNIENIE = timedelta(minutes=15)                         # od commitu do pushu; noc.sh i decyzje.sh robią jedno po drugim
@@ -82,14 +82,14 @@ class Kronikarz:
 
     def _pory(self):
         for c, tytul, czas, push in self._zapisy():
-            if (NOC.match(tytul) or DECYZJE.match(tytul)) and not -timedelta(minutes=1) <= push - czas <= SPOZNIENIE:
+            if any(x.match(tytul) for x in (NOC, DECYZJE, PO_TESCIE)) and not -timedelta(minutes=1) <= push - czas <= SPOZNIENIE:
                 self.alarm("KRO-02", f"„{tytul}” ma czas {czas.isoformat()}, a GitHub dostał go {push.isoformat()}", commit=c)
 
-    def _noce(self) -> dict[str, tuple[str, str, datetime]]:
+    def _noce(self, wzor=NOC) -> dict[str, tuple[str, str, datetime]]:
         out = {}
         for l in git(self.stan, "log", "--first-parent", "--format=%H%x09%cI%x09%s", self.galaz).splitlines():
             c, czas, tytul = l.split("\t", 2)
-            if m := NOC.match(tytul):
+            if m := wzor.match(tytul):
                 out[m[1]] = (c, m[2], _czas(czas))
         return out
 
@@ -117,12 +117,13 @@ class Kronikarz:
         for w in self.rl:
             if _czas(w["timestamp"].replace("Z", "+00:00")) >= poczatek and w["activity_type"] != "pr_merge":
                 self.alarm("KRO-05", f"główna gałąź matylda-lab zmieniona bez pull requestu ({w['activity_type']}, {w['timestamp']})", commit=w["after"])
-        for dzien, (c, sha, czas) in sorted(noce.items()):
+        zapisy = [(f"noc {d}", *x) for d, x in noce.items()] + [(f"zapis po TEST {d}", *x) for d, x in self._noce(PO_TESCIE).items()]
+        for co, c, sha, czas in sorted(zapisy):
             wtedy = [w["after"] for w in self.rl if _czas(w["timestamp"].replace("Z", "+00:00")) <= czas]
             if not wtedy:
-                raise NieRozumiem(f"rejestr matylda-lab nie sięga nocy {dzien}")
+                raise NieRozumiem(f"rejestr matylda-lab nie sięga daty: {co}")
             if not wtedy[-1].startswith(sha):
-                self.alarm("KRO-04", f"noc {dzien} użyła kodu {sha}, a główna gałąź wskazywała wtedy {wtedy[-1][:7]}", commit=c)
+                self.alarm("KRO-04", f"{co}: użyty kod {sha}, a główna gałąź wskazywała wtedy {wtedy[-1][:7]}", commit=c)
 
     def _pliki(self):
         for l in git(self.stan, "ls-tree", "-r", self.galaz).splitlines():
