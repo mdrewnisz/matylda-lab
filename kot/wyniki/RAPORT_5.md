@@ -25,6 +25,7 @@ Reguły są zapisane osobno od kodu nocy; kot nadal nie importuje rdzenia. Zdani
 Niewykryta losowa usterka: przestawiony znak w dacie utworzenia sesji (`sesja.json: utworzona`).
 
 ## Ograniczenia
+- Próbę policzono przed dołączeniem PR 41 (zgoda z komentarza GitHuba i nowe dozwolone pliki). Po dołączeniu powtórzono testy kota i ocenę prawdziwej historii, nie całą próbę.
 - Spójnie zgubioną tezę z tej samej nocy widać tylko w powtórce, więc patrol trzeba uruchamiać z `--python`. Od następnej nocy kot porównuje zapas sam.
 - Usterki wymyślił ten sam autor, który pisał reguły. Niezależnego ataku na te reguły nie było.
 - Symulacja zna tylko H = łączna, rząd 3. Prawdziwej nocy z zapasem jeszcze nie było, bo nocny cykl jest wyłączony.
