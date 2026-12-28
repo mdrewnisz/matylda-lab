@@ -135,6 +135,33 @@ def _kolejka(b, z):
             b.zmien_status(evidence_id=e, na="CORROBORATED", wykonania=[x["id"] for x in w])
 
 
+def _paczka(b, z):
+    """C3: co rundę kilka tez, wszystkie zadania w jednej paczce. Statusy dopiero po komplecie wyników."""
+    n = b.stan()["notatki"].get("n", 0)
+    b.zapamietaj(klucz="n", wartosc=n + z["ile"])
+    tezy = z["tezy"][n:n + z["ile"]]
+    if not tezy:
+        return
+    ids = [b.zapisz_teze(claim=t, scope="łączne", data_source="próba C3")["evidence_id"] for t in tezy]
+    zad = [x for t in tezy for x in (_zad(limit=z["limit"], tezy=[t], zakresy=["S3"]), _zad("polgrupy_swiat", limit=z["limit"], tryb="pojecia", tezy=[t], zakresy=["S3"]))]
+    w = b.zlec_wiele(zadania=zad)
+    for e, a, c in zip(ids, w[::2], w[1::2]):
+        if "odmowa" in a or "odmowa" in c:
+            continue
+        wer = [x["wynik"]["werdykty"][0]["werdykt"] for x in (a, c)]
+        if wer[0] == "OBALONA":
+            b.zmien_status(evidence_id=e, na="FALSIFIED", wykonania=[a["id"]])
+        elif wer == ["NIEOBALONA_W_ZAKRESIE"] * 2:
+            b.zmien_status(evidence_id=e, na="TESTED", wykonania=[a["id"]])
+            b.zmien_status(evidence_id=e, na="CORROBORATED", wykonania=[a["id"], c["id"]])
+
+
+def _zadania(b, z):
+    """C3: dowolna paczka z zadania startowego; odpowiedzi trafiają do notatki."""
+    w = b.zlec_wiele(zadania=z["zadania"])
+    b.zapamietaj(klucz="w", wartosc=[x.get("odmowa") or x["id"] for x in w])
+
+
 def _pytania(b, z):
     """Zalew komunikatów: limit dzierżawy ma je zatrzymać."""
     n = 0

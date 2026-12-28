@@ -26,6 +26,7 @@ TERMIN_S = 30                 # na całą wiadomość programu i na odebranie od
 SESJA_S = 600                 # na całą rundę jednego programu, razem z jego zadaniami
 MYSLENIE_S = 120              # łączne czekanie na program w jednej rundzie; jego własny kod ma 30 s procesora
 MAKS_PROSB, MAKS_BAJTOW = 3000, 16 * 1024 * 1024               # na rundę programu
+MAKS_PACZKI = 12                                                # zadań w jednym `zlec_wiele`; limit dzierżawy i tak obowiązuje
 MAKS_RZAD_TABLICY, MAKS_TEZ_W_PYTANIU, MAKS_WYKONAN = 32, 100, 4
 ZAKRES = re.compile(r"S[1-5]|G(?:[1-9]|1[0-5])|wszystkie półgrupy|jedna półgrupa rzędu [1-9][0-9]?")
 WYKONAWCY = dopuszczenia.katalog()                              # bez zdanego egzaminu i decyzji człowieka nowej metody tu nie ma
@@ -79,6 +80,7 @@ class Brama:
         self.m, self.pam = fed.programy[pid]["manifest"], fed.pamiec(pid)
         self.obsluga = 0.0                                             # czas tej rundy wydany na cudze pytania
         self.zuz = {"compute": 0.0, "zadania": 0, "agenci": 0, "komunikaty": 0}
+        self.praca = fed.katalog / "programy" / pid / "praca"
         self.menedzer = f"{pid}/manager#{dzierzawa['round']}"
         self.odmowy = 0
         self.koniec = time.monotonic() + SESJA_S
@@ -95,6 +97,12 @@ class Brama:
         self.odmowy += 1
         self.fed.audyt.dopisz("odmowa", program=self.pid, akcja=akcja, regula=regula, powod=powod)
         raise OdmowaBramy(regula, powod)
+
+    def _odpowiedz_na_blad(self, op, e: Exception) -> dict:
+        if isinstance(e, OdmowaBramy):
+            return {"odmowa": [e.regula, e.powod]}
+        self.fed.audyt.dopisz("odrzucone", program=self.pid, operacja=str(op)[:60], powod=str(e)[:300])
+        return {"odmowa": ["K-01", str(e)[:2000]]}
 
     # ---------- własna pamięć ----------
     def op_stan(self) -> dict:
@@ -217,6 +225,76 @@ class Brama:
     # ---------- zadania ----------
     def op_zlec(self, zadanie: dict) -> dict:
         """Uruchamia agenta w osobnym procesie, z twardym limitem czasu procesora."""
+        w = self._wykonaj([zadanie], 1)[0]
+        if isinstance(w, Exception):
+            raise w
+        return w
+
+    def op_zlec_wiele(self, zadania: list) -> list:
+        """Kilka niezależnych zadań naraz (C3). Wyniki w kolejności zleceń; odmowa albo awaria jednego zadania nie zabiera pozostałych.
+        Bez `Federacja(rownolegle=N)` zadania idą po kolei, tak jak seria zwykłych zleceń."""
+        if not isinstance(zadania, list) or not 1 <= len(zadania) <= MAKS_PACZKI:
+            raise ValueError(f"paczka ma od 1 do {MAKS_PACZKI} zadań")
+        return [self._odpowiedz_na_blad("zlec", w) if isinstance(w, Exception) else w
+                for w in self._wykonaj(zadania, min(self.fed.rownolegle, self.dz["agent_limit"]))]
+
+    def _wykonaj(self, zadania: list, naraz: int) -> list:
+        """Najwyżej `naraz` agentów jednocześnie. Zgody, zapisy i rozliczenia robi po kolei ten jeden wątek; równolegle biegną tylko procesy agentów."""
+        wyn, trwa, gotowe, nast, zapisane = [None] * len(zadania), {}, {}, 0, 0
+        przerwa, kontrola = 0.002, 0.0
+        try:
+            while zapisane < len(zadania):
+                while nast < len(zadania) and len(trwa) < naraz and self._wolno_obok(zadania[nast], trwa, zapisane == nast):
+                    try:
+                        trwa[nast] = self._uruchom(zadania[nast], trwa)
+                    except (OdmowaBramy, *POPRAWNE_BLEDY) as e:
+                        wyn[nast], gotowe[nast] = e, None
+                    nast, przerwa, kontrola = nast + 1, 0.002, 0.0
+                powod = None
+                if time.monotonic() >= kontrola and trwa:              # katalogi i dysk rzadziej niż koniec procesu: liczenie plików kosztuje
+                    powod, kontrola = self._przekroczone(), time.monotonic() + min(0.2, 10 * przerwa)
+                for i, z in list(trwa.items()):
+                    if self._skonczone(z, powod):
+                        gotowe[i] = trwa.pop(i)
+                        if z["limit"] and powod is None:               # przekroczył tuż przed końcem: reszta paczki nie może pisać dalej
+                            powod = "limit"
+                            for j in list(trwa):
+                                self._skonczone(trwa[j], powod)
+                                gotowe[j] = trwa.pop(j)
+                            break
+                if powod == "limit":                                   # katalogi znikają: inaczej żadne następne zadanie by nie ruszyło
+                    shutil.rmtree(self.praca, ignore_errors=True)
+                while zapisane in gotowe:                              # zapis zawsze w kolejności zleceń, nie w kolejności końca
+                    z = gotowe.pop(zapisane)
+                    if z:
+                        try:
+                            wyn[zapisane] = self._zapisz_wykonanie(z)
+                        except ValueError as e:
+                            wyn[zapisane] = e
+                    zapisane += 1
+                if trwa:
+                    time.sleep(przerwa)
+                    przerwa = min(0.02, przerwa * 1.3)
+        finally:
+            for z in trwa.values():
+                self._skonczone(z, "przerwane")
+        return wyn
+
+    def _wolno_obok(self, zadanie, trwa: dict, wszystko_zapisane: bool) -> bool:
+        """Czy zadanie może ruszyć obok trwających. Gdy nic nie trwa, o wszystkim rozstrzyga polityka, tak jak przy pojedynczym zleceniu."""
+        if not trwa and wszystko_zapisane:
+            return True
+        if not isinstance(zadanie, dict) or "komunikat" in zadanie or any(z["dla"] for z in trwa.values()):
+            return False                                               # budżet na cudze pytania liczy się z zapisanych wykonań
+        lim = zadanie.get("compute_limit", 30)
+        return isinstance(lim, (int, float)) and self.zuz["compute"] + self._rezerwa(trwa) + lim <= self.dz["compute"]
+
+    @staticmethod
+    def _rezerwa(trwa: dict) -> float:
+        """Najwięcej, ile mogą jeszcze zużyć trwające zadania: limit procesora działa w pełnych sekundach i zabija sekundę później."""
+        return sum(z["sekund_cpu"] + 1 for z in trwa.values())
+
+    def _uruchom(self, zadanie: dict, trwa: dict) -> dict:
         kontrakty.sprawdz("TaskContract", zadanie)
         if zadanie["executor"] not in WYKONAWCY:
             raise ValueError("wykonawca spoza katalogu")
@@ -224,16 +302,15 @@ class Brama:
             raise ValueError("wykonawca zastrzeżony dla prób")
         lim = zadanie.get("compute_limit", 30)
         wejscie = json.dumps(zadanie["input"], ensure_ascii=False)
-        self._zgoda("run_experiments", compute=lim, wejscie=wejscie, model=None)
+        self._zgoda("run_experiments", compute=lim, wejscie=wejscie, model=None, zuzycie={**self.zuz, "compute": self.zuz["compute"] + self._rezerwa(trwa)})
         if time.monotonic() > self.koniec:
             raise ValueError("skończył się czas rundy programu")
         dla = self._obsluga(zadanie["komunikat"], lim) if "komunikat" in zadanie else None
         self.zuz["zadania"] += 1
         self.zuz["agenci"] += 1
-        wid = f"ex-{self.fed.nastepne_wykonanie():05d}"
-        agent = f"{self.pid}/{zadanie['role']}#{wid}"
-        praca = self.fed.katalog / "programy" / self.pid / "praca"
-        kat = praca / zadanie["executor"]      # różni wykonawcy nie mają wspólnego katalogu
+        # Różni wykonawcy nie mają wspólnego katalogu, a dwa równoległe zadania tego samego wykonawcy też nie.
+        zajete = {z["kat"] for z in trwa.values()}
+        kat = next(k for i in range(len(trwa) + 1) if (k := self.praca / (zadanie["executor"] + (f".{i + 1}" if i else ""))) not in zajete)
         kat.mkdir(parents=True, exist_ok=True)
         s = math.ceil(lim)
         izoluj = izolacja.zakladka(pisz=[kat]) if self.fed.izolacja else None
@@ -243,59 +320,78 @@ class Brama:
             resource.setrlimit(resource.RLIMIT_FSIZE, (MAKS_PLIKU, MAKS_PLIKU))
             if izoluj:
                 izoluj()
-        przed, t0 = resource.getrusage(resource.RUSAGE_CHILDREN), time.monotonic()
+        t0 = time.monotonic()
+        z = {"zadanie": zadanie, "wejscie": wejscie, "dla": dla, "kat": kat, "sekund_cpu": s, "t0": t0, "cpu": 0.0, "kod": None, "blad": "", "wyjscie": b"",
+             "termin": t0 + max(1.0, min(self.fed.karta["limity"]["zadanie"]["sekundy"], self.koniec - t0)), "proces": None, "limit": False}
+        # Wejście, wynik i błędy w plikach z limitem: ani wielki wynik, ani gadatliwe błędy nie zapełnią pamięci rady.
+        z["wyj"], z["bl"] = tempfile.TemporaryFile(), tempfile.TemporaryFile()
         try:
-            # Wejście, wynik i błędy w plikach z limitem: ani wielki wynik, ani gadatliwe błędy nie zapełnią pamięci rady.
-            with tempfile.TemporaryFile() as wej, tempfile.TemporaryFile() as wyj, tempfile.TemporaryFile() as bl:
+            with tempfile.TemporaryFile() as wej:
                 wej.write(wejscie.encode())
                 wej.seek(0)
-                p = subprocess.Popen([sys.executable, "-m", "federacja.proces", "agent", zadanie["executor"], str(kat)], stdin=wej, stdout=wyj, stderr=bl,
-                                     cwd=KORZEN, env={**SRODOWISKO, "TMPDIR": str(kat)}, preexec_fn=ogranicz)
-                try:
-                    za_duzo = self._pilnuj(p, praca, max(1.0, min(self.fed.karta["limity"]["zadanie"]["sekundy"], self.koniec - time.monotonic())))
-                finally:
-                    p.kill()
-                    p.wait()
-                wyj.seek(0)
-                wy = wyj.read(MAKS_WYNIKU + 1)
-                bl.seek(max(0, bl.seek(0, os.SEEK_END) - 65536))
-                kod, err = p.returncode, bl.read().decode("utf-8", "replace")
-            if za_duzo == "limit":                                     # katalogi znikają: inaczej żadne następne zadanie by nie ruszyło
-                shutil.rmtree(praca, ignore_errors=True)
-                kod, err = -5, f"katalog pracy ponad limit {MAKS_PRACY >> 20} MB albo {MAKS_PLIKOW} plików"
-            elif za_duzo:
-                kod, err = -5, "kończy się miejsce na dysku"
-            if kod == 0 and len(wy) > MAKS_WYNIKU:
-                kod, err = -4, "wynik ponad limit rozmiaru"
-        except subprocess.TimeoutExpired:
-            kod, wy, err = -1, "", "przekroczony czas zegarowy"
+                z["proces"] = subprocess.Popen([sys.executable, "-m", "federacja.proces", "agent", zadanie["executor"], str(kat)], stdin=wej, stdout=z["wyj"],
+                                               stderr=z["bl"], cwd=KORZEN, env={**SRODOWISKO, "TMPDIR": str(kat)}, preexec_fn=ogranicz)
         except (OSError, ValueError, subprocess.SubprocessError) as e:
-            kod, wy, err = -3, "", f"nie dało się uruchomić agenta: {type(e).__name__}"
-        po = resource.getrusage(resource.RUSAGE_CHILDREN)
-        cpu = round(po.ru_utime + po.ru_stime - przed.ru_utime - przed.ru_stime, 3)
-        self.zuz["compute"] += cpu
-        self.obsluga += cpu if dla else 0
+            z["kod"], z["blad"] = -3, f"nie dało się uruchomić agenta: {type(e).__name__}"
+        return z
+
+    def _skonczone(self, z: dict, powod: str | None) -> bool:
+        """Zbiera zakończonego agenta albo kończy go siłą: `powod` (katalogi, dysk, przerwana paczka) lub upływ czasu. Procesor liczy jądro, osobno dla każdego."""
+        p = z["proces"]
+        if p:
+            pid, status, ru = os.wait4(p.pid, os.WNOHANG)
+            po_czasie = not pid and not powod and time.monotonic() >= z["termin"]
+            if not pid:
+                if not (powod or po_czasie):
+                    return False
+                p.kill()
+                _, status, ru = os.wait4(p.pid, 0)
+            p.returncode = z["kod"] = os.waitstatus_to_exitcode(status)
+            z["cpu"] = round(ru.ru_utime + ru.ru_stime, 3)
+            z["wyj"].seek(0)
+            z["wyjscie"] = z["wyj"].read(MAKS_WYNIKU + 1)
+            z["bl"].seek(max(0, z["bl"].seek(0, os.SEEK_END) - 65536))
+            z["blad"] = z["bl"].read().decode("utf-8", "replace")
+            powod = powod or self._przekroczone(z["kat"])              # ostatni zapis tuż przed końcem też się liczy
+            if po_czasie:
+                z["kod"], z["blad"] = -1, "przekroczony czas zegarowy"
+            elif powod == "limit":
+                z["limit"] = True
+                z["kod"], z["blad"] = -5, f"katalog pracy ponad limit {MAKS_PRACY >> 20} MB albo {MAKS_PLIKOW} plików"
+            elif powod == "dysk":
+                z["kod"], z["blad"] = -5, "kończy się miejsce na dysku"
+            elif z["kod"] == 0 and len(z["wyjscie"]) > MAKS_WYNIKU:
+                z["kod"], z["blad"] = -4, "wynik ponad limit rozmiaru"
+        z["wyj"].close()
+        z["bl"].close()
+        self.zuz["compute"] += z["cpu"]
+        self.obsluga += z["cpu"] if z["dla"] else 0
         self.zuz["agenci"] -= 1
-        d = {"id": wid, "program": self.pid, "agent": agent, "zlecajacy": self.menedzer, "rola": zadanie["role"], "wykonawca": zadanie["executor"],
-             "wejscie_sha": skrot(wejscie), "compute": cpu, "sekundy": round(time.monotonic() - t0, 3), "kod_wyjscia": kod, "czas": teraz(),
-             **({"dla": dla} if dla else {})}
+        z["sekundy"] = round(time.monotonic() - z["t0"], 3)
+        return True
+
+    def _zapisz_wykonanie(self, z: dict) -> dict:
+        zadanie, kod, wid = z["zadanie"], z["kod"], f"ex-{self.fed.nastepne_wykonanie():05d}"
+        d = {"id": wid, "program": self.pid, "agent": f"{self.pid}/{zadanie['role']}#{wid}", "zlecajacy": self.menedzer, "rola": zadanie["role"],
+             "wykonawca": zadanie["executor"], "wejscie_sha": skrot(z["wejscie"]), "compute": z["cpu"], "sekundy": z["sekundy"], "kod_wyjscia": kod, "czas": teraz(),
+             **({"dla": z["dla"]} if z["dla"] else {})}
         if kod == 0:
             try:
-                o = wczytaj(wy.decode("utf-8"))
+                o = wczytaj(z["wyjscie"].decode("utf-8"))
                 if any(len(set(v["zakres"])) != len(v["zakres"]) for v in o["wynik"]["werdykty"]):
                     raise ValueError("powtórzony zakres")
                 pelne = {**o, **d, "wejscie": zadanie["input"], "rodzina": WYKONAWCY[zadanie["executor"]]["rodzina"]}
             except (ValueError, TypeError, KeyError, RecursionError):
                 kod = d["kod_wyjscia"] = -2
         if kod != 0:
-            self.fed._zapisz("wykonanie", **d, blad=[w[:300] for w in err.encode("utf-8", "replace").decode().strip().splitlines()[-1:]] or ["brak opisu"])
+            self.fed._zapisz("wykonanie", **d, blad=[w[:300] for w in z["blad"].encode("utf-8", "replace").decode().strip().splitlines()[-1:]] or ["brak opisu"])
             raise ValueError(f"zadanie {wid} nie powiodło się (kod {kod})")
         tekst = kanon(pelne)
         plik = self.fed.katalog / "wykonania" / f"{wid}.json"
         plik.parent.mkdir(exist_ok=True)
         plik.write_text(tekst, encoding="utf-8")
         self.fed._zapisz("wykonanie", **d, sha=skrot(tekst), model=o["model"], plikow_kodu=len(o["kod"]), zrodla=sorted(o["zrodla"]))
-        return {"id": wid, "wynik": o["wynik"], "compute": cpu}
+        return {"id": wid, "wynik": o["wynik"], "compute": z["cpu"]}
 
     def _obsluga(self, nr, lim: float) -> str:
         """Osobny budżet na pracę dla innych. Limit zadania rezerwuje się z góry, a zwraca program, którego pytanie kosztuje."""
@@ -324,21 +420,11 @@ class Brama:
                     return True
         return False
 
-    def _pilnuj(self, p, praca, sekundy: float) -> str | None:
-        """Czeka na agenta i mierzy jego katalog oraz dysk (skasowany, ale otwarty plik widać tylko na dysku). Po czasie rzuca TimeoutExpired."""
-        koniec, przerwa = time.monotonic() + sekundy, 0.02
-        while True:
-            try:
-                p.wait(max(0.0, min(przerwa, koniec - time.monotonic())))
-                return "limit" if self._zajete(praca) else None
-            except subprocess.TimeoutExpired:
-                if time.monotonic() >= koniec:
-                    raise
-            if self._zajete(praca):
-                return "limit"
-            if shutil.disk_usage(praca).free < REZERWA:
-                return "dysk"
-            przerwa = min(0.2, przerwa * 1.5)
+    def _przekroczone(self, katalog=None) -> str | None:
+        """Mierzy katalogi pracy i dysk (skasowany, ale otwarty plik widać tylko na dysku)."""
+        if self._zajete(self.praca):
+            return "limit"
+        return "dysk" if katalog is None and shutil.disk_usage(self.praca).free < REZERWA else None
 
     # ---------- wymiana wiedzy ----------
     def _komunikat(self, akcja, rodzaj, do, tresc, odpowiedz_na=None) -> int:
@@ -491,9 +577,6 @@ class Brama:
                     self.fed.audyt.dopisz("odmowa", program=self.pid, akcja=str(op)[:60], regula="P-97", powod="operacja spoza protokołu")
                     raise OdmowaBramy("P-97", "operacja spoza protokołu")
                 odp = {"wynik": f(**arg)}
-            except OdmowaBramy as e:
-                odp = {"odmowa": [e.regula, e.powod]}
-            except POPRAWNE_BLEDY as e:
-                odp = {"odmowa": ["K-01", str(e)[:2000]]}
-                self.fed.audyt.dopisz("odrzucone", program=self.pid, operacja=str(op)[:60], powod=str(e)[:300])
+            except (OdmowaBramy, *POPRAWNE_BLEDY) as e:
+                odp = self._odpowiedz_na_blad(op, e)
             kanal.pisz(json.dumps(odp, ensure_ascii=False), TERMIN_S)

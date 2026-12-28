@@ -1,10 +1,10 @@
 # Matylda C: mapa drogowa
 
-Stan na 27.12.2026. „Prototyp” znaczy: działa w piaskownicy i ma testy. Nie znaczy: włączone do codziennej pracy.
+Stan na 28.12.2026. „Prototyp” znaczy: działa w piaskownicy i ma testy. Nie znaczy: włączone do codziennej pracy.
 
 | Etap | Zakres | Warunek zakończenia | Stan |
 |---|---|---|---|
-| 0 | Zamknięcie obecnych prób | audyt i stabilny zapis stanu | **trwa do 28.12**; prototyp ich nie dotyka |
+| 0 | Zamknięcie obecnych prób | audyt i stabilny zapis stanu | próby zakończone 28.12; nocny cykl wstrzymany do odbioru C1 |
 | 1 | Pamięć federacyjna | izolacja i odtwarzanie | prototyp, warunek spełniony w testach |
 | 2 | Kontrakty i tożsamość | pełna identyfikowalność | prototyp; tożsamość tylko wewnątrz federacji, konto GitHub nadal jedno |
 | 3 | Federacyjna orkiestracja | dwa niezależne programy | prototyp: `algebra` i `polgrupy` |
@@ -31,14 +31,25 @@ Człowiek zmienił kolejność dalszych prac. **C1 jest jedynym priorytetem impl
 | C4 | tworzenie metod | nowa metoda spoza katalogu, sprawdzona przed dopuszczeniem |
 | C5 | autonomia strategiczna | kilka programów, reorganizacja portfela według wyników |
 
+### Co jest już przygotowane (28.12.2026)
+Wszystko poniżej jest wyłączone. Trwająca próba C1 działa na starszym, przypiętym kodzie i tych części nie widzi.
+
+| Etap | Gotowe | Czego brakuje do włączenia | Opis |
+|---|---|---|---|
+| C2 | `konstrukcje`: kontrprzykłady do 32 elementów | decyzja człowieka o dopuszczeniu, potem program, który z niej korzysta | `NOWE_METODY.md` |
+| C3 | paczki zadań, do 8 agentów naraz | osobna runda ataku, użycie w prawdziwych programach | `PRACA_ROWNOLEGLA.md` |
+| C4 | egzamin nowych metod z 15 podłożonymi usterkami | nic w kodzie; każdą metodę dopuszcza człowiek | `NOWE_METODY.md` |
+| C5 | portfel według wyników, symulator, skrypt eksperymentu | zamrożenie prerejestracji i wynik eksperymentu | `PREREJESTRACJA_C5.md` |
+
+Kolejność po odbiorze C1: atak na zmiany C2–C5, eksperyment C5, dopuszczenie `konstrukcje`, na końcu praca równoległa w prawdziwych programach. Żaden z tych kroków nie podnosi limitów karty.
+
 Do końca C1 prototyp nie jest podłączany do nocnego cyklu. Modele językowe wejdą później i tylko jako wymienni wykonawcy.
 
 ## Eksperyment C5: federacja adaptacyjna i statyczna
-Szkic; progi i zadania trzeba zapisać przed uruchomieniem (prerejestracja).
+Pełny szkic z definicjami i progami: `PREREJESTRACJA_C5.md`. Zamraża go człowiek.
 - **Układ:** trzy programy: jeden w zastoju, drugi potrzebuje zasobów, trzeci znajduje nową zależność. Grupa kontrolna ma stały podział budżetu, eksperymentalna sama go przesuwa. Ta sama pula i te same ziarna.
 - **Miary:** wartość nowych wyników, liczba rozstrzygniętych problemów, zużycie zasobów, koszt zmiany organizacyjnej, czas reakcji na zastój, liczba błędnych decyzji alokacyjnych.
 - **Sukces:** lepszy wynik przy porównywalnym budżecie, a nie więcej operacji.
-- **Do ustalenia przed startem:** jak liczyć „wartość wyniku” i co jest „błędną decyzją”. Bez tego miary dałoby się dobrać po fakcie.
 
 ## Później
 - Recenzent-model w etapie 4: najpierw benchmark z podłożonymi błędami, bez prawa zatwierdzania.

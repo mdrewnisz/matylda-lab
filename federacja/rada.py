@@ -64,13 +64,17 @@ def zatrzymaj(katalog: str | Path, subject: str, powod: str, operator: str, dowo
 class Federacja:
     def __init__(self, katalog: str | Path, karta: Path = TU / "karta.json", srodowisko: str = "piaskownica", kot: bool = True,
                  zatwierdzenie: tuple[str, str, str] | None = None, izoluj: bool = True,
-                 rejestr: Rejestr | None = None, oczekiwane_id: str | None = None, portfel: str | None = None):
+                 rejestr: Rejestr | None = None, oczekiwane_id: str | None = None, portfel: str | None = None,
+                 rownolegle: int = 1):
         """`zatwierdzenie` = (powód, operator, dowód): decyzja człowieka przyjmująca zmienioną kartę. `izoluj=False` tylko na wyraźne życzenie.
         `rejestr` = zewnętrzna kotwica; raz włączonej nie da się pominąć przy następnych rundach.
-        `portfel` = reguła podziału puli rundy (C5, `portfel.py`); domyślnie wyłączona, tylko do eksperymentu w piaskownicy."""
+        `portfel` = reguła podziału puli rundy (C5, `portfel.py`); domyślnie wyłączona, tylko do eksperymentu w piaskownicy.
+        `rownolegle` = ilu agentów jednego programu może pracować naraz (C3); domyślnie jeden, więcej tylko w piaskownicy."""
         if portfel is not None and (portfel not in REGULY or srodowisko != "piaskownica"):
             raise FederacjaZatrzymana(f"nieznana reguła portfela „{portfel}” albo środowisko inne niż piaskownica")
-        self.rejestr, self.oczekiwane_id, self.portfel = rejestr, oczekiwane_id, portfel
+        if type(rownolegle) is not int or not 1 <= rownolegle <= 8 or (rownolegle > 1 and srodowisko != "piaskownica"):
+            raise FederacjaZatrzymana("równoległa praca: od 1 do 8 agentów naraz, więcej niż jeden tylko w piaskownicy")
+        self.rejestr, self.oczekiwane_id, self.portfel, self.rownolegle = rejestr, oczekiwane_id, portfel, rownolegle
         self.izolacja = izolacja.poziom() if izoluj else None
         if izoluj and not self.izolacja:
             raise FederacjaZatrzymana("ten system nie daje izolacji programów (potrzebny Linux x86-64 z Landlockiem)")
