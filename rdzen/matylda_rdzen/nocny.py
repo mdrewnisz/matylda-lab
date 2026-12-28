@@ -8,7 +8,9 @@ Polecenie nie używa modelu językowego ani sieci; kto je uruchamia (zadanie Cla
 Zasady:
 - noc nigdy nie zapisuje decyzji (ADR 0007): liczba decyzji przed i po cyklu musi być równa, a każda decyzja w magazynie
   musi pochodzić z kanału człowieka (`KANALY_CZLOWIEKA`);
-- hamulec: gdy na człowieka czeka co najmniej `limit` decyzji, noc nie sieje nowych tez; raport pokazuje najwyżej `limit` pozycji;
+- hamulec: gdy na człowieka czeka co najmniej `limit` decyzji, noc nie sieje nowych tez;
+- limit po cyklu: noc najpierw liczy cykl na kopii stanu i przyjmuje tylko tyle tez, żeby po niej czekało najwyżej `limit` decyzji.
+  Nadmiar nie ginie: czeka w `zapas.json` i wchodzi w następne noce (stan ZAPAS), zanim rdzeń policzy nowy cykl;
 - po `NOCE_BEZ_NOWEJ` kolejnych cyklach bez nowej tezy noc nie liczy dalej i prosi człowieka o zmianę świata;
 - jedna noc na datę: ponowne uruchomienie tego samego dnia niczego nie zmienia.
 Ograniczenie: każdy cykl zaczyna czuwanie z pustą pamięcią grafu; między nocami przechodzi tylko magazyn Praxis (filtr seedów).
@@ -17,7 +19,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import shutil
 import sys
+import tempfile
 from datetime import date, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -66,6 +70,38 @@ def _sprawdz(panel: Panel, sid: str, poprzednie: dict | None) -> dict:
     return {"ids": ids, "decyzje": decyzje}
 
 
+def _siej(panel: Panel, sid: str, ziarno: int | None, przyjete: set | None) -> dict:
+    """Jeden cykl rdzenia (`ziarno`) albo, dla `ziarno=None`, tezy z zapasu; potem protokół Praxis aż do kolejki człowieka."""
+    if ziarno is not None:
+        return panel.cykl(sid, ziarno, przyjete=przyjete)["wpis"]
+    from .cykl_praxis import dosiej_zapas, prowadz_magazyn
+    d = panel._sesja(sid)
+    meta = _json(d / "sesja.json")
+    o = dosiej_zapas(d, przyjete)
+    c = prowadz_magazyn(d, meta["prawo"], meta["rzad"])
+    return {"seedy": o["seedy"], "odfiltrowane": o["filtr"], "zatrzymania": c["zatrzymania"]}
+
+
+def _mieszczace_sie(panel: Panel, sid: str, ziarno: int | None, limit: int) -> set:
+    """Próba na kopii sesji: które nowe tezy (a, b) mieszczą się w limicie decyzji, w kolejności rdzenia.
+    Kopia jest potrzebna, bo dopiero benchmark i recenzja mówią, czy teza dołączy do grupy TEST, czy będzie osobną decyzją."""
+    with tempfile.TemporaryDirectory(prefix="noc_proba_") as t:
+        shutil.copytree(panel._sesja(sid), Path(t) / sid)
+        kopia = Panel(t)
+        stare = {r.id for r in kopia._repo(kopia._sesja(sid)).list()}
+        zapas = _json(kopia._sesja(sid) / "zapas.json")
+        _siej(kopia, sid, ziarno, {(w["a"], w["b"]) for w in zapas["wpisy"]} if ziarno is None else None)
+        gdzie = {o["id"]: i for i, p in enumerate(_pozycje(kopia.kolejka(sid))) for o in p["tezy"]}
+        zajete = {i for r, i in gdzie.items() if r in stare}
+        wynik = set()
+        for w in _json(kopia._sesja(sid) / "przebudzenie.json")["wpisy"]:
+            i = gdzie.get(w["praxis_id"])                  # None: protokół zatrzymał tezę, więc nie czeka na człowieka
+            if i is None or i in zajete or len(zajete) < limit:
+                wynik.add((w["a"], w["b"]))
+                zajete |= {i} - {None}
+        return wynik
+
+
 def _bez_nowej(noce: list[dict]) -> int:
     n = 0
     for x in reversed([x for x in noce if x["stan"] == "CYKL"]):
@@ -100,12 +136,15 @@ def noc(katalog: str | Path, sesja: str = "proba", prawo: str = "łączna", rzad
             "decyzje_od_poprzedniej_nocy": sum(przed["decyzje"].values()) - sum(((dziennik["kontrola"] or {}).get("decyzje") or {}).values())}
     if czekalo >= limit:
         wpis["stan"] = "HAMULEC"
+    elif (d / "zapas.json").exists():
+        c = _siej(panel, sesja, None, _mieszczace_sie(panel, sesja, None, limit))
+        wpis.update(stan="ZAPAS", nowe_tezy=c["seedy"], odfiltrowane=c["odfiltrowane"], zatrzymane=c["zatrzymania"])
     elif _bez_nowej(noce) >= NOCE_BEZ_NOWEJ:
         wpis["stan"] = "SWIAT_WYCZERPANY"
     else:
         hist = _json(d / "historia.json", [])
         ziarno = max((h["ziarno"] for h in hist), default=-1) + 1
-        c = panel.cykl(sesja, ziarno)["wpis"]
+        c = _siej(panel, sesja, ziarno, _mieszczace_sie(panel, sesja, ziarno, limit))
         wpis.update(stan="CYKL", ziarno=ziarno, nowe_tezy=c["seedy"], odfiltrowane=c["odfiltrowane"], zatrzymane=c["zatrzymania"])
     po = _sprawdz(panel, sesja, przed)
     if po["decyzje"] != przed["decyzje"]:
@@ -113,6 +152,8 @@ def noc(katalog: str | Path, sesja: str = "proba", prawo: str = "łączna", rzad
 
     k = panel.kolejka(sesja)
     poz = _pozycje(k)
+    if len(poz) > max(limit, czekalo):
+        raise NaruszenieStanu(f"po nocy czeka {len(poz)} decyzji przy limicie {limit}")
     wpis.update(rekordow=len(po["ids"]), decyzji_zapisanych=sum(po["decyzje"].values()), decyzji_czeka=len(poz),
                 pokazanych=min(limit, len(poz)), limit=limit)
     noce.append(wpis)
@@ -142,6 +183,7 @@ def _kolejka_md(meta: dict, poz: list[dict]) -> str:
 
 
 OPIS = {"CYKL": "Cykl wykonany.", "HAMULEC": "Bez nowego cyklu: kolejka osiągnęła limit, najpierw decyzje człowieka.",
+        "ZAPAS": "Bez nowego cyklu: do kolejki weszły tezy odłożone wcześniej z powodu limitu.",
         "SWIAT_WYCZERPANY": f"Bez nowego cyklu: {NOCE_BEZ_NOWEJ} kolejne cykle nie dały nowej tezy. Potrzebny inny świat (H, rząd)."}
 
 
