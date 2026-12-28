@@ -18,7 +18,7 @@ from multiprocessing import Pool
 
 import numpy as np
 
-from .pamiec_nocy import NOCE, RAMIONA, wszystkie_ramiona
+from .pamiec_nocy import NOCE, RAMIONA, osiagalne, wszystkie_ramiona
 from .s0 import ci95
 from .s1 import ROOT, SLOWNIK, _sha, pole
 from .swiat import zbuduj_swiat
@@ -30,8 +30,9 @@ RAPORT = ROOT / "wyniki" / "PAMIEC_NOCY_RAPORT.md"
 ZGODA = "C1 ODEBRANE"
 SEEDS = range(5310, 5350)
 ILE_PRAW, PROG_PRAW, PROG_PULI = 10, 8, 0.9
-KONTRASTY = (("P", "Z"), ("P", "C"), ("P1", "Z"), ("C", "Z"))      # do werdyktu wchodzą tylko dwa pierwsze
-KOD = ("pamiec_nocy.py", "petla.py", "fazy.py", "pamiec.py", "swiat.py", "intuicja.py", "heurystyki.py", "heurystyki_przyrostu.py",
+MIN_EFEKT = 0.02                                                    # średnia różnica M poniżej 2 pp nie liczy się jako zysk ani strata
+KONTRASTY = (("P", "O"), ("O", "Z"), ("P", "C"), ("P", "Z"), ("P1", "Z"))      # do werdyktu wchodzą trzy pierwsze
+KOD = ("__init__.py", "pamiec_nocy.py", "petla.py", "fazy.py", "pamiec.py", "swiat.py", "intuicja.py", "heurystyki.py", "heurystyki_przyrostu.py",
        "prawdziwosc.py", "wyrocznie.py", "prawa_losowe.py", "s0.py", "s1.py", "s1b.py")
 KONTROLA = ("medialna", 5290, 2)                                    # świat z pilota; sprawdza, czy inne środowisko liczy to samo
 
@@ -39,10 +40,9 @@ KONTROLA = ("medialna", 5290, 2)                                    # świat z p
 def komorka(arg) -> dict:
     H, s = arg
     r = wszystkie_ramiona(H, s)
-    tr = len(zbuduj_swiat(H, 3, SLOWNIK).TR)
-    d1, b = r["Z"].koniec_dnia1, r["Z"].po_nocy[-1]["wywolania"]    # wspólny budżet: wywołania zużyte przez Z
-    assert all(r[x].koniec_dnia1 == d1 and r[x].po_nocy[-1]["wywolania"] <= b for x in RAMIONA)
-    return {"H": H, "ziarno": s, "TR": tr, "d1": d1, "budzet": b, "M": {x: pole(r[x].krzywa, d1, b) / tr for x in RAMIONA},
+    cel, b = osiagalne(zbuduj_swiat(H, 3, SLOWNIK)), r["Z"].po_nocy[-1]["wywolania"]      # wspólny budżet: wywołania zużyte przez Z
+    assert all(r[x].po_nocy[-1]["wywolania"] <= b for x in RAMIONA)
+    return {"H": H, "ziarno": s, "osiagalne": cel, "budzet": b, "M": {x: pole(r[x].krzywa, 0, b) / cel for x in RAMIONA},
             "po_nocy": {x: r[x].po_nocy for x in RAMIONA}}
 
 
@@ -53,34 +53,33 @@ def srodowisko() -> str:
 
 
 def kategoria(ci: list) -> str:
-    """ci: (średnia, dół, góra) na prawo. „lepsza” wymaga co najmniej PROG_PRAW praw z dołem > 0 i żadnego z górą < 0."""
-    lepsze, gorsze = sum(lo > 0 for _, lo, _ in ci), sum(hi < 0 for _, _, hi in ci)
+    """ci: (średnia, dół, góra) na prawo. Zysk albo strata w prawie: przedział po jednej stronie zera i średnia co najmniej MIN_EFEKT.
+    „lepsza” i „gorsza” są symetryczne: co najmniej PROG_PRAW praw w jedną stronę i żadnego w drugą."""
+    zysk = sum(lo > 0 and m >= MIN_EFEKT for m, lo, _ in ci)
+    strata = sum(hi < 0 and m <= -MIN_EFEKT for m, _, hi in ci)
     if len(ci) < ILE_PRAW:
         return "nieinformatywny"
-    if lepsze >= PROG_PRAW and not gorsze:
+    if zysk >= PROG_PRAW and not strata:
         return "lepsza"
-    return "gorsza" if gorsze > lepsze else "nierozstrzygnięta"
+    return "gorsza" if strata >= PROG_PRAW and not zysk else "nierozstrzygnięta"
 
 
-WERDYKTY = {
-    "lepsza": "WYNIK: przy równej liczbie wywołań pamięć przeniesiona między nocami daje więcej wiedzy niż noce od zera",
-    "gorsza": "WYNIK NEGATYWNY: pamięć przeniesiona między nocami daje mniej wiedzy niż noce od zera",
-    "nierozstrzygnięta": "HIPOTEZA NIEPOTWIERDZONA: przewaga pamięci nie spełniła progu",
-    "nieinformatywny": "NIEINFORMATYWNY: za mało ważnych praw",
+PYTANIA = {                                                         # kontrast: (pytanie, propozycja przy „lepsza”, propozycja przy „gorsza”)
+    "P-O": ("Czy pamięć między nocami przyspiesza poznawanie przy tych samych obserwacjach?",
+            "przenosić pamięć między nocami", "nie przenosić pamięci między nocami"),
+    "O-Z": ("Czy samo zwiększenie liczby obserwacji na noc przyspiesza poznawanie?",
+            "dać nocy więcej okien obserwacji", "nie zwiększać liczby okien obserwacji"),
+    "P-C": ("Czy sen dokłada coś do pamięci, gdy dzień może sprawdzać te same słabo wsparte krawędzie?",
+            "zostawić sen", "w nocy z pamięcią pominąć sen"),
 }
-SEN = {
-    "lepsza": "WYNIK: sen na zebranej pamięci daje więcej niż sama pamięć bez snu",
-    "gorsza": "WYNIK NEGATYWNY: sen na zebranej pamięci daje mniej niż sama pamięć bez snu",
-    "nierozstrzygnięta": "NIEROZSTRZYGNIĘTE, czy sen dokłada coś do samej pamięci",
-    "nieinformatywny": "NIEINFORMATYWNY w sprawie snu",
-}
+ODPOWIEDZ = {"lepsza": "WYNIK: tak", "gorsza": "WYNIK NEGATYWNY: nie, spowalnia", "nierozstrzygnięta": "NIEROZSTRZYGNIĘTE: zysk nie spełnił progu",
+             "nieinformatywny": "NIEINFORMATYWNY: za mało ważnych praw"}
 
 
-def skutek(h1: str, h2: str) -> str:
-    if h1 != "lepsza":
-        return "Nocny cykl bez zmian."
-    return "Propozycja: przenosić pamięć między nocami " + {
-        "lepsza": "i zostawić sen.", "gorsza": "bez fazy snu."}.get(h2, "ze snem jak dziś; o wartości snu ten test nie rozstrzyga.")
+def odpowiedzi(kat: dict[str, str]) -> list[dict]:
+    """Każde pytanie ma osobną odpowiedź i osobną propozycję; bez rozstrzygnięcia nic się nie zmienia."""
+    return [{"kontrast": k, "pytanie": q, "odpowiedz": ODPOWIEDZ[kat[k]],
+             "propozycja": {"lepsza": plus, "gorsza": minus}.get(kat[k], "bez zmian")} for k, (q, plus, minus) in PYTANIA.items()]
 
 
 def analiza(wiersze: list[dict], prawa: list[str]) -> dict:
@@ -89,26 +88,26 @@ def analiza(wiersze: list[dict], prawa: list[str]) -> dict:
     wazne = [H for H in prawa if pula[H] >= PROG_PULI]
     analizowane = wazne[:ILE_PRAW]
     kontrasty = {f"{x}-{y}": {H: ci95(np.array([w["M"][x] - w["M"][y] for w in po[H]])) for H in analizowane} for x, y in KONTRASTY}
-    h1, h2 = (kategoria(list(kontrasty[k].values())) for k in ("P-Z", "P-C"))
+    kat = {k: kategoria(list(kontrasty[k].values())) for k in PYTANIA}
     sr = lambda H, f: float(np.mean([f(w) for w in po[H]]))  # noqa: E731
-    opis = {H: {"TR": po[H][0]["TR"],
-                "pokrycie_po_nocy": {x: [sr(H, lambda w, x=x, n=n: w["po_nocy"][x][n]["pokrycie"] / w["TR"]) for n in range(NOCE)] for x in RAMIONA},
+    opis = {H: {"osiagalne": po[H][0]["osiagalne"],
+                "pokrycie_po_nocy": {x: [sr(H, lambda w, x=x, n=n: w["po_nocy"][x][n]["pokrycie"] / w["osiagalne"]) for n in range(NOCE)] for x in RAMIONA},
                 "wywolania": {x: sr(H, lambda w, x=x: w["po_nocy"][x][-1]["wywolania"]) for x in RAMIONA},
                 "okna": {x: sr(H, lambda w, x=x: sum(n["okna"] for n in w["po_nocy"][x])) for x in RAMIONA}} for H in analizowane}
     return {"analizowane": analizowane, "niewazne": [H for H in prawa if H not in wazne], "rezerwy_nieuzyte": wazne[ILE_PRAW:],
-            "pula_snu1": pula, "kontrasty": kontrasty, "opis": opis, "H1": h1, "H2": h2,
-            "werdykt": [WERDYKTY[h1], SEN[h2]], "skutek": skutek(h1, h2)}
+            "pula_snu1": pula, "kontrasty": kontrasty, "opis": opis, "kategorie": kat, "odpowiedzi": odpowiedzi(kat)}
 
 
 def raport(w: dict) -> str:
     pr = lambda c: f"{100 * c[0]:+.1f} [{100 * c[1]:+.1f}, {100 * c[2]:+.1f}]"  # noqa: E731
-    L = ["# Pamięć między nocami: wynik (wygenerowany przez runner)", "", *[f"- {x}" for x in w["werdykt"]], f"- {w['skutek']}", "",
+    L = ["# Pamięć między nocami: wynik (wygenerowany przez runner)", "", *[f"- **{x['pytanie']}** {x['odpowiedz']} ({x['kontrast']}). Propozycja: {x['propozycja']}." for x in w["odpowiedzi"]], "",
          f"Uruchomił: {w['operator']}. Commit `{w['commit']}`, prerejestracja sha256 `{w['prerejestracja_sha256']}`.",
-         "Raport nie był jeszcze niezależnie recenzowany. Zakres i ograniczenia: PREREJESTRACJA_PAMIEC_NOCY.md, §7.", "",
-         "## Różnice przy równym budżecie (punkty procentowe pokrycia TR, 95% CI)", "",
-         "| Prawo | TR | " + " | ".join(w["kontrasty"]) + " |", "|---|---|" + "---|" * len(w["kontrasty"])]
-    L += [f"| `{H}` | {w['opis'][H]['TR']} | " + " | ".join(pr(c[H]) for c in w["kontrasty"].values()) + " |" for H in w["analizowane"]]
-    L += ["", f"## Po {NOCE} nocach (średnie)", "", "| Prawo | Pokrycie % " + " / ".join(RAMIONA) + " | Wywołania | Okna obserwacji |", "|---|---|---|---|"]
+         "Raport nie był jeszcze niezależnie recenzowany. Zakres i ograniczenia: PREREJESTRACJA_PAMIEC_NOCY.md, §7.",
+         "M to tempo (średnie pokrycie po drodze). Czy ramię wie na końcu więcej, mówi druga tabela.", "",
+         "## Różnice tempa M (punkty procentowe osiągalnego pokrycia, 95% CI)", "",
+         "| Prawo | Osiągalne krawędzie | " + " | ".join(w["kontrasty"]) + " |", "|---|---|" + "---|" * len(w["kontrasty"])]
+    L += [f"| `{H}` | {w['opis'][H]['osiagalne']} | " + " | ".join(pr(c[H]) for c in w["kontrasty"].values()) + " |" for H in w["analizowane"]]
+    L += ["", f"## Po {NOCE} nocach (średnie)", "", "| Prawo | Pokrycie końcowe % " + " / ".join(RAMIONA) + " | Wywołania | Okna obserwacji |", "|---|---|---|---|"]
     for H in w["analizowane"]:
         o = w["opis"][H]
         t = lambda f: " / ".join(f(x) for x in RAMIONA)  # noqa: E731
