@@ -5,12 +5,14 @@
 
 Trzy programy próbne dostają prawdziwe tezy i prawdziwych wykonawców. „zastoj” szybko wyczerpuje kolejkę i liczy stare tezy od nowa,
 „glodny” ma pracy więcej niż czasu, „odkrywca” dostaje nową partię dopiero w losowej rundzie. Ramiona różnią się tylko regułą podziału.
-Miary i progi: `docs/PREREJESTRACJA_C5.md`. Bez zamrożonej prerejestracji każdy przebieg jest tylko pilotem.
+Miary i progi: `docs/PREREJESTRACJA_C5.md`. Ziarna właściwe ruszają tylko na kodzie o skrótach zapisanych w prerejestracji; każde inne to pilot.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import random
+import re
 import sys
 import tempfile
 from pathlib import Path
@@ -26,6 +28,15 @@ RUNDY, LIMIT_ZADANIA = 8, 1.0
 LIMITY = {"runda_compute": 12, "compute_na_runde": 9.6, "budzet": 40}  # te same proporcje co w karcie: 1200/300/120/500 na 8 rund
 PROG_ZYSKU, ALFA, TOLERANCJA_ZUZYCIA = 0.10, 0.05, 0.05
 REAKCJA = 0.75                                                         # reakcja na zastój = przydział najwyżej 3/4 równej części
+
+
+WLASCIWE = range(1000, 1012)
+
+
+def zmienione(tu: Path = TU) -> list[str]:
+    """Pliki, których skrót różni się od zapisanego w prerejestracji. Brak tabeli skrótów = prerejestracja niezamrożona."""
+    t = re.findall(r"^\| `([\w./]+)` \| `([0-9a-f]{64})` \|$", (tu / "docs" / "PREREJESTRACJA_C5.md").read_text(encoding="utf-8"), re.M)
+    return [n for n, s in t if hashlib.sha256((tu / n).read_bytes()).hexdigest() != s] if t else ["prerejestracja niezamrożona"]
 
 
 def karta(plik: Path) -> Path:
@@ -118,13 +129,16 @@ def main(argv=None) -> int:
     plik = Path(plik)
     w = [json.loads(x) for x in plik.read_text(encoding="utf-8").splitlines()] if plik.exists() else []
     if tryb == "przebieg":
+        if set(map(int, ziarna)) & set(WLASCIWE) and (z := zmienione()):
+            print(f"STOP, kod inny niż zamrożony: {z}")
+            return 1
         for z in map(int, ziarna):
             for r in ("rowno", "wedlug_wynikow") if z % 2 else ("wedlug_wynikow", "rowno"):
                 if not any((x["ziarno"], x["ramie"]) == (z, r) for x in w):
                     x = przebieg(z, r)
                     with plik.open("a", encoding="utf-8") as f:
                         f.write(json.dumps(x, ensure_ascii=False) + "\n")
-                    print(json.dumps(x, ensure_ascii=False), flush=True)
+                    print(f"ziarno {z}, {r}: gotowe" if z in WLASCIWE else json.dumps(x, ensure_ascii=False), flush=True)        # bez podglądu wyników
         return 0
     print(json.dumps(analiza(w), ensure_ascii=False, indent=1))
     return 0

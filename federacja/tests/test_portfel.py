@@ -118,3 +118,18 @@ def wyniki(stat, adap, zuz=(80, 80), wet=0):
     (wyniki([1.0] * 12, [1.2] * 12, zuz=(80, 90)), "NIEROZSTRZYGNIĘTY"), (wyniki([1.0] * 12, [1.2] * 12, wet=1), "NIEWAŻNY"), ([], "BRAK DANYCH")])
 def test_regula_rozstrzygania(dane, werdykt):
     assert c5.analiza(json.loads(json.dumps(dane)))["werdykt"].startswith(werdykt)
+
+
+def test_ziarna_wlasciwe_tylko_na_zamrozonym_kodzie(tmp_path, monkeypatch, capsys):
+    (tmp_path / "docs").mkdir()
+    p = tmp_path / "docs" / "PREREJESTRACJA_C5.md"
+    p.write_text("szkic")
+    assert c5.zmienione(tmp_path) == ["prerejestracja niezamrożona"]
+    (tmp_path / "a.py").write_text("x")
+    p.write_text(f"| `a.py` | `{__import__('hashlib').sha256(b'x').hexdigest()}` |\n")
+    assert c5.zmienione(tmp_path) == []
+    (tmp_path / "a.py").write_text("y")
+    assert c5.zmienione(tmp_path) == ["a.py"]
+    monkeypatch.setattr(c5, "zmienione", lambda: ["a.py"])
+    monkeypatch.setattr(c5, "przebieg", lambda *a: pytest.fail("ruszył mimo zmiany"))
+    assert c5.main(["przebieg", str(tmp_path / "w.jsonl"), "1000"]) == 1 and "STOP" in capsys.readouterr().out
