@@ -1,0 +1,1 @@
+{"atak": "c3_04_kolejnosc", "cel": "niezgodność pracy równoległej z kolejną", "ATAK_UDANY": false, "kontrola_dodatnia": true, "czasy_po_kolei_i_rownolegle": [[5.83, 1.74], [2.66, 1.24], [6.88, 2.25]], "rozbieznosci": []}

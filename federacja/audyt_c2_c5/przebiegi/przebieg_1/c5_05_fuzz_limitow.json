@@ -1,0 +1,1 @@
+{"atak": "c5_05_fuzz_limitow", "cel": "przekroczenie limitów przez regułę podziału", "ATAK_UDANY": false, "kontrola_dodatnia": true, "wedlug_wynikow": {}, "rowno": {}, "zepsuta": {"budżet": 52404, "sufit": 11888, "pula": 2554}, "przyklady": {}}
