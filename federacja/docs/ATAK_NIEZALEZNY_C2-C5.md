@@ -22,7 +22,7 @@ Znalezisk drobnych (Z10–Z19) zlecający nie uruchamiał ponownie; każde ma dw
 Wartości bezwzględne w powtórzeniu są wyższe niż w pierwszym przebiegu (117 i 132 wobec 89 i 102 tez), bo maszyna była szybsza. Porównywać można tylko zyski w parach.
 
 ## Poprawki Z1–Z9
-Test do każdej: `tests/test_poprawki_ataku.py` (na kodzie sprzed poprawek wszystkie padały). Skrypty ataku dla Z1–Z9 na poprawionym kodzie już się nie udają, a ich kontrole dodatnie działają. Poprawki napisał zlecający, nie agent, więc **nowego niezależnego ataku na nie nie było**.
+Test do każdej: `tests/test_poprawki_ataku.py` (na kodzie sprzed poprawek pada 20 z 21; jedyny przechodzący to kontrola, że zachowanie przy wyczerpanym budżecie zostało). Skrypty ataku dla Z1–Z9 na poprawionym kodzie już się nie udają, a ich kontrole dodatnie działają. Poprawki napisał zlecający, nie agent, więc **nowego niezależnego ataku na nie nie było**.
 
 | Nr | Poprawka | Co zostaje |
 |---|---|---|
