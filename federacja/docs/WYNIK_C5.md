@@ -22,6 +22,6 @@ Miary drugorzędne: reakcja na zastój po 0–1 rundy we wszystkich parach; śre
 - Że federacja umie sama wybrać kierunek badań. Kolejki tez były zadane z góry.
 - Że adaptacja pomaga zawsze. W symulatorze przy równych programach zysk wynosił 0%, a ostrożniejsza wersja reguły traciła 22%, gdy wydajność szybko się zmieniała.
 - Że wyniki są cenniejsze. Każda teza liczyła się tak samo, także banalna.
-- Niezależności: regułę, eksperyment i analizę napisał ten sam autor. Powtórzenie przez kogoś innego na nowych ziarnach pozostaje do zrobienia.
+- Niezależności: regułę, eksperyment i analizę napisał ten sam autor. Powtórzenie przez nowego agenta na ziarnach 1100–1111 wykonano 29.12.2026: +13,1%, 12 z 12 par (`ATAK_NIEZALEZNY_C2-C5.md`).
 
 Portfel pozostaje wyłączony. Dane: `wyniki/2026-12-28/eksperyment_c5.jsonl`, analiza: `eksperyment_c5_analiza.json`, plan: `PREREJESTRACJA_C5.md`.

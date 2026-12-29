@@ -22,7 +22,7 @@ from .brama import SRODOWISKO, Brama
 from .lancuch import Lancuch, LancuchUszkodzony, kanon, skrot, teraz
 from .pamiec import CZEKA, PamiecProgramu
 from .polityka import Polityka
-from .portfel import REGULY, historia
+from .portfel import REGULY, ROZRUCH, historia
 from .proces import KORZEN
 from .rejestr import Rejestr, RejestrNiedostepny, RejestrNiezgodny
 
@@ -501,17 +501,23 @@ class Federacja:
         nr = self.runda_nr + 1
         poczatek = self._zapisz("runda", nr=nr, izolacja=self.izolacja)["nr"]
         lim, pozostalo, t0 = self.karta["limity"], self.karta["limity"]["federacja"]["runda_compute"], time.monotonic()
-        przebieg, przydzial = {}, self._przydziel(nr, weta)
-        for pid in list(self.programy):
-            p = self.programy[pid]
-            if self.polityka.p is None:                                # awaria silnika przy jednym programie nie zabiera zgód następnym
-                self.polityka.wznow()
+        przebieg = {}
+        for pid, p in self.programy.items():                           # przed podziałem puli: odtworzony program ma dostać część, a nie brać ponad podział
             if p["stan"] == "QUARANTINED":
                 try:
                     self.odtworz(pid)
                 except (LancuchUszkodzony, OSError) as e:
                     przebieg[pid] = f"KWARANTANNA: {e}"
-                    continue
+        przydzial, czekal = self._przydziel(nr, weta), {}
+        for x in self.audyt.wpisy:
+            if x["typ"] in ("bez_puli", "dzierzawa"):
+                czekal[x["dane"]["program_id"]] = x["typ"] == "bez_puli"
+        for pid in sorted(self.programy, key=lambda x: not czekal.get(x)):          # najpierw ci, dla których ostatnio zabrakło puli; poza tym kolejność rejestracji
+            p = self.programy[pid]
+            if self.polityka.p is None:                                # awaria silnika przy jednym programie nie zabiera zgód następnym
+                self.polityka.wznow()
+            if p["stan"] == "QUARANTINED":
+                continue
             if zle := self._pamiec_zdrowa(pid):                        # także wstrzymanego i z wetem: jego pamięć jest dowodem dla innych
                 self._zmien_stan(pid, "QUARANTINED", "QUARANTINE", [zle])
                 przebieg[pid] = f"KWARANTANNA: {zle}"
@@ -522,12 +528,16 @@ class Federacja:
                 przebieg[pid] = "ZATRZYMANY"
                 continue
             b = p["manifest"]["budget"]
-            compute = round(min(b["compute"] - p["zuzyte"], lim["program"]["compute_na_runde"], pozostalo), 3)
-            if compute < 1:
+            if b["compute"] - p["zuzyte"] < 1:
                 self._zmien_stan(pid, "PAUSED", "PAUSE", ["wyczerpany budżet obliczeń"])
                 continue
-            if pid in przydzial:                                       # portfel może tylko odjąć: limity karty policzono wyżej
-                compute = round(min(compute, przydzial[pid]), 3)
+            compute = round(min(b["compute"] - p["zuzyte"], lim["program"]["compute_na_runde"], pozostalo), 3)
+            if compute < 1:                                            # pulę zużyli inni; własny budżet ma, więc w następnej rundzie idzie pierwszy
+                przebieg[pid] = "brak puli rundy"
+                self._zapisz("bez_puli", program_id=pid, runda=nr)
+                continue
+            if self.portfel is not None:                               # portfel może tylko odjąć: limity karty policzono wyżej
+                compute = round(min(compute, przydzial.get(pid, 0.0)), 3)
                 if compute < 1:
                     przebieg[pid] = "bez przydziału"
                     continue
@@ -570,7 +580,8 @@ class Federacja:
         h = historia(self.audyt.wpisy, czynne, {e: t["claim"] for p in zdrowe for e, t in self.pamiec(p).tezy.items()})
         dane = {p: {"wolne": max(0.0, self.programy[p]["manifest"]["budget"]["compute"] - self.programy[p]["zuzyte"]), "historia": h[p]} for p in czynne}
         d = {p: round(v, 3) for p, v in REGULY[self.portfel](dane, float(lim["federacja"]["runda_compute"]), float(lim["program"]["compute_na_runde"])).items()}
-        self._zapisz("przydzial", runda=nr, regula=self.portfel, podzial=d)
+        rozruch = sorted(p for p in czynne if len(h[p]) < ROZRUCH)      # dopóki ktoś jest nowy, reguła adaptacyjna dzieli po równo; ma to być widać
+        self._zapisz("przydzial", runda=nr, regula=self.portfel, podzial=d, **({"rozruch": rozruch} if rozruch else {}))
         return d
 
     def _rozpatrz(self, x: dict) -> None:

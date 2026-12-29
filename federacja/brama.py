@@ -7,6 +7,7 @@ import os
 import re
 import resource
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -16,7 +17,7 @@ from . import dopuszczenia, izolacja, kontrakty
 from .kanal import Kanal, wczytaj
 from .lancuch import kanon, skrot, teraz
 from .pamiec import CZEKA, DODATNIE
-from .proces import KORZEN
+from .proces import KORZEN, _skrot_kodu
 from .tozsamosc import niezalezne, wspolne_zalozenia
 
 SRODOWISKO = {"PATH": os.environ.get("PATH", ""), "PYTHONPATH": str(KORZEN), "OPENBLAS_NUM_THREADS": "1", "PYTHONHASHSEED": "0", "LANG": "C.UTF-8"}
@@ -236,10 +237,20 @@ class Brama:
         if not isinstance(zadania, list) or not 1 <= len(zadania) <= MAKS_PACZKI:
             raise ValueError(f"paczka ma od 1 do {MAKS_PACZKI} zadań")
         return [self._odpowiedz_na_blad("zlec", w) if isinstance(w, Exception) else w
-                for w in self._wykonaj(zadania, min(self.fed.rownolegle, self.dz["agent_limit"]))]
+                for w in self._wykonaj(zadania, max(1, min(self.fed.rownolegle, self.dz["agent_limit"])))]      # przy limicie 0 każde zadanie dostaje zwykłą odmowę P-20
 
     def _wykonaj(self, zadania: list, naraz: int) -> list:
-        """Najwyżej `naraz` agentów jednocześnie. Zgody, zapisy i rozliczenia robi po kolei ten jeden wątek; równolegle biegną tylko procesy agentów."""
+        """Najwyżej `naraz` agentów jednocześnie. Zgody, zapisy i rozliczenia robi po kolei ten jeden wątek; równolegle biegną tylko procesy agentów.
+
+        Ctrl-C czeka, aż rada dojdzie do bezpiecznego miejsca: przerwane zadania też muszą trafić do audytu, bo inaczej rozliczenie nie zgodzi się
+        z wykonaniami i kot zawetuje niewinny program. Agenci dziedziczą blokadę sygnału; kończy ich rada."""
+        maska = signal.pthread_sigmask(signal.SIG_BLOCK, {signal.SIGINT})
+        try:
+            return self._paczka(zadania, naraz)
+        finally:
+            signal.pthread_sigmask(signal.SIG_SETMASK, maska)          # zaległe Ctrl-C działa od tego miejsca
+
+    def _paczka(self, zadania: list, naraz: int) -> list:
         wyn, trwa, gotowe, nast, zapisane = [None] * len(zadania), {}, {}, 0, 0
         przerwa, kontrola = 0.002, 0.0
         try:
@@ -272,12 +283,20 @@ class Brama:
                         except ValueError as e:
                             wyn[zapisane] = e
                     zapisane += 1
+                if signal.SIGINT in signal.sigpending():
+                    break
                 if trwa:
                     time.sleep(przerwa)
                     przerwa = min(0.02, przerwa * 1.3)
         finally:
             for z in trwa.values():
                 self._skonczone(z, "przerwane")
+            for _, z in sorted({**gotowe, **trwa}.items()):            # niepuste tylko po przerwaniu
+                if z:
+                    try:
+                        self._zapisz_wykonanie(z)
+                    except ValueError:
+                        pass
         return wyn
 
     def _wolno_obok(self, zadanie, trwa: dict, wszystko_zapisane: bool) -> bool:
@@ -300,6 +319,10 @@ class Brama:
             raise ValueError("wykonawca spoza katalogu")
         if self.m["entrypoint"] != WYKONAWCY[zadanie["executor"]].get("tylko_program", self.m["entrypoint"]):
             raise ValueError("wykonawca zastrzeżony dla prób")
+        nowa = zadanie["executor"] not in dopuszczenia.PIERWSI
+        zbadane = WYKONAWCY[zadanie["executor"]].get("wejscie")        # `dopuszczenia.katalog` wpisuje je każdej nowej metodzie
+        if zbadane is not None and {k: v for k, v in zadanie["input"].items() if k != "tezy"} != zbadane:
+            raise ValueError("wejście inne niż na egzaminie: nowa metoda działa tylko w zbadanym trybie")
         lim = zadanie.get("compute_limit", 30)
         wejscie = json.dumps(zadanie["input"], ensure_ascii=False)
         self._zgoda("run_experiments", compute=lim, wejscie=wejscie, model=None, zuzycie={**self.zuz, "compute": self.zuz["compute"] + self._rezerwa(trwa)})
@@ -313,7 +336,7 @@ class Brama:
         kat = next(k for i in range(len(trwa) + 1) if (k := self.praca / (zadanie["executor"] + (f".{i + 1}" if i else ""))) not in zajete)
         kat.mkdir(parents=True, exist_ok=True)
         s = math.ceil(lim)
-        kod = None if zadanie["executor"] in dopuszczenia.PIERWSI else dopuszczenia.pliki(zadanie["executor"])
+        kod = dopuszczenia.pliki(zadanie["executor"]) if nowa else None
         izoluj = izolacja.zakladka(pisz=[kat], kod=kod) if self.fed.izolacja else None
 
         def ogranicz():
@@ -356,6 +379,8 @@ class Brama:
             powod = powod or self._przekroczone(z["kat"])              # ostatni zapis tuż przed końcem też się liczy
             if po_czasie:
                 z["kod"], z["blad"] = -1, "przekroczony czas zegarowy"
+            elif powod == "przerwane" and not pid:
+                z["blad"] = "przerwane razem z rundą"
             elif powod == "limit":
                 z["limit"] = True
                 z["kod"], z["blad"] = -5, f"katalog pracy ponad limit {MAKS_PRACY >> 20} MB albo {MAKS_PLIKOW} plików"
@@ -383,9 +408,12 @@ class Brama:
                     raise ValueError("powtórzony zakres")
                 if not isinstance(o["kod"], dict) or not isinstance(o["zrodla"], dict) or not isinstance(o["zalozenia"], list) or not isinstance(o["model"], str | None):
                     raise ValueError("wynik agenta o złym kształcie")      # inaczej padłoby dopiero po rozliczeniu, już bez wpisu o zużyciu
-                if zadanie["executor"] not in dopuszczenia.PIERWSI and (obce := dopuszczenia.obcy_kod(zadanie["executor"], o)):
-                    z["blad"] = f"kod spoza dopuszczenia: {obce[0]}"
-                    raise ValueError(z["blad"])
+                if (nowa := zadanie["executor"]) not in dopuszczenia.PIERWSI:
+                    if obce := dopuszczenia.obcy_kod(nowa, o):
+                        z["blad"] = f"kod spoza dopuszczenia: {obce[0]}"
+                        raise ValueError(z["blad"])
+                    # Spis użytego kodu metoda mogła pominąć, a od niego zależy ocena niezależności, więc liczy go rada.
+                    o["kod"] = {f"federacja/wykonawcy/{nowa}.py": _skrot_kodu(dopuszczenia.TU / "wykonawcy" / f"{nowa}.py")}
                 pelne = {**o, **d, "wejscie": zadanie["input"], "rodzina": WYKONAWCY[zadanie["executor"]]["rodzina"]}
             except (ValueError, TypeError, KeyError, RecursionError):
                 kod = d["kod_wyjscia"] = -2

@@ -40,11 +40,22 @@ def powod_odmowy(nazwa: str, d: dict | None, tu: Path = TU) -> str | None:
         return "metoda korzysta z innych plików projektu, których dopuszczenie nie obejmuje"
     if not sha == d["sha"] == r.get("sha"):
         return "kod zmieniony po egzaminie"
+    if not isinstance(r.get("wejscie"), dict) or not isinstance(r.get("wspolny_kod_z"), list):
+        return "raport bez zbadanego wejścia albo porównania kodu: egzamin trzeba powtórzyć"
     return None
 
 
 def katalog(tu: Path = TU) -> dict:
     """Wykonawcy, których wolno uruchamiać. Bez ważnego dopuszczenia metoda po prostu nie istnieje."""
     czytaj = lambda n: json.loads((tu / "katalog" / n).read_text(encoding="utf-8"))  # noqa: E731
-    dop = czytaj("dopuszczenia.json")
-    return {n: w for n, w in czytaj("wykonawcy.json").items() if powod_odmowy(n, dop.get(n), tu) is None}
+    dop, wszyscy, o = czytaj("dopuszczenia.json"), czytaj("wykonawcy.json"), {}
+    for n, w in wszyscy.items():
+        if powod_odmowy(n, dop.get(n), tu) is None:
+            if n not in PIERWSI:
+                r = json.loads((tu / "wyniki" / dop[n]["raport"]).read_text(encoding="utf-8"))
+                # Metoda podobna do obecnej musi mieć jej rodzinę: wtedy ani brama, ani kot nie uznają ich zgody za niezależne potwierdzenie.
+                if {wszyscy.get(x, {}).get("rodzina") for x in r["wspolny_kod_z"]} - {w.get("rodzina")}:
+                    continue
+                w = {**w, "wejscie": r["wejscie"]}
+            o[n] = w
+    return o

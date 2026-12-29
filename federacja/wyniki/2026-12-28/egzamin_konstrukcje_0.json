@@ -4,12 +4,16 @@
  "karta_sha": "61c9ee19ede93933e48fda8abe30e1779a8e1b58f3ffdf9abb4217dc117e5db2",
  "ziarno": 0,
  "tez": 120,
- "czas": "2026-12-28T13:11:09.277+00:00",
+ "czas": "2026-12-29T01:02:05.424+00:00",
  "werdykt": "ZDANY",
  "zastrzezenia": {},
  "rozstrzygniete": 61,
  "z": 60,
  "wspolny_kod_z": [],
+ "wejscie": {
+  "ziarno": 0,
+  "proby": 4000
+ },
  "zalozenia": [
   "działanie jest łączne"
  ],
