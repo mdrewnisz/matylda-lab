@@ -37,11 +37,11 @@ Wszystko poniżej jest wyłączone. Trwająca próba C1 działa na starszym, prz
 | Etap | Gotowe | Czego brakuje do włączenia | Opis |
 |---|---|---|---|
 | C2 | `konstrukcje`: kontrprzykłady do 32 elementów | decyzja człowieka o dopuszczeniu, potem program, który z niej korzysta | `NOWE_METODY.md` |
-| C3 | paczki zadań, do 8 agentów naraz | poprawki po niezależnym ataku (Z1, Z2), użycie w prawdziwych programach | `PRACA_ROWNOLEGLA.md` |
-| C4 | egzamin nowych metod z 19 podłożonymi usterkami | poprawki po niezależnym ataku (Z8, Z9); każdą metodę dopuszcza człowiek | `NOWE_METODY.md` |
-| C5 | portfel według wyników, symulator, skrypt eksperymentu | poprawki po niezależnym ataku (Z3–Z7) i decyzja człowieka; eksperyment (+14,6%) powtórzony niezależnie na nowych ziarnach (+13,1%) | `WYNIK_C5.md` |
+| C3 | paczki zadań, do 8 agentów naraz | użycie w prawdziwych programach | `PRACA_ROWNOLEGLA.md` |
+| C4 | egzamin nowych metod z 19 podłożonymi usterkami | nic w kodzie; każdą metodę dopuszcza człowiek | `NOWE_METODY.md` |
+| C5 | portfel według wyników, symulator, skrypt eksperymentu | decyzja człowieka, najlepiej po porównaniu ze zwykłą pauzą rady; eksperyment (+14,6%) powtórzony niezależnie na nowych ziarnach (+13,1%) | `WYNIK_C5.md` |
 
-Niezależny atak na zmiany C2–C5 i powtórzenie C5 wykonano 29.12.2026 (`ATAK_NIEZALEZNY_C2-C5.md`). Kolejność po odbiorze C1: poprawki po ataku, dopuszczenie `konstrukcje`, praca równoległa w prawdziwych programach, na końcu decyzja człowieka o portfelu. Żaden z tych kroków nie podnosi limitów karty.
+Niezależny atak na zmiany C2–C5 i powtórzenie C5 wykonano 29.12.2026, poważne usterki poprawiono (`ATAK_NIEZALEZNY_C2-C5.md`). Kolejność po odbiorze C1: dopuszczenie `konstrukcje`, praca równoległa w prawdziwych programach, na końcu decyzja człowieka o portfelu. Żaden z tych kroków nie podnosi limitów karty.
 
 Do końca C1 prototyp nie jest podłączany do nocnego cyklu. Modele językowe wejdą później i tylko jako wymienni wykonawcy.
 

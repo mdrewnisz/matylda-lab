@@ -113,6 +113,7 @@ def test_brama_odrzuca_nowa_metode_ktora_siega_po_inny_plik(tmp_path, monkeypatc
     if czyta:                                                          # sama kontrola spisu, bez ograniczenia odczytu
         monkeypatch.setattr(dopuszczenia, "pliki", lambda *a: None)
     monkeypatch.setattr(dopuszczenia, "PIERWSI", dopuszczenia.PIERWSI - {"polgrupy_swiat"})        # ten wykonawca czyta kod rdzenia
+    monkeypatch.setitem(WYKONAWCY, "polgrupy_swiat", {**WYKONAWCY["polgrupy_swiat"], "wejscie": {"tryb": "pojecia", "zakresy": ["S3"]}})
     z = {"schema": "TaskContract/1.0", "role": "execution", "executor": "polgrupy_swiat", "acceptance": "próba", "compute_limit": 20,
          "input": {"tryb": "pojecia", "tezy": ["xy=x ⇒ medialna"], "zakresy": ["S3"]}}
     with Federacja(tmp_path / "s") as f:

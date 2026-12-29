@@ -1,6 +1,6 @@
 # Niezależny atak na C2–C5 i powtórzenie C5 (28–29.12.2026)
 
-**Zlecenie człowieka z 28.12.2026.** Atak i powtórzenie wykonał nowy agent, który nie znał listy usterek autora ani wyniku pierwszego przebiegu C5. Zlecający (osobna sesja, też Claude) sprawdził potem jego ustalenia. Żadnej usterki jeszcze nie poprawiono.
+**Zlecenie człowieka z 28.12.2026.** Atak i powtórzenie wykonał nowy agent, który nie znał listy usterek autora ani wyniku pierwszego przebiegu C5. Zlecający (osobna sesja, też Claude) sprawdził potem jego ustalenia. Poważne usterki Z1–Z9 są poprawione (sekcja niżej), drobne Z10–Z19 nie.
 
 ## Wynik w skrócie
 - **C5 POWTÓRZONE** na nowych ziarnach 1100–1111: +13,1%, 12 z 12 par. Pierwszy przebieg dał +14,6%.
@@ -20,6 +20,25 @@
 Znalezisk drobnych (Z10–Z19) zlecający nie uruchamiał ponownie; każde ma dwa zgodne przebiegi agenta w `audyt_c2_c5/przebiegi/`.
 
 Wartości bezwzględne w powtórzeniu są wyższe niż w pierwszym przebiegu (117 i 132 wobec 89 i 102 tez), bo maszyna była szybsza. Porównywać można tylko zyski w parach.
+
+## Poprawki Z1–Z9
+Test do każdej: `tests/test_poprawki_ataku.py` (na kodzie sprzed poprawek wszystkie padały). Skrypty ataku dla Z1–Z9 na poprawionym kodzie już się nie udają, a ich kontrole dodatnie działają. Poprawki napisał zlecający, nie agent, więc **nowego niezależnego ataku na nie nie było**.
+
+| Nr | Poprawka | Co zostaje |
+|---|---|---|
+| Z1 | paczka programu bez agentów dostaje odmowę P-20 | |
+| Z2 | Ctrl-C czeka na bezpieczne miejsce, a przerwane zadania trafiają do audytu | |
+| Z3 | brak puli rundy nie wstrzymuje programu; w następnej rundzie idzie on pierwszy (wpis `bez_puli`) | |
+| Z4 | reguła korzysta z ostatniej oceny każdego programu; równy podział tylko przez 2 rundy rozruchu, widoczny w audycie; przerwana runda się nie liczy | |
+| Z5 | pamięć odtwarza się przed podziałem puli; program spoza podziału nic nie dostaje | |
+| Z6 | kolejność, powtórzenia i synonimy przesłanek to ta sama teza; tautologia jest nic niewarta | banalne, ale różne tezy nadal liczą się jak trudne |
+| Z7 | po 3 bezczynnych rundach program dostaje raz równą część | program z dużymi zadaniami nadal traci kilka rund |
+| Z8 | nowa metoda działa tylko na wejściu z egzaminu (poza listą tez) | metoda może rozpoznać egzamin po czymś innym |
+| Z9 | egzamin porównuje instrukcje z obecnymi metodami, a metoda podobna w połowie wchodzi tylko z rodziną oryginału; spis kodu liczy rada | gruntownie przepisana kopia przejdzie; próg 1/2 jest roboczy |
+
+**Wynik C5 a poprawki.** Eksperyment i powtórzenie dotyczą kodu sprzed poprawek (5dd4a7c). Na 20 000 losowych historii równej długości, w których każdy program coś liczył, nowa reguła daje te same podziały co stara. Skrypt eksperymentu słusznie odmówi teraz ziaren 1000–1011, bo skróty kodu są inne.
+
+Skrypt `c4_09` z rodziną „nowa” kończy się teraz błędem, bo jego kopia `wlasne` nie wchodzi już do katalogu (Z9); z rodziną „wlasne” działa i atak się nie udaje.
 
 ---
 

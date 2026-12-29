@@ -8,7 +8,7 @@ Stan na 28.12.2026. **Nic z tego nie jest włączone.** Katalog wykonawców jest
 3. **Decyzja człowieka**, na podstawie raportu.
 4. **Dopuszczenie** jednym PR: przenieść plik bez zmian do `wykonawcy/`, dodać wpis do `katalog/wykonawcy.json` i do `katalog/dopuszczenia.json`: `{"NAZWA": {"sha": "…", "raport": "plik w wyniki/", "decyzja": "id wiadomości"}}`.
 
-Brama wczytuje katalog przez `dopuszczenia.py`. Brak wpisu, niezdany raport albo choćby jeden zmieniony znak w kodzie po egzaminie sprawia, że metody nie ma. Przy każdym zadaniu brama sprawdza też, czy nowa metoda nie sięgnęła po inny plik projektu; jeśli tak, wynik przepada.
+Brama wczytuje katalog przez `dopuszczenia.py`. Brak wpisu, niezdany raport albo choćby jeden zmieniony znak w kodzie po egzaminie sprawia, że metody nie ma. Przy każdym zadaniu brama sprawdza też, czy nowa metoda nie sięgnęła po inny plik projektu; jeśli tak, wynik przepada. Metoda działa tylko na wejściu, które zbadał egzamin (zmienia się jedynie lista tez), a metoda podobna do obecnej musi mieć w katalogu jej rodzinę.
 
 ## Co sprawdza egzamin
 | Kryterium | Co odpada |

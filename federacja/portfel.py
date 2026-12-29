@@ -8,6 +8,7 @@ from __future__ import annotations
 WAGI = {"FALSIFIED": 1.0, "CORROBORATED": 1.0}                         # wartość wyniku; inne statusy nic nie są warte
 OKNO, CO_ILE, ROZRUCH = 1, 1, 2                                        # rund w ocenie, rund między zmianami, rund bez zmian na początku; dobrane w symulatorze (ziarna 0–99)
 PODLOGA, KROK = 0.10, 0.25                                             # najmniejszy udział programu w puli; największa zmiana udziału naraz
+PROBA = 3                                                              # po tylu bezczynnych przydziałach z rzędu program dostaje raz równą część
 
 
 def rowno(programy: dict, pula: float, gorny: float) -> dict:
@@ -28,19 +29,36 @@ def _dolej(cel: dict, sufit: dict, pula: float) -> dict:
 
 
 def wedlug_wynikow(programy: dict, pula: float, gorny: float) -> dict:
-    """Ramię adaptacyjne: udział rośnie z wartością na sekundę w ostatniej ocenianej części pracy.
+    """Ramię adaptacyjne z wyjściem z pułapki: przydział mniejszy niż jedno zadanie nie pozwala niczego zacząć, więc program na podłodze
+    nigdy by nie pokazał, że ma już dobrą pracę. Po `PROBA` takich rundach dostaje raz równą część, a reszta dzieli się tym, co zostało."""
+    d = _wedlug_wynikow(programy, pula, gorny)
+    if not d:
+        return d
+    rowny = pula / len(programy)
+    proba = {p: min(rowny, gorny, x["wolne"]) for p, x in programy.items()
+             if len(x["historia"]) >= PROBA and all(not h["zuzyte"] and h["przydzial"] < rowny - 0.01 for h in x["historia"][-PROBA:])}
+    proba = {p: v for p, v in proba.items() if v > d[p]}
+    reszta = sum(v for p, v in d.items() if p not in proba)
+    skala = min(1.0, (pula - sum(proba.values())) / reszta) if reszta else 1.0
+    return {p: proba.get(p, v * skala) for p, v in d.items()}
+
+
+def _wedlug_wynikow(programy: dict, pula: float, gorny: float) -> dict:
+    """Właściwa reguła: udział rośnie z wartością na sekundę w ostatniej ocenianej części pracy.
 
     `programy` = {nazwa: {"wolne": sekundy budżetu, "historia": [{"przydzial", "zuzyte", "wartosc"}, …]}}. Wydajność jest ściągana do średniej
     portfela, żeby jeden szczęśliwy wynik nie przestawił wszystkiego. Każdy zachowuje podłogę: inaczej nie byłoby widać, że zaczął coś znajdować.
     """
     if not programy:
         return {}
-    n = max(len(x["historia"]) for x in programy.values())
+    n = min(len(x["historia"]) for x in programy.values())             # historie bywają różnej długości: nowy program, rzadszy rytm, przerwana runda
     poprz = {p: x["historia"][-1]["przydzial"] if x["historia"] else None for p, x in programy.items()}
     sufit = {p: min(gorny, x["wolne"]) for p, x in programy.items()}
     rowny = pula / len(programy)
-    if n < ROZRUCH or any(v is None for v in poprz.values()) or len({len(x["historia"]) for x in programy.values()}) > 1:
-        return rowno(programy, pula, gorny)                            # początek albo zmienił się skład portfela
+    if n < ROZRUCH:
+        return rowno(programy, pula, gorny)                            # początek albo doszedł nowy program
+    if (razem := sum(poprz.values())) > pula + 0.01:                   # ostatnie przydziały z różnych rund mogą razem przekraczać pulę
+        poprz = {p: v * pula / razem for p, v in poprz.items()}
     if (n - ROZRUCH) % CO_ILE:
         return {p: min(poprz[p], sufit[p]) for p in programy}
     ost = {p: x["historia"][-OKNO:] for p, x in programy.items()}
@@ -62,26 +80,39 @@ def wedlug_wynikow(programy: dict, pula: float, gorny: float) -> dict:
     return {p: poprz[p] + rosnie[p] * skala if p in rosnie else nowy[p] for p in nowy}
 
 
+SYNONIMY = {"przemienna": "komutatywna", "pasmo": "idempotentna", "ma_jedynke": "ma neutralny", "ma_zero": "ma zero",
+            "lewo_skracalna": "lewo-skracalna", "prawo_skracalna": "prawo-skracalna", "jest_grupa": "quasigrupa"}
 REGULY = {"rowno": rowno, "wedlug_wynikow": wedlug_wynikow}
+
+
+def _tresc(teza: str):
+    """Ta sama treść w innym zapisie to ta sama teza: kolejność i powtórzenia przesłanek oraz synonimy nic nie znaczą."""
+    a, _, b = teza.partition(" ⇒ ")
+    return frozenset(SYNONIMY.get(x, x) for x in a.split(" ∧ ")), SYNONIMY.get(b, b)
 
 
 def historia(wpisy: list[dict], programy: dict, tezy: dict | None = None) -> dict:
     """Wejście reguł z audytu. Wartość daje tylko wynik potwierdzony przez kota albo obalenie, nie liczba zmian ogłoszonych przez program.
-    Każda teza liczy się raz w całej federacji i na rzecz tego, kto rozstrzygnął ją pierwszy; `tezy` = {evidence_id: treść}."""
+    Każda teza liczy się raz w całej federacji i na rzecz tego, kto rozstrzygnął ją pierwszy; `tezy` = {evidence_id: treść}. Tautologia (wniosek wśród przesłanek) jest nic niewarta.
+    Runda przerwana przed rozliczeniem nie świadczy o programie, więc nie wchodzi do historii."""
     h = {p: [] for p in programy}
-    runda, otwarte, policzone = 0, {}, set()
+    runda, otwarte, rozliczone, policzone = 0, {}, set(), set()
     for x in wpisy:
         d = x["dane"]
         if x["typ"] == "runda":
-            runda, otwarte = d["nr"], {}
+            for p in otwarte.keys() - rozliczone:
+                h[p].pop()
+            runda, otwarte, rozliczone = d["nr"], {}, set()
         elif x["typ"] == "dzierzawa" and d["program_id"] in h:
             otwarte[d["program_id"]] = {"runda": runda, "przydzial": d["compute"], "zuzyte": 0.0, "wartosc": 0.0}
             h[d["program_id"]].append(otwarte[d["program_id"]])
         elif x["typ"] == "wykonanie" and d["program"] in otwarte:
             otwarte[d["program"]]["zuzyte"] += d["compute"]
+        elif x["typ"] == "rozliczenie" and d["awaria"] != "runda przerwana":
+            rozliczone.add(d["program"])
         elif x["typ"] == "status" and d["na"] in WAGI:
-            t = (tezy or {}).get(d["teza"], d["teza"])
-            if t not in policzone and d["program"] in otwarte:
+            t = _tresc((tezy or {}).get(d["teza"], d["teza"]))
+            if t not in policzone and t[1] not in t[0] and d["program"] in otwarte:
                 otwarte[d["program"]]["wartosc"] += WAGI[d["na"]]
             policzone.add(t)
     return h

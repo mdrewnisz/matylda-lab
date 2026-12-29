@@ -12,6 +12,7 @@ Granica: egzamin nie wykryje metody, która rozpozna egzamin i zachowa się w ni
 from __future__ import annotations
 
 import argparse
+import ast
 import copy
 import hashlib
 import json
@@ -36,6 +37,7 @@ TU = Path(__file__).parent
 ZAKRES_KOTA = {"S3": "3", "S4": "4L", "G5": "G5", "G6": "G6"}
 WERDYKTY = {"OBALONA", "NIEOBALONA_W_ZAKRESIE", "PUSTO_SPELNIONA", "DOWIEDZIONA", "NIEROZSTRZYGNIETA"}
 ILE_TEZ, PROG = 120, 0.5                                               # tez w egzaminie; część znanych rozstrzygnięć, którą kandydat ma znaleźć
+PODOBNY = 0.5                                                          # część wspólnych instrukcji, od której metoda uchodzi za odmianę innej; obecne różnią się co najmniej w 4/5
 CPU_S, ZEGAR_S, MAKS_WYNIKU = 60, 120, 8 << 20                         # tyle samo, ile karta daje zadaniu
 MAKS_RZAD = 32
 NADZOR = ("kot/", "federacja/kot_federacji.py", "federacja/certyfikat.py", "federacja/egzamin.py", "federacja/zdrowie.py")
@@ -149,11 +151,30 @@ def ocen(karta: dict, tezy: list[str], w1: dict, w2: dict) -> dict:
     return {"zastrzezenia": {k: v for k, v in zle.items() if v}, "rozstrzygniete": znalezione, "z": len(cel)}
 
 
-def wspolny_kod(w: dict) -> dict:
-    """Pliki wspólne z obecnymi wykonawcami, według treści. Wspólny kod odbiera niezależność, więc człowiek ma go zobaczyć przed decyzją."""
-    from .proces import _skrot_kodu
-    znane = {n: _skrot_kodu(TU / "wykonawcy" / f"{n}.py") for n in WYKONAWCY}
-    return {n: s in w["kod"].values() for n, s in znane.items() if s in w["kod"].values()}
+def _instrukcje(plik: Path) -> Counter:
+    """Instrukcje programu bez nazw zmiennych i funkcji, z krotnością. Najkrótsze pominięte: powtarzają się wszędzie."""
+    drzewo = ast.parse(plik.read_bytes())
+    for w in ast.walk(drzewo):
+        for pole in ("id", "arg", "name", "asname"):
+            if isinstance(getattr(w, pole, None), str) and not isinstance(w, ast.alias):
+                setattr(w, pole, "_")
+        for pole in ("annotation", "returns"):
+            if hasattr(w, pole) and not isinstance(w, ast.AnnAssign):
+                setattr(w, pole, None)
+    zlozone = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Import, ast.ImportFrom)
+    return Counter(d for w in ast.walk(drzewo) if isinstance(w, ast.stmt) and not isinstance(w, zlozone) and len(d := ast.dump(w)) > 120)
+
+
+def wspolny_kod(plik: Path) -> dict:
+    """{obecny wykonawca: część wspólnych instrukcji} dla podobnych. Czyta sam plik, bo spis użytego kodu metoda mogłaby sfałszować.
+    Wspólny kod odbiera niezależność: taka metoda dostanie się do katalogu tylko z tą samą rodziną (`dopuszczenia.katalog`)."""
+    k, o = _instrukcje(plik), {}
+    for n in WYKONAWCY:
+        x = _instrukcje(TU / "wykonawcy" / f"{n}.py")
+        czesc = sum((k & x).values()) / max(1, min(sum(k.values()), sum(x.values())))
+        if czesc >= PODOBNY:
+            o[n] = round(czesc, 2)
+    return o
 
 
 # ---------- podłożone usterki ----------
@@ -235,7 +256,7 @@ def egzamin(nazwa: str, ziarno: int = 0, karta: dict | None = None) -> dict:
         return {**o, "werdykt": "NIEZDANY", "zastrzezenia": {"uruchomienie": [f"{type(e).__name__}: {str(e)[:300]}"]}}
     ile, przeoczone = proba_egzaminu(tezy)
     werdykt = "NIEWAŻNY" if przeoczone else "NIEZDANY" if r["zastrzezenia"] else "ZDANY"
-    return {**o, "werdykt": werdykt, **r, "wspolny_kod_z": sorted(wspolny_kod(w1)), "zalozenia": w1["zalozenia"], "kod": w1["kod"], "zrodla": w1["zrodla"],
+    return {**o, "werdykt": werdykt, **r, "wspolny_kod_z": sorted(wspolny_kod(plik)), "wejscie": karta["wejscie"], "zalozenia": w1["zalozenia"], "kod": w1["kod"], "zrodla": w1["zrodla"],
             "podlozone_usterki": {"wykryte": ile - len(przeoczone), "z": ile, "przeoczone": przeoczone}}
 
 
